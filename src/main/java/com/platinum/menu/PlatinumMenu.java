@@ -409,6 +409,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
             case HANDBOOK -> { if(slot==26)openUtilitiesCategory(player); }
             case QUESTS -> handleQuestClick(player, slot);
+            case DUNGEON_LOBBIES -> handleDungeonLobbiesClick(player, holder.payload, slot);
             case ACHIEVEMENTS -> { if(slot==22)openTitles(player); else if(slot==26)openQuestBoard(player); }
             case TITLES -> handleTitlesClick(player,slot);
             case COMMUNITY -> handleCommunityClick(player, slot);
@@ -1387,12 +1388,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 49) { openWorldCategory(player); return; }
         if (slot == 43) { openAchievements(player); return; }
         if (slot == 41 || slot == 42) {
-            try {
-                plugin.getQuestModule().dungeonService().start(player, slot == 41 ? "crypt" : "arena");
-            } catch (RuntimeException failure) {
-                player.sendMessage(legacy(NamedTextColor.RED, "") + "Dungeon services are unavailable.");
-            }
-            openQuestBoard(player);
+            openDungeonLobbies(player, slot == 41 ? "crypt" : "arena");
             return;
         }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23};
@@ -1410,6 +1406,136 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             else plugin.getQuestModule().service().accept(player, state.quest().id());
             openQuestBoard(player);
             return;
+        }
+    }
+
+    private void openDungeonLobbies(Player player, String dungeonId) {
+        var service = plugin.getQuestModule().dungeonService();
+        Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
+                legacy(NamedTextColor.GOLD, "") + "Dungeon Matchmaking • " + dungeonId, 54, dungeonId);
+        inventory.setItem(4, button(Material.COMPASS, legacy(NamedTextColor.GOLD, "") + "Dungeon Lobby",
+                "Create a public lobby for nearby players to join.",
+                "Create a private lobby and invite nearby players.",
+                "Maximum 5 players • 15-minute lobby timeout.",
+                "Runs use loaded safe ground only; no terrain is changed."));
+        inventory.setItem(10, button(Material.LIME_DYE, legacy(NamedTextColor.GREEN, "") + "Create Public Lobby",
+                "Anyone nearby can join before the leader starts."));
+        inventory.setItem(12, button(Material.ENDER_EYE, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Create Private Lobby",
+                "Choose nearby players to invite."));
+        var own = service == null ? null : plugin.getQuestModule().dungeonRuns().activeRuns().stream()
+                .filter(run -> run.state() == com.platinum.core.dungeon.DungeonRunCoordinator.State.LOBBY
+                        && run.leader().equals(player.getUniqueId()) && run.dungeonId().equals(dungeonId))
+                .findFirst().orElse(null);
+        if (own != null) {
+            inventory.setItem(14, button(Material.IRON_SWORD, legacy(NamedTextColor.GOLD, "") + "Start Your Lobby",
+                    "Players: " + own.participants().size() + "/5", "Starts the dungeon waves."));
+            inventory.setItem(16, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Cancel Your Lobby"));
+        }
+        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> publicLobbies =
+                service.availableLobbies().stream().filter(run -> run.dungeonId().equals(dungeonId))
+                        .filter(run -> !run.leader().equals(player.getUniqueId())).limit(7).toList();
+        for (int i = 0; i < publicLobbies.size(); i++) {
+            var run = publicLobbies.get(i);
+            inventory.setItem(19 + i, button(Material.CHEST,
+                    legacy(NamedTextColor.AQUA, "") + "Join Public Lobby",
+                    "Leader: " + Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
+                    "Players: " + run.participants().size() + "/5",
+                    "Click to join"));
+        }
+        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> invited =
+                plugin.getQuestModule().dungeonRuns().invitedRuns(player.getUniqueId()).stream()
+                        .filter(run -> run.dungeonId().equals(dungeonId)).limit(7).toList();
+        for (int i = 0; i < invited.size(); i++) {
+            var run = invited.get(i);
+            inventory.setItem(28 + i, button(Material.ENDER_PEARL,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Accept Private Invitation",
+                    "Leader: " + Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
+                    "Click to join the private lobby"));
+        }
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void openDungeonInvitePlayers(Player player, String runId) {
+        Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Invite Players • Dungeon", 54, "invite|" + runId);
+        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Choose invitees",
+                "Only nearby online players are listed.",
+                "Invitations expire when the lobby starts or times out."));
+        List<Player> online = Bukkit.getOnlinePlayers().stream()
+                .filter(target -> !target.getUniqueId().equals(player.getUniqueId()))
+                .filter(target -> target.getWorld().equals(player.getWorld()))
+                .filter(target -> target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D)
+                .sorted(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
+                .limit(28).toList();
+        for (int i = 0; i < online.size(); i++) {
+            Player target = online.get(i);
+            inventory.setItem(10 + i, button(Material.PLAYER_HEAD,
+                    legacy(NamedTextColor.AQUA, "") + target.getName(), "Click to send a private dungeon invitation."));
+        }
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDungeonLobbiesClick(Player player, String payload, int slot) {
+        var service = plugin.getQuestModule().dungeonService();
+        if (payload != null && payload.startsWith("invite|")) {
+            String runId = payload.substring("invite|".length());
+            if (slot == 49) { openQuestBoard(player); return; }
+            List<Player> online = Bukkit.getOnlinePlayers().stream()
+                    .filter(target -> !target.getUniqueId().equals(player.getUniqueId()))
+                    .filter(target -> target.getWorld().equals(player.getWorld()))
+                    .filter(target -> target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D)
+                    .sorted(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
+                    .limit(28).toList();
+            int index = slot - 10;
+            if (index >= 0 && index < online.size()) {
+                service.inviteLobby(player, runId, online.get(index));
+                openDungeonInvitePlayers(player, runId);
+            }
+            return;
+        }
+        String dungeonId = payload == null ? "crypt" : payload;
+        if (slot == 49) { openQuestBoard(player); return; }
+        if (slot == 10 || slot == 12) {
+            var access = slot == 10 ? com.platinum.core.dungeon.DungeonRunCoordinator.Access.PUBLIC
+                    : com.platinum.core.dungeon.DungeonRunCoordinator.Access.PRIVATE;
+            var lobby = service.createLobby(player, dungeonId, access);
+            if (lobby != null && access == com.platinum.core.dungeon.DungeonRunCoordinator.Access.PRIVATE) {
+                openDungeonInvitePlayers(player, lobby.id());
+            } else openDungeonLobbies(player, dungeonId);
+            return;
+        }
+        var own = plugin.getQuestModule().dungeonRuns().activeRuns().stream()
+                .filter(run -> run.state() == com.platinum.core.dungeon.DungeonRunCoordinator.State.LOBBY
+                        && run.leader().equals(player.getUniqueId()) && run.dungeonId().equals(dungeonId))
+                .findFirst().orElse(null);
+        if (slot == 14 && own != null) {
+            service.startLobby(player, own.id());
+            openQuestBoard(player);
+            return;
+        }
+        if (slot == 16 && own != null) {
+            service.cancelLobby(player, own.id());
+            openDungeonLobbies(player, dungeonId);
+            return;
+        }
+        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> publicLobbies =
+                service.availableLobbies().stream().filter(run -> run.dungeonId().equals(dungeonId))
+                        .filter(run -> !run.leader().equals(player.getUniqueId())).limit(7).toList();
+        int publicIndex = slot - 19;
+        if (publicIndex >= 0 && publicIndex < publicLobbies.size()) {
+            service.joinLobby(player, publicLobbies.get(publicIndex).id());
+            openDungeonLobbies(player, dungeonId);
+            return;
+        }
+        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> invited =
+                plugin.getQuestModule().dungeonRuns().invitedRuns(player.getUniqueId()).stream()
+                        .filter(run -> run.dungeonId().equals(dungeonId)).limit(7).toList();
+        int invitedIndex = slot - 28;
+        if (invitedIndex >= 0 && invitedIndex < invited.size()) {
+            service.joinLobby(player, invited.get(invitedIndex).id());
+            openDungeonLobbies(player, dungeonId);
         }
     }
 
@@ -5604,7 +5730,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
