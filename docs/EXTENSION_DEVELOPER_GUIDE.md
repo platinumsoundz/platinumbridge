@@ -60,7 +60,7 @@ Optional content packs are loaded from:
 
 `plugins/PlatinumBridge/content-packs/<namespace>/pack.yml`
 
-Each pack directory name must exactly match its lowercase manifest `id`. Put its YAML definitions in the manifest's one-segment `content-directory` (default: `content`).
+Each pack directory name must exactly match its lowercase manifest `id`. Put its `.yml` or `.yaml` definitions in the manifest's one-segment `content-directory` (default: `content`).
 
 Example `pack.yml`:
 
