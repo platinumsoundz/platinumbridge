@@ -296,6 +296,26 @@ public final class SpawnVillageService implements Listener {
                 message, () -> safeSpawnLocation(target), null);
     }
 
+    /**
+     * Explicit menu travel to the configured Kingdom Hub. This deliberately does
+     * not change first-join or respawn routing: players choose when to visit.
+     */
+    public boolean teleportToHub(Player player){
+        if(player==null||!enabled())return false;
+        String path="core.spawn-village.spawn-location.";
+        String worldName=plugin.getConfig().getString(path+"world","");
+        if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return false;
+        World world=Bukkit.getWorld(worldName);
+        if(world==null)return false;
+        Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),
+                plugin.getConfig().getDouble(path+"y"),plugin.getConfig().getDouble(path+"z"),
+                (float)plugin.getConfig().getDouble(path+"yaw"),(float)plugin.getConfig().getDouble(path+"pitch"));
+        if(!safeSpawnLocation(target))return false;
+        return plugin.getTeleportCountdownService().begin(player,target,
+                "§aYou arrived at the Platinum Kingdom Hub.",
+                ()->safeSpawnLocation(target),null);
+    }
+
     @EventHandler(priority=EventPriority.MONITOR)
     public void onFirstJoin(PlayerJoinEvent event){
         Player player=event.getPlayer();
