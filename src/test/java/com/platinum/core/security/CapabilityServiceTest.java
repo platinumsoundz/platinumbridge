@@ -2,6 +2,14 @@ package com.platinum.core.security;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class CapabilityServiceTest {
@@ -12,6 +20,25 @@ class CapabilityServiceTest {
         assertEquals("platinum.developer", service.find("developer.diagnostics").permission());
         assertTrue(service.allows("admin.config", "platinum.admin"::equals));
         assertFalse(service.allows("admin.config", "platinum.developer"::equals));
+    }
+
+    @Test
+    void everyStandardCapabilityUsesPermissionDeclaredInPluginDescriptor() throws IOException {
+        String descriptor;
+        try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
+            assertNotNull(input, "plugin.yml must be available on the test classpath");
+            descriptor = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        Pattern permissionDeclaration = Pattern.compile(
+                "(?m)^  (platinum\\.[A-Za-z0-9._-]+):\\s*$");
+        Matcher matcher = permissionDeclaration.matcher(descriptor);
+        Set<String> declaredPermissions = new HashSet<>();
+        while (matcher.find()) declaredPermissions.add(matcher.group(1));
+
+        CapabilityService.standard().capabilities().values().forEach(capability ->
+                assertTrue(declaredPermissions.contains(capability.permission()),
+                        capability.id() + " maps to undeclared permission " + capability.permission()));
     }
 
     @Test

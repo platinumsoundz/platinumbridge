@@ -1,3 +1,6 @@
+> **V2-01C checkpoint — 2026-11-14:** Added a whole-registry regression test ensuring all 67 standard capabilities map to permission nodes declared in `plugin.yml`. Static comparison found 46 distinct mapped nodes, all declared; the extra descriptor node is the moderator parent role. Test authored only, not run. Detailed scope and remaining action-route audit: `PLATINUMBRIDGE_V2_01C_CAPABILITY_DESCRIPTOR_CONSISTENCY_2026-11-14.md`.  
+> **Source-only boundary unchanged:** no tests/builds/compilation/CI/JAR/Paper/client/server/MineKeep/deployment/merge/release operations. Active branch `feature/standalone-core`; `master` remains legacy/reference.
+
 > **V2-13 P4-03 checkpoint — 2026-11-13:** Mob rank selection now validates finite individual weights and a total probability budget of 100%; malformed/overcommitted weights fail closed to Common. Existing configured weights and stored rank identities are unchanged. Tests authored only. See `PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md`.  
 > **Source-only boundary unchanged:** no tests/builds/compilation/CI/JAR/Paper/client/server/MineKeep/deployment/merge/release operations. Active branch `feature/standalone-core`; `master` remains legacy/reference.
 
