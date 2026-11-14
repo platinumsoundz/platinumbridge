@@ -5,6 +5,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import com.platinum.Platinum;
+import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
@@ -126,7 +127,14 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (marketplaceEnabled) {
             try {
                 companionMarketplaceService = new CompanionMarketplaceService(
-                        new CompanionPurchaseJournal(plugin), this::save);
+                        new CompanionPurchaseJournal(plugin), this::save,
+                        (ownerId, action, target, result, details) -> {
+                            if (plugin.getAuditModule() == null) return;
+                            PostCommitAudit.record(
+                                    () -> plugin.getAuditModule().audit().record(
+                                            ownerId.toString(), ownerId, action, target, result, details),
+                                    message -> plugin.getLogger().warning("[Companions] " + message));
+                        });
             } catch (IOException failure) {
                 companionMarketplaceService = null;
                 plugin.getLogger().severe("Companion marketplace disabled: purchase journal could not be opened safely: "
