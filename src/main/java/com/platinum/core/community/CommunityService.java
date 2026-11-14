@@ -409,6 +409,7 @@ public final class CommunityService implements Listener {
         return null;
     }
     public synchronized String partyRole(UUID member) {
+        if(member==null)return "member";
         UUID leader = partyLeader(member);
         if (leader == null) return "member";
         if (leader.equals(member)) return "owner";
@@ -416,6 +417,7 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized List<UUID> partyMembers(UUID member) {
+        if(member==null)return List.of();
         UUID leader=partyLeader(member);
         if(leader==null)return List.of();
         List<UUID> members=new ArrayList<>();
@@ -440,6 +442,7 @@ public final class CommunityService implements Listener {
         boolean saved=save(y,actor,"community.party.create",leader);if(saved)achievement(actor,"party_founder");return saved;
     }
     public synchronized boolean inviteParty(Player leader,UUID target){
+        if(leader==null||target==null)return false;
         YamlConfiguration y=copy();UUID owner=partyLeader(leader.getUniqueId());
         if(owner==null||!PartyRoleRules.canInvite(partyRole(leader.getUniqueId()))
                 ||!interactionAllowed(leader.getUniqueId(),target)||partyLeader(target)!=null)return false;
@@ -484,6 +487,7 @@ public final class CommunityService implements Listener {
         return save(y,actor,"community.party.leave",leader.toString());
     }
     public synchronized boolean togglePartyOfficer(Player owner,UUID target) {
+        if(owner==null||target==null)return false;
         UUID leader=partyLeader(owner.getUniqueId());
         if(leader==null||!leader.equals(owner.getUniqueId())
                 ||!PartyRoleRules.canManageRanks(partyRole(owner.getUniqueId())))return false;
