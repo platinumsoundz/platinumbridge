@@ -130,6 +130,10 @@ core:
     enabled: false
     arena:
       enabled: false
+  endgame:
+    dragon:
+      # Records first/repeat dragon defeats only; vanilla drops and mechanics are untouched.
+      enabled: false
   community:
     enabled: true
     maximum-party-size: 5
