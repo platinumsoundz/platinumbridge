@@ -96,7 +96,20 @@ public final class PlayerQualityOfLife implements Listener {
         player.sendMessage("§6Your Platinum Vitals");
         player.sendMessage("§cHealth: §f" + Math.round(player.getHealth() * 5.0D) + " / "
                 + Math.round(maxHealth * 5.0D) + " RPG HP");
-        player.sendMessage("§eHunger: §f" + player.getFoodLevel() + " / 20 (§7native display§f)");
+        if (profile != null && profile.statistic("vitality.hunger.initialised") >= 1.0D) {
+            double hunger = clamp(profile.statistic("vitality.hunger"));
+            double hungerCapacity = plugin.getConfig().getDouble("core.vitality.hunger.start", 100.0D);
+            int startLevel = Math.max(1, plugin.getConfig().getInt("core.vitality.start-level", 1));
+            int capLevel = Math.max(startLevel, plugin.getConfig().getInt("core.vitality.cap-level", 100));
+            double maximum = plugin.getConfig().getDouble("core.vitality.hunger.maximum", 200.0D);
+            double ratio = Math.max(0.0D, Math.min(1.0D,
+                    (double) (profile.level() - startLevel) / Math.max(1, capLevel - startLevel)));
+            hungerCapacity = Math.max(hungerCapacity, hungerCapacity + (maximum - hungerCapacity) * ratio);
+            player.sendMessage("§eHunger: §f" + Math.round(hunger) + " / " + Math.round(hungerCapacity)
+                    + " RPG points §7(native drumsticks show percentage§7)");
+        } else {
+            player.sendMessage("§eHunger: §f" + player.getFoodLevel() + " / 20");
+        }
         if (profile != null) {
             player.sendMessage("§bThirst: §f" + Math.round(clamp(profile.statistic("survival.thirst"))) + "%");
             player.sendMessage("§aStamina: §f" + Math.round(clamp(profile.statistic("survival.stamina"))) + "%");
