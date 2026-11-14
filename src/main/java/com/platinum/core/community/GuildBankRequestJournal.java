@@ -64,7 +64,9 @@ public final class GuildBankRequestJournal {
         catch (IllegalArgumentException invalid) { return false; }
         String key = key(memberId, guildId);
         if (requests.containsKey(key) || requests.size() >= MAXIMUM_REQUESTS) return false;
-        Request request = new Request(TransactionId.random("guild-bank"), memberId, guildId,
+        TransactionId requestId = TransactionId.random("guild-bank");
+        if (requests.values().stream().anyMatch(existing -> existing.requestId().equals(requestId))) return false;
+        Request request = new Request(requestId, memberId, guildId,
                 action, normalized, Status.PREPARED, nowMillis, nowMillis, "");
         requests.put(key, request);
         if (persist()) return true;
@@ -158,6 +160,7 @@ public final class GuildBankRequestJournal {
                     long updated = section.getLong("updated-at", -1L);
                     String note = section.getString("note", "");
                     if (!requestId.namespace().equals("guild-bank") || !key.equals(key(memberId, guildId))
+                            || requests.values().stream().anyMatch(existing -> existing.requestId().equals(requestId))
                             || !("deposit".equals(action) || "withdraw".equals(action))
                             || created < 0L || updated < created || note == null || note.length() > 256) {
                         throw new IOException("Guild Bank request failed validation: " + key);
