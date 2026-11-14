@@ -4,6 +4,7 @@
 
 - Managed dungeon worlds now reject block breaking/placing, bucket empty/fill, block and entity explosions, entity block changes, burning and ignition.
 - Non-CUSTOM creature spawning is cancelled in managed dungeon worlds so ambient/spawner/patrol/raid spawns do not leak into a run.
+- Player-versus-player damage is disabled in managed dungeon worlds.
 - Existing run-tagged mob targeting and damage checks remain responsible for participant-only encounter combat.
 - The existing teleport boundary still prevents unregistered players entering managed worlds and limits participant exits to their recorded return point.
 
