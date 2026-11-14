@@ -1,33 +1,30 @@
-# V2-18 P1 — Marketplace parcel inventory-before-receipt durability
+# V2-18 P1 — Marketplace parcel delivery durability audit
 
 **Date:** 2026-11-14  
 **Branch:** `feature/standalone-core`  
-**Status:** Source fix committed; verification pending.
+**Status:** Source audit complete; no additional runtime fix required in this slice.
 
-## Finding
+## Finding and correction
 
-The Marketplace Mailbox previously added a parcel to the online player's inventory and then committed the parcel as delivered in the marketplace ledger, without explicitly saving the player inventory between those operations.
+A first-pass review of `MarketplaceService.deliverMailbox` suggested that the player inventory was not explicitly saved before the mailbox ledger marked a parcel delivered. A deeper read of the existing `markDelivered` helper confirmed that it already calls `Player.saveData()` before `ledger.markParcelDelivered(...)`, then removes the temporary delivery marker.
 
-A process stop after the ledger commit but before the next normal player-data save could therefore leave a parcel marked delivered while its inventory insertion had not reached the player's saved data.
+The attempted extra save directly before `markDelivered` was therefore redundant and has been removed. The existing durable ordering remains:
 
-## Fix
+1. Check exact parcel identity and inventory capacity.
+2. Attach the persistent delivery marker and insert the item.
+3. `markDelivered` explicitly saves player data.
+4. Only after the player save succeeds does it commit the mailbox receipt.
+5. It then removes the temporary marker from the in-memory inventory.
 
-The delivery order is now:
-1. Check the exact parcel item and available inventory capacity.
-2. Attach the parcel's persistent delivery marker.
-3. Add the marked item to the player's inventory.
-4. Explicitly call `Player.saveData()`.
-5. Only then commit the parcel as delivered in the marketplace ledger.
+If the server stops after the player-data save but before the ledger receipt, the next recovery pass finds the marker and commits the existing delivery rather than inserting a second item. If the player save fails, the ledger remains pending.
 
-If the server stops after the player-data save but before the ledger receipt, the next recovery pass finds the parcel marker and commits the existing delivery rather than inserting a second item. If the inventory save does not complete, the ledger remains pending and delivery can be retried.
+## Result
 
-## Scope and safety
-
+- No lasting change to marketplace delivery behaviour is required.
 - No prices, fees, listings, balances, item contents or parcel retention rules changed.
 - Existing parcel identity markers and mailbox recovery remain authoritative.
-- The fix is local to delivery ordering; it does not claim a cross-file atomic transaction.
 - Runtime crash-window acceptance and Paper inventory serialization remain unverified.
 
 ## Verification boundary
 
-Source/documentation only. No build, compile, JUnit, CI, JAR, Paper runtime, client, MineKeep/live server, deployment, merge or release operation was performed.
+Source/documentation review only. No build, compile, JUnit, CI, JAR, Paper runtime, client, MineKeep/live server, deployment, merge or release operation was performed.
