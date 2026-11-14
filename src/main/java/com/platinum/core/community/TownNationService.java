@@ -82,6 +82,42 @@ public final class TownNationService {
         }
     }
 
+    public synchronized List<UUID> townMembersById(UUID townId) {
+        if (townId == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : load().getStringList("towns." + townId + ".members"))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
+    public synchronized String townNameById(UUID townId) {
+        return townId == null ? null : load().getString("towns." + townId + ".name");
+    }
+
+    public synchronized UUID townMayorById(UUID townId) {
+        if (townId == null) return null;
+        try { return UUID.fromString(load().getString("towns." + townId + ".mayor", "")); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
+
+    public synchronized List<UUID> nationTownIds(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        return town == null || town.nationId() == null ? List.of()
+                : List.copyOf(load().getStringList("nations." + town.nationId() + ".towns").stream()
+                        .map(value -> { try { return UUID.fromString(value); } catch (IllegalArgumentException ignored) { return null; } })
+                        .filter(java.util.Objects::nonNull).toList());
+    }
+
+    public synchronized String nationNameById(UUID nationId) {
+        return nationId == null ? null : load().getString("nations." + nationId + ".name");
+    }
+
+    public synchronized UUID nationOwnerById(UUID nationId) {
+        if (nationId == null) return null;
+        try { return UUID.fromString(load().getString("nations." + nationId + ".owner", "")); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
+
     public synchronized List<UUID> townMembers(UUID playerId) {
         TownInfo town = townInfo(playerId);
         if (town == null) return List.of();
