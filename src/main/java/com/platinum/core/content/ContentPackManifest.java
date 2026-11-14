@@ -11,8 +11,9 @@ public record ContentPackManifest(String id, String name, String description,
     public static final int CURRENT_SCHEMA_VERSION = 1;
 
     public ContentPackManifest {
-        id = required(id, "id").toLowerCase(java.util.Locale.ROOT);
-        if (!id.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+        id = required(id, "id");
+        if (!id.equals(id.toLowerCase(java.util.Locale.ROOT))
+                || !id.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
             throw new IllegalArgumentException("Pack ID must be a safe lowercase namespace.");
         }
         name = required(name, "name");
