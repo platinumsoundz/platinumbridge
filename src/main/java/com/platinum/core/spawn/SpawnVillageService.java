@@ -640,7 +640,6 @@ public final class SpawnVillageService implements Listener {
         return new Result(true,"Placed "+created+" village service NPC(s); "+existing+" already existed.",created);
     }
 
-    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     private boolean insideHubFootprint(Location location) {
         Bounds region = bounds();
         return region != null && region.containsFootprint(location);
@@ -680,6 +679,7 @@ public final class SpawnVillageService implements Listener {
                 && insideHubFootprint(attacker.getLocation())) event.setCancelled(true);
     }
 
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onVillageNpcInteract(PlayerInteractEntityEvent event){
         if(!(event.getRightClicked() instanceof Villager villager))return;
         String role=villager.getPersistentDataContainer().get(npcRoleKey,PersistentDataType.STRING);
