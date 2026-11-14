@@ -1370,13 +1370,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(41, button(cryptEnabled ? Material.COBWEB : Material.GRAY_STAINED_GLASS_PANE,
                 (cryptEnabled ? legacy(NamedTextColor.GOLD, "") : legacy(NamedTextColor.GRAY, "")) + "Expedition • Forgotten Crypt",
                 cryptEnabled ? "Three cooperative enemy waves." : "Disabled until disposable staging acceptance.",
-                "Nearby online party members join automatically.",
+                "Create a public lobby or invite nearby players to a private lobby.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(42, button(arenaEnabled ? Material.IRON_SWORD : Material.GRAY_STAINED_GLASS_PANE,
                 (arenaEnabled ? legacy(NamedTextColor.RED, "") : legacy(NamedTextColor.GRAY, "")) + "Arena Trial",
                 arenaEnabled ? "Three cooperative enemy waves with an alternate enemy mix."
                         : "Disabled until its parent dungeon feature and arena gate are enabled.",
-                "Nearby online party members join automatically.",
+                "Create a public lobby or invite nearby players to a private lobby.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(43, button(Material.NETHER_STAR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Achievements",
                 "View your unlocked milestones."));
@@ -1388,7 +1388,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 49) { openWorldCategory(player); return; }
         if (slot == 43) { openAchievements(player); return; }
         if (slot == 41 || slot == 42) {
-            openDungeonLobbies(player, slot == 41 ? "crypt" : "arena");
+            boolean cryptEnabled = plugin.getConfig().getBoolean("core.dungeons.enabled", false);
+            boolean arenaEnabled = cryptEnabled && plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false);
+            if (!cryptEnabled || (slot == 42 && !arenaEnabled)) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That dungeon activity is currently disabled.");
+                return;
+            }
+            try { openDungeonLobbies(player, slot == 41 ? "crypt" : "arena"); }
+            catch (IllegalStateException unavailable) {
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Dungeon activities are unavailable because their safe run storage could not be loaded.");
+            }
             return;
         }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23};
