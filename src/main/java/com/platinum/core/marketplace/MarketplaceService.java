@@ -363,6 +363,42 @@ public final class MarketplaceService implements Listener {
 
     public record ReconciliationResult(int pendingBefore, int pendingAfter, int completed, int restored) { }
 
+    public record RecoveryEvidence(String listingId, UUID seller, UUID buyer,
+                                   BigDecimal gross, BigDecimal fee, String transactionId,
+                                   boolean receiptLookupSupported, boolean receiptLookupCompleted,
+                                   boolean paymentReceiptFound) { }
+
+    /** Read-only inspection of reserved marketplace settlements; never changes a listing or balance. */
+    public List<RecoveryEvidence> recoveryEvidence() {
+        requirePrimaryThread();
+        boolean supported;
+        try {
+            supported = economy.supportsDurableTransferReceipts();
+        } catch (RuntimeException unavailable) {
+            supported = false;
+        }
+        List<RecoveryEvidence> result = new java.util.ArrayList<>();
+        for (MarketplaceLedger.Listing listing : ledger.listings()) {
+            if (listing.state() != MarketplaceLedger.ListingState.SETTLING) continue;
+            boolean completed = false;
+            boolean found = false;
+            if (supported) {
+                try {
+                    found = economy.hasProcessedTransfer(listing.buyer(), listing.seller(),
+                            listing.settlementAmount(), listing.settlementFee(),
+                            null, listing.transactionId());
+                    completed = true;
+                } catch (RuntimeException lookupFailure) {
+                    completed = false;
+                }
+            }
+            result.add(new RecoveryEvidence(listing.id(), listing.seller(), listing.buyer(),
+                    listing.settlementAmount(), listing.settlementFee(), listing.transactionId(),
+                    supported, completed, found));
+        }
+        return List.copyOf(result);
+    }
+
     /** Staff-triggered, read-only-to-player-data reconciliation of reserved sales. */
     public ReconciliationResult reconcilePending() {
         requirePrimaryThread();
