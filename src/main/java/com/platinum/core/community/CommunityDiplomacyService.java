@@ -621,7 +621,14 @@ public final class CommunityDiplomacyService {
         TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
         UUID sender=treasuryAccountId(group);
         TreasuryIntentResult intent=prepareTreasuryIntent(group,id,null,"UPKEEP",amount,sender,UPKEEP_SINK);
-        if(intent==TreasuryIntentResult.ALREADY_COMMITTED)return true;
+        if(intent==TreasuryIntentResult.ALREADY_COMMITTED) {
+            YamlConfiguration recovered=copy();
+            recovered.set("economy."+group.key()+".delinquent",false);
+            recovered.set("economy."+group.key()+".last-upkeep-period",period);
+            if(!save(recovered,null,"community.settlement.upkeep.recovered",group.key()))
+                plugin.getLogger().warning("Could not persist recovered upkeep status for "+group.key());
+            return true;
+        }
         if(intent!=TreasuryIntentResult.READY)return false;
         boolean paid;
         String transferStatus;
