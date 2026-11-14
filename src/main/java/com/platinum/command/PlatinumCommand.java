@@ -3402,11 +3402,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 var destination = provider.quarantineOrphan(lease, sender.getName(), System.currentTimeMillis());
                 sender.sendMessage(LEGACY_GREEN + "Dungeon world quarantined; no world data was deleted. Archive: "
                         + destination.getFileName());
-                if (plugin.getAuditModule() != null) {
-                    plugin.getAuditModule().audit().record(sender.getName(),
-                            sender instanceof Player player ? player.getUniqueId() : null,
-                            "dungeon.instance.orphan.quarantine", lease.leaseId(), "SUCCESS",
-                            "Preserved world folder in plugin recovery quarantine.");
+                try {
+                    if (plugin.getAuditModule() != null) {
+                        plugin.getAuditModule().audit().record(sender.getName(),
+                                sender instanceof Player player ? player.getUniqueId() : null,
+                                "dungeon.instance.orphan.quarantine", lease.leaseId(), "SUCCESS",
+                                "Preserved world folder in plugin recovery quarantine.");
+                    }
+                } catch (RuntimeException auditFailure) {
+                    plugin.getLogger().warning("[Dungeon Instances] Quarantine succeeded but its staff audit event could not be recorded: "
+                            + auditFailure.getMessage());
                 }
                 return;
             }
@@ -3416,17 +3421,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     return;
                 }
                 sender.sendMessage(LEGACY_GREEN + "The already-absent dungeon world lease was reconciled. No world folder was deleted.");
-                if (plugin.getAuditModule() != null) {
-                    plugin.getAuditModule().audit().record(sender.getName(),
-                            sender instanceof Player player ? player.getUniqueId() : null,
-                            "dungeon.instance.orphan.reconcile-absent", lease.leaseId(), "SUCCESS",
-                            "Reconciled lease only after confirming the world folder was absent.");
+                try {
+                    if (plugin.getAuditModule() != null) {
+                        plugin.getAuditModule().audit().record(sender.getName(),
+                                sender instanceof Player player ? player.getUniqueId() : null,
+                                "dungeon.instance.orphan.reconcile-absent", lease.leaseId(), "SUCCESS",
+                                "Reconciled lease only after confirming the world folder was absent.");
+                    }
+                } catch (RuntimeException auditFailure) {
+                    plugin.getLogger().warning("[Dungeon Instances] Absent-orphan reconciliation succeeded but its staff audit event could not be recorded: "
+                            + auditFailure.getMessage());
                 }
                 return;
             }
             sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum dungeon-recovery <list|inspect|quarantine|reconcile-absent> [lease-id] [--confirm]");
         } catch (IllegalStateException unavailable) {
-            sender.sendMessage(LEGACY_RED + "Dungeon instance recovery is unavailable. Keep instance mode disabled; verify its approved-template configuration before enabling the recovery tools.");
+            sender.sendMessage(LEGACY_RED + "Dungeon instance recovery is unavailable because its durable registry did not initialise; check the startup log. No world changes were attempted.");
         } catch (IOException | RuntimeException failure) {
             sender.sendMessage(LEGACY_RED + "Dungeon recovery stopped safely: " + failure.getMessage());
             if (plugin.getDiagnosticService() != null) {
