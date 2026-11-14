@@ -754,7 +754,21 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         UUID playerId = event.getPlayer().getUniqueId();
         String runId = pendingRevives.remove(playerId);
         Location anchor = pendingReviveAnchors.remove(playerId);
-        if (runId == null) return;
+        if (runId == null) {
+            String returnRunId = instanceReturnRuns.get(playerId);
+            Location returnLocation = instanceReturnLocations.get(playerId);
+            var returnRun = returnRunId == null ? null : runs.snapshot(returnRunId);
+            if (returnRunId != null && returnLocation != null
+                    && (returnRun == null || returnRun.state() != DungeonRunCoordinator.State.ACTIVE)) {
+                event.setRespawnLocation(returnLocation);
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    instanceReturnRuns.remove(playerId);
+                    instanceReturnLocations.remove(playerId);
+                    if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
+                });
+            }
+            return;
+        }
         var run = runs.snapshot(runId);
         if (run == null || run.state() != DungeonRunCoordinator.State.ACTIVE || anchor == null) {
             if (run != null && run.state() == DungeonRunCoordinator.State.ACTIVE) {
@@ -1099,6 +1113,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 // Keep the world loaded until this participant can be returned safely.
                 return;
             }
+            if (participant != null && participant.isOnline() && participant.isDead()) return;
             if (participant != null && participant.isOnline() && original != null
                     && participant.getWorld().getName().equals(lease.worldName())) {
                 if (!participant.teleport(original)) return;
