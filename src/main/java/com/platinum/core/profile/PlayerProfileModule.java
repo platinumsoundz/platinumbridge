@@ -16,6 +16,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.Bukkit;
+import com.platinum.Platinum;
+import com.platinum.core.economy.EconomyResult;
+import org.bukkit.configuration.file.YamlConfiguration;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 
 /**
  * Loads and saves Platinum-owned player profiles for active sessions.
@@ -121,7 +131,9 @@ public final class PlayerProfileModule implements PlatinumModule {
             Bukkit.getPluginManager().callEvent(new PlatinumProfileLoadedEvent(playerId,
                     result.newlyCreated(), result.recoveredFromBackup(), profile.level(), profile.experience()));
         }
-        applyOwnerTesterAccess(player);
+        if (ownerId != null && ownerId.equals(playerId)) {
+            Bukkit.getScheduler().runTask(plugin, () -> applyOwnerTesterAccess(player));
+        }
         if (notice != null) player.sendMessage(notice);
     }
 
@@ -143,7 +155,137 @@ public final class PlayerProfileModule implements PlatinumModule {
         attachment.setPermission("platinum.population.admin", true);
         attachment.setPermission("platinum.dungeons.instance.bypass", true);
         testerAttachments.put(player.getUniqueId(), attachment);
-        player.sendMessage("§bPlatinum Owner Tester access enabled for this session.");
+        try {
+            applyMaximumTesterProgress(player);
+            topUpTesterBalance(player);
+            player.sendMessage("§bPlatinum Owner Tester access enabled: maximum progression, registered abilities and test funds are ready.");
+        } catch (Exception failure) {
+            player.sendMessage("§cOwner Tester setup was incomplete. Existing backup has been preserved; check the server log.");
+            plugin.getLogger().severe("[Owner Tester] Setup failed for " + player.getUniqueId() + ": " + failure.getMessage());
+        }
+    }
+
+
+    private void applyMaximumTesterProgress(Player player) throws IOException {
+        UUID id = player.getUniqueId();
+        Path backup = plugin.getDataFolder().toPath().resolve("profile-exports").resolve(id + ".profile.yml");
+        if (!Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
+            profiles.exportProfile(id);
+        } else if (Files.isSymbolicLink(backup) || !Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)
+                || Files.size(backup) > 16L * 1024L * 1024L) {
+            throw new IOException("Existing tester profile backup is unsafe; refusing to overwrite it.");
+        }
+
+        PlayerProfile profile = profiles.get(id).orElseThrow(
+                () -> new IllegalStateException("Owner profile is not loaded."));
+        var progression = ((Platinum) plugin).getProgressionService();
+        progression.setLevel(profile, progression.maximumLevel());
+        var skills = ((Platinum) plugin).getSkillProgressionModule().service();
+        for (String skill : skills.skills()) {
+            int max = skills.definition(skill).maximumLevel();
+            profile.setLongStatistic("skills." + skill + ".experience",
+                    skills.xpRequiredForLevel(skill, max));
+            profile.setLongStatistic("skills." + skill + ".level", max);
+        }
+        var abilities = ((Platinum) plugin).getAbilityModule().service().definitions();
+        abilities.keySet().forEach(profile::unlockAbility);
+        profiles.save(id);
+    }
+
+    private void topUpTesterBalance(Player player) throws IOException {
+        var economy = ((Platinum) plugin).getEconomyModule().service();
+        BigDecimal current = economy.balance(player.getUniqueId());
+        if (current == null) throw new IOException("Native economy is unavailable.");
+        Path state = testerStatePath();
+        YamlConfiguration yaml = loadTesterState(state);
+        String storedOwner = yaml.getString("owner-uuid", "");
+        if (storedOwner.isBlank()) {
+            yaml.set("owner-uuid", player.getUniqueId().toString());
+            yaml.set("starting-balance", current.toPlainString());
+            saveTesterState(state, yaml);
+        } else if (!storedOwner.equalsIgnoreCase(player.getUniqueId().toString())) {
+            throw new IOException("Tester state belongs to a different owner UUID.");
+        }
+        BigDecimal target = new BigDecimal("1000000000000.00");
+        if (current.compareTo(target) >= 0) return;
+        BigDecimal amount = target.subtract(current).setScale(2);
+        EconomyResult result = economy.deposit(player.getUniqueId(), amount,
+                "owner-tester-topup-" + UUID.randomUUID(), "Owner Tester balance top-up; audited test funds.");
+        if (!result.successful()) throw new IOException("Audited tester balance top-up failed: " + result.message());
+    }
+
+    private Path testerStatePath() {
+        return plugin.getDataFolder().toPath().resolve("owner-tester-state.yml");
+    }
+
+    private YamlConfiguration loadTesterState(Path path) throws IOException {
+        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.isSymbolicLink(path) || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+                    || Files.size(path) > 8192L) throw new IOException("Tester state file is unsafe.");
+            YamlConfiguration yaml = new YamlConfiguration();
+            try { yaml.load(path.toFile()); }
+            catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new IOException("Tester state file is invalid.", invalid);
+            }
+            return yaml;
+        }
+        return new YamlConfiguration();
+    }
+
+    private void saveTesterState(Path path, YamlConfiguration yaml) throws IOException {
+        Path temporary = path.resolveSibling(path.getFileName() + ".tmp");
+        if (Files.isSymbolicLink(path) || Files.isSymbolicLink(temporary)) {
+            throw new IOException("Tester state path is unsafe.");
+        }
+        yaml.save(temporary.toFile());
+        try {
+            Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.deleteIfExists(temporary);
+            throw new IOException("Atomic tester state write is unavailable.", unsupported);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    public UUID ownerId() { return ownerId; }
+
+    /** Restores the pre-tester profile and balance. The owner must be offline. */
+    public String resetOwnerTester() {
+        if (ownerId == null) return "Owner identity is not safely resolved; reset refused.";
+        if (Bukkit.getPlayer(ownerId) != null || profiles.get(ownerId).isPresent()) {
+            return "The owner must be fully offline before reset. Log out, then run /platinum tester reset.";
+        }
+        Path backup = plugin.getDataFolder().toPath().resolve("profile-exports").resolve(ownerId + ".profile.yml");
+        if (!Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(backup)) {
+            return "No safe pre-tester profile backup exists; no reset was made.";
+        }
+        try {
+            profiles.importProfile(ownerId, backup);
+            YamlConfiguration state = loadTesterState(testerStatePath());
+            if (!ownerId.toString().equalsIgnoreCase(state.getString("owner-uuid", ""))) {
+                return "Tester balance baseline is missing or belongs to another UUID; profile restored, balance unchanged.";
+            }
+            BigDecimal baseline = new BigDecimal(state.getString("starting-balance", "0.00"));
+            var economy = ((Platinum) plugin).getEconomyModule().service();
+            BigDecimal current = economy.balance(ownerId);
+            BigDecimal difference = baseline.subtract(current).setScale(2);
+            if (difference.signum() > 0) {
+                EconomyResult result = economy.deposit(ownerId, difference,
+                        "owner-tester-reset-" + UUID.randomUUID(), "Restore pre-tester balance; audited reset.");
+                if (!result.successful()) return "Profile restored, but balance restoration failed: " + result.message();
+            } else if (difference.signum() < 0) {
+                EconomyResult result = economy.withdraw(ownerId, difference.abs(),
+                        "owner-tester-reset-" + UUID.randomUUID(), "Restore pre-tester balance; audited reset.");
+                if (!result.successful()) return "Profile restored, but balance restoration failed: " + result.message();
+            }
+            plugin.getConfig().set("core.tester.enabled", false);
+            plugin.saveConfig();
+            return "Owner profile and original balance restored. Owner Tester is now disabled.";
+        } catch (Exception failure) {
+            plugin.getLogger().severe("[Owner Tester] Reset failed: " + failure.getMessage());
+            return "Tester reset failed safely: " + failure.getMessage();
+        }
     }
 
     private final class SessionListener implements Listener {
