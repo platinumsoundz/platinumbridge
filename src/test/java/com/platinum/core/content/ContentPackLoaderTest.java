@@ -31,7 +31,7 @@ class ContentPackLoaderTest {
                 kind: ENTITY
                 display-name: Storm Wolf
                 """);
-        Files.writeString(content.resolve("wrong-namespace.yml"), """
+        Files.writeString(content.resolve("wrong-namespace.yaml"), """
                 schema-version: 2
                 id: other:intruder
                 kind: ITEM
