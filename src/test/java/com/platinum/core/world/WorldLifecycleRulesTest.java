@@ -66,6 +66,18 @@ class WorldLifecycleRulesTest {
         assertFalse(blocked.permitted());
         assertTrue(blocked.blockers().contains("World must be safely unloaded before export."));
         assertTrue(blocked.blockers().contains("Players are still present in the world."));
+
+        var activeClaim = new WorldLifecycleRules.Snapshot(true, false, 0, 1, 0, 0,
+                false, true, true, true);
+        assertTrue(WorldLifecycleRules.preview(
+                WorldLifecycleRules.Operation.EXPORT, "resource", activeClaim)
+                .blockers().contains("World still contains active property claims."));
+
+        var activeEvent = new WorldLifecycleRules.Snapshot(true, false, 0, 0, 1, 0,
+                false, true, true, true);
+        assertTrue(WorldLifecycleRules.preview(
+                WorldLifecycleRules.Operation.EXPORT, "resource", activeEvent)
+                .blockers().contains("World still has active events or encounters."));
     }
 
     @Test
