@@ -69,8 +69,9 @@ Public event classes are in `com.platinum.api.event` and use Bukkit's standard `
 | `PlatinumAbilityActivatedEvent` | After ability action succeeds and its cooldown is applied | No |
 | `PlatinumQuestCompletedEvent` | After the quest reward transaction commits | No |
 | `PlatinumChallengeCompletedEvent` | After the challenge reward transaction commits | No |
+| `PlatinumBossDefeatedEvent` | After the shared encounter ledger commits a boss defeat; includes immutable entity/world/contribution snapshot | No |
 
-All four are synchronous server-thread events. A cancelled pre-activation prevents the ability action and returns `AbilityResult.CANCELLED`. Ability permissions, progression unlocks, player availability and use requirements are rechecked after listeners run. Post-commit completion events are notifications only: they cannot cancel, reverse or repeat rewards. Event listeners should remain fast and must not perform blocking network or file work.
+All five are synchronous server-thread events. A cancelled pre-activation prevents the ability action and returns `AbilityResult.CANCELLED`. Ability permissions, progression unlocks, player availability and use requirements are rechecked after listeners run. Post-commit completion events are notifications only: they cannot cancel, reverse or repeat rewards. Event listeners should remain fast and must not perform blocking network or file work.
 
 
 For a complete third-party extension walkthrough and sample plugin, see [Extension Developer Guide](EXTENSION_DEVELOPER_GUIDE.md) and [the standalone example](../examples/platinumbridge-extension/README.md).
