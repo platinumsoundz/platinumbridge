@@ -1,5 +1,12 @@
 # PlatinumBridge — Project Start Guide
 
+## Extended development sessions — 2026-11-14
+
+The Owner can start one uninterrupted source session by saying: **“Run the PlatinumBridge overnight build session from the current roadmap. Continue through every ready batch in order, without mini-reports. Stay source-only, commit coherent checkpoints, update the docs, and give me one final report.”**
+
+Follow [Overnight Source-Build Roadmap](OVERNIGHT_BUILD_ROADMAP_2026-11-14.md). Work through independent approved batches without pausing for routine confirmation. If a batch needs an Owner decision, record it as blocked and continue safe independent work. Do not run the consolidated JAR build, deploy, merge, publish, change MineKeep/live servers or modify live data unless separately approved. The next approved implementation is Emergency Respawn and Permanent Tombstones: owner-only retrieval for 10 minutes, public access thereafter, and no automatic expiry.
+
+
 This is the current handover document. Read this before changing code.
 
 ## What we are building
