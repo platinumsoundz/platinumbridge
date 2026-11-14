@@ -322,6 +322,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** make PlatinumBridge maintainable by server owners and extensible by other developers.
 
 ### Batch V2-25 — Admin, security and operations centre
+**Source continuation:** V2-25 P1 consolidates the admin-panel-gated, read-only `/platinum recovery` and `/platinum dragon status` inspection routes. They expose unresolved operation states and world-scoped dragon stewardship without retry/refund/clear mutations. Staff reconciliation actions and wider operations tooling remain open. See [V2-25 P1](PLATINUMBRIDGE_V2_25_P1_READ_ONLY_STAFF_RECOVERY_2026-11-14.md).
 - Complete staff tools, moderation, inspection, audit, backup/restore, rollback and diagnostics.
 - Add performance/resource monitoring, compatibility reports, emergency shutdown and maintenance mode.
 - Add anti-exploit protections and optional anti-cheat/protection adapters.
