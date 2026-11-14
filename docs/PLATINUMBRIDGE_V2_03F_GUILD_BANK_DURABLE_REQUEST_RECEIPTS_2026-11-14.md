@@ -15,12 +15,12 @@ Added a store-specific `GuildBankRequestJournal` at `plugins/platinum-core/guild
 - PREPARED, PROCESSING, COMMITTED, FAILED, CANCELLED or MANUAL_REVIEW state;
 - timestamps and bounded diagnostic note.
 
-The player menu now uses a two-step transfer flow:
+The player menu and `/platinum guildbank` command now use the same two-step transfer flow:
 1. Select a deposit or withdrawal amount.
 2. Confirm the saved request.
 3. See a durable receipt and explicitly choose **New Transfer** before another transfer can be prepared.
 
-Reopening the bank after reconnect returns to the same confirmation or receipt state. A repeated confirmation uses the same transaction ID. The old five-second transaction-ID helper remains deprecated for compatibility; the player menu no longer uses it.
+Reopening the bank after reconnect returns to the same confirmation or receipt state. A repeated confirmation uses the same transaction ID. The old five-second transaction-ID helper remains deprecated for compatibility; neither the player menu nor the command path uses it. Direct deposit/withdraw bypass methods were removed. Menu and command paths share the single MarketplaceModule GuildBankService instance so they cannot keep stale in-memory copies of the receipt journal.
 
 ## Recovery behaviour
 
