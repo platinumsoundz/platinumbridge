@@ -1362,6 +1362,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
+        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(1,button(
+                Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Guild Leadership",
+                "Choose an online guild member to become the new owner.",
+                "You will become an Officer."));
         if(guildInfo!=null)inventory.setItem(3,button(
                 service.guildChatEnabled(player.getUniqueId())?Material.LIME_DYE:Material.WRITABLE_BOOK,
                 legacy(service.guildChatEnabled(player.getUniqueId())?NamedTextColor.GREEN:NamedTextColor.GOLD, "")
@@ -1563,6 +1567,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
+        if(slot==1){var guildInfo=service.guildInfo(player.getUniqueId());if(guildInfo!=null&&"owner".equals(guildInfo.role()))openCommunityPlayers(player,"guild-transfer");return;}
         if(slot==3){service.toggleGuildChat(player);openCommunity(player);return;}
         if(slot==4){service.togglePartyChat(player);openCommunity(player);return;}
         if(slot==2){UUID partyOwner=service.partyLeader(player.getUniqueId());if(partyOwner!=null&&partyOwner.equals(player.getUniqueId()))openCommunityPlayers(player,"party-transfer");return;}
@@ -1616,6 +1621,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("party-officer".equals(action)||"party-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().partyMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
+        else if("guild-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
         else if("moderate".equals(action)){var service=plugin.getCommunityModule().service();for(Player online:Bukkit.getOnlinePlayers())if(service.eligibleModerationTarget(player,online))choices.add(online.getUniqueId());}
         else if("teleport".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
@@ -1633,6 +1639,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Guild Members • Officer Ranks":
                         "party-officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Party Members • Officer Ranks":
                         "party-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Party Owner":
+                        "guild-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Guild Owner":
                         "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
                         "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
                         "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
@@ -1640,12 +1647,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button(("block".equals(action)||"unblock".equals(action))?Material.BARRIER:
                             "friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action))?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?legacy(NamedTextColor.RED, ""):("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action))?legacy(NamedTextColor.GOLD, ""):"visit".equals(action)?legacy(NamedTextColor.GREEN, ""):"moderate".equals(action)?legacy(NamedTextColor.RED, ""):"teleport".equals(action)?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.AQUA, ""))+(name==null?id.toString():name),
+                            "untrust".equals(action)?Material.BARRIER:("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action)||"guild-transfer".equals(action))?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?legacy(NamedTextColor.RED, ""):("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action)||"guild-transfer".equals(action))?legacy(NamedTextColor.GOLD, ""):"visit".equals(action)?legacy(NamedTextColor.GREEN, ""):"moderate".equals(action)?legacy(NamedTextColor.RED, ""):"teleport".equals(action)?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.AQUA, ""))+(name==null?id.toString():name),
                     "block".equals(action)?"Click to block this player from direct social contact.":
                             "unblock".equals(action)?"Click to remove this block.":
                             "friends".equals(action)?"Click to remove this friend.":
-                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":"party-officer".equals(action)?"Promote/demote this party member as Officer.":"party-transfer".equals(action)?"Transfer party ownership to this member; you become an Officer.":
+                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":"party-officer".equals(action)?"Promote/demote this party member as Officer.":"party-transfer".equals(action)?"Transfer party ownership to this member; you become an Officer.":"guild-transfer".equals(action)?"Transfer guild ownership to this member; you become an Officer.":
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
                             "moderate".equals(action)?"Choose a reasoned staff action for this player.":
                             "teleport".equals(action)?"Request consent to teleport to this player.":"Click to "+action+" with this player."));
@@ -1693,6 +1700,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             case "party-officer"->plugin.getCommunityModule().service().togglePartyOfficer(player,targetId);
             case "party-transfer"->plugin.getCommunityModule().service().transferPartyLeadership(player,targetId);
+            case "guild-transfer"->plugin.getCommunityModule().service().transferGuildLeadership(player,targetId);
             case "visit"->plugin.getPropertyModule().service().visitPublicProperty(player,targetId);
             case "teleport"->plugin.getCommunityModule().service().requestTeleport(player,target);
             default->false;
@@ -1709,7 +1717,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
                 player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Request saved for "+target.getName()+".":legacy(NamedTextColor.RED, "")+"That action is unavailable (check ownership, membership and limits).");
         if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit")
-                &&!action.equals("block")&&!action.equals("unblock"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":action.equals("party-officer")?"party rank update":action.equals("party-transfer")?"party leadership transfer":"property access update")+".");
+                &&!action.equals("block")&&!action.equals("unblock"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":action.equals("party-officer")?"party rank update":action.equals("party-transfer")?"party leadership transfer":action.equals("guild-transfer")?"guild leadership transfer":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);
         else if("block".equals(action))openCommunityPlayers(player,"block");
         else if("unblock".equals(action))openCommunityPlayers(player,"unblock");
