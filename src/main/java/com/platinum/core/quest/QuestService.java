@@ -17,6 +17,8 @@ import com.platinum.api.event.PlatinumChallengeCompletedEvent;
 import com.platinum.api.event.PlatinumBossDefeatedEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
+import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
@@ -25,6 +27,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerBedLeaveEvent;
@@ -71,6 +74,8 @@ public final class QuestService implements Listener {
             new Challenge("daily_wood","Daily Supplies","Gather ten logs today.","gather_wood","daily",10,40,Material.OAK_LOG),
             new Challenge("weekly_hunter","Weekly Bounty","Defeat twenty hostile monsters this week.","monster_hunter","weekly",20,120,Material.IRON_SWORD),
             new Challenge("monthly_angler","Monthly Catch","Catch thirty fish this month.","angler","monthly",30,250,Material.FISHING_ROD),
+            new Challenge("weekly_angler","Weekly Fishing Trial","Catch ten fish this week.","angler","weekly",10,90,Material.FISHING_ROD),
+            new Challenge("weekly_marksman","Weekly Marksman","Land fifteen bow hits on hostile monsters this week.","archery_hit","weekly",15,120,Material.BOW),
             new Challenge("daily_miner","Daily Miner","Mine ten ore blocks today.","mine_ore","daily",10,60,Material.IRON_PICKAXE),
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
             new Challenge("daily_crafter","Daily Artisan","Complete ten crafting actions today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
@@ -768,6 +773,16 @@ public final class QuestService implements Listener {
     @EventHandler(ignoreCancelled=true)
     public void onFish(PlayerFishEvent event){
         if(event.getState()==PlayerFishEvent.State.CAUGHT_FISH)advance(event.getPlayer(),"angler");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDungeonArcheryHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Projectile projectile)
+                || !(projectile instanceof Arrow)
+                || !(projectile.getShooter() instanceof Player player)
+                || !(event.getEntity() instanceof Monster)
+                || event.getFinalDamage() <= 0.0D) return;
+        advance(player, "archery_hit");
     }
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
