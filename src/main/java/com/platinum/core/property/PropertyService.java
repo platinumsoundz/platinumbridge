@@ -76,6 +76,27 @@ public final class PropertyService implements Listener {
     private synchronized YamlConfiguration load(){return dataStore.load();}
     private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached property data became invalid.",impossible);}return result;}
     private int maximumClaims(){return Math.max(1,Math.min(10,plugin.getConfig().getInt("core.properties.maximum-claims-per-player",1)));}
+
+    /** Conservative read-only count used by world lifecycle safety previews. */
+    public synchronized int countClaimsInWorld(String worldName) {
+        if (worldName == null || worldName.isBlank()) return Integer.MAX_VALUE;
+        try {
+            ConfigurationSection claims = load().getConfigurationSection("claims");
+            if (claims == null) return 0;
+            int count = 0;
+            for (String claimKey : claims.getKeys(false)) {
+                ConfigurationSection claim = claims.getConfigurationSection(claimKey);
+                if (claim == null) return Integer.MAX_VALUE;
+                String storedWorld = claim.getString("world");
+                if (storedWorld == null || storedWorld.isBlank()) return Integer.MAX_VALUE;
+                if (worldName.equalsIgnoreCase(storedWorld)) count++;
+            }
+            return count;
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("[Properties] World claim count unavailable; destructive world operations must remain blocked.");
+            return Integer.MAX_VALUE;
+        }
+    }
     public synchronized Claim current(Player player){return claimAt(player.getLocation());}
     public synchronized Claim claimAt(Location location){
         if(location==null||location.getWorld()==null)return null;
