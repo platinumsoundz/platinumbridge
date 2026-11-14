@@ -16,7 +16,9 @@ public final class PopulationTickBudget {
 
     /** Starts a new server tick; repeated calls for the same tick do not refill the budget. */
     public synchronized void beginTick(long currentTick) {
-        if (currentTick < 0L) throw new IllegalArgumentException("Tick cannot be negative.");
+        if (currentTick < 0L || (tick != Long.MIN_VALUE && currentTick < tick)) {
+            throw new IllegalArgumentException("Tick cannot move backwards.");
+        }
         if (currentTick != tick) {
             tick = currentTick;
             remaining = maximumOperations;
