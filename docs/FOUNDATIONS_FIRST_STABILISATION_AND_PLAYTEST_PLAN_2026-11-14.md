@@ -146,6 +146,19 @@ Keep their existing specifications and checkpoints. Do not delete the roadmap; s
 | Economy/items | Several transaction and receipt safeguards exist; not every flow is proven end-to-end | Test duplicate/retry/full-inventory/disconnect/restart cases before enabling risky flows |
 | Compatibility | Standalone and Java-first foundations exist; Bedrock and third-party interactions vary by system | Test separately and document exact supported integrations |
 
+### Build pipeline findings from the first read-only inspection
+
+The first pass has found concrete coordination problems; they must be reconciled before treating CI as a reliable gate:
+
+- Both Gradle and Maven workflows are active on `feature/standalone-core`. Maven runs on every push to the branch; Gradle has a broad push trigger but a different path filter and is not the only build path.
+- Gradle names its archive `platinum-core-v1-0.1.0-test.jar`; the Gradle workflow expects that name. The weekly verification workflow instead searches for `PlatinumBridge-*.jar`, so its packaging check does not match the configured Gradle archive.
+- Maven packages `platinumbridge-0.1.0-test.jar` and then renames it to `PlatinumBridge-0.1.0-test.jar` for its artifact. The two build paths therefore produce different names and are not interchangeable.
+- The current plugin descriptor declares `name: platinum-core`, while the private test checklist and older handover text refer to the data-folder identity `Platinum`. This must be resolved deliberately before a test install; do not rename or migrate an existing data folder casually.
+- The current workflow runs inspected for the latest documentation commits report failure with job `steps: null`; this is not compiler evidence. We cannot yet conclude that Java source compilation failed. A usable runner/job log is required.
+- The Gradle and Maven descriptors both target Java 25 and Paper API 26.1.2, but that shared version number does not prove their dependency graphs, plugin metadata, resource filtering or packaged output are equivalent.
+
+**Decision required after comparison:** select one authoritative build path and make all CI, archive naming, plugin metadata and test instructions agree. Preserve both descriptors until that comparison and any migration impact are understood.
+
 ## 5. Operating rules for this milestone
 
 - Source review and documentation can proceed in small, focused slices.
