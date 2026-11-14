@@ -489,3 +489,5 @@ P13 now also includes a persisted five-minute siege/capture path for group-owned
 ### Batch V2-24 — P3 durable sync contracts (2026-11-14)
 
 P3 adds a bounded versioned network state envelope, durable at-least-once transport contract and separate global transaction-authority contract. NetworkIdentityService now reports cross-server readiness only when explicit adapters are ready. The standalone provider remains local-only; no concrete proxy or shared-state implementation is active. Proxy target and durable shared-state strategy remain Owner decisions. See [V2-24 P3](PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md).
+
+> **V2-16 P6-03 checkpoint — 2026-11-14:** Added disabled-by-default configured parkour courses with ordered marker checkpoints, session-safe movement rules, profile-backed best times and weekly Trailblazer progress. No terrain generation/editor or tournament system. See [P6-03](PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md).
