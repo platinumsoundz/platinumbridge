@@ -61,6 +61,57 @@ public final class CommunityDiplomacyService {
         this.file = new File(plugin.getDataFolder(), "community/diplomacy.yml");
     }
 
+    public synchronized List<GroupRef> allGroups() {
+        List<GroupRef> result = new ArrayList<>();
+        for (UUID id : factions.allFactionIds()) if (exists(new GroupRef(GroupType.FACTION, id)))
+            result.add(new GroupRef(GroupType.FACTION, id));
+        for (UUID id : settlements.allTownIds()) if (exists(new GroupRef(GroupType.TOWN, id)))
+            result.add(new GroupRef(GroupType.TOWN, id));
+        for (UUID id : settlements.allNationIds()) if (exists(new GroupRef(GroupType.NATION, id)))
+            result.add(new GroupRef(GroupType.NATION, id));
+        return List.copyOf(result);
+    }
+
+    public synchronized List<GroupRef> ledGroups(UUID playerId) {
+        if (playerId == null) return List.of();
+        return allGroups().stream().filter(group -> isLeader(playerId, group)).toList();
+    }
+
+    public synchronized String groupName(GroupRef group) {
+        if (group == null) return "Unknown group";
+        return switch (group.type()) {
+            case FACTION -> factions.nameById(group.id());
+            case TOWN -> settlements.townNameById(group.id());
+            case NATION -> settlements.nationNameById(group.id());
+        };
+    }
+
+    public synchronized List<GroupRef> pendingAllianceProposals(GroupRef receivingGroup) {
+        if (receivingGroup == null) return List.of();
+        List<GroupRef> result = new ArrayList<>();
+        var proposals = load().getConfigurationSection("proposals");
+        if (proposals == null) return List.of();
+        for (String key : proposals.getKeys(false)) {
+            if (!receivingGroup.key().equals(load().getString("proposals." + key + ".to", ""))) continue;
+            GroupRef from = parseGroupKey(load().getString("proposals." + key + ".from", ""));
+            if (from != null && exists(from)) result.add(from);
+        }
+        return List.copyOf(result);
+    }
+
+    private static GroupRef parseGroupKey(String value) {
+        if (value == null) return null;
+        int separator = value.indexOf('_');
+        if (separator <= 0 || separator == value.length() - 1) return null;
+        try {
+            GroupType type = GroupType.valueOf(value.substring(0, separator).toUpperCase(java.util.Locale.ROOT));
+            UUID id = UUID.fromString(value.substring(separator + 1));
+            return new GroupRef(type, id);
+        } catch (IllegalArgumentException invalid) {
+            return null;
+        }
+    }
+
     public synchronized Relation relation(GroupRef first, GroupRef second) {
         if (!validPair(first, second)) return Relation.NONE;
         try { return Relation.valueOf(load().getString("relations." + pairKey(first, second) + ".status", "NONE")); }
