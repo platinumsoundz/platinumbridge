@@ -335,6 +335,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Add developer diagnostics, dependency viewer, migration tooling and documentation.
 
 ### Batch V2-27 — Editions, compatibility and release engineering
+**Source continuation:** V2-27 P1 records the declared Java 25 / Paper 26.1.2 build target, plugin metadata and exact outstanding release gates. These declarations are not runtime or Bedrock compatibility proof; release remains NOT READY. See [V2-27 P1](PLATINUMBRIDGE_V2_27_P1_RELEASE_COMPATIBILITY_SNAPSHOT_2026-11-14.md).
 - Revisit Lite/Pro only after a clear commercial decision.
 - If approved, define separate artefacts/modules and verifiable entitlements; do not rely on a client-side or config-only lock.
 - Complete Paper version compatibility, Java/Bedrock matrix, optional adapters, performance testing, migration and release documentation.
