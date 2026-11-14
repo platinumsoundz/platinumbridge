@@ -1,6 +1,7 @@
 package com.platinum.core.world;
 
 import com.platinum.core.property.PropertyService;
+import com.platinum.core.encounter.EncounterDirector;
 import com.platinum.core.survival.EventDirectorService;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -22,16 +23,18 @@ public final class BukkitWorldLifecycleSnapshotProvider
     private final Server server;
     private final PropertyService properties;
     private final EventDirectorService events;
+    private final EncounterDirector encounters;
     private final java.util.function.Predicate<String> protectedWorld;
     private final java.util.function.Predicate<String> verifiedBackup;
 
     public BukkitWorldLifecycleSnapshotProvider(Server server, PropertyService properties,
-                                                EventDirectorService events,
+                                                EventDirectorService events, EncounterDirector encounters,
                                                 java.util.function.Predicate<String> protectedWorld,
                                                 java.util.function.Predicate<String> verifiedBackup) {
         this.server = Objects.requireNonNull(server, "server");
         this.properties = Objects.requireNonNull(properties, "properties");
         this.events = Objects.requireNonNull(events, "events");
+        this.encounters = Objects.requireNonNull(encounters, "encounters");
         this.protectedWorld = Objects.requireNonNull(protectedWorld, "protectedWorld");
         this.verifiedBackup = Objects.requireNonNull(verifiedBackup, "verifiedBackup");
     }
@@ -52,7 +55,7 @@ public final class BukkitWorldLifecycleSnapshotProvider
                         || snapshot.status() == EventDirectorService.Status.PAUSED
                         || snapshot.status() == EventDirectorService.Status.RESOLUTION)
                 .filter(snapshot -> snapshot.plan().region().worldId().equals(loaded.getUID()))
-                .count();
+                .count() + encounters.activeCount();
 
         // The current source does not expose one complete world-scoped recovery index.
         // A positive sentinel intentionally blocks unsafe operations until it does.
