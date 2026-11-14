@@ -376,9 +376,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
-            case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.payload, slot);
+            case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.pageIndex, holder.payload, slot);
             case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
-            case DIPLOMACY_TARGETS -> handleDiplomacyTargetsClick(player, holder.payload, slot);
+            case DIPLOMACY_TARGETS -> handleDiplomacyTargetsClick(player, holder.pageIndex, holder.payload, slot);
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
@@ -1832,40 +1832,44 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 20 || slot == 24 || slot == 26) openTownNationHub(player);
     }
 
-    private void openDiplomacyHub(Player player) {
+    private void openDiplomacyHub(Player player) { openDiplomacyHub(player, 0); }
+
+    private void openDiplomacyHub(Player player, int page) {
         var diplomacy = plugin.getCommunityModule().diplomacy();
         List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> groups =
                 diplomacy.ledGroups(player.getUniqueId());
         String payload = String.join(",", groups.stream().map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList());
-        Inventory inventory = createInventory(MenuPage.DIPLOMACY_HUB, 0,
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_HUB, page,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • Your Groups", 54, payload);
         inventory.setItem(4, button(Material.WHITE_BANNER,
                 legacy(NamedTextColor.GOLD, "") + "Choose a group you lead",
                 "Diplomacy actions are only available to that group's current leader."));
-        int[] slots = {10, 12, 14, 16, 19, 21, 23, 25};
-        for (int i = 0; i < groups.size() && i < slots.length; i++) {
+        int start = Math.max(0, page) * 36;
+        for (int i = start; i < groups.size() && i < start + 36; i++) {
             var group = groups.get(i);
-            inventory.setItem(slots[i], button(Material.SHIELD,
+            inventory.setItem(9 + i - start, button(Material.SHIELD,
                     legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(group),
                     "Type: " + group.type(), "Open alliance and war controls."));
         }
         if (groups.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
                 legacy(NamedTextColor.GRAY, "") + "No groups to manage",
-                "You must lead a faction, town or nation."));
+                "You must lead a guild, faction, town or nation."));
+        if (page > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
+        if (start + 36 < groups.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
         inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
-    private void handleDiplomacyHubClick(Player player, String payload, int slot) {
+    private void handleDiplomacyHubClick(Player player, int page, String payload, int slot) {
         if (slot == 49) { openCommunityGroups(player); return; }
-        int[] slots = {10, 12, 14, 16, 19, 21, 23, 25};
-        int index = -1;
-        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
-        if (index < 0 || payload == null || payload.isBlank()) return;
+        if (slot == 45 && page > 0) { openDiplomacyHub(player, page - 1); return; }
+        if (slot == 53) { openDiplomacyHub(player, page + 1); return; }
+        if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
         List<String> ids = List.of(payload.split(","));
+        int index = page * 36 + slot - 9;
         if (index >= ids.size()) return;
         var group = parseDiplomacyGroup(ids.get(index));
-        if (group == null) { openDiplomacyHub(player); return; }
+        if (group == null) { openDiplomacyHub(player, page); return; }
         openDiplomacyActions(player, group);
     }
 
@@ -1911,6 +1915,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openDiplomacyTargets(Player player,
             com.platinum.core.community.CommunityDiplomacyService.GroupRef source, String action) {
+        openDiplomacyTargets(player, source, action, 0);
+    }
+
+    private void openDiplomacyTargets(Player player,
+            com.platinum.core.community.CommunityDiplomacyService.GroupRef source, String action, int page) {
         var diplomacy = plugin.getCommunityModule().diplomacy();
         List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> targets =
                 "accept".equals(action) ? diplomacy.pendingAllianceProposals(source)
@@ -1924,38 +1933,51 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                                 default -> false;
                             };
                         }).toList();
-        List<String> targetKeys = targets.stream().limit(36)
+        List<String> targetKeys = targets.stream()
                 .map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList();
         String payload = action + "|" + source.key() + "|" + String.join(",", targetKeys);
-        Inventory inventory = createInventory(MenuPage.DIPLOMACY_TARGETS, 0,
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_TARGETS, page,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Choose a Group • " + action, 54, payload);
         inventory.setItem(4, button(Material.BOOK,
                 legacy(NamedTextColor.GOLD, "") + "Select target",
                 "Only valid groups for this action are listed."));
-        for (int i = 0; i < targets.size() && i < 36; i++) {
+        int start = Math.max(0, page) * 36;
+        for (int i = start; i < targets.size() && i < start + 36; i++) {
             var target = targets.get(i);
             var relation = diplomacy.relation(source, target);
-            inventory.setItem(9 + i, button(Material.SHIELD,
+            inventory.setItem(9 + i - start, button(Material.SHIELD,
                     legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(target),
                     "Type: " + target.type(), "Current relation: " + relation));
         }
         if (targets.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
                 legacy(NamedTextColor.GRAY, "") + "No eligible groups",
                 "There are no groups available for this action."));
+        if (page > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
+        if (start + 36 < targets.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
         inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
-    private void handleDiplomacyTargetsClick(Player player, String payload, int slot) {
+    private void handleDiplomacyTargetsClick(Player player, int page, String payload, int slot) {
         String[] parts = payload == null ? new String[0] : payload.split("\\|", 3);
         if (slot == 49) {
             if (parts.length >= 2) openDiplomacyActions(player, parseDiplomacyGroup(parts[1]));
             else openDiplomacyHub(player);
             return;
         }
+        if (slot == 45 && page > 0 && parts.length >= 3) {
+            var source = parseDiplomacyGroup(parts[1]);
+            if (source != null) openDiplomacyTargets(player, source, parts[0], page - 1);
+            return;
+        }
+        if (slot == 53 && parts.length >= 3) {
+            var source = parseDiplomacyGroup(parts[1]);
+            if (source != null) openDiplomacyTargets(player, source, parts[0], page + 1);
+            return;
+        }
         if (slot < 9 || slot >= 45 || parts.length < 3 || parts[2].isBlank()) return;
         List<String> targets = List.of(parts[2].split(","));
-        int index = slot - 9;
+        int index = page * 36 + slot - 9;
         if (index >= targets.size()) return;
         var source = parseDiplomacyGroup(parts[1]);
         var target = parseDiplomacyGroup(targets.get(index));
