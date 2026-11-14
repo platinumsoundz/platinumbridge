@@ -2,6 +2,7 @@ package com.platinum.core.adventure;
 
 import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.Tameable;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -111,7 +112,8 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
             }
         }
 
-        double maximum = companion.getMaxHealth();
+        var maxHealth = companion.getAttribute(Attribute.MAX_HEALTH);
+        double maximum = maxHealth == null ? 0.0D : maxHealth.getValue();
         if (Double.isFinite(maximum) && maximum > 0.0D) {
             companion.setHealth(Math.max(1.0D, Math.min(maximum, maximum * healthFraction)));
         }
