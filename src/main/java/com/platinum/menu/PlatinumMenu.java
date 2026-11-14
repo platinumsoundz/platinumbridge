@@ -927,9 +927,11 @@ public final class PlatinumMenu implements Listener {
                 new CategoryEntry(16, moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
                         "My Property", "Claims, home and trusted visitors."),
                 new CategoryEntry(28, moduleEnabled("spawn-village") ? Material.LODESTONE : Material.GRAY_STAINED_GLASS_PANE,
-                        "Return to Spawn", "Begin the safe countdown to the configured hub."),
+                        "Kingdom Hub", "Visit the safe village hub and its services."),
                 new CategoryEntry(30, moduleEnabled("movement-abilities") ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
-                        "Movement", "Agility-gated movement abilities and unlock levels."));
+                        "Movement", "Agility-gated movement abilities and unlock levels."),
+                new CategoryEntry(32, moduleEnabled("properties") ? Material.RED_BED : Material.GRAY_STAINED_GLASS_PANE,
+                        "Return Home", "Teleport to your saved property home."));
     }
 
     private void openCommunityCategory(Player player) {
@@ -1035,10 +1037,15 @@ public final class PlatinumMenu implements Listener {
                 else if (slot == 16) openProperty(player, 0);
                 else if (slot == 28) {
                     if (!moduleEnabled("spawn-village") || !plugin.getConfig().getBoolean("core.spawn-village.enabled", true)) {
-                        unavailable(player, "The spawn hub is unavailable.");
-                    } else if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player))
-                        player.sendMessage(legacy(NamedTextColor.RED, "") + "The spawn hub is unavailable or the countdown could not start.");
+                        unavailable(player, "The Kingdom Hub is unavailable.");
+                    } else if (!plugin.getSpawnVillageModule().service().teleportToHub(player))
+                        player.sendMessage(legacy(NamedTextColor.RED, "") + "The Kingdom Hub has no configured safe arrival point yet, or the teleport could not start.");
                 } else if (slot == 30) openMovement(player);
+                else if (slot == 32) {
+                    if (!moduleEnabled("properties")) unavailable(player, "Property services are currently unavailable.");
+                    else if (!plugin.getPropertyModule().service().teleportHome(player))
+                        player.sendMessage(legacy(NamedTextColor.RED, "") + "No safe saved property home is available, or you are combat tagged.");
+                }
             }
             case COMMUNITY_HUB -> {
                 if (slot == 10) openCommunity(player);
