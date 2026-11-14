@@ -43,6 +43,8 @@ public final class QuestModule implements PlatinumModule {
             plugin.getLogger().severe("[Dungeons] Durable run state is unavailable; dungeon activities will remain disabled: "
                     + failure.getMessage());
         }
+        // Old dungeon entities are never resumed, even when the run store is corrupt or the feature is disabled.
+        DungeonChallengeService.cleanupOrphanedEntities();
         if (context.isFeatureEnabled("quests.core")) {
             context.registerListener(service);
         }
