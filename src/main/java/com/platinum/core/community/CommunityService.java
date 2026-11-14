@@ -328,7 +328,7 @@ public final class CommunityService implements Listener {
         String other = target.toString();
         String path = "blocks." + owner;
         List<String> blocked = new ArrayList<>(y.getStringList(path));
-        if (blocked.contains(other) || blocked.size() >= 100) return false;
+        if (blocked.contains(other) || blocked.size() >= 36) return false;
         blocked.add(other);
         y.set(path, blocked);
         removeValue(y, "friends." + owner, other);
