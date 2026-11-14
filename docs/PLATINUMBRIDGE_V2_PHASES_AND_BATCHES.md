@@ -262,7 +262,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Support quest sharing and party objectives with safe reward claims.
 
 ### Batch V2-15 — Exploration, discovery and Platinum Wayfinder
-**Source continuation:** V2-15 P1 adds pure fail-closed party-travel eligibility policy: leader-only offers to current online party members, duplicate-offer rejection, and consent/membership/online/combat/safe-destination checks at acceptance and completion. Tests authored but not run; pending-offer storage, UI, countdown and teleport integration remain open. See [V2-15 P1](PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md).
+**Source continuation:** V2-15 P1–P6 now implement the party-travel eligibility policy, session-scoped per-member consent invitations, accept/decline service APIs, Community Groups → Party Travel UI, and integration with the shared interruptible five-second teleport countdown. Policy tests are authored but not run. Remaining verification: full tests/build, disposable Paper runtime acceptance, Java/Bedrock checks and final acceptance. Broader exploration/Wayfinder features in V2-15 remain separate outstanding work. See [V2-15 P1–P6](PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md).
 
 **Source continuation:** V2-15 P5-01 fails closed on destination-guard errors, isolates transfer callbacks and stages/validates waypoint loads before replacing live state. See [V2-15 P5-01](PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md).
 - Complete homes, warps, TPA, /back, random teleport, requests and safe-landing rules.
