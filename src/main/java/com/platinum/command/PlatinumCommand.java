@@ -92,6 +92,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handlePopulation(sender, populationArgs);
             return true;
         }
+        if (args.length > 0 && "tester".equalsIgnoreCase(args[0])) {
+            handleOwnerTester(sender, args);
+            return true;
+        }
         if (args.length > 0 && "onboarding".equalsIgnoreCase(args[0])) {
             handleOnboarding(sender, args);
             return true;
@@ -2796,6 +2800,25 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_RED + "Shop reload failed. Check the server log.");
             plugin.getLogger().warning("[Shop] Reload failed: " + failure.getMessage());
         }
+    }
+
+
+    private void handleOwnerTester(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin") && !sender.hasPermission("platinum.developer")) {
+            sender.sendMessage(LEGACY_RED + "Permission denied.");
+            return;
+        }
+        if (args.length != 2 || !"reset".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum tester reset");
+            sender.sendMessage(LEGACY_GRAY + "The owner must be offline. This restores the saved pre-tester profile and balance, then disables tester mode.");
+            return;
+        }
+        var module = plugin.getPlayerProfileModule();
+        if (module == null) {
+            sender.sendMessage(LEGACY_RED + "Player profile services are unavailable; no reset was made.");
+            return;
+        }
+        sender.sendMessage(LEGACY_YELLOW + module.resetOwnerTester());
     }
 
     private void handleSkills(CommandSender sender, String[] args) {
