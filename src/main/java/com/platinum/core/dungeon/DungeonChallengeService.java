@@ -66,6 +66,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final Map<UUID, String> pendingRevives = new LinkedHashMap<>();
     private final Map<UUID, Location> pendingReviveAnchors = new LinkedHashMap<>();
     private final Set<String> usedRevives = new LinkedHashSet<>();
+    private final Map<UUID, Long> disconnectedParticipants = new LinkedHashMap<>();
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
@@ -716,6 +717,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void clearReviveState(String runId) {
+        var run = runs.snapshot(runId);
+        if (run != null) run.participants().forEach(disconnectedParticipants::remove);
         Set<UUID> pending = pendingRevives.entrySet().stream()
                 .filter(entry -> entry.getValue().equals(runId)).map(Map.Entry::getKey)
                 .collect(java.util.stream.Collectors.toSet());
@@ -730,7 +733,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(player.getUniqueId())) continue;
             Player leader = Bukkit.getPlayer(run.leader());
-            if (leader != null && leader.isOnline()
+            Long disconnectedAt = disconnectedParticipants.remove(player.getUniqueId());
+            if (disconnectedAt != null && !DungeonReconnectRules.graceExpired(
+                    disconnectedAt, System.currentTimeMillis())) {
+                player.sendMessage(LEGACY_GREEN + "You rejoined within the dungeon reconnect grace period. Return to your group.");
+            } else if (leader != null && leader.isOnline()
                     && leader.getWorld().equals(player.getWorld())
                     && leader.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D) {
                 player.sendMessage(LEGACY_GREEN + "You have rejoined your dungeon group. Stay near the leader.");
@@ -746,8 +753,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(playerId)) continue;
             if (!run.leader().equals(playerId)) {
+                disconnectedParticipants.put(playerId, System.currentTimeMillis());
                 notifyParticipants(run, LEGACY_YELLOW + event.getPlayer().getName()
-                        + " disconnected and may rejoin before this dungeon session expires.");
+                        + " disconnected and has 120 seconds to rejoin this dungeon.");
                 continue;
             }
             runs.leave(run.id(), playerId, System.currentTimeMillis());
@@ -767,6 +775,21 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     public synchronized void tick() {
         if (closed) return;
         long now = System.currentTimeMillis();
+        boolean participantChanges = false;
+        var disconnected = new ArrayList<>(disconnectedParticipants.entrySet());
+        for (var entry : disconnected) {
+            if (!DungeonReconnectRules.graceExpired(entry.getValue(), now)) continue;
+            String runId = runs.activeRuns().stream()
+                    .filter(run -> run.participants().contains(entry.getKey()))
+                    .map(DungeonRunCoordinator.Snapshot::id).findFirst().orElse(null);
+            disconnectedParticipants.remove(entry.getKey());
+            if (runId != null && runs.leave(runId, entry.getKey(), now)) {
+                participantChanges = true;
+                notifyParticipants(runs.snapshot(runId),
+                        LEGACY_YELLOW + "A disconnected participant's 120-second reconnect period expired; they were removed from this run.");
+            }
+        }
+        if (participantChanges) persistRunState();
         for (var expired : runs.expire(now)) {
             cleanupRun(expired.id());
             notifyParticipants(expired, LEGACY_YELLOW + "The dungeon session timed out and was safely closed.");
