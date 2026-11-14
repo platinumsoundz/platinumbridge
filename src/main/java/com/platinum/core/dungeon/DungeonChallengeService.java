@@ -908,12 +908,17 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (player.getWorld().getName().startsWith("pb-dungeon-")
                 && instanceLeases.values().stream().noneMatch(lease ->
                 lease.worldName().equals(player.getWorld().getName()))) {
-            World fallback = Bukkit.getWorlds().stream()
-                    .filter(world -> !world.getName().startsWith("pb-dungeon-")).findFirst().orElse(null);
-            if (fallback != null) {
-                player.teleport(fallback.getSpawnLocation());
+            Location fallback = Bukkit.getWorlds().stream()
+                    .filter(world -> !isManagedDungeonWorld(world))
+                    .map(this::safeNonManagedWorldSpawn)
+                    .filter(java.util.Objects::nonNull)
+                    .findFirst().orElse(null);
+            if (fallback != null && player.teleport(fallback)) {
                 player.sendMessage(LEGACY_YELLOW
-                        + "Your previous dungeon instance needs staff recovery. You were moved to the main world safely.");
+                        + "Your previous dungeon instance needs staff recovery. You were moved to a safe, already-loaded world spawn.");
+            } else {
+                plugin.getLogger().warning("[Dungeon Instances] No safe, already-loaded fallback spawn is available for participant "
+                        + player.getUniqueId() + "; they remain in place pending recovery.");
             }
         }
         for (var run : runs.activeRuns()) {
@@ -1208,9 +1213,27 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private Location safeReturnLocation(DungeonInstanceReturnStore.ReturnPoint point) {
         Location original = resolveReturnLocation(point);
         if (original != null) return original;
-        World fallback = Bukkit.getWorlds().stream().filter(world -> !isManagedDungeonWorld(world))
+        return Bukkit.getWorlds().stream()
+                .filter(world -> !isManagedDungeonWorld(world))
+                .map(this::safeNonManagedWorldSpawn)
+                .filter(java.util.Objects::nonNull)
                 .findFirst().orElse(null);
-        return fallback == null ? null : fallback.getSpawnLocation();
+    }
+
+    /**
+     * Resolve a fallback only inside an already-loaded chunk. Never force-load
+     * a chunk during recovery, and reject liquid, hazardous or obstructed feet/head space.
+     */
+    private Location safeNonManagedWorldSpawn(World world) {
+        if (world == null || isManagedDungeonWorld(world)) return null;
+        Location spawn = world.getSpawnLocation();
+        int x = spawn.getBlockX();
+        int z = spawn.getBlockZ();
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return null;
+        int y = Math.max(world.getHighestBlockYAt(x, z) + 1, spawn.getBlockY());
+        Location candidate = new Location(world, x + 0.5D, y, z + 0.5D,
+                spawn.getYaw(), spawn.getPitch());
+        return safeInstancePosition(candidate) ? candidate : null;
     }
 
     private void clearInstanceReturn(UUID playerId) {
