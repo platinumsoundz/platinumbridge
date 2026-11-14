@@ -104,6 +104,28 @@ public final class DungeonInstanceLeaseRegistry {
         return DungeonInstanceLeaseRules.mayEnter(leases.get(leaseId), occupiedSlots, now);
     }
 
+    /**
+     * Clears a restart orphan only when the adapter proves that neither the
+     * Bukkit world nor its managed folder exists and no participants/entities remain.
+     * Existing folders require a separate owner-reviewed recovery path.
+     */
+    public synchronized boolean reconcileOrphanAbsent(String leaseId, boolean worldLoaded,
+                                                        int onlinePlayers, int trackedEntities,
+                                                        boolean worldFolderExists) throws IOException {
+        var current = leases.get(leaseId);
+        if (current == null || current.state() != DungeonInstanceLeaseRules.State.ORPHANED
+                || worldLoaded || onlinePlayers != 0 || trackedEntities != 0 || worldFolderExists) {
+            return false;
+        }
+        leases.remove(leaseId);
+        try { persist(); }
+        catch (IOException failure) {
+            leases.put(leaseId, current);
+            throw failure;
+        }
+        return true;
+    }
+
     private boolean transition(String leaseId, DungeonInstanceLeaseRules.State expected,
                                DungeonInstanceLeaseRules.State next, long now) throws IOException {
         var current = leases.get(leaseId);
