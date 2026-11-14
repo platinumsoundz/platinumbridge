@@ -74,6 +74,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.entity.Player;
 import org.bukkit.World;
 import com.platinum.core.world.WorldProfile;
+import com.platinum.core.identity.NetworkIdentityService;
+import com.platinum.core.identity.LocalServerIdentityProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 
@@ -101,6 +103,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private WorldProfileConfiguration worldProfileConfiguration;
     private WorldProfileContextResolver worldProfileContextResolver;
     private FeatureOwnershipService featureOwnershipService;
+    private NetworkIdentityService networkIdentityService;
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
     private ProgressionUnlockService progressionUnlockService;
@@ -215,6 +218,15 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
+            String configuredServerId = getConfig().getString("core.network.server-id", "standalone");
+            try {
+                networkIdentityService = new NetworkIdentityService(
+                        new LocalServerIdentityProvider(configuredServerId));
+            } catch (IllegalArgumentException invalidServerId) {
+                networkIdentityService = new NetworkIdentityService(
+                        new LocalServerIdentityProvider("standalone"));
+                getLogger().warning("Invalid core.network.server-id; using standalone identity until corrected.");
+            }
             inspectSetupTransactionJournalAtStartup();
             worldProfileConfiguration = WorldProfileConfiguration.load(getConfig());
             worldProfileContextResolver = new WorldProfileContextResolver(
@@ -558,6 +570,11 @@ public class Platinum extends JavaPlugin implements Listener {
     public FeatureOwnershipService getFeatureOwnershipService() {
         if (featureOwnershipService == null) throw new IllegalStateException("Feature ownership is not initialized.");
         return featureOwnershipService;
+    }
+
+    public NetworkIdentityService getNetworkIdentityService() {
+        if (networkIdentityService == null) throw new IllegalStateException("Network identity is not initialized.");
+        return networkIdentityService;
     }
 
     public WorldProfileConfiguration getWorldProfileConfiguration() {
