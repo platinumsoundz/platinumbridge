@@ -77,6 +77,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if ("feedback".equalsIgnoreCase(command.getName())) {
+            var feedback = plugin.getFeedbackCentre();
+            if (feedback == null) sender.sendMessage(LEGACY_RED + "The Feedback Centre is unavailable.");
+            else feedback.handleCommand(sender, args);
+            return true;
+        }
+        if ("vitals".equalsIgnoreCase(command.getName())) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Use /vitals in-game to view your survival status.");
+            } else if (plugin.getPlayerQualityOfLife() == null) {
+                player.sendMessage(LEGACY_RED + "Player status is temporarily unavailable.");
+            } else {
+                plugin.getPlayerQualityOfLife().sendVitals(player);
+            }
+            return true;
+        }
         if ("grave".equalsIgnoreCase(command.getName())
                 || "tombstones".equalsIgnoreCase(command.getName())) {
             try { handleGrave(sender, args); }
