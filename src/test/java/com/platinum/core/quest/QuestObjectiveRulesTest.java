@@ -12,6 +12,7 @@ class QuestObjectiveRulesTest {
         assertTrue(QuestObjectiveRules.isSupported("survive_night"));
         assertTrue(QuestObjectiveRules.isSupported("archaeology"));
         assertTrue(QuestObjectiveRules.isSupported("discover_structure"));
+        assertTrue(QuestObjectiveRules.isSupported("discover_landmark"));
         assertFalse(QuestObjectiveRules.isSupported("give_admin"));
         assertFalse(QuestObjectiveRules.isSupported(null));
     }
