@@ -311,8 +311,67 @@ public final class CommunityService implements Listener {
         for(String value:load().getStringList("friend-requests."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
         return List.copyOf(result);
     }
+    public synchronized List<UUID> blockedUsers(UUID owner) {
+        if (owner == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : load().getStringList("blocks." + owner)) {
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        }
+        return List.copyOf(result);
+    }
+
+    public synchronized boolean blockUser(Player actor, UUID target) {
+        if (!featureEnabled("community.core") || actor == null || target == null
+                || actor.getUniqueId().equals(target)) return false;
+        YamlConfiguration y = copy();
+        String owner = actor.getUniqueId().toString();
+        String other = target.toString();
+        String path = "blocks." + owner;
+        List<String> blocked = new ArrayList<>(y.getStringList(path));
+        if (blocked.contains(other) || blocked.size() >= 100) return false;
+        blocked.add(other);
+        y.set(path, blocked);
+        removeValue(y, "friends." + owner, other);
+        removeValue(y, "friends." + other, owner);
+        removeValue(y, "friend-requests." + owner, other);
+        removeValue(y, "friend-requests." + other, owner);
+        boolean saved = save(y, actor, "community.block", other);
+        if (saved) {
+            pendingTeleports.remove(actor.getUniqueId());
+            pendingTeleports.remove(target);
+            pendingTeleports.values().forEach(requests ->
+                    requests.removeIf(request -> request.requester().equals(actor.getUniqueId())
+                            || request.requester().equals(target)));
+            pendingTeleports.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+        }
+        return saved;
+    }
+
+    public synchronized boolean unblockUser(Player actor, UUID target) {
+        if (!featureEnabled("community.core") || actor == null || target == null) return false;
+        YamlConfiguration y = copy();
+        String path = "blocks." + actor.getUniqueId();
+        List<String> blocked = new ArrayList<>(y.getStringList(path));
+        if (!blocked.remove(target.toString())) return false;
+        y.set(path, blocked);
+        return save(y, actor, "community.unblock", target.toString());
+    }
+
+    private boolean interactionAllowed(UUID actor, UUID target) {
+        if (actor == null || target == null || actor.equals(target)) return false;
+        YamlConfiguration y = load();
+        return SocialBlockRules.mayInteract(
+                y.getStringList("blocks." + actor).contains(target.toString()),
+                y.getStringList("blocks." + target).contains(actor.toString()));
+    }
+
+    private UUID guildOwner(UUID guildId) {
+        if (guildId == null) return null;
+        try { return UUID.fromString(load().getString("guilds." + guildId + ".owner", "")); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
     public synchronized boolean requestFriend(Player actor,UUID target){
-        if(target.equals(actor.getUniqueId())||friends(actor.getUniqueId()).contains(target))return false;
+        if(!interactionAllowed(actor.getUniqueId(),target)||friends(actor.getUniqueId()).contains(target))return false;
         YamlConfiguration y=copy();String path="friend-requests."+target;
         List<String> requests=new ArrayList<>(y.getStringList(path));
         if(requests.contains(actor.getUniqueId().toString()))return false;
@@ -321,6 +380,7 @@ public final class CommunityService implements Listener {
         return save(y,actor,"community.friend.request",target.toString());
     }
     public synchronized boolean acceptFriend(Player actor,UUID requester){
+        if(actor==null||!interactionAllowed(actor.getUniqueId(),requester))return false;
         YamlConfiguration y=copy();String requestPath="friend-requests."+actor.getUniqueId();
         List<String> requests=new ArrayList<>(y.getStringList(requestPath));
         if(!requests.remove(requester.toString()))return false;
@@ -359,7 +419,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean inviteParty(Player leader,UUID target){
         YamlConfiguration y=copy();UUID owner=partyLeader(leader.getUniqueId());
-        if(owner==null||!owner.equals(leader.getUniqueId())||target.equals(leader.getUniqueId())
+        if(owner==null||!owner.equals(leader.getUniqueId())||!interactionAllowed(leader.getUniqueId(),target)
                 ||partyLeader(target)!=null)return false;
         String path="party-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
         if(invites.size()>=20||invites.contains(owner.toString()))return false;
@@ -367,6 +427,7 @@ public final class CommunityService implements Listener {
         return save(y,leader,"community.party.invite",target.toString());
     }
     public synchronized boolean acceptPartyInvite(Player actor,UUID leader){
+        if(actor==null||!interactionAllowed(actor.getUniqueId(),leader))return false;
         YamlConfiguration y=copy();String invitePath="party-invites."+actor.getUniqueId();
         List<String> invites=new ArrayList<>(y.getStringList(invitePath));
         if(!invites.remove(leader.toString()))return false;
@@ -408,7 +469,7 @@ public final class CommunityService implements Listener {
         boolean saved=save(y,actor,"community.guild.create",id);if(saved)achievement(actor,"guild_founder");return saved;
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
-        UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
+        UUID id=guildId(owner.getUniqueId());if(id==null||!interactionAllowed(owner.getUniqueId(),target)||guildId(target)!=null)return false;
         GuildInfo actorRole=guildInfo(owner.getUniqueId());
         if(actorRole==null||!GuildRoleRules.canInvite(actorRole.role()))return false;
         if(load().getStringList("guilds."+id+".members").size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
@@ -417,6 +478,7 @@ public final class CommunityService implements Listener {
         invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
     }
     public synchronized boolean acceptGuildInvite(Player actor,UUID guild){
+        if(actor==null||!interactionAllowed(actor.getUniqueId(),guildOwner(guild)))return false;
         YamlConfiguration y=copy();String path="guild-invites."+actor.getUniqueId();List<String> invites=new ArrayList<>(y.getStringList(path));
         if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
@@ -642,7 +704,7 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized boolean requestTeleport(Player requester,Player target) {
-        if(requester==null||target==null)return false;
+        if(requester==null||target==null||!interactionAllowed(requester.getUniqueId(),target.getUniqueId()))return false;
         long nowNanos=System.nanoTime();
         Long last=lastTeleportRequestNanos.get(requester.getUniqueId());
         boolean cooldownActive=last!=null&&nowNanos-last<TELEPORT_REQUEST_COOLDOWN_NANOS;
@@ -670,7 +732,8 @@ public final class CommunityService implements Listener {
         if(requests==null)return false;
         long now=System.currentTimeMillis();
         PendingTeleport request=requests.stream().filter(value->value.requester().equals(requesterId)).findFirst().orElse(null);
-        if(request==null||TeleportRequestRules.expired(now,request.expiresAtMillis())){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
+        if(request==null||TeleportRequestRules.expired(now,request.expiresAtMillis())
+                ||!interactionAllowed(requesterId,target.getUniqueId())){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
         Player requester=Bukkit.getPlayer(requesterId);
         if(requester==null||isCombatTagged(requester)||isCombatTagged(target)
                 ||!safeTeleportDestination(target.getLocation())) return false;
@@ -724,7 +787,7 @@ public final class CommunityService implements Listener {
 
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(!featureEnabled("community.core")||actor==null||recipient==null
-                ||actor.getUniqueId().equals(recipient)||subject==null||body==null)return false;
+                ||!interactionAllowed(actor.getUniqueId(),recipient)||subject==null||body==null)return false;
         String cleanSubject=plainText(subject).replaceAll("[\\p{Cntrl}]"," ").trim();
         String cleanBody=plainText(body).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(cleanSubject.isBlank()||cleanSubject.length()>60||cleanBody.isBlank()||cleanBody.length()>300)return false;
