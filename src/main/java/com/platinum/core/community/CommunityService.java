@@ -754,6 +754,30 @@ public final class CommunityService implements Listener {
         int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));long xp=Math.max(0,y.getLong(path+".xp",0));
         return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,GuildProgression.nextLevelThreshold(level));
     }
+    public synchronized boolean transferGuildLeadership(Player owner,UUID target) {
+        if(owner==null||target==null||target.equals(owner.getUniqueId()))return false;
+        UUID id=guildId(owner.getUniqueId());
+        if(id==null)return false;
+        String path="guilds."+id;
+        YamlConfiguration y=copy();
+        String currentOwner=y.getString(path+".owner","");
+        if(!currentOwner.equals(owner.getUniqueId().toString()))return false;
+        List<String> members=new ArrayList<>(y.getStringList(path+".members"));
+        if(!members.contains(owner.getUniqueId().toString())
+                ||!members.contains(target.toString()))return false;
+        String targetRolePath=path+".roles."+target;
+        String targetRole=GuildRoleRules.normalize(y.getString(targetRolePath,"member"));
+        if("owner".equals(targetRole))return false;
+        for(String memberId:members){
+            String role=GuildRoleRules.roleAfterLeadershipTransfer(
+                    memberId,owner.getUniqueId().toString(),target.toString(),
+                    y.getString(path+".roles."+memberId,"member"));
+            y.set(path+".roles."+memberId,role);
+        }
+        y.set(path+".owner",target.toString());
+        return save(y,owner,"community.guild.leadership.transfer",target.toString());
+    }
+
     public synchronized boolean toggleGuildOfficer(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());GuildInfo actorRole=guildInfo(owner.getUniqueId());
         if(id==null||actorRole==null||!GuildRoleRules.canManageRanks(actorRole.role()))return false;
