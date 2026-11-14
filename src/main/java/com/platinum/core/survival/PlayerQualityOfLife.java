@@ -34,7 +34,7 @@ public final class PlayerQualityOfLife implements Listener {
     private final Map<UUID, FoodSnapshot> pendingFood = new ConcurrentHashMap<>();
     private BukkitTask task;
 
-    private record FoodSnapshot(int food, float saturation) { }
+    private record FoodSnapshot(int food, float saturation, double virtualHunger, double virtualSaturation) { }
 
     public PlayerQualityOfLife(Platinum plugin) {
         this.plugin = plugin;
@@ -72,18 +72,31 @@ public final class PlayerQualityOfLife implements Listener {
     public void onFoodConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
-        pendingFood.put(id, new FoodSnapshot(player.getFoodLevel(), player.getSaturation()));
+        PlayerProfile beforeProfile = profile(player);
+        pendingFood.put(id, new FoodSnapshot(player.getFoodLevel(), player.getSaturation(),
+                beforeProfile == null ? -1.0D : beforeProfile.statistic("vitality.hunger"),
+                beforeProfile == null ? -1.0D : beforeProfile.statistic("vitality.saturation")));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             FoodSnapshot before = pendingFood.remove(id);
             if (before == null || !player.isOnline()) return;
-            int restored = Math.max(0, player.getFoodLevel() - before.food());
-            float saturation = Math.max(0.0F, player.getSaturation() - before.saturation());
-            if (restored > 0 || saturation > 0.01F) {
-                player.sendActionBar(Component.text("Food restored: +" + restored
-                        + " hunger" + (saturation > 0.01F
-                        ? " • +" + String.format(java.util.Locale.ROOT, "%.1f", saturation) + " saturation" : "")));
+            PlayerProfile afterProfile = profile(player);
+            if (before.virtualHunger() >= 0.0D && afterProfile != null
+                    && afterProfile.statistic("vitality.hunger.initialised") >= 1.0D) {
+                double hungerGain = Math.max(0.0D, afterProfile.statistic("vitality.hunger") - before.virtualHunger());
+                double saturationGain = Math.max(0.0D, afterProfile.statistic("vitality.saturation") - before.virtualSaturation());
+                player.sendActionBar(Component.text("Food restored: +" + Math.round(hungerGain)
+                        + " RPG hunger • +" + String.format(java.util.Locale.ROOT, "%.1f", saturationGain)
+                        + " virtual saturation"));
             } else {
-                player.sendActionBar(Component.text("Food consumed."));
+                int restored = Math.max(0, player.getFoodLevel() - before.food());
+                float saturation = Math.max(0.0F, player.getSaturation() - before.saturation());
+                if (restored > 0 || saturation > 0.01F) {
+                    player.sendActionBar(Component.text("Food restored: +" + restored
+                            + " hunger" + (saturation > 0.01F
+                            ? " • +" + String.format(java.util.Locale.ROOT, "%.1f", saturation) + " saturation" : "")));
+                } else {
+                    player.sendActionBar(Component.text("Food consumed."));
+                }
             }
         }, 1L);
     }
