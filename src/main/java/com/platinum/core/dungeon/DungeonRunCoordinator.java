@@ -143,6 +143,15 @@ public final class DungeonRunCoordinator {
         return run == null ? null : run.snapshot();
     }
 
+    /** Private lobbies that have an outstanding invitation for this player. */
+    public synchronized List<Snapshot> invitedRuns(UUID player) {
+        if (player == null) return List.of();
+        return runs.values().stream()
+                .filter(run -> run.state == State.LOBBY && run.access == Access.PRIVATE
+                        && run.invited.contains(player))
+                .map(MutableRun::snapshot).toList();
+    }
+
     public synchronized List<Snapshot> activeRuns() {
         return runs.values().stream()
                 .filter(run -> run.state == State.LOBBY || run.state == State.ACTIVE)
