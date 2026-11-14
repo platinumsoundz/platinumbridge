@@ -89,11 +89,12 @@ public final class CommunityDiplomacyService {
     public synchronized List<GroupRef> pendingAllianceProposals(GroupRef receivingGroup) {
         if (receivingGroup == null) return List.of();
         List<GroupRef> result = new ArrayList<>();
-        var proposals = load().getConfigurationSection("proposals");
+        YamlConfiguration yaml = load();
+        var proposals = yaml.getConfigurationSection("proposals");
         if (proposals == null) return List.of();
         for (String key : proposals.getKeys(false)) {
-            if (!receivingGroup.key().equals(load().getString("proposals." + key + ".to", ""))) continue;
-            GroupRef from = parseGroupKey(load().getString("proposals." + key + ".from", ""));
+            if (!receivingGroup.key().equals(yaml.getString("proposals." + key + ".to", ""))) continue;
+            GroupRef from = parseGroupKey(yaml.getString("proposals." + key + ".from", ""));
             if (from != null && exists(from)) result.add(from);
         }
         return List.copyOf(result);
