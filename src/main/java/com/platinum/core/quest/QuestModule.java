@@ -18,6 +18,7 @@ public final class QuestModule implements PlatinumModule {
     private DungeonChallengeService dungeonService;
     private ParkourCourseService parkourService;
     private PuzzleCourseService puzzleService;
+    private PlayerChallengeGovernance challengeGovernance;
     private DragonEndgameService dragonEndgameService;
     private WitherEndgameService witherEndgameService;
     @Override public String id(){return "quests";}
@@ -35,7 +36,14 @@ public final class QuestModule implements PlatinumModule {
     }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
-        service=new QuestService(plugin,plugin.getPlayerProfileModule());
+        try {
+            challengeGovernance = new PlayerChallengeGovernance(plugin.getDataFolder().toPath());
+        } catch (java.io.IOException | RuntimeException failure) {
+            challengeGovernance = null;
+            plugin.getLogger().severe("[Challenges] Player-created challenge moderation storage is unavailable; submissions and approvals are disabled: "
+                    + failure.getMessage());
+        }
+        service=new QuestService(plugin,plugin.getPlayerProfileModule(),challengeGovernance);
         dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath());
         dungeonInstanceReturnStore = new DungeonInstanceReturnStore(plugin.getDataFolder().toPath());
         try {
@@ -85,6 +93,10 @@ public final class QuestModule implements PlatinumModule {
         }
     }
     public QuestService service(){if(service==null)throw new IllegalStateException("Quest module unavailable.");return service;}
+    public PlayerChallengeGovernance challengeGovernance(){
+        if(challengeGovernance==null)throw new IllegalStateException("Player challenge moderation storage is unavailable.");
+        return challengeGovernance;
+    }
     public DragonEndgameService dragonEndgameService(){
         if(dragonEndgameService==null)throw new IllegalStateException("Dragon endgame feature is disabled or unavailable.");
         return dragonEndgameService;
