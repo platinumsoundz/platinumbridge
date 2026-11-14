@@ -134,6 +134,9 @@ core:
     dragon:
       # Records first/repeat dragon defeats only; vanilla drops and mechanics are untouched.
       enabled: false
+    wither:
+      # Records first/repeat Wither defeats only; vanilla skull/Nether Star drops remain vanilla.
+      enabled: false
   community:
     enabled: true
     maximum-party-size: 5
