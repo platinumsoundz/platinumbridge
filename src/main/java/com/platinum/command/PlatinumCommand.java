@@ -3409,7 +3409,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                                 "dungeon.instance.orphan.quarantine", lease.leaseId(), "SUCCESS",
                                 "Preserved world folder in plugin recovery quarantine.");
                     }
-                } catch (RuntimeException auditFailure) {
+                } catch (IOException | RuntimeException auditFailure) {
                     plugin.getLogger().warning("[Dungeon Instances] Quarantine succeeded but its staff audit event could not be recorded: "
                             + auditFailure.getMessage());
                 }
@@ -3428,7 +3428,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                                 "dungeon.instance.orphan.reconcile-absent", lease.leaseId(), "SUCCESS",
                                 "Reconciled lease only after confirming the world folder was absent.");
                     }
-                } catch (RuntimeException auditFailure) {
+                } catch (IOException | RuntimeException auditFailure) {
                     plugin.getLogger().warning("[Dungeon Instances] Absent-orphan reconciliation succeeded but its staff audit event could not be recorded: "
                             + auditFailure.getMessage());
                 }
