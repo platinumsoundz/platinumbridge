@@ -21,6 +21,18 @@ class PartyRoleRulesTest {
     }
 
     @Test
+    void leadershipTransferPromotesTargetAndRetainsFormerOwnerAsOfficer() {
+        assertEquals("owner", PartyRoleRules.roleAfterLeadershipTransfer(
+                "new-owner", "old-owner", "new-owner", "member"));
+        assertEquals("officer", PartyRoleRules.roleAfterLeadershipTransfer(
+                "old-owner", "old-owner", "new-owner", "owner"));
+        assertEquals("officer", PartyRoleRules.roleAfterLeadershipTransfer(
+                "existing-officer", "old-owner", "new-owner", "officer"));
+        assertEquals("member", PartyRoleRules.roleAfterLeadershipTransfer(
+                "member", "old-owner", "new-owner", "unknown"));
+    }
+
+    @Test
     void roleNormalizationFailsClosedToMember() {
         assertEquals("owner", PartyRoleRules.normalize(" OWNER "));
         assertEquals("officer", PartyRoleRules.normalize("Officer"));
