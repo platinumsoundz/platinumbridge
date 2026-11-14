@@ -22,4 +22,12 @@ public final class PartyRoleRules {
     public static boolean canManageRanks(String role) {
         return normalize(role).equals("owner");
     }
+
+    public static String roleAfterLeadershipTransfer(String memberId, String currentLeader,
+                                                     String newLeader, String existingRole) {
+        if (memberId == null || currentLeader == null || newLeader == null) return "member";
+        if (memberId.equals(newLeader)) return "owner";
+        if (memberId.equals(currentLeader)) return "officer";
+        return normalize(existingRole);
+    }
 }
