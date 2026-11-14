@@ -196,6 +196,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleRecovery(sender, args);
             return true;
         }
+        if (args.length > 0 && "dungeon-recovery".equalsIgnoreCase(args[0])) {
+            handleDungeonInstanceRecovery(sender, args);
+            return true;
+        }
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
             handleRewardDiagnostics(sender, args);
             return true;
@@ -3331,6 +3335,106 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (RuntimeException unavailable) {
             sender.sendMessage(LEGACY_RED + "World lifecycle preview unavailable: required state could not be inspected.");
             plugin.getLogger().warning("[World Lifecycle] Preview unavailable: " + unavailable.getMessage());
+        }
+    }
+
+    /**
+     * Staff-reviewed restart-orphan recovery. Inspection is read-only; moving a
+     * world into quarantine or clearing an already-absent lease requires an
+     * explicit confirmation token and never deletes the world data.
+     */
+    private void handleDungeonInstanceRecovery(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        if (args.length < 2) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum dungeon-recovery <list|inspect|quarantine|reconcile-absent> [lease-id] [--confirm]");
+            return;
+        }
+        try {
+            var registry = plugin.getDungeonInstanceLeaseRegistry();
+            var provider = plugin.getDungeonInstanceWorldProvider();
+            String action = args[1].toLowerCase(java.util.Locale.ROOT);
+            if ("list".equals(action) && args.length == 2) {
+                var orphans = registry.snapshots().stream()
+                        .filter(lease -> lease.state()
+                                == com.platinum.core.dungeon.DungeonInstanceLeaseRules.State.ORPHANED)
+                        .toList();
+                sender.sendMessage(LEGACY_GOLD + "Dungeon restart recovery • " + orphans.size() + " orphan(s)");
+                for (var lease : orphans) {
+                    var inspection = provider.inspectOrphan(lease);
+                    String status = inspection.recoverableByQuarantine() ? "QUARANTINE READY"
+                            : inspection.blocker();
+                    sender.sendMessage(LEGACY_AQUA + lease.leaseId() + LEGACY_GRAY + " • "
+                            + lease.worldName() + " • " + status);
+                }
+                return;
+            }
+            if (args.length < 3) {
+                sender.sendMessage(LEGACY_YELLOW + "A lease ID is required for this action.");
+                return;
+            }
+            String leaseId = args[2];
+            var lease = registry.snapshots().stream()
+                    .filter(item -> item.leaseId().equals(leaseId))
+                    .findFirst().orElse(null);
+            if (lease == null || lease.state()
+                    != com.platinum.core.dungeon.DungeonInstanceLeaseRules.State.ORPHANED) {
+                sender.sendMessage(LEGACY_RED + "That ORPHANED dungeon lease was not found. No changes were made.");
+                return;
+            }
+            if ("inspect".equals(action) && args.length == 3) {
+                var inspection = provider.inspectOrphan(lease);
+                sender.sendMessage(LEGACY_GOLD + "Dungeon orphan inspection • read only");
+                sender.sendMessage(LEGACY_GRAY + "Lease: " + lease.leaseId());
+                sender.sendMessage(LEGACY_GRAY + "Run: " + lease.runId());
+                sender.sendMessage(LEGACY_GRAY + "World: " + lease.worldName());
+                sender.sendMessage(LEGACY_GRAY + "Template: " + lease.templateId());
+                sender.sendMessage(LEGACY_GRAY + "State: " + lease.state());
+                sender.sendMessage(inspection.recoverableByQuarantine()
+                        ? LEGACY_GREEN + "Eligible for staff-confirmed quarantine; world data will be preserved."
+                        : LEGACY_RED + "Blocked: " + inspection.blocker());
+                return;
+            }
+            if (args.length != 4 || !"--confirm".equalsIgnoreCase(args[3])) {
+                sender.sendMessage(LEGACY_YELLOW + "This recovery action requires the exact final argument --confirm.");
+                return;
+            }
+            if ("quarantine".equals(action)) {
+                var destination = provider.quarantineOrphan(lease, sender.getName(), System.currentTimeMillis());
+                sender.sendMessage(LEGACY_GREEN + "Dungeon world quarantined; no world data was deleted. Archive: "
+                        + destination.getFileName());
+                if (plugin.getAuditModule() != null) {
+                    plugin.getAuditModule().audit().record(sender.getName(),
+                            sender instanceof Player player ? player.getUniqueId() : null,
+                            "dungeon.instance.orphan.quarantine", lease.leaseId(), "SUCCESS",
+                            "Preserved world folder in plugin recovery quarantine.");
+                }
+                return;
+            }
+            if ("reconcile-absent".equals(action)) {
+                if (!provider.reconcileAbsent(lease)) {
+                    sender.sendMessage(LEGACY_RED + "Absent-orphan reconciliation was refused; no lease was cleared.");
+                    return;
+                }
+                sender.sendMessage(LEGACY_GREEN + "The already-absent dungeon world lease was reconciled. No world folder was deleted.");
+                if (plugin.getAuditModule() != null) {
+                    plugin.getAuditModule().audit().record(sender.getName(),
+                            sender instanceof Player player ? player.getUniqueId() : null,
+                            "dungeon.instance.orphan.reconcile-absent", lease.leaseId(), "SUCCESS",
+                            "Reconciled lease only after confirming the world folder was absent.");
+                }
+                return;
+            }
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum dungeon-recovery <list|inspect|quarantine|reconcile-absent> [lease-id] [--confirm]");
+        } catch (IllegalStateException unavailable) {
+            sender.sendMessage(LEGACY_RED + "Dungeon instance recovery is unavailable. Keep instance mode disabled; verify its approved-template configuration before enabling the recovery tools.");
+        } catch (IOException | RuntimeException failure) {
+            sender.sendMessage(LEGACY_RED + "Dungeon recovery stopped safely: " + failure.getMessage());
+            if (plugin.getDiagnosticService() != null) {
+                plugin.getDiagnosticService().record(
+                        com.platinum.core.diagnostics.DiagnosticSeverity.WARNING,
+                        "dungeon-instances", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                        "Staff dungeon orphan recovery did not complete.", failure);
+            }
         }
     }
 
