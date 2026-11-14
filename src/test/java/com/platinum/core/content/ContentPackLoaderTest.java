@@ -15,7 +15,7 @@ class ContentPackLoaderTest {
 
     @Test void loadsOnlyDefinitionsOwnedByValidatedPackNamespace() throws IOException {
         Path packs = Files.createDirectory(temporary.resolve("content-packs"));
-        Path pack = Files.createDirectory(packs.resolve("demo-pack"));
+        Path pack = Files.createDirectory(packs.resolve("demo"));
         Path content = Files.createDirectory(pack.resolve("content"));
         Files.writeString(pack.resolve("pack.yml"), """
                 schema-version: 1
