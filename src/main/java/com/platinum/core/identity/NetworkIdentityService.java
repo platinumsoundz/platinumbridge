@@ -23,5 +23,5 @@ public final class NetworkIdentityService {
 
     public boolean proxyConnected() { return provider.proxyConnected(); }
 
-    public boolean crossServerTransportAvailable() { return provider.proxyConnected(); }
+    public boolean crossServerTransportAvailable() { return provider.durableTransportAvailable(); }
 }
