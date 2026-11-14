@@ -11,7 +11,7 @@ import java.util.Objects;
 public final class WorldLifecyclePreviewService {
     @FunctionalInterface
     public interface SnapshotProvider {
-        WorldLifecycleRules.Snapshot capture(String normalizedWorldName, Path resolvedWorldPath);
+        WorldLifecycleRules.Snapshot capture(WorldLifecycleRules.Operation operation, String normalizedWorldName, Path resolvedWorldPath);
     }
 
     public record Result(ManagedWorldPathRules.Resolution path,
@@ -44,7 +44,7 @@ public final class WorldLifecyclePreviewService {
         }
         WorldLifecycleRules.Snapshot snapshot;
         try {
-            snapshot = snapshots.capture(resolution.worldName(), resolution.path());
+            snapshot = snapshots.capture(operation, resolution.worldName(), resolution.path());
             if (snapshot != null && snapshot.targetExists() != resolution.targetExists()) {
                 snapshot = new WorldLifecycleRules.Snapshot(
                         resolution.targetExists(), snapshot.targetLoaded(), snapshot.onlinePlayers(),
