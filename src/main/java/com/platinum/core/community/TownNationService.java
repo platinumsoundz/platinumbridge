@@ -426,7 +426,7 @@ public final class TownNationService {
         if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
         yaml.set(root + ".votes", null);
-        return save(yaml, nationOwner, "nation.election.start", nation.id().toString());
+        return save(yaml, nationOwner, "nation.election.start", actorTown.nationId().toString());
     }
 
     public synchronized boolean voteNationLeader(Player townMayor, UUID candidateTownId) {
