@@ -12,6 +12,7 @@
 - Final statuses are COMMITTED, FAILED or REVIEW_REQUIRED. Provider exceptions and null/ambiguous outcomes remain reviewable.
 - A duplicate transaction ID is no longer automatically treated as proof of payment. The active economy provider must confirm the exact sender, recipient, amount, fee policy and transaction ID before it is classified COMMITTED.
 - Failed intent persistence prevents the transfer from starting.
+- A repeated monthly run reuses the same deterministic intent only when every stored field matches and a durable receipt lookup completes. A proven existing receipt is reconciled as COMMITTED; a completed negative lookup permits retry with the same transaction ID. Lookup failure blocks retry.
 - Failed final history persistence leaves the PREPARED entry available for later reconciliation.
 - Member-visible Treasury History now includes TAX and UPKEEP entries as well as manual DEPOSIT/WITHDRAW activity. System upkeep entries may have no player actor.
 
