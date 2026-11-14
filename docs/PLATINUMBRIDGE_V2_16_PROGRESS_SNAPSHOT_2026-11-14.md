@@ -2,6 +2,8 @@
 
 ## Repository safety and source baseline
 
+- Latest source checkpoint after P3-03 provider and startup wiring: `369d198647b57bd1dc4ca70b1ac45192c1bb30fc`.
+
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
 - Source baseline before the consolidated checkpoint: `08a1d71ae6af13839b8abbce606bf56588b17091`; subsequent V2-16 additions are linked below.
@@ -25,6 +27,8 @@
 Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` and/or the V2 phase roadmap. P3-02 is documented in [the durable instance lease registry note](PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md). Tests have been authored/updated in several slices, but have **not** been executed.
 
 ## Remaining V2-16 work
+
+The P3-03 Paper adapter is source-authored and wired behind disabled-by-default configuration. It is not yet connected to the existing dungeon lobby/start/finish flow; do not enable it on a live server.
 
 - **Dedicated instances:** staged-template validation, durable lease registry and an opt-in Paper world provider now exist. Remaining work is run-to-lease/world binding, participant entry/return teleports, entity/claim/event isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
