@@ -49,9 +49,10 @@ This is **not** a substitute for a durable Forge operation journal. The unresolv
 - [x] Forge refund transaction ID made typed and deterministic; source test authored.
 - [x] Durable Forge operation/compensation journal (source implemented; manual recovery remains).
 - [x] Durable Guild Bank user-intent receipt across reconnect/retry (source implemented; provider fault injection remains).
+- [x] Read-only exact debit/refund/transfer receipt evidence for staff inspection (V2-03H); no financial mutation is exposed.
 - [ ] Service-level Bukkit inventory/world fault injection.
 - [ ] Execute tests/build and controlled staging verification (not authorised under current source-only restriction).
 
-**V2-03D status:** acceptance design and the two identified durable-operation source follow-ups are complete. Runtime fault injection, staff recovery inspection and pinned-runtime verification remain open. V2-03 source architecture remains store-specific; no global transaction coordinator is proposed.
+**V2-03D status:** acceptance design and the two identified durable-operation source follow-ups are complete. Runtime fault injection, staff reconciliation actions and pinned-runtime verification remain open. V2-03H now exposes exact economy receipt evidence in the read-only staff queue, but does not execute compensation or retries. V2-03 source architecture remains store-specific; no global transaction coordinator is proposed.
 
 No tests were run. No build, compilation, CI, JAR, live server, player inventory, economy balance, MineKeep data, deployment, merge or release was changed.
