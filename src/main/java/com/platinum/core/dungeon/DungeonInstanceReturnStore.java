@@ -59,13 +59,32 @@ public final class DungeonInstanceReturnStore {
             catch (IOException invalid) { failure = invalid; }
         }
         if (fallback) {
-            try { replace(decode(backup)); return snapshots(); }
-            catch (IOException invalidBackup) {
+            try {
+                List<ReturnPoint> recovered = decode(backup);
+                repairPrimaryFromBackup();
+                replace(recovered);
+                return snapshots();
+            } catch (IOException invalidBackup) {
                 if (failure != null) failure.addSuppressed(invalidBackup);
                 else failure = invalidBackup;
             }
         }
         throw failure == null ? new IOException("No valid dungeon return-point store exists.") : failure;
+    }
+
+    private void repairPrimaryFromBackup() throws IOException {
+        if (!safePath(temporary) || !safeRegularFile(backup)) {
+            throw new IOException("Dungeon return-point backup cannot safely repair the primary store.");
+        }
+        Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            force(temporary);
+            decode(temporary);
+            atomicMove(temporary, file);
+            force(file);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     public synchronized List<ReturnPoint> snapshots() {
