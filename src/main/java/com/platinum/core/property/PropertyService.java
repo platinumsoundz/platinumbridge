@@ -195,11 +195,14 @@ public final class PropertyService implements Listener {
 
     private com.platinum.core.community.CommunityDiplomacyService.GroupRef ownerGroup(Claim claim){
         if(claim==null)return null;
-        var type=com.platinum.core.community.CommunityDiplomacyService.GroupType.class;
-        if(claim.guildId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.GUILD,claim.guildId());
-        if(claim.factionId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.FACTION,claim.factionId());
-        if(claim.townId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.TOWN,claim.townId());
-        if(claim.nationId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.NATION,claim.nationId());
+        if(claim.guildId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.GUILD,claim.guildId());
+        if(claim.factionId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.FACTION,claim.factionId());
+        if(claim.townId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN,claim.townId());
+        if(claim.nationId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION,claim.nationId());
         return null;
     }
 
