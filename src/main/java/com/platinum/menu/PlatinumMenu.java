@@ -1457,11 +1457,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openDungeonInvitePlayers(Player player, String runId) {
-        Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Invite Players • Dungeon", 54, "invite|" + runId);
-        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Choose invitees",
-                "Only nearby online players are listed.",
-                "Invitations expire when the lobby starts or times out."));
         List<Player> online = Bukkit.getOnlinePlayers().stream()
                 .filter(target -> !target.getUniqueId().equals(player.getUniqueId()))
                 .filter(target -> target.getWorld().equals(player.getWorld()))
