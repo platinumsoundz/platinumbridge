@@ -7,7 +7,8 @@ core:
     # Health/hunger scaling is opt-in until the Paper build and disposable-server acceptance pass.
     enabled: false
     start-level: 1
-    # Defaults to the main Platinum progression maximum when omitted.
+    # Vitality reaches its configured cap at level 100; the overall RPG level cap remains unchanged.
+    cap-level: 100
     health:
       start: 100.0
       maximum: 200.0
