@@ -82,6 +82,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private final NamespacedKey menuItemValue;
     private final java.util.Set<UUID> pendingShopSearch = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.Set<UUID> pendingFactionCreate = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.concurrent.ConcurrentHashMap<UUID, String> pendingSettlementName = new java.util.concurrent.ConcurrentHashMap<>();
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -135,9 +136,32 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
+    public void onSettlementNameChat(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        String kind = pendingSettlementName.remove(player.getUniqueId());
+        if (kind == null) return;
+        event.setCancelled(true);
+        String name = event.getMessage() == null ? "" : event.getMessage().trim();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            if (name.equalsIgnoreCase("cancel")) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Creation cancelled.");
+            } else {
+                var service = plugin.getCommunityModule().settlements();
+                boolean created = "town".equals(kind)
+                        ? service.createTown(player, name) : service.createNation(player, name);
+                player.sendMessage(created ? legacy(NamedTextColor.GREEN, "") + ( "town".equals(kind) ? "Town" : "Nation") + " created."
+                        : legacy(NamedTextColor.RED, "") + "Could not create that " + kind + ". Check the name and your current membership.");
+            }
+            openTownNationHub(player);
+        });
+    }
+
+    @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         pendingShopSearch.remove(event.getPlayer().getUniqueId());
         pendingFactionCreate.remove(event.getPlayer().getUniqueId());
+        pendingSettlementName.remove(event.getPlayer().getUniqueId());
         upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
     }
@@ -350,6 +374,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
+            case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
+            case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
@@ -1497,12 +1523,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Leadership passes to an officer or member.",
                     "A faction with territory cannot be disbanded."));
         }
+        inventory.setItem(20, button(Material.OAK_HOUSE,
+                legacy(NamedTextColor.GREEN, "") + "Towns & Nations",
+                "Create and join towns, form nations and take part in elections."));
         inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
     private void handleCommunityGroupsClick(Player player, int slot) {
         if (slot == 26) { openCommunity(player); return; }
+        if (slot == 20) { openTownNationHub(player); return; }
         if (slot == 10) {
             if (plugin.getCommunityModule().service().guildInfo(player.getUniqueId()) != null) openGuildStorage(player);
             else player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You must join a guild first.");
@@ -1574,6 +1604,152 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     : legacy(NamedTextColor.RED, "") + "You could not leave. Remove faction territory first if you are the final member.");
         }
         if (slot == 20 || slot == 24 || slot == 26) openCommunityGroups(player);
+    }
+
+    private void openTownNationHub(Player player) {
+        var service = plugin.getCommunityModule().settlements();
+        var town = service.townInfo(player.getUniqueId());
+        var nation = service.nationInfo(player.getUniqueId());
+        var townInvites = service.pendingTownInvites(player.getUniqueId());
+        var nationInvites = service.pendingNationInvites(player.getUniqueId());
+        long townElection = service.townElectionEndsAt(player.getUniqueId());
+        long nationElection = service.nationElectionEndsAt(player.getUniqueId());
+        Inventory inventory = createInventory(MenuPage.TOWN_NATION_HUB, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Towns & Nations", 27);
+        inventory.setItem(4, button(Material.MAP,
+                legacy(NamedTextColor.GOLD, "") + "Settlement Overview",
+                town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role(),
+                nation == null ? "Nation: not joined" : "Nation: " + nation.name() + " • " + nation.townCount() + " towns"));
+        inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
+                legacy(NamedTextColor.AQUA, "") + (town == null
+                        ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town"),
+                town == null ? (townInvites.isEmpty() ? "Start a new settlement." : "Pending invitations: " + townInvites.size())
+                        : "Leadership passes to an officer or another member."));
+        if (town != null && com.platinum.core.community.GuildRoleRules.canInvite(town.role()))
+            inventory.setItem(12, button(Material.PLAYER_HEAD,
+                    legacy(NamedTextColor.YELLOW, "") + "Invite Town Members",
+                    "Invite an online player who is not already in a town."));
+        inventory.setItem(14, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.GOLD, "") + (townElection == 0L ? "Start Town Election"
+                        : townElection > System.currentTimeMillis() ? "Town Election Active" : "Finalize Town Election"),
+                town == null ? "Join a town first." : "Mayor elections last five minutes.",
+                townElection > System.currentTimeMillis() ? "Voting closes at " + townElection : "One vote per town member."));
+        if (town != null && townElection > 0L)
+            inventory.setItem(16, button(Material.BOOK,
+                    legacy(NamedTextColor.AQUA, "") + "Vote for Town Mayor",
+                    "Choose an online town member."));
+        inventory.setItem(18, button(nation == null ? Material.BEACON : Material.BARRIER,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + (nation == null
+                        ? (town != null && town.mayor().equals(player.getUniqueId()) ? "Create a Nation" : "Nation unavailable")
+                        : "Leave Nation"),
+                nation == null ? "A town mayor can found a nation." : "Your town will leave its current nation."));
+        if (town != null && nation != null && nation.leader())
+            inventory.setItem(20, button(Material.WHITE_BANNER,
+                    legacy(NamedTextColor.YELLOW, "") + "Invite a Town to Nation",
+                    "Invite the mayor of an independent town."));
+        else if (town != null && !nationInvites.isEmpty())
+            inventory.setItem(20, button(Material.LIME_DYE,
+                    legacy(NamedTextColor.GREEN, "") + "Accept Nation Invite",
+                    "Pending invitations: " + nationInvites.size()));
+        if (nation != null) {
+            inventory.setItem(22, button(Material.WRITABLE_BOOK,
+                    legacy(NamedTextColor.GOLD, "") + (nationElection == 0L ? "Start Nation Election"
+                            : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election"),
+                    "Nation leadership is elected by member-town mayors."));
+            if (nationElection > 0L)
+                inventory.setItem(24, button(Material.BOOK,
+                        legacy(NamedTextColor.AQUA, "") + "Vote for Nation Leader",
+                        "Choose an online mayor of a member town."));
+        }
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleTownNationHubClick(Player player, int slot) {
+        var service = plugin.getCommunityModule().settlements();
+        var town = service.townInfo(player.getUniqueId());
+        var nation = service.nationInfo(player.getUniqueId());
+        if (slot == 26) { openCommunityGroups(player); return; }
+        if (slot == 10) {
+            if (town != null) openSettlementLeaveConfirm(player, "town");
+            else {
+                var invites = service.pendingTownInvites(player.getUniqueId());
+                if (!invites.isEmpty()) {
+                    boolean joined = service.acceptTownInvite(player, invites.get(0));
+                    player.sendMessage(joined ? legacy(NamedTextColor.GREEN, "") + "You joined the town."
+                            : legacy(NamedTextColor.RED, "") + "Town invitation could not be accepted.");
+                    openTownNationHub(player);
+                } else {
+                    pendingSettlementName.put(player.getUniqueId(), "town");
+                    player.closeInventory();
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Type a town name (1–24 characters), or type cancel.");
+                }
+            }
+            return;
+        }
+        if (slot == 12 && town != null) { openCommunityPlayers(player, "town-invite"); return; }
+        if (slot == 14 && town != null) {
+            long ends = service.townElectionEndsAt(player.getUniqueId());
+            boolean changed = ends == 0L ? service.startTownElection(player)
+                    : ends <= System.currentTimeMillis() && service.finalizeTownElection(player);
+            player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Town election state updated."
+                    : legacy(NamedTextColor.YELLOW, "") + "Only the mayor can start an election; finalization is available after voting closes.");
+            openTownNationHub(player);return;
+        }
+        if (slot == 16 && town != null) { openCommunityPlayers(player, "town-vote"); return; }
+        if (slot == 18 && town != null) {
+            if (nation != null) openSettlementLeaveConfirm(player, "nation");
+            else if (town.mayor().equals(player.getUniqueId())) {
+                pendingSettlementName.put(player.getUniqueId(), "nation");
+                player.closeInventory();
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Type a nation name (1–24 characters), or type cancel.");
+            }
+            return;
+        }
+        if (slot == 20 && town != null) {
+            if (nation != null && nation.leader()) openCommunityPlayers(player, "nation-invite-town");
+            else {
+                var invites = service.pendingNationInvites(player.getUniqueId());
+                if (!invites.isEmpty()) {
+                    boolean joined = service.acceptNationInvite(player, invites.get(0));
+                    player.sendMessage(joined ? legacy(NamedTextColor.GREEN, "") + "Your town joined the nation."
+                            : legacy(NamedTextColor.RED, "") + "Nation invitation could not be accepted.");
+                    openTownNationHub(player);
+                }
+            }
+            return;
+        }
+        if (slot == 22 && nation != null) {
+            long ends = service.nationElectionEndsAt(player.getUniqueId());
+            boolean changed = ends == 0L ? service.startNationElection(player)
+                    : ends <= System.currentTimeMillis() && service.finalizeNationElection(player);
+            player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Nation election state updated."
+                    : legacy(NamedTextColor.YELLOW, "") + "Only the nation leader can start an election; finalization is available after voting closes.");
+            openTownNationHub(player);return;
+        }
+        if (slot == 24 && nation != null) { openCommunityPlayers(player, "nation-vote"); return; }
+    }
+
+    private void openSettlementLeaveConfirm(Player player, String type) {
+        Inventory inventory = createInventory(MenuPage.SETTLEMENT_LEAVE_CONFIRM, 0,
+                legacy(NamedTextColor.RED, "") + "Leave " + type + "?", 27, type);
+        inventory.setItem(4, button(Material.BARRIER,
+                legacy(NamedTextColor.GOLD, "") + "Confirm leaving",
+                "Town/nation membership and leadership will be updated safely."));
+        inventory.setItem(20, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Leave"));
+        inventory.setItem(24, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
+        player.openInventory(inventory);
+    }
+
+    private void handleSettlementLeaveConfirm(Player player, String type, int slot) {
+        if (slot == 20) {
+            boolean left = "town".equals(type)
+                    ? plugin.getCommunityModule().settlements().leaveTown(player)
+                    : plugin.getCommunityModule().settlements().leaveNation(player);
+            player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the " + type + "."
+                    : legacy(NamedTextColor.RED, "") + "You could not leave the " + type + ".");
+        }
+        if (slot == 20 || slot == 24 || slot == 26) openTownNationHub(player);
     }
 
     private void openGuildStorage(Player player) {
@@ -1885,6 +2061,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("faction-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
             if(!online.getUniqueId().equals(player.getUniqueId())
                     &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("town-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
+            if(!online.getUniqueId().equals(player.getUniqueId())
+                    &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("town-vote".equals(action))choices.addAll(plugin.getCommunityModule().settlements().townMembers(player.getUniqueId()));
+        else if("nation-vote".equals(action))choices.addAll(plugin.getCommunityModule().settlements().nationTownMayors(player.getUniqueId()));
+        else if("nation-invite-town".equals(action)){for(Player online:Bukkit.getOnlinePlayers()){
+            var targetTown=plugin.getCommunityModule().settlements().townInfo(online.getUniqueId());
+            if(!online.getUniqueId().equals(player.getUniqueId())&&targetTown!=null
+                    &&targetTown.mayor().equals(online.getUniqueId())&&targetTown.nationId()==null)choices.add(online.getUniqueId());
+        }}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
         else if("moderate".equals(action)){var service=plugin.getCommunityModule().service();for(Player online:Bukkit.getOnlinePlayers())if(service.eligibleModerationTarget(player,online))choices.add(online.getUniqueId());}
         else if("teleport".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
@@ -1904,6 +2090,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "party-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Party Owner":
                         "guild-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Guild Owner":
                         "faction-invite".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite to Faction":
+                        "town-invite".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite to Town":
+                        "town-vote".equals(action)?legacy(NamedTextColor.GOLD, "")+"Vote for Town Mayor":
+                        "nation-vote".equals(action)?legacy(NamedTextColor.GOLD, "")+"Vote for Nation Leader":
+                        "nation-invite-town".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite Town to Nation":
                         "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
                         "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
                         "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
@@ -1959,6 +2149,32 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Faction invitation sent."
                     :legacy(NamedTextColor.RED, "")+"Faction invitation could not be sent.");
             openCommunityGroups(player);return;
+        }
+        if("town-invite".equals(action)){
+            boolean invited=plugin.getCommunityModule().settlements().inviteTownMember(player,targetId);
+            player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Town invitation sent."
+                    :legacy(NamedTextColor.RED, "")+"Town invitation could not be sent.");
+            openTownNationHub(player);return;
+        }
+        if("town-vote".equals(action)){
+            boolean voted=plugin.getCommunityModule().settlements().voteTownMayor(player,targetId);
+            player.sendMessage(voted?legacy(NamedTextColor.GREEN, "")+"Town vote recorded."
+                    :legacy(NamedTextColor.RED, "")+"Town vote could not be recorded.");
+            openTownNationHub(player);return;
+        }
+        if("nation-vote".equals(action)){
+            var candidateTown=plugin.getCommunityModule().settlements().townInfo(targetId);
+            boolean voted=candidateTown!=null&&plugin.getCommunityModule().settlements().voteNationLeader(player,candidateTown.id());
+            player.sendMessage(voted?legacy(NamedTextColor.GREEN, "")+"Nation vote recorded."
+                    :legacy(NamedTextColor.RED, "")+"Nation vote could not be recorded.");
+            openTownNationHub(player);return;
+        }
+        if("nation-invite-town".equals(action)){
+            var targetTown=plugin.getCommunityModule().settlements().townInfo(targetId);
+            boolean invited=targetTown!=null&&plugin.getCommunityModule().settlements().inviteTownToNation(player,targetTown.id());
+            player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Nation invitation sent to that town."
+                    :legacy(NamedTextColor.RED, "")+"Nation invitation could not be sent.");
+            openTownNationHub(player);return;
         }
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
@@ -4865,7 +5081,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
