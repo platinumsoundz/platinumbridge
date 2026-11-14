@@ -734,8 +734,14 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (!run.participants().contains(player.getUniqueId())) continue;
             Player leader = Bukkit.getPlayer(run.leader());
             Long disconnectedAt = disconnectedParticipants.remove(player.getUniqueId());
-            if (disconnectedAt != null && !DungeonReconnectRules.graceExpired(
+            if (disconnectedAt != null && DungeonReconnectRules.graceExpired(
                     disconnectedAt, System.currentTimeMillis())) {
+                runs.leave(run.id(), player.getUniqueId(), System.currentTimeMillis());
+                persistRunState();
+                player.sendMessage(LEGACY_YELLOW + "Your 120-second dungeon reconnect period expired; you have been removed from that run.");
+                continue;
+            }
+            if (disconnectedAt != null) {
                 player.sendMessage(LEGACY_GREEN + "You rejoined within the dungeon reconnect grace period. Return to your group.");
             } else if (leader != null && leader.isOnline()
                     && leader.getWorld().equals(player.getWorld())
