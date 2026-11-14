@@ -209,7 +209,7 @@ public final class DungeonInstanceReturnStore {
                 || point.runId() == null || !point.runId().matches("dungeon-[a-f0-9]{32}")
                 || point.leaseId() == null || !point.leaseId().matches("[a-zA-Z0-9][a-zA-Z0-9_-]{7,63}")
                 || point.worldName() == null || !point.worldName().matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
-                || point.worldName().startsWith("pb-dungeon-")
+                || point.worldName().toLowerCase(java.util.Locale.ROOT).startsWith("pb-dungeon-")
                 || !Double.isFinite(point.x()) || !Double.isFinite(point.y()) || !Double.isFinite(point.z())
                 || Math.abs(point.x()) > MAXIMUM_COORDINATE || Math.abs(point.z()) > MAXIMUM_COORDINATE
                 || point.y() < -2048.0D || point.y() > 2048.0D
