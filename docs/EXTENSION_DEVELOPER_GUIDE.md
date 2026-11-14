@@ -53,3 +53,28 @@ See [the standalone example extension](../examples/platinumbridge-extension/READ
 - Test against the exact Paper and PlatinumBridge versions deployed.
 - Handle a missing API service, disabled modules and empty optionals without assuming startup succeeded.
 - Report compatibility issues with the PlatinumBridge version, API version, Paper build and a minimal reproduction.
+
+## 8. Data-only content packs
+
+Optional content packs are loaded from:
+
+`plugins/PlatinumBridge/content-packs/<namespace>/pack.yml`
+
+Each pack directory name must exactly match its lowercase manifest `id`. Put its YAML definitions in the manifest's one-segment `content-directory` (default: `content`).
+
+Example `pack.yml`:
+
+```yaml
+schema-version: 1
+id: example_pack
+name: Example Pack
+description: Optional platform-neutral content definitions
+version: 1.0.0
+content-directory: content
+```
+
+Each definition must use the pack namespace, for example `example_pack:storm_wolf`, and follow [the content definition schema](CONTENT_DEFINITION_SCHEMA.md).
+
+Packs are loaded during startup before the canonical registry freezes. The loader is data-only: it does not execute scripts, load Java classes, grant permissions or hot-reload content. It rejects unsafe paths, symbolic links, invalid manifests, namespace mismatches, duplicate IDs and files outside its size/count limits. A rejected pack or definition is logged without blocking independent packs.
+
+Content packs do not automatically create Java or Bedrock assets, register gameplay handlers or guarantee that every definition has a runtime renderer. Use the public API for supported integrations; do not reach into internal content classes from third-party extensions.
