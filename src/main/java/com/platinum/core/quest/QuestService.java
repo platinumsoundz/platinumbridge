@@ -595,24 +595,93 @@ public final class QuestService implements Listener {
         String landmark = VanillaStructureDiscoveryRules.landmarkId(
                 event.getAdvancement().getKey().toString());
         if (landmark == null || !plugin.getConfig().getBoolean("core.quests.enabled", true)) return;
-        Player player = event.getPlayer();
         try {
-            PlayerProfile profile = profile(player);
-            String key = "quests.structures.ids." + landmark;
-            String totalKey = "quests.structures.discovered";
-            if (profile.longStatistic(key) != 0L
-                    || profile.longStatistic(totalKey) >= 64L) return;
-            long previous = profile.longStatistic(totalKey);
-            profile.setLongStatistic(key, 1L);
-            profile.setLongStatistic(totalKey, previous + 1L);
-            if (!persist(player, profile)) {
-                profile.setLongStatistic(key, 0L);
-                profile.setLongStatistic(totalKey, previous);
-                return;
-            }
-            advance(player, "discover_landmark");
+            recordVanillaLandmark(event.getPlayer(), landmark);
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Vanilla landmark discovery could not be saved: " + failure.getMessage());
+        }
+    }
+
+    private boolean recordVanillaLandmark(Player player, String landmark) {
+        if (player == null || !player.isOnline()) return false;
+        PlayerProfile profile = profile(player);
+        String markerKey = "quests.structures.ids." + landmark;
+        String totalKey = "quests.structures.discovered";
+        if (profile.longStatistic(markerKey) != 0L
+                || profile.longStatistic(totalKey) >= 64L) return false;
+
+        Challenge challenge = CHALLENGES.stream()
+                .filter(value -> "weekly_landmarks".equals(value.id()))
+                .findFirst().orElse(null);
+        String challengePath = challenge == null ? null : "challenges." + challenge.id() + ".";
+        long oldMarker = profile.longStatistic(markerKey);
+        long oldTotal = profile.longStatistic(totalKey);
+        long oldPeriod = challengePath == null ? 0L : profile.longStatistic(challengePath + "period");
+        long oldProgress = challengePath == null ? 0L : profile.longStatistic(challengePath + "progress");
+        long oldCompleted = challengePath == null ? 0L : profile.longStatistic(challengePath + "completed");
+        long period = challenge == null ? 0L : currentPeriod(challenge.period());
+        long progress = challenge == null || oldPeriod != period ? 0L : oldProgress;
+        long completed = challenge == null || oldPeriod != period ? 0L : oldCompleted;
+
+        profile.setLongStatistic(markerKey, 1L);
+        profile.setLongStatistic(totalKey, oldTotal + 1L);
+        ProfileRewardTransaction.Result<AchievementGrant> reward = null;
+        long nextProgress = progress;
+        if (challenge != null) {
+            profile.setLongStatistic(challengePath + "period", period);
+            if (oldPeriod != period) {
+                profile.setLongStatistic(challengePath + "progress", 0L);
+                profile.setLongStatistic(challengePath + "completed", 0L);
+            }
+            if (completed != 1L) {
+                nextProgress = QuestObjectiveRules.nextProgress(progress, challenge.target(), 1L);
+                profile.setLongStatistic(challengePath + "progress", nextProgress);
+                if (nextProgress >= challenge.target()) {
+                    reward = commitReward(player, profile, challengePath + "completed",
+                            challenge.rewardXp(), "challenge_first");
+                    if (!reward.committed()) {
+                        rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                                challengePath, oldPeriod, oldProgress, oldCompleted);
+                        return false;
+                    }
+                } else if (!persist(player, profile)) {
+                    rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                            challengePath, oldPeriod, oldProgress, oldCompleted);
+                    return false;
+                }
+            } else if (!persist(player, profile)) {
+                rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                        challengePath, oldPeriod, oldProgress, oldCompleted);
+                return false;
+            }
+        } else if (!persist(player, profile)) {
+            rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                    null, 0L, 0L, 0L);
+            return false;
+        }
+
+        if (reward != null && reward.committed()) {
+            Bukkit.getPluginManager().callEvent(new PlatinumChallengeCompletedEvent(
+                    player, challenge.id(), challenge.title(), challenge.period(), challenge.rewardXp()));
+            player.sendMessage(LEGACY_GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
+            notifyAchievement(player, reward.stagedValue());
+            try { plugin.getCommunityModule().service().awardGuildXp(player, 5L); }
+            catch (RuntimeException ignored) { }
+        }
+        try { plugin.getCommunityModule().service().advanceGuildChallenge(player, "discover_landmark"); }
+        catch (RuntimeException ignored) { }
+        return true;
+    }
+
+    private void rollbackVanillaLandmark(PlayerProfile profile, String markerKey, String totalKey,
+                                        long oldMarker, long oldTotal, String challengePath,
+                                        long oldPeriod, long oldProgress, long oldCompleted) {
+        profile.setLongStatistic(markerKey, oldMarker);
+        profile.setLongStatistic(totalKey, oldTotal);
+        if (challengePath != null) {
+            profile.setLongStatistic(challengePath + "period", oldPeriod);
+            profile.setLongStatistic(challengePath + "progress", oldProgress);
+            profile.setLongStatistic(challengePath + "completed", oldCompleted);
         }
     }
 
