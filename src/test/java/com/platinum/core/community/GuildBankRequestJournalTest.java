@@ -1,0 +1,103 @@
+package com.platinum.core.community;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class GuildBankRequestJournalTest {
+    @TempDir
+    Path temporaryDirectory;
+
+    private GuildBankRequestJournal journal(Path file) {
+        return new GuildBankRequestJournal(file, Logger.getLogger("GuildBankRequestJournalTest"));
+    }
+
+    @Test
+    void committedRequestSurvivesRestartAndRequiresExplicitReceiptClear() {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal first = journal(file);
+
+        assertTrue(first.begin(member, guild, "deposit", new BigDecimal("10.00"), 100L));
+        var request = first.find(member, guild);
+        assertNotNull(request);
+        assertTrue(first.markProcessing(member, guild, 110L));
+        assertTrue(first.markCommitted(member, guild, 120L));
+
+        GuildBankRequestJournal reopened = journal(file);
+        var saved = reopened.find(member, guild);
+        assertNotNull(saved);
+        assertEquals(request.requestId(), saved.requestId());
+        assertEquals(GuildBankRequestJournal.Status.COMMITTED, saved.status());
+        assertFalse(reopened.begin(member, guild, "deposit", new BigDecimal("10.00"), 130L));
+        assertTrue(reopened.clearTerminal(member, guild));
+        assertTrue(reopened.begin(member, guild, "deposit", new BigDecimal("10.00"), 140L));
+        assertNotEquals(saved.requestId(), reopened.find(member, guild).requestId());
+    }
+
+    @Test
+    void processingAndManualReviewRequestsCannotBeClearedOrReplaced() {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal journal = journal(file);
+
+        assertTrue(journal.begin(member, guild, "withdraw", new BigDecimal("25.00"), 100L));
+        assertTrue(journal.markProcessing(member, guild, 110L));
+        assertFalse(journal.clearTerminal(member, guild));
+        assertTrue(journal.markManualReview(member, guild, 120L, "receipt-uncertain"));
+
+        GuildBankRequestJournal reopened = journal(file);
+        assertEquals(GuildBankRequestJournal.Status.MANUAL_REVIEW,
+                reopened.find(member, guild).status());
+        assertFalse(reopened.clearTerminal(member, guild));
+        assertFalse(reopened.begin(member, guild, "deposit", new BigDecimal("10.00"), 130L));
+    }
+
+    @Test
+    void preparedRequestCanBeCancelledBeforeTransfer() {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal journal = journal(file);
+
+        assertTrue(journal.begin(member, guild, "deposit", new BigDecimal("5.00"), 100L));
+        assertTrue(journal.markCancelled(member, guild, 110L));
+        assertTrue(journal.clearTerminal(member, guild));
+        assertNull(journal.find(member, guild));
+    }
+
+    @Test
+    void invalidAmountsAndActionsAreRejected() {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        GuildBankRequestJournal journal = journal(file);
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+
+        assertFalse(journal.begin(member, guild, "transfer", new BigDecimal("5.00"), 100L));
+        assertFalse(journal.begin(member, guild, "deposit", new BigDecimal("5.001"), 100L));
+        assertFalse(journal.begin(member, guild, "deposit", BigDecimal.ZERO, 100L));
+        assertNull(journal.find(member, guild));
+    }
+
+    @Test
+    void corruptJournalFailsClosedAndPreservesOriginalFile() throws Exception {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "requests: [");
+        GuildBankRequestJournal journal = journal(file);
+
+        assertFalse(journal.available());
+        assertFalse(journal.begin(UUID.randomUUID(), UUID.randomUUID(),
+                "deposit", new BigDecimal("1.00"), 100L));
+        assertEquals("requests: [", Files.readString(file));
+    }
+}
