@@ -31,15 +31,16 @@ These are source and documentation changes only. The tests have not been execute
 1. **Gradle is the intended authoritative build path.** The repository wrapper is Gradle 9.6.1; `build.gradle` targets Java 25 and Paper API `26.1.2.build.74-stable`.
 2. **Gradle archive name:** `platinum-core-v1-0.1.0-test.jar`. The dedicated Gradle CI workflow expects this name and checks for `plugin.yml` and `com/platinum/Platinum.class`.
 3. **Maven is a competing secondary path.** `pom.xml` declares the same broad Paper/Java target but is a separate descriptor; its workflow emits `PlatinumBridge-0.1.0-test.jar`. Keep Maven secondary until its dependency and packaging parity are proven. Do not delete the POM without owner approval.
-4. **Weekly workflow packaging check is inconsistent.** It runs Gradle but searches for `PlatinumBridge-*.jar`, while Gradle currently emits `platinum-core-v1-*.jar`. This needs correction before relying on the weekly artifact verification.
-5. **Plugin identity needs a deliberate decision before installation.** `plugin.yml` declares `name: platinum-core`; older operational notes refer to a `Platinum` data folder, and the planned distributable name has historically been `PlatinumBridge.jar`. Do not casually rename plugin identity or migrate an existing data folder. Confirm intended folder/identity and test upgrade behaviour in a disposable server.
-6. The current source descriptors declare Java 25 / Paper API 26.1.2, but actual host compatibility is not proven by those declarations.
+4. **Weekly workflow packaging check was inconsistent and is now corrected in source.** It now searches for `platinum-core-v1-*.jar`, matching the Gradle archive name. The workflow has not yet completed successfully after this correction.
+5. **Maven workflow is now manual-only.** It is retained for an explicitly requested secondary comparison, but no longer generates a second JAR on every push. Gradle remains the candidate build path.
+6. **Plugin identity needs a deliberate decision before installation.** `plugin.yml` declares `name: platinum-core`; older operational notes refer to a `Platinum` data folder, and the planned distributable name has historically been `PlatinumBridge.jar`. Do not casually rename plugin identity or migrate an existing data folder. Confirm intended folder/identity and test upgrade behaviour in a disposable server.
+7. The current source descriptors declare Java 25 / Paper API 26.1.2, but actual host compatibility is not proven by those declarations.
 
 ## CI evidence and limitation
 
 Recent GitHub Actions runs on this branch report failures for the project-index workflow and Maven build. A recent Gradle build run also reported failure on an earlier source commit. The connector returned job summaries with `steps: null`; fetching the job logs returned a missing-log response. Therefore the exact failure stage and compiler/test error are not established from the available evidence.
 
-The project-index Markdown and JSON files have now been regenerated from the current source tree, but the index workflow must still run successfully to confirm the committed output matches the repository generator.
+The project-index Markdown and JSON files have been regenerated and independently compared against the current repository generator output; both files match byte-for-byte. The latest index workflow still reported failure with no usable job-step/log evidence, so the failure appears not to be a stale committed index; its actual cause remains unknown.
 
 ## Test-build preparation sequence
 
@@ -70,8 +71,8 @@ Provide the candidate JAR and test report for review. Installing it on MineKeep,
 ## Current blockers
 
 - CI failure stage not yet diagnosed because job steps/logs are unavailable.
-- Weekly Gradle artifact filename check does not match the current Gradle JAR name.
-- Active Maven workflow competes with the documented Gradle-authoritative direction.
+- Weekly Gradle artifact filename check has been corrected in source but awaits a successful workflow run.
+- Maven comparison workflow is now manual-only; its earlier automatic failures remain unexplained.
 - Plugin/data-folder identity needs confirmation before installation.
 - No successful clean build, passing test suite, Paper runtime test or Bedrock HUD check is recorded for this checkpoint.
 - No Termalin-managed build host is currently connected; do not assume a remote shell is available.
