@@ -415,6 +415,17 @@ public final class CommunityService implements Listener {
         return PartyRoleRules.normalize(load().getString("parties." + leader + ".roles." + member, "member"));
     }
 
+    public synchronized List<UUID> partyMembers(UUID member) {
+        UUID leader=partyLeader(member);
+        if(leader==null)return List.of();
+        List<UUID> members=new ArrayList<>();
+        for(String value:load().getStringList("parties."+leader+".members")) {
+            try { members.add(UUID.fromString(value)); }
+            catch(IllegalArgumentException ignored) { }
+        }
+        return List.copyOf(members);
+    }
+
     public synchronized List<UUID> pendingPartyInvites(UUID player){
         List<UUID> result=new ArrayList<>();for(String value:load().getStringList("party-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
     }
