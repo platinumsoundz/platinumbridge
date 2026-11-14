@@ -371,7 +371,7 @@ public final class QuestService implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void onBossDefeated(PlatinumBossDefeatedEvent event) {
         if (event == null || event.getContributions().isEmpty()) return;
         for (UUID contributor : event.getContributions().keySet()) {
