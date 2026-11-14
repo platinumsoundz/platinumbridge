@@ -72,7 +72,16 @@ class TournamentBracketRulesTest {
         assertEquals(entrant(5).playerId(), next.get(0).second().playerId());
         assertEquals(entrant(2).playerId(), next.get(1).first().playerId());
         assertEquals(entrant(3).playerId(), next.get(1).second().playerId());
-        assertThrows(IllegalStateException.class, () -> TournamentBracketRules.nextRound(next));
+
+        next = TournamentBracketRules.recordWinner(next, 1, entrant(1).playerId());
+        next = TournamentBracketRules.recordWinner(next, 2, entrant(2).playerId());
+        List<TournamentBracketRules.Match> finalRound = TournamentBracketRules.nextRound(next);
+        assertEquals(1, finalRound.size());
+        finalRound = TournamentBracketRules.recordWinner(finalRound, 1, entrant(1).playerId());
+        assertEquals(List.of(entrant(1).playerId()), TournamentBracketRules.roundWinners(finalRound));
+        List<TournamentBracketRules.Match> completedFinal = finalRound;
+        assertThrows(IllegalStateException.class,
+                () -> TournamentBracketRules.nextRound(completedFinal));
     }
 
     @Test
