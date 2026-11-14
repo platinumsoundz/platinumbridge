@@ -763,6 +763,16 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
     }
 
+    /** Removes only plugin-tagged dungeon mobs after restart, even when storage disables the feature. */
+    public static void cleanupOrphanedEntities() {
+        NamespacedKey key = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_run_id");
+        for (World world : Bukkit.getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (entity.getPersistentDataContainer().has(key, PersistentDataType.STRING)) entity.remove();
+            }
+        }
+    }
+
     private void cleanupOrphanedLoadedEntities() {
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
