@@ -10,7 +10,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,9 +18,7 @@ import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -42,9 +39,11 @@ public final class PlayerVitalityModule implements PlatinumModule {
     private static final String EXHAUSTION = "vitality.exhaustion";
     private static final String HUNGER_INITIALISED = "vitality.hunger.initialised";
     private static final String LAST_HEALTH_CAPACITY = "vitality.health.last-capacity";
+    private static final String ORIGINAL_HEALTH_BASE = "vitality.health.original-base";
 
     private final PlayerProfileModule profiles;
     private final Map<UUID, Double> originalHealthBases = new HashMap<>();
+    private final java.util.Set<UUID> pendingFoodConsumption = new java.util.HashSet<>();
     private ModuleContext context;
     private boolean enabled;
 
@@ -60,11 +59,14 @@ public final class PlayerVitalityModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         this.context = context;
         enabled = context.plugin().getConfig().getBoolean("core.vitality.enabled", false);
+        context.registerListener(new VitalityListener());
         if (!enabled) {
-            context.plugin().getLogger().info("[Vitality] Disabled by configuration; vanilla health and hunger remain unchanged.");
+            // If an earlier enabled session left a scaled attribute on a player
+            // who was offline during shutdown, restore its saved baseline on join.
+            for (Player player : Bukkit.getOnlinePlayers()) context.runTaskLater(() -> restorePersistedHealth(player), 1L);
+            context.plugin().getLogger().info("[Vitality] Disabled by configuration; restoring any previously owned health scaling.");
             return;
         }
-        context.registerListener(new VitalityListener());
         context.runTaskTimer(this::reconcileOnlinePlayers, 1L, 20L);
         context.plugin().getLogger().info("[Vitality] Enabled: health and hunger capacities follow main Platinum level.");
     }
@@ -106,7 +108,12 @@ public final class PlayerVitalityModule implements PlatinumModule {
         AttributeInstance attribute = player.getAttribute(Attribute.MAX_HEALTH);
         if (attribute == null) return;
 
-        originalHealthBases.putIfAbsent(player.getUniqueId(), attribute.getBaseValue());
+        double savedOriginalBase = profile.statistic(ORIGINAL_HEALTH_BASE);
+        if (savedOriginalBase <= 0.0D) {
+            savedOriginalBase = attribute.getBaseValue();
+            profile.setStatistic(ORIGINAL_HEALTH_BASE, savedOriginalBase);
+        }
+        originalHealthBases.putIfAbsent(player.getUniqueId(), savedOriginalBase);
         double oldRpgCapacity = profile.statistic(LAST_HEALTH_CAPACITY);
         double oldBukkitCapacity = oldRpgCapacity >= 100.0D
                 ? PlayerVitalityMath.bukkitMaximumHealth(Math.min(200.0D, oldRpgCapacity))
@@ -224,8 +231,31 @@ public final class PlayerVitalityModule implements PlatinumModule {
         profile.setStatistic(EXHAUSTION, state.exhaustion());
     }
 
+    private void restorePersistedHealth(Player player) {
+        if (player == null || !player.isOnline()) return;
+        try {
+            PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            double original = profile.statistic(ORIGINAL_HEALTH_BASE);
+            if (original > 0.0D) {
+                originalHealthBases.put(player.getUniqueId(), original);
+                restoreHealthAttribute(player);
+            }
+        } catch (IOException | RuntimeException failure) {
+            context.plugin().getLogger().warning("[Vitality] Could not restore prior health scaling for "
+                    + player.getUniqueId() + ": " + failure.getMessage());
+        }
+    }
+
     private void restoreHealthAttribute(Player player) {
         Double original = originalHealthBases.get(player.getUniqueId());
+        if (original == null) {
+            try {
+                PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
+                if (profile != null && profile.statistic(ORIGINAL_HEALTH_BASE) > 0.0D) {
+                    original = profile.statistic(ORIGINAL_HEALTH_BASE);
+                }
+            } catch (RuntimeException ignored) { }
+        }
         if (original == null) return;
         AttributeInstance attribute = player.getAttribute(Attribute.MAX_HEALTH);
         if (attribute == null) return;
@@ -276,16 +306,14 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
     private final class VitalityListener implements Listener {
         @EventHandler public void onJoin(PlayerJoinEvent event) {
-            context.runTaskLater(() -> reconcilePlayer(event.getPlayer()), 1L);
+            context.runTaskLater(() -> {
+                if (enabled) reconcilePlayer(event.getPlayer());
+                else restorePersistedHealth(event.getPlayer());
+            }, 1L);
         }
 
         @EventHandler public void onRespawn(PlayerRespawnEvent event) {
             context.runTaskLater(() -> reconcilePlayer(event.getPlayer()), 1L);
-        }
-
-        @EventHandler public void onQuit(PlayerQuitEvent event) {
-            // Keep the original attribute baseline for a later reconnect; the map
-            // is cleared when this module is disabled and restored before shutdown.
         }
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -299,10 +327,24 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onVanillaFoodLevelChange(FoodLevelChangeEvent event) {
-            if (!(event.getEntity() instanceof Player)) return;
-            // PlayerItemConsumeEvent below supplies the food's uncapped nutrition.
-            // All native hunger deltas are suppressed to avoid double-counting.
+            if (!(event.getEntity() instanceof Player player)) return;
             event.setCancelled(true);
+            if (pendingFoodConsumption.contains(player.getUniqueId())) return;
+            // Translate external event-driven hunger adjustments into the virtual pool.
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                double capacity = hungerCapacity(profile);
+                double delta = event.getFoodLevel() - player.getFoodLevel();
+                double hunger = clamp(profile.statistic(HUNGER) + delta * 5.0D, 0.0D, capacity);
+                profile.setStatistic(HUNGER, hunger);
+                profile.setStatistic(SATURATION, Math.min(profile.statistic(SATURATION), hunger));
+                player.setFoodLevel(PlayerVitalityMath.nativeFoodLevel(hunger, capacity));
+                player.setSaturation(0.0F);
+                player.setExhaustion(0.0F);
+            } catch (IOException | RuntimeException failure) {
+                context.plugin().getLogger().warning("[Vitality] External hunger adjustment failed for "
+                        + player.getUniqueId() + ": " + failure.getMessage());
+            }
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -312,7 +354,9 @@ public final class PlayerVitalityModule implements PlatinumModule {
                     || player.getGameMode() == GameMode.SPECTATOR) return;
             Material material = event.getItem().getType();
             if (!material.isEdible()) return;
+            pendingFoodConsumption.add(player.getUniqueId());
             context.runTaskLater(() -> {
+                pendingFoodConsumption.remove(player.getUniqueId());
                 if (player.isOnline()) applyFood(player, material);
             }, 1L);
         }
