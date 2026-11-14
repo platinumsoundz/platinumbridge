@@ -215,17 +215,21 @@ public final class CommunityDiplomacyService {
     public synchronized boolean isAtWar(UUID firstPlayer, UUID secondPlayer) {
         if(firstPlayer==null||secondPlayer==null||firstPlayer.equals(secondPlayer))return false;
         List<GroupRef> first=groupsFor(firstPlayer),second=groupsFor(secondPlayer);
+        Set<GroupRef> shared=new HashSet<>(first);
+        shared.retainAll(second);
+        if(!shared.isEmpty())return false;
         for(GroupRef left:first)for(GroupRef right:second)
-            if(!left.equals(right)&&!sharesMembers(left,right)&&relation(left,right)==Relation.WAR)return true;
+            if(!left.equals(right)&&relation(left,right)==Relation.WAR)return true;
         return false;
     }
 
     /** Returns the player's current group that is formally at war with the supplied defender. */
     public synchronized GroupRef warGroupForPlayer(UUID playerId, GroupRef defender) {
         if(playerId==null||defender==null||!exists(defender))return null;
-        for(GroupRef candidate:groupsFor(playerId))
-            if(!candidate.equals(defender)&&!sharesMembers(candidate,defender)
-                    &&relation(candidate,defender)==Relation.WAR)return candidate;
+        List<GroupRef> playerGroups=groupsFor(playerId);
+        if(playerGroups.contains(defender))return null;
+        for(GroupRef candidate:playerGroups)
+            if(!candidate.equals(defender)&&relation(candidate,defender)==Relation.WAR)return candidate;
         return null;
     }
 
