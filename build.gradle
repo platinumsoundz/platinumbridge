@@ -32,6 +32,14 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+
+    // Keep the test executor bounded independently from the Gradle process.
+    maxHeapSize = '768m'
+    maxParallelForks = 1
+
+    // Recycle the shared MockBukkit/JUnit JVM periodically so server state and
+    // retained test fixtures cannot accumulate across the entire test suite.
+    forkEvery = 50
 }
 
 // Clear, stable name for the V1 core plugin distributable.
