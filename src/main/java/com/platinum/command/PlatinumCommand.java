@@ -128,6 +128,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleGuildBank(sender, args);
             return true;
         }
+        if (args.length > 0 && "dragon".equalsIgnoreCase(args[0])) {
+            handleDragonStewardship(sender, args);
+            return true;
+        }
         if (args.length > 0 && "economy".equalsIgnoreCase(args[0])) {
             handleEconomyReconciliation(sender, args);
             return true;
@@ -1492,6 +1496,56 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (days > 0L) return days + "d " + hours + "h";
         if (hours > 0L) return hours + "h " + minutes + "m";
         return minutes + "m " + (safe % 60L) + "s";
+    }
+
+    private void handleDragonStewardship(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        if (args.length < 2 || !"status".equalsIgnoreCase(args[1]) || args.length > 3) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum dragon status [world-uuid]");
+            return;
+        }
+        if (plugin.getModuleRegistry().stateOf("quests") != com.platinum.core.module.ModuleState.ENABLED
+                || !plugin.getModuleRegistry().isFeatureEnabled("endgame.dragon")) {
+            sender.sendMessage(LEGACY_RED + "Dragon stewardship is disabled or unavailable.");
+            return;
+        }
+        java.util.UUID worldId;
+        try {
+            if (args.length == 3) worldId = java.util.UUID.fromString(args[2]);
+            else if (sender instanceof Player player) worldId = player.getWorld().getUID();
+            else {
+                sender.sendMessage(LEGACY_YELLOW + "Console usage: /platinum dragon status <world-uuid>");
+                return;
+            }
+        } catch (IllegalArgumentException invalid) {
+            sender.sendMessage(LEGACY_RED + "Invalid world UUID.");
+            return;
+        }
+        try {
+            var service = plugin.getQuestModule().dragonEndgameService();
+            if (!service.available()) {
+                sender.sendMessage(LEGACY_RED + "Dragon stewardship storage is unavailable.");
+                return;
+            }
+            var snapshot = service.world(worldId);
+            sender.sendMessage(LEGACY_GOLD + "Ender Dragon stewardship • " + worldId);
+            if (snapshot == null) {
+                sender.sendMessage(LEGACY_GRAY + "No committed dragon defeats are recorded for this world.");
+                return;
+            }
+            sender.sendMessage(LEGACY_AQUA + "Recorded defeats: " + snapshot.totalDefeats());
+            sender.sendMessage(LEGACY_WHITE + "First defeat: " + java.time.Instant.ofEpochMilli(snapshot.firstDefeatAt()));
+            sender.sendMessage(LEGACY_WHITE + "First dragon entity: " + snapshot.firstEntityId());
+            sender.sendMessage(LEGACY_WHITE + "First-defeat contributors: " + snapshot.firstContributors().size());
+            sender.sendMessage(LEGACY_GRAY + "Read-only stewardship record; no items or rewards are changed.");
+            if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                    sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                    "dragon.stewardship.view", worldId.toString(), "SUCCESS",
+                    "defeats=" + snapshot.totalDefeats());
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(LEGACY_RED + "Dragon stewardship could not be read.");
+            plugin.getLogger().warning("[Dragon] Stewardship inspection failed: " + unavailable.getMessage());
+        }
     }
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
