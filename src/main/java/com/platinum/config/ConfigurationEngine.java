@@ -15,6 +15,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -130,37 +131,81 @@ public final class ConfigurationEngine {
     }
 
     /**
-     * Refreshes only an unchanged candidate. Changed settings are refused until
-     * their owning modules implement a prepare/apply/rollback reload lifecycle.
-     * This prevents JavaPlugin.reloadConfig() from partially applying settings
-     * while services continue using stale constructor-time snapshots.
+     * Applies only explicitly LIVE settings. SERVICE_RELOAD and RESTART_REQUIRED
+     * remain blocked until their owning service has a separately implemented
+     * prepare/apply/rollback lifecycle. The exact candidate bytes are parsed and
+     * applied on the primary thread; a failed validation restores the prior
+     * in-memory configuration.
      */
     public boolean reloadValidated() {
-        ChangeImpact impact = previewChangeImpact();
-        if (!impact.parseable() || !impact.changedPaths().isEmpty()) {
-            if (impact.parseable()) {
-                String paths = impact.restartRequiredPaths().isEmpty()
-                        ? String.join(", ", impact.changedPaths())
-                        : String.join(", ", impact.restartRequiredPaths());
-                String message = "Runtime config reload refused; restart required for changed paths: " + paths;
-                if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
-                        DiagnosticPhase.VALIDATION, message, null);
-                else plugin.getLogger().warning("[Configuration] " + message);
-            }
+        if (!plugin.getServer().isPrimaryThread()) {
+            logReloadRefusal("Runtime config reload refused outside the Paper primary thread.");
             return false;
         }
+        File file = new File(plugin.getDataFolder(), "config.yml");
+        final byte[] candidateBytes;
+        final YamlConfiguration candidate = new YamlConfiguration();
         try {
-            plugin.reloadConfig();
-            validateCurrent();
-            return true;
-        } catch (RuntimeException | LinkageError failure) {
-            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
-                    DiagnosticPhase.VALIDATION,
-                    "Configuration reload failed after candidate parsing.", failure);
-            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Configuration reload failed after candidate parsing.", failure);
+            candidateBytes = Files.readAllBytes(file.toPath());
+            candidate.loadFromString(new String(candidateBytes, StandardCharsets.UTF_8));
+        } catch (IOException | InvalidConfigurationException | RuntimeException failure) {
+            logReloadFailure("Runtime config reload refused because candidate YAML could not be read or parsed.", failure);
             return false;
         }
+
+        List<ConfigSchema.ValidationIssue> candidateIssues = ConfigSchema.validate(candidate);
+        if (!candidateIssues.isEmpty()) {
+            logReloadRefusal("Runtime config reload refused because candidate values require safe fallbacks: "
+                    + candidateIssues.stream().map(ConfigSchema.ValidationIssue::path).toList());
+            return false;
+        }
+
+        List<String> changed = changedPaths(plugin.getConfig(), candidate);
+        List<String> unsupported = changed.stream()
+                .filter(path -> ConfigSchema.reloadPolicy(path) != ConfigSchema.ReloadPolicy.LIVE)
+                .toList();
+        if (!unsupported.isEmpty()) {
+            logReloadRefusal("Runtime config reload refused; these paths still require restart or an owner-service lifecycle: "
+                    + String.join(", ", unsupported));
+            return false;
+        }
+        if (changed.isEmpty()) return true;
+
+        byte[] previousBytes = plugin.getConfig().saveToString().getBytes(StandardCharsets.UTF_8);
+        try {
+            loadExactConfigBytes(candidateBytes);
+            List<ConfigSchema.ValidationIssue> appliedIssues = validateCurrent();
+            if (!appliedIssues.isEmpty()) {
+                throw new IllegalStateException("Applied live configuration did not pass validation.");
+            }
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.INFO, "configuration",
+                    DiagnosticPhase.RUNTIME,
+                    "Applied explicitly live-reloadable configuration paths: " + String.join(", ", changed), null);
+            else plugin.getLogger().info("[Configuration] Applied live-reloadable paths: " + String.join(", ", changed));
+            return true;
+        } catch (InvalidConfigurationException | RuntimeException | LinkageError failure) {
+            try {
+                loadExactConfigBytes(previousBytes);
+            } catch (InvalidConfigurationException | RuntimeException | LinkageError rollbackFailure) {
+                failure.addSuppressed(rollbackFailure);
+                logReloadFailure("Runtime config reload failed and in-memory rollback also failed; manual restart/recovery is required.", failure);
+                return false;
+            }
+            logReloadFailure("Runtime config reload failed; the previous in-memory configuration was restored.", failure);
+            return false;
+        }
+    }
+
+    private void logReloadRefusal(String message) {
+        if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
+                DiagnosticPhase.VALIDATION, message, null);
+        else plugin.getLogger().warning("[Configuration] " + message);
+    }
+
+    private void logReloadFailure(String message, Throwable failure) {
+        if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                DiagnosticPhase.RUNTIME, message, failure);
+        else plugin.getLogger().log(java.util.logging.Level.SEVERE, "[Configuration] " + message, failure);
     }
 
     /**
