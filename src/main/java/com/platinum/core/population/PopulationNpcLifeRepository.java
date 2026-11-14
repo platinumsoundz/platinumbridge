@@ -189,6 +189,10 @@ public final class PopulationNpcLifeRepository {
         return section.getInt(key);
     }
     private static boolean exists(Path path) { return Files.exists(path, LinkOption.NOFOLLOW_LINKS); }
+    private static void requireSafe(Path path) throws IOException {
+        if (!safePath(path)) throw new IOException("NPC life-state storage path is unsafe.");
+    }
+
     private static boolean safeFile(Path path) {
         return safePath(path) && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS);
     }
