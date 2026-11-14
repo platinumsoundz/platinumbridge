@@ -56,3 +56,9 @@ Continue from this snapshot on `feature/standalone-core`. Preserve fail-closed b
 - Added focused tests for round-trip/reopen, idempotent removal, invalid records, capacity and backup recovery. These tests are source-authored only and remain unrun.
 - P3-05 now scopes CUSTOM creature spawning to the dungeon encounter service's own synchronous spawn path. This reduces unrelated CUSTOM spawns but is not a full plugin sandbox.
 - **P3 source status:** implementation slices P3-01 through P3-06 are source-authored. P3 is not runtime-certified: third-party/claim/command isolation, owner-reviewed orphan-folder recovery, Paper acceptance and build/test/CI diagnosis remain open.
+
+## P3 recovery hardening follow-up — 2026-11-14
+
+- Replaced raw fallback-spawn teleports during restart-orphan evacuation and durable participant-return recovery with a safe resolver. It considers only non-managed worlds with an already-loaded spawn chunk, validates floor/feet/head clearance and hazardous blocks, and does not force-load chunks. If no safe fallback is available, the participant remains in place and the durable return record is retained for later recovery.
+- Instance spawn resolution now checks that the spawn chunk is already loaded before asking for the highest block, avoiding an implicit chunk load during spawn selection.
+- Source implementation is committed on `feature/standalone-core`; no tests/build/runtime checks were run, as these remain owner-run verification tasks.
