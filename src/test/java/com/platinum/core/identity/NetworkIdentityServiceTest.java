@@ -20,6 +20,17 @@ class NetworkIdentityServiceTest {
     }
 
     @Test
+    void proxyPresenceAloneDoesNotClaimDurableCrossServerTransport() {
+        ServerIdentityProvider proxyOnly = new ServerIdentityProvider() {
+            @Override public IdentityKey serverIdentity() { return IdentityKey.server("proxy-lobby"); }
+            @Override public boolean proxyConnected() { return true; }
+        };
+        var service = new NetworkIdentityService(proxyOnly);
+        assertTrue(service.proxyConnected());
+        assertFalse(service.crossServerTransportAvailable());
+    }
+
+    @Test
     void invalidServerIdsAndWrongIdentityKindsFailClosed() {
         assertThrows(IllegalArgumentException.class,
                 () -> new LocalServerIdentityProvider("../proxy"));
