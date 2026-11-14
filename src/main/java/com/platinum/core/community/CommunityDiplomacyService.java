@@ -227,6 +227,10 @@ public final class CommunityDiplomacyService {
                 ? null : economy.balance(treasuryAccountId(group));
     }
 
+    public synchronized boolean upkeepDelinquent(GroupRef group) {
+        return group != null && load().getBoolean("economy." + group.key() + ".delinquent", false);
+    }
+
     public synchronized TaxCollection collectTaxes(Player actor, GroupRef group) {
         requirePrimaryThread();
         if (actor == null || group == null
@@ -284,11 +288,16 @@ public final class CommunityDiplomacyService {
             attempted++;
             TransactionId id = TransactionId.deterministic("settlement-tax",
                     group.key() + ":" + period + ":" + member);
-            EconomyTransferResult result = economy.transfer(member, treasury, tax,
-                    BigDecimal.ZERO, null, id, "Monthly settlement tax " + group.key() + " " + period);
-            if (result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION) paid++;
-            else if (result.status() == EconomyTransferResult.Status.INSUFFICIENT_FUNDS) unpaid++;
-            else errors++;
+            try {
+                EconomyTransferResult result = economy.transfer(member, treasury, tax,
+                        BigDecimal.ZERO, null, id, "Monthly settlement tax " + group.key() + " " + period);
+                if (result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION) paid++;
+                else if (result.status() == EconomyTransferResult.Status.INSUFFICIENT_FUNDS) unpaid++;
+                else errors++;
+            } catch (RuntimeException failure) {
+                errors++;
+                plugin.getLogger().warning("Settlement tax transfer failed safely for " + group.key() + ": " + failure.getMessage());
+            }
         }
         return new TaxCollection(attempted, paid, unpaid, errors, period);
     }
@@ -298,9 +307,21 @@ public final class CommunityDiplomacyService {
         if (amount.signum() <= 0) return true;
         if (!economy.supportsDurableTransferReceipts()) return false;
         TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
-        EconomyTransferResult result = economy.transfer(treasuryAccountId(group), UPKEEP_SINK,
-                amount, BigDecimal.ZERO, null, id, "Monthly settlement upkeep " + group.key() + " " + period);
-        return result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION;
+        boolean paid;
+        try {
+            EconomyTransferResult result = economy.transfer(treasuryAccountId(group), UPKEEP_SINK,
+                    amount, BigDecimal.ZERO, null, id, "Monthly settlement upkeep " + group.key() + " " + period);
+            paid = result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Settlement upkeep transfer failed safely for " + group.key() + ": " + failure.getMessage());
+            paid = false;
+        }
+        YamlConfiguration yaml = copy();
+        yaml.set("economy." + group.key() + ".delinquent", !paid);
+        yaml.set("economy." + group.key() + ".last-upkeep-period", period);
+        if (!save(yaml, null, "community.settlement.upkeep.status", group.key()))
+            plugin.getLogger().warning("Could not persist settlement upkeep status for " + group.key());
+        return paid;
     }
 
     private List<UUID> members(GroupRef group) {
