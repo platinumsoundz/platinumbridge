@@ -24,7 +24,7 @@ public record PopulationNpcIdentity(
     private static final Pattern NAMESPACED_KEY =
             Pattern.compile("[a-z0-9._-]+:[a-z0-9/._-]+");
     private static final Pattern FACTION_ID =
-            Pattern.compile("[a-z0-9][a-z0-9._/-]{0,63}");
+            Pattern.compile("[a-z0-9][a-z0-9._:/-]{0,63}");
 
     public PopulationNpcIdentity {
         Objects.requireNonNull(npcId, "npcId");
@@ -87,7 +87,9 @@ public record PopulationNpcIdentity(
 
     static String validateFactionId(String value) {
         if (value == null || !FACTION_ID.matcher(value).matches()
-                || value.contains("..") || value.endsWith("/")) {
+                || value.contains("..") || value.endsWith("/") || value.contains("//")
+                || value.indexOf(':') == value.length() - 1
+                || (value.indexOf(':') >= 0 && value.indexOf(':') != value.lastIndexOf(':'))) {
             throw new IllegalArgumentException("Faction ID must be a stable lowercase identifier.");
         }
         return value;
