@@ -18,6 +18,26 @@ class GuildRoleRulesTest {
         assertTrue(GuildRoleRules.canDisband("owner"));
     }
 
+    @Test void leadershipTransferPromotesTargetAndRetainsFormerOwnerAsOfficer() {
+        assertEquals("owner", GuildRoleRules.roleAfterLeadershipTransfer(
+                "new-owner", "old-owner", "new-owner", "member"));
+        assertEquals("officer", GuildRoleRules.roleAfterLeadershipTransfer(
+                "old-owner", "old-owner", "new-owner", "owner"));
+        assertEquals("officer", GuildRoleRules.roleAfterLeadershipTransfer(
+                "existing-officer", "old-owner", "new-owner", "officer"));
+        assertEquals("member", GuildRoleRules.roleAfterLeadershipTransfer(
+                "member", "old-owner", "new-owner", "unknown"));
+    }
+
+    @Test void leadershipTransferPolicyFailsClosedForMissingIdentities() {
+        assertEquals("member", GuildRoleRules.roleAfterLeadershipTransfer(
+                null, "old-owner", "new-owner", "owner"));
+        assertEquals("member", GuildRoleRules.roleAfterLeadershipTransfer(
+                "member", null, "new-owner", "officer"));
+        assertEquals("member", GuildRoleRules.roleAfterLeadershipTransfer(
+                "member", "old-owner", null, "officer"));
+    }
+
     @Test void membersAndUnknownRolesReceiveNoPrivilegedRights() {
         for (String role : new String[] {"member", "admin", "moderator", "", null}) {
             assertFalse(GuildRoleRules.canInvite(role));
