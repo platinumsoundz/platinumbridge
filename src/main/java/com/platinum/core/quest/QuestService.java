@@ -157,7 +157,18 @@ public final class QuestService implements Listener {
     private List<Challenge> challengeDefinitions() {
         List<Challenge> values = new java.util.ArrayList<>(CHALLENGES);
         if (playerChallenges != null) values.addAll(playerChallenges.approvedChallenges());
+        values.removeIf(challenge -> !activityAvailable(challenge.objective()));
         return List.copyOf(values);
+    }
+    private boolean activityAvailable(String objective) {
+        return switch (objective) {
+            case "complete_dungeon" -> plugin.getConfig().getBoolean("core.dungeons.enabled", false);
+            case "complete_parkour" -> plugin.getConfig().getBoolean("core.dungeons.parkour.enabled", false)
+                    && !plugin.getConfig().getMapList("core.dungeons.parkour.courses").isEmpty();
+            case "complete_puzzle" -> plugin.getConfig().getBoolean("core.dungeons.puzzles.enabled", false)
+                    && !plugin.getConfig().getMapList("core.dungeons.puzzles.courses").isEmpty();
+            default -> true;
+        };
     }
 
     public List<QuestState> states(Player player){
