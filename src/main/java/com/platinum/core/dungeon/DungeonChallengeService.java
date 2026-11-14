@@ -48,6 +48,12 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private static final int MAXIMUM_SPAWNED_MOBS = 48;
     private static final long RUN_TIMEOUT_MILLIS = 900_000L;
     private static final int SPAWN_RADIUS = 8;
+    private static final Set<String> BLOCKED_INSTANCE_COMMANDS = Set.of(
+            "back", "home", "sethome", "delhome", "spawn", "warp", "setwarp", "delwarp",
+            "tpa", "tpahere", "tpaccept", "tpdeny", "tp", "teleport", "rtp", "randomtp",
+            "wild", "wildtp", "world", "mv", "mvtp", "mvm", "claim", "unclaim", "trust",
+            "untrust", "lands", "town", "towny", "f", "factions", "res", "residence",
+            "plot", "plots", "is", "island", "islands", "guild", "g");
 
     private static final String LEGACY_RED = "§c";
     private static final String LEGACY_YELLOW = "§e";
@@ -612,6 +618,59 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
 
     private boolean isManagedDungeonWorld(World world) {
         return world != null && world.getName().startsWith("pb-dungeon-");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceCommand(
+            org.bukkit.event.player.PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPermission("platinum.dungeons.instance.bypass")
+                || !isManagedDungeonWorld(player.getWorld())) return;
+        String message = event.getMessage();
+        if (message == null || message.isBlank()) return;
+        String root = message.trim().split("\\s+", 2)[0];
+        if (root.startsWith("/")) root = root.substring(1);
+        int namespace = root.lastIndexOf(':');
+        if (namespace >= 0) root = root.substring(namespace + 1);
+        root = root.toLowerCase(java.util.Locale.ROOT);
+        if (BLOCKED_INSTANCE_COMMANDS.contains(root)) {
+            event.setCancelled(true);
+            player.sendMessage(LEGACY_YELLOW
+                    + "That travel, claim or world-management command is unavailable inside a managed dungeon instance.");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceEntityPortal(
+            org.bukkit.event.entity.EntityPortalEvent event) {
+        if (isManagedDungeonWorld(event.getEntity().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceHangingPlace(
+            org.bukkit.event.hanging.HangingPlaceEvent event) {
+        if (isManagedDungeonWorld(event.getEntity().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceHangingBreak(
+            org.bukkit.event.hanging.HangingBreakEvent event) {
+        if (isManagedDungeonWorld(event.getEntity().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceArmorStandManipulate(
+            org.bukkit.event.player.PlayerArmorStandManipulateEvent event) {
+        if (isManagedDungeonWorld(event.getRightClicked().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceUnownedEntityDamage(
+            org.bukkit.event.entity.EntityDamageEvent event) {
+        Entity entity = event.getEntity();
+        if (!isManagedDungeonWorld(entity.getWorld()) || entity instanceof Player
+                || entity.getPersistentDataContainer().has(runKey, PersistentDataType.STRING)) return;
+        event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
