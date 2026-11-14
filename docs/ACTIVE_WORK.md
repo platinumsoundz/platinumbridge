@@ -1193,3 +1193,7 @@ Source implementation continued on `feature/standalone-core`: town/nation territ
 P13 now also includes a persisted five-minute siege/capture path for group-owned claims. The attacker must return to the same chunk after the timer; online defenders in the chunk restart the timer. Continuous attacker-presence tracking remains open.
 
 No build, compile, tests, CI, JAR, Paper runtime, Java/Bedrock client, live server, deployment, merge or release was performed. `master` remains untouched.
+
+## V2-24 P3 — Durable sync contracts (2026-11-14)
+
+Adapter-neutral durable state transport and global transaction-authority contracts are now in source, with readiness checks exposed through NetworkIdentityService. No concrete proxy or shared database is active. Select proxy target and durable shared-state strategy before implementing a real cross-server adapter. See [V2-24 P3](PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md).
