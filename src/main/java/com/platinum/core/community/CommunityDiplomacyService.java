@@ -121,7 +121,7 @@ public final class CommunityDiplomacyService {
     public synchronized Relation relation(GroupRef first, GroupRef second) {
         if (!validPair(first, second)) return Relation.NONE;
         try { return Relation.valueOf(load().getString("relations." + pairKey(first, second) + ".status", "NONE")); }
-        catch (IllegalArgumentException corrupt) { return Relation.NONE; }
+        catch (IllegalArgumentException corrupt) { return Relation.WAR; }
     }
 
     public synchronized boolean proposeAlliance(Player actor, GroupRef source, GroupRef target) {
