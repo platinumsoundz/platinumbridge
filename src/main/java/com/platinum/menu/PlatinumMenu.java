@@ -1638,6 +1638,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 boolean changed=slot==20?service.acceptPartyTravel(player,leader):service.declinePartyTravel(player,leader);
                 player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+(slot==20?"Party travel accepted. Stay still during the countdown.":"Invitation declined.")
                         :legacy(NamedTextColor.RED, "")+"That invitation expired or is no longer valid.");
+                if(slot==20&&changed)return; // Do not reopen an inventory: the shared countdown treats that as an interruption.
             }
             openPartyTravel(player);return;
         }
