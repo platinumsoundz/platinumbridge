@@ -73,7 +73,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
     @Override
     public void disable() {
-        if (enabled) {
+        if (context != null && !context.plugin().getConfig().getBoolean("core.vitality.enabled", false)) {
             for (Player player : Bukkit.getOnlinePlayers()) restoreHealthAttribute(player);
         }
         originalHealthBases.clear();
@@ -162,6 +162,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
     private void applyExhaustion(Player player, float amount) {
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            if (profile.statistic(HUNGER_INITIALISED) < 1.0D) reconcileHunger(player, profile);
             double capacity = hungerCapacity(profile);
             double multiplier = depletionMultiplier(profile.level());
             var state = PlayerVitalityMath.applyExhaustion(
@@ -184,6 +185,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
         if (food == null) return;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            if (profile.statistic(HUNGER_INITIALISED) < 1.0D) reconcileHunger(player, profile);
             double capacity = hungerCapacity(profile);
             double hunger = clamp(profile.statistic(HUNGER), 0.0D, capacity);
             double saturation = clamp(profile.statistic(SATURATION), 0.0D, hunger);
@@ -282,7 +284,8 @@ public final class PlayerVitalityModule implements PlatinumModule {
             case BREAD -> new FoodValue(5, 0.6D);
             case CARROT, POTATO -> new FoodValue(material == Material.CARROT ? 3 : 1, 0.6D);
             case COOKED_BEEF, COOKED_PORKCHOP -> new FoodValue(8, 0.8D);
-            case COOKED_CHICKEN, COOKED_MUTTON, COOKED_SALMON -> new FoodValue(6, 0.8D);
+            case COOKED_CHICKEN -> new FoodValue(6, 0.6D);
+            case COOKED_MUTTON, COOKED_SALMON -> new FoodValue(6, 0.8D);
             case COOKED_COD, COOKED_RABBIT -> new FoodValue(5, 0.6D);
             case COOKIE -> new FoodValue(2, 0.1D);
             case DRIED_KELP -> new FoodValue(1, 0.3D);
@@ -294,10 +297,13 @@ public final class PlayerVitalityModule implements PlatinumModule {
             case PUMPKIN_PIE -> new FoodValue(8, 0.3D);
             case BEEF, PORKCHOP -> new FoodValue(3, 0.3D);
             case CHICKEN -> new FoodValue(2, 0.3D);
-            case COD, SALMON, TROPICAL_FISH, PUFFERFISH -> new FoodValue(2, 0.1D);
-            case MUTTON, RABBIT -> new FoodValue(2, 0.3D);
+            case COD, SALMON -> new FoodValue(2, 0.1D);
+            case TROPICAL_FISH, PUFFERFISH -> new FoodValue(1, 0.1D);
+            case MUTTON -> new FoodValue(2, 0.3D);
+            case RABBIT -> new FoodValue(3, 0.3D);
             case ROTTEN_FLESH -> new FoodValue(4, 0.1D);
-            case SPIDER_EYE, POISONOUS_POTATO -> new FoodValue(2, 0.3D);
+            case SPIDER_EYE -> new FoodValue(2, 0.8D);
+            case POISONOUS_POTATO -> new FoodValue(2, 0.3D);
             default -> material.isEdible() ? new FoodValue(2, 0.3D) : null;
         };
     }
@@ -313,12 +319,15 @@ public final class PlayerVitalityModule implements PlatinumModule {
         }
 
         @EventHandler public void onRespawn(PlayerRespawnEvent event) {
-            context.runTaskLater(() -> reconcilePlayer(event.getPlayer()), 1L);
+            context.runTaskLater(() -> {
+                if (enabled) reconcilePlayer(event.getPlayer());
+                else restorePersistedHealth(event.getPlayer());
+            }, 1L);
         }
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onExhaustion(EntityExhaustionEvent event) {
-            if (!(event.getEntity() instanceof Player player)
+            if (!enabled || !(event.getEntity() instanceof Player player)
                     || player.getGameMode() == GameMode.CREATIVE
                     || player.getGameMode() == GameMode.SPECTATOR) return;
             event.setCancelled(true);
@@ -327,7 +336,9 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onVanillaFoodLevelChange(FoodLevelChangeEvent event) {
-            if (!(event.getEntity() instanceof Player player)) return;
+            if (!enabled || !(event.getEntity() instanceof Player player)
+                    || player.getGameMode() == GameMode.CREATIVE
+                    || player.getGameMode() == GameMode.SPECTATOR) return;
             event.setCancelled(true);
             if (pendingFoodConsumption.contains(player.getUniqueId())) return;
             // Translate external event-driven hunger adjustments into the virtual pool.
@@ -349,6 +360,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onConsume(PlayerItemConsumeEvent event) {
+            if (!enabled) return;
             Player player = event.getPlayer();
             if (player.getGameMode() == GameMode.CREATIVE
                     || player.getGameMode() == GameMode.SPECTATOR) return;
