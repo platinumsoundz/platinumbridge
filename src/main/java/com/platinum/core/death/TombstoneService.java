@@ -686,7 +686,7 @@ public final class TombstoneService implements Listener {
 
     private static ItemStack named(Material material, String name) {
         ItemStack item = new ItemStack(material);
-        var meta = item.getItemMeta(); meta.displayName(Component.text(name)); item.setItemMeta(meta);
+        var meta = item.getItemMeta(); meta.customName(Component.text(name)); item.setItemMeta(meta);
         return item;
     }
 
