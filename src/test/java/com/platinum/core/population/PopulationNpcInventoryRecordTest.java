@@ -3,9 +3,6 @@ package com.platinum.core.population;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.AfterAll;
-import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,12 +10,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PopulationNpcInventoryRecordTest {
-    @BeforeAll
-    static void startMockServer() { MockBukkit.mock(); }
-
-    @AfterAll
-    static void stopMockServer() { MockBukkit.unmock(); }
-
     @Test
     void defensivelyCopiesSerializedInventoryAndPreservesEmptySlots() {
         UUID npc = UUID.randomUUID();
