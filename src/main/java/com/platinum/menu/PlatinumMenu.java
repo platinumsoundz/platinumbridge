@@ -1467,7 +1467,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 .limit(28).toList();
         String invitees = online.stream().map(target -> target.getUniqueId().toString())
                 .collect(java.util.stream.Collectors.joining(","));
-        inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
+        Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Invite Players • Dungeon", 54,
                 "invite|" + runId + "|" + invitees);
         inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Choose invitees",
