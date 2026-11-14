@@ -24,13 +24,13 @@
 9. **P7-01 — Marked race challenge:** successful existing operator-marked minecart races feed `complete_race`; weekly Racer requires three completions and is exposed on the Activity Board. This is not a tournament, parkour or synchronized multiplayer race system.
 10. **P7-02 — Dungeon Delver challenge:** two successfully rewarded cooperative expeditions count toward a weekly 180-XP challenge through the existing `complete_dungeon` objective and Activity Board.
 
-Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` and/or the V2 phase roadmap. P3-02 is documented in [the durable instance lease registry note](PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md). Tests have been authored/updated in several slices, but have **not** been executed.
+Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` and/or the V2 phase roadmap. P3-02 is documented in [the durable instance lease registry note](PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md). Tests have been authored/updated in several slices, including P3-06 durable return-store coverage, but have **not** been executed.
 
 ## Remaining V2-16 work
 
-The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-default configuration. Existing lobby and direct-party starts now use approved templates, move participants, retain original return points, and return online players on completion/failure. Death-respawn and reconnect handling were extended, and managed-world teleports are participant-gated. Return points remain in-memory only; broader third-party/claim/command isolation and disposable-server acceptance remain outstanding. Do not enable it on a live server.
+P3-03 through P3-06 are source-authored behind disabled-by-default configuration. Both start paths use approved templates; participant return points are durable and written before entry. First-party managed-world protections and scoped encounter spawning are in place. Broader third-party/claim/command isolation, owner-reviewed orphan-folder recovery and disposable-server acceptance remain outstanding. Do not enable it on a live server.
 
-- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Remaining work is persistent return-point recovery, comprehensive third-party/claim/command isolation (including plugins that use CUSTOM entity spawning), owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
+- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Persistent return-point recovery is now source-authored in P3-06. Remaining work is comprehensive third-party/claim/command isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
 - **Activity expansion:** tournament brackets, on-foot parkour, synchronized multiplayer races, target ranges, treasure/puzzle activities and timed survival arenas. Reuse existing quest/objective authorities; avoid duplicate progression systems.
 - **Player-created challenges:** submission, moderation/approval, validation, safe objective allowlist, bounded rewards, persistence and audit.
@@ -47,3 +47,12 @@ The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-
 ## Continuation rule
 
 Continue from this snapshot on `feature/standalone-core`. Preserve fail-closed behavior and existing authorities. Do not fake instance isolation, durable continuation, tournament support or player-authored challenge execution. Keep this file, `docs/ACTIVE_WORK.md` and `docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md` synchronized as work advances.
+
+
+## P3-06 update — durable participant return points
+
+- Added `DungeonInstanceReturnStore` with bounded atomic YAML persistence, verified-backup recovery, strict identity/world/coordinate validation and symlink-safe paths.
+- Return points are saved before moving a participant into an instance and retained for offline/dead participants until a successful return. Restarted interrupted runs do not resume; return records route reconnecting players to their original world when available or a safe non-managed world spawn otherwise.
+- Added focused tests for round-trip/reopen, idempotent removal, invalid records, capacity and backup recovery. These tests are source-authored only and remain unrun.
+- P3-05 now scopes CUSTOM creature spawning to the dungeon encounter service's own synchronous spawn path. This reduces unrelated CUSTOM spawns but is not a full plugin sandbox.
+- **P3 source status:** implementation slices P3-01 through P3-06 are source-authored. P3 is not runtime-certified: third-party/claim/command isolation, owner-reviewed orphan-folder recovery, Paper acceptance and build/test/CI diagnosis remain open.
