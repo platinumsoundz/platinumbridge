@@ -45,6 +45,9 @@ public final class CommunityService implements Listener {
     public record ModerationEntry(String actor,String action,String target,String reason,long createdAt,long expiresAt) { }
     private record PendingModeration(String action,UUID target,long duration) { }
     private record PendingTeleport(UUID requester,long expiresAtMillis) { }
+    private record PendingPartyTravel(UUID leader,long expiresAtMillis,Location destination) { }
+    private final Map<UUID,List<PendingPartyTravel>> pendingPartyTravel=new LinkedHashMap<>();
+    private static final long PARTY_TRAVEL_REQUEST_LIFETIME_MS=60_000L;
     private final Map<UUID,List<PendingTeleport>> pendingTeleports=new LinkedHashMap<>();
     private final Map<UUID,Long> lastTeleportRequestNanos=new LinkedHashMap<>();
     private final Platinum plugin;
@@ -1040,6 +1043,9 @@ public final class CommunityService implements Listener {
     @EventHandler public void onQuit(PlayerQuitEvent event){
         UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);partyChatEnabled.remove(id);guildChatEnabled.remove(id);
         pendingTeleports.remove(id);
+        pendingPartyTravel.remove(id);
+        pendingPartyTravel.values().forEach(requests->requests.removeIf(request->request.leader().equals(id)));
+        pendingPartyTravel.entrySet().removeIf(entry->entry.getValue().isEmpty());
         pendingTeleports.values().forEach(requests->requests.removeIf(request->request.requester().equals(id)));
         pendingTeleports.entrySet().removeIf(entry->entry.getValue().isEmpty());
         lastTeleportRequestNanos.remove(id);
@@ -1115,6 +1121,91 @@ public final class CommunityService implements Listener {
         boolean removed=requests.removeIf(request->request.requester().equals(requesterId));
         if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
         if(removed){Player requester=Bukkit.getPlayer(requesterId);if(requester!=null)requester.sendMessage(Component.text("Your teleport request was declined.", NamedTextColor.RED));}
+        return removed;
+    }
+
+    /** Creates one consent request per currently online party member. */
+    public synchronized int requestPartyTravel(Player leader) {
+        if (leader == null || !leader.isOnline()
+                || !featureEnabled("community.party-travel")
+                || !leader.getUniqueId().equals(partyLeader(leader.getUniqueId()))
+                || isCombatTagged(leader) || !safeTeleportDestination(leader.getLocation())) return 0;
+        UUID leaderId=leader.getUniqueId();
+        Location destination=leader.getLocation().clone();
+        long now=System.currentTimeMillis();
+        int sent=0;
+        for(UUID member:partyMembers(leaderId)) {
+            if(member.equals(leaderId)) continue;
+            Player recipient=Bukkit.getPlayer(member);
+            List<PendingPartyTravel> requests=pendingPartyTravel.computeIfAbsent(member,ignored->new ArrayList<>());
+            requests.removeIf(request->request.expiresAtMillis()<=now);
+            boolean duplicate=requests.stream().anyMatch(request->request.leader().equals(leaderId));
+            if(!PartyTravelRules.mayOffer(featureEnabled("community.party-travel"),
+                    leaderId.equals(partyLeader(leaderId)),partyMembers(leaderId).contains(member),
+                    recipient!=null&&recipient.isOnline(),duplicate)) continue;
+            requests.add(new PendingPartyTravel(leaderId,now>Long.MAX_VALUE-PARTY_TRAVEL_REQUEST_LIFETIME_MS
+                    ?Long.MAX_VALUE:now+PARTY_TRAVEL_REQUEST_LIFETIME_MS,destination.clone()));
+            recipient.sendMessage(Component.text(leader.getName()+" invited you to travel with the party. Open Community Hub → Party → Party Travel to accept or decline. Expires in 60 seconds.",NamedTextColor.YELLOW));
+            sent++;
+        }
+        leader.sendMessage(Component.text(sent==0?"No eligible online party members could be invited.":"Party travel invitations sent to "+sent+" member(s).",sent==0?NamedTextColor.RED:NamedTextColor.GREEN));
+        return sent;
+    }
+
+    public synchronized List<UUID> pendingPartyTravelRequests(UUID recipient) {
+        if(recipient==null)return List.of();
+        List<PendingPartyTravel> requests=pendingPartyTravel.get(recipient);
+        if(requests==null)return List.of();
+        long now=System.currentTimeMillis();
+        requests.removeIf(request->request.expiresAtMillis()<=now
+                ||Bukkit.getPlayer(request.leader())==null
+                ||!partyMembers(request.leader()).contains(recipient));
+        if(requests.isEmpty()){pendingPartyTravel.remove(recipient);return List.of();}
+        return requests.stream().map(PendingPartyTravel::leader).distinct().toList();
+    }
+
+    public synchronized boolean acceptPartyTravel(Player recipient,UUID leaderId) {
+        if(recipient==null||leaderId==null||!recipient.isOnline()
+                ||!featureEnabled("community.party-travel"))return false;
+        List<PendingPartyTravel> requests=pendingPartyTravel.get(recipient.getUniqueId());
+        if(requests==null)return false;
+        long now=System.currentTimeMillis();
+        PendingPartyTravel request=requests.stream().filter(value->value.leader().equals(leaderId)).findFirst().orElse(null);
+        Player leader=Bukkit.getPlayer(leaderId);
+        boolean member=partyMembers(leaderId).contains(recipient.getUniqueId());
+        if(request==null||request.expiresAtMillis()<=now||leader==null||!leader.isOnline()||!member
+                ||isCombatTagged(recipient)||isCombatTagged(leader)||!safeTeleportDestination(request.destination())) {
+            requests.removeIf(value->value.leader().equals(leaderId));
+            if(requests.isEmpty())pendingPartyTravel.remove(recipient.getUniqueId());
+            return false;
+        }
+        Location destination=request.destination().clone();
+        boolean started=plugin.getTeleportCountdownService().begin(recipient,destination,
+                "§aYou have joined your party leader.",
+                ()->featureEnabled("community.party-travel")
+                        &&Bukkit.getPlayer(leaderId)!=null
+                        &&partyMembers(leaderId).contains(recipient.getUniqueId())
+                        &&!isCombatTagged(recipient)&&!isCombatTagged(leader)
+                        &&safeTeleportDestination(destination),
+                ()->{synchronized(CommunityService.this){
+                    List<PendingPartyTravel> current=pendingPartyTravel.get(recipient.getUniqueId());
+                    if(current!=null){current.removeIf(value->value.leader().equals(leaderId));
+                        if(current.isEmpty())pendingPartyTravel.remove(recipient.getUniqueId());}
+                }
+                Player onlineLeader=Bukkit.getPlayer(leaderId);
+                if(onlineLeader!=null)onlineLeader.sendMessage(Component.text(recipient.getName()+" joined the party.",NamedTextColor.GREEN));});
+        if(!started)return false;
+        return true;
+    }
+
+    public synchronized boolean declinePartyTravel(Player recipient,UUID leaderId) {
+        if(recipient==null||leaderId==null)return false;
+        List<PendingPartyTravel> requests=pendingPartyTravel.get(recipient.getUniqueId());
+        if(requests==null)return false;
+        boolean removed=requests.removeIf(request->request.leader().equals(leaderId));
+        if(requests.isEmpty())pendingPartyTravel.remove(recipient.getUniqueId());
+        Player leader=Bukkit.getPlayer(leaderId);
+        if(removed&&leader!=null)leader.sendMessage(Component.text(recipient.getName()+" declined the party travel invitation.",NamedTextColor.GRAY));
         return removed;
     }
 
