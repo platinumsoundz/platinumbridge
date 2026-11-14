@@ -35,7 +35,7 @@ class ServerSetupApprovalSetTest {
         ServerSetupApprovalSet one = new ServerSetupApprovalSet(List.of(
                 approval(plan, snapshot, "core.spawn-village.mode")));
 
-        assertFalse(none.fullyApproves(plan, snapshot, "owner-uuid"));
+        assertFalse(none.fullyApprovesWithin(plan, snapshot, "owner-uuid", 1_800_000_000_000L, 10_000_000L));
         assertEquals(0, none.matchingApprovalCount(plan, snapshot, "owner-uuid"));
         assertTrue(one.fullyApproves(plan, snapshot, "owner-uuid"));
         assertEquals(1, one.matchingApprovalCount(plan, snapshot, "owner-uuid"));
@@ -69,7 +69,7 @@ class ServerSetupApprovalSetTest {
         ServerSetupApprovalSet approvals = new ServerSetupApprovalSet(List.of(
                 approval(plan, snapshot, "core.spawn-village.mode")));
 
-        assertFalse(approvals.fullyApproves(plan, snapshot, "different-owner"));
+        assertFalse(approvals.fullyApproves(plan, snapshot, "different-owner", 1_800_000_000_000L, 10_000_000L));
         assertEquals(0, approvals.matchingApprovalCount(plan, snapshot, "different-owner"));
     }
 
