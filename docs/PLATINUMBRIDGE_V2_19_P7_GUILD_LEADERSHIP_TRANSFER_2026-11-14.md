@@ -28,7 +28,7 @@ Allow the current guild owner to transfer ownership to an existing guild member 
 - No invitation, treasury, guild XP, challenge, chat or other guild state is changed.
 - No new configuration or data migration is required; the existing `guilds.<uuid>.owner` and `guilds.<uuid>.roles.<player>` fields remain authoritative.
 - The transfer is one synchronized CommunityService operation and one persisted YAML snapshot.
-- No new player-facing command/menu route was added in this narrowly scoped service implementation.
+- The Community Hub now exposes an owner-only transfer action and an online guild-member picker; only the persisted guild owner sees the control.
 
 ## Verification
 
@@ -39,6 +39,7 @@ Allow the current guild owner to transfer ownership to an existing guild member 
 ## Changed files
 
 - `src/main/java/com/platinum/core/community/CommunityService.java`
+- `src/main/java/com/platinum/menu/PlatinumMenu.java`
 - `src/main/java/com/platinum/core/community/GuildRoleRules.java`
 - `src/test/java/com/platinum/core/community/GuildRoleRulesTest.java`
 - `docs/PLATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md`
