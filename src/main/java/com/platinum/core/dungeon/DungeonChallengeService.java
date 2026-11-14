@@ -73,6 +73,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final Map<UUID, Location> instanceReturnLocations = new LinkedHashMap<>();
     private final Map<UUID, String> instanceReturnRuns = new LinkedHashMap<>();
     private boolean closed;
+    private int trustedDungeonSpawnDepth;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
         this(plugin, runs, quests, null, null);
@@ -421,7 +422,12 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             EntityType spawnType = wave == 3 && index == count - 1
                     ? EntityType.RAVAGER : types.get((wave + index) % types.size());
             try {
-                entity = location.getWorld().spawnEntity(location, spawnType);
+                if (isManagedDungeonWorld(location.getWorld())) trustedDungeonSpawnDepth++;
+                try {
+                    entity = location.getWorld().spawnEntity(location, spawnType);
+                } finally {
+                    if (isManagedDungeonWorld(location.getWorld())) trustedDungeonSpawnDepth--;
+                }
             } catch (RuntimeException failure) {
                 removeEntities(spawned);
                 return false;
@@ -655,10 +661,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
 
     @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonInstanceNaturalSpawn(org.bukkit.event.entity.CreatureSpawnEvent event) {
-        if (isManagedDungeonWorld(event.getLocation().getWorld())
-                && event.getSpawnReason() != org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM) {
-            event.setCancelled(true);
-        }
+        if (!isManagedDungeonWorld(event.getLocation().getWorld())) return;
+        boolean trustedEncounterSpawn = event.getSpawnReason()
+                == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM
+                && trustedDungeonSpawnDepth > 0;
+        if (!trustedEncounterSpawn) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
