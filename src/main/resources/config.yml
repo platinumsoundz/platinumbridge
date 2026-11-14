@@ -434,7 +434,7 @@ core:
       traversal-state: true
     sidebar:
       enabled: true
-      show-health: true
+      # Health and hunger are displayed by Minecraft's native HUD, not this sidebar.
       show-balance: true
       show-level: true
       show-survival: true
