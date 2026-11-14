@@ -47,6 +47,12 @@ public final class GuildBankRequestJournal {
         if (memberId == null || guildId == null) return null;
         return requests.get(key(memberId, guildId));
     }
+    public synchronized Request findByRequestId(TransactionId requestId) {
+        if (requestId == null) return null;
+        return requests.values().stream()
+                .filter(request -> request.requestId().equals(requestId))
+                .findFirst().orElse(null);
+    }
     public synchronized List<Request> snapshot() { return List.copyOf(requests.values()); }
 
     public synchronized boolean begin(UUID memberId, UUID guildId, String action,
