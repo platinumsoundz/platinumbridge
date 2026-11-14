@@ -253,9 +253,21 @@ public final class BukkitDungeonInstanceWorldProvider {
         review.setProperty("reviewed-by", reviewedBy);
         review.setProperty("reviewed-at", Long.toString(reviewedAt));
         Path reviewFile = source.resolve(".platinum-dungeon-recovery-review.properties");
-        try (var output = Files.newOutputStream(reviewFile,
-                java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-            review.store(output, "PlatinumBridge staff-reviewed dungeon recovery; world data retained");
+        if (Files.exists(reviewFile, LinkOption.NOFOLLOW_LINKS)) {
+            if (!safeRegularFile(reviewFile) || Files.size(reviewFile) > 8_192L) {
+                throw new IOException("Existing recovery review record is unsafe.");
+            }
+            Properties existingReview = new Properties();
+            try (var input = Files.newInputStream(reviewFile)) { existingReview.load(input); }
+            if (!lease.leaseId().equals(existingReview.getProperty("lease-id"))
+                    || !"quarantined-not-deleted".equals(existingReview.getProperty("action"))) {
+                throw new IOException("Existing recovery review record belongs to a different action.");
+            }
+        } else {
+            try (var output = Files.newOutputStream(reviewFile,
+                    java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
+                review.store(output, "PlatinumBridge staff-reviewed dungeon recovery; world data retained");
+            }
         }
 
         try {
