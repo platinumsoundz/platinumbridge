@@ -376,6 +376,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
+            case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.payload, slot);
+            case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
+            case DIPLOMACY_TARGETS -> handleDiplomacyTargetsClick(player, holder.payload, slot);
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
@@ -1523,9 +1526,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Leadership passes to an officer or member.",
                     "A faction with territory cannot be disbanded."));
         }
-        inventory.setItem(20, button(Material.OAK_HOUSE,
+        inventory.setItem(20, button(Material.OAK_SIGN,
                 legacy(NamedTextColor.GREEN, "") + "Towns & Nations",
                 "Create and join towns, form nations and take part in elections."));
+        inventory.setItem(22, button(Material.WHITE_BANNER,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy",
+                "Propose alliances, declare wars and make peace for groups you lead."));
         inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
@@ -1533,6 +1539,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityGroupsClick(Player player, int slot) {
         if (slot == 26) { openCommunity(player); return; }
         if (slot == 20) { openTownNationHub(player); return; }
+        if (slot == 22) { openDiplomacyHub(player); return; }
         if (slot == 10) {
             if (plugin.getCommunityModule().service().guildInfo(player.getUniqueId()) != null) openGuildStorage(player);
             else player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You must join a guild first.");
@@ -1823,6 +1830,159 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     : legacy(NamedTextColor.RED, "") + "You could not leave the " + type + ".");
         }
         if (slot == 20 || slot == 24 || slot == 26) openTownNationHub(player);
+    }
+
+    private void openDiplomacyHub(Player player) {
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> groups =
+                diplomacy.ledGroups(player.getUniqueId());
+        String payload = String.join(",", groups.stream().map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList());
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_HUB, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • Your Groups", 54, payload);
+        inventory.setItem(4, button(Material.WHITE_BANNER,
+                legacy(NamedTextColor.GOLD, "") + "Choose a group you lead",
+                "Diplomacy actions are only available to that group's current leader."));
+        int[] slots = {10, 12, 14, 16, 19, 21, 23, 25};
+        for (int i = 0; i < groups.size() && i < slots.length; i++) {
+            var group = groups.get(i);
+            inventory.setItem(slots[i], button(Material.SHIELD,
+                    legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(group),
+                    "Type: " + group.type(), "Open alliance and war controls."));
+        }
+        if (groups.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.GRAY, "") + "No groups to manage",
+                "You must lead a faction, town or nation."));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDiplomacyHubClick(Player player, String payload, int slot) {
+        if (slot == 49) { openCommunityGroups(player); return; }
+        int[] slots = {10, 12, 14, 16, 19, 21, 23, 25};
+        int index = -1;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
+        if (index < 0 || payload == null || payload.isBlank()) return;
+        List<String> ids = List.of(payload.split(","));
+        if (index >= ids.size()) return;
+        var group = parseDiplomacyGroup(ids.get(index));
+        if (group == null) { openDiplomacyHub(player); return; }
+        openDiplomacyActions(player, group);
+    }
+
+    private void openDiplomacyActions(Player player,
+            com.platinum.core.community.CommunityDiplomacyService.GroupRef group) {
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (!diplomacy.ledGroups(player.getUniqueId()).contains(group)) { openDiplomacyHub(player); return; }
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_ACTIONS, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • " + diplomacy.groupName(group),
+                27, group.key());
+        inventory.setItem(4, button(Material.SHIELD,
+                legacy(NamedTextColor.GOLD, "") + group.type() + " • " + diplomacy.groupName(group),
+                "Current group relations are shared across PlatinumBridge."));
+        inventory.setItem(10, button(Material.LIME_BANNER,
+                legacy(NamedTextColor.GREEN, "") + "Propose Alliance",
+                "Send an alliance proposal to another group."));
+        inventory.setItem(12, button(Material.IRON_SWORD,
+                legacy(NamedTextColor.RED, "") + "Declare War",
+                "Declare a formal war with another group."));
+        inventory.setItem(14, button(Material.WHITE_BANNER,
+                legacy(NamedTextColor.YELLOW, "") + "Make Peace",
+                "End an active war."));
+        inventory.setItem(16, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "Accept Alliance Proposals",
+                "Review proposals sent to this group."));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDiplomacyActionsClick(Player player, String payload, int slot) {
+        if (slot == 26) { openDiplomacyHub(player); return; }
+        var source = parseDiplomacyGroup(payload);
+        if (source == null) { openDiplomacyHub(player); return; }
+        String action = switch (slot) {
+            case 10 -> "propose";
+            case 12 -> "war";
+            case 14 -> "peace";
+            case 16 -> "accept";
+            default -> null;
+        };
+        if (action != null) openDiplomacyTargets(player, source, action);
+    }
+
+    private void openDiplomacyTargets(Player player,
+            com.platinum.core.community.CommunityDiplomacyService.GroupRef source, String action) {
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> targets =
+                "accept".equals(action) ? diplomacy.pendingAllianceProposals(source)
+                        : diplomacy.allGroups().stream().filter(group -> !group.equals(source))
+                        .filter(group -> {
+                            var relation = diplomacy.relation(source, group);
+                            return switch (action) {
+                                case "propose", "war" -> relation != com.platinum.core.community.CommunityDiplomacyService.Relation.ALLIANCE
+                                        && relation != com.platinum.core.community.CommunityDiplomacyService.Relation.WAR;
+                                case "peace" -> relation == com.platinum.core.community.CommunityDiplomacyService.Relation.WAR;
+                                default -> false;
+                            };
+                        }).toList();
+        List<String> targetKeys = targets.stream().limit(36)
+                .map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList();
+        String payload = action + "|" + source.key() + "|" + String.join(",", targetKeys);
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_TARGETS, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Choose a Group • " + action, 54, payload);
+        inventory.setItem(4, button(Material.BOOK,
+                legacy(NamedTextColor.GOLD, "") + "Select target",
+                "Only valid groups for this action are listed."));
+        for (int i = 0; i < targets.size() && i < 36; i++) {
+            var target = targets.get(i);
+            var relation = diplomacy.relation(source, target);
+            inventory.setItem(9 + i, button(Material.SHIELD,
+                    legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(target),
+                    "Type: " + target.type(), "Current relation: " + relation));
+        }
+        if (targets.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.GRAY, "") + "No eligible groups",
+                "There are no groups available for this action."));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDiplomacyTargetsClick(Player player, String payload, int slot) {
+        String[] parts = payload == null ? new String[0] : payload.split("\\|", 3);
+        if (slot == 49) {
+            if (parts.length >= 2) openDiplomacyActions(player, parseDiplomacyGroup(parts[1]));
+            else openDiplomacyHub(player);
+            return;
+        }
+        if (slot < 9 || slot >= 45 || parts.length < 3 || parts[2].isBlank()) return;
+        List<String> targets = List.of(parts[2].split(","));
+        int index = slot - 9;
+        if (index >= targets.size()) return;
+        var source = parseDiplomacyGroup(parts[1]);
+        var target = parseDiplomacyGroup(targets.get(index));
+        if (source == null || target == null) { openDiplomacyHub(player); return; }
+        var service = plugin.getCommunityModule().diplomacy();
+        boolean changed = switch (parts[0]) {
+            case "propose" -> service.proposeAlliance(player, source, target);
+            case "accept" -> service.acceptAlliance(player, source, target);
+            case "war" -> service.declareWar(player, source, target);
+            case "peace" -> service.makePeace(player, source, target);
+            default -> false;
+        };
+        player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Diplomacy action saved."
+                : legacy(NamedTextColor.RED, "") + "That diplomacy action could not be completed.");
+        openDiplomacyActions(player, source);
+    }
+
+    private static com.platinum.core.community.CommunityDiplomacyService.GroupRef parseDiplomacyGroup(String key) {
+        if (key == null) return null;
+        int separator = key.indexOf('_');
+        if (separator <= 0 || separator == key.length() - 1) return null;
+        try {
+            var type = com.platinum.core.community.CommunityDiplomacyService.GroupType.valueOf(
+                    key.substring(0, separator).toUpperCase(java.util.Locale.ROOT));
+            return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    type, UUID.fromString(key.substring(separator + 1)));
+        } catch (IllegalArgumentException invalid) { return null; }
     }
 
     private void openGuildStorage(Player player) {
@@ -5154,7 +5314,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
