@@ -7,7 +7,9 @@ core:
     # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
   tester:
-    # Grants the verified owner scoped Platinum admin/developer test permissions only.
+    # Grants the verified owner scoped Platinum admin/developer test permissions,
+    # maximum registered progression/abilities and journalled test funds.
+    # Use /platinum tester reset while the owner is offline to restore the original profile/balance.
     # Does not grant Minecraft OP or permissions in other plugins.
     enabled: true
   death-recovery:
