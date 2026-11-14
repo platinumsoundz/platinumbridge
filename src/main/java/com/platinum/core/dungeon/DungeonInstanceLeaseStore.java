@@ -74,7 +74,8 @@ public final class DungeonInstanceLeaseStore {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (DungeonInstanceLeaseRules.Lease lease : leases) {
             List<String> blockers = DungeonInstanceLeaseRules.validate(lease, null, lease.createdAt());
-            boolean templateApproved = approvedTemplates != null && approvedTemplates.contains(lease.templateId());
+            boolean templateApproved = lease.templateId() != null && approvedTemplates != null
+                    && approvedTemplates.contains(lease.templateId());
             if (!blockers.isEmpty() || (lease.state() != DungeonInstanceLeaseRules.State.ORPHANED && !templateApproved)
                     || !ids.add(lease.leaseId()) || !worlds.add(lease.worldName())) {
                 throw new IOException("Dungeon instance lease failed validation or duplicates another lease.");
