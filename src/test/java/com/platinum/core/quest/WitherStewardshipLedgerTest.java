@@ -39,12 +39,20 @@ class WitherStewardshipLedgerTest {
     }
 
     @Test
-    void dragonAndWitherUseSeparateDefaultLedgerDirectories() {
-        var plugin = org.bukkit.Bukkit.getPluginManager().getPlugin("platinum-core");
-        assertNotNull(plugin);
-        var dragon = new DragonStewardshipLedger((org.bukkit.plugin.java.JavaPlugin) plugin);
-        var wither = new WitherStewardshipLedger((org.bukkit.plugin.java.JavaPlugin) plugin);
-        assertTrue(dragon.available());
-        assertTrue(wither.available());
+    void dragonAndWitherReceiptsRemainIndependentWhenEntityIdsMatch() {
+        Path dragonFile = temporaryDirectory.resolve("dragon").resolve("stewardship.yml");
+        Path witherFile = temporaryDirectory.resolve("wither").resolve("stewardship.yml");
+        Logger logger = Logger.getLogger("BossStewardshipLedgerTest");
+        UUID world = UUID.randomUUID();
+        UUID entity = UUID.randomUUID();
+        var dragon = new DragonStewardshipLedger(dragonFile, logger);
+        var wither = new WitherStewardshipLedger(witherFile, logger);
+
+        assertEquals(BossStewardshipLedger.Outcome.FIRST_DEFEAT,
+                dragon.recordDefeat(world, entity, 100L, Map.of()));
+        assertEquals(BossStewardshipLedger.Outcome.FIRST_DEFEAT,
+                wither.recordDefeat(world, entity, 100L, Map.of()));
+        assertEquals(1L, dragon.world(world).totalDefeats());
+        assertEquals(1L, wither.world(world).totalDefeats());
     }
 }
