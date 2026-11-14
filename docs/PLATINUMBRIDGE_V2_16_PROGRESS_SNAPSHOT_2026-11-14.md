@@ -2,7 +2,7 @@
 
 ## Repository safety and source baseline
 
-- Latest source checkpoint after P3-03 provider and startup wiring: `369d198647b57bd1dc4ca70b1ac45192c1bb30fc`.
+- Latest source checkpoint before this snapshot refresh: `8d9562e24dda37cc50db425fc78005d0ee264e52`.
 
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
@@ -15,7 +15,7 @@
 
 1. **P1 — Public/private lobbies:** coordinator-level PUBLIC/PRIVATE access; private joins require leader-issued invitations.
 2. **P2 — Player matchmaking:** Activity Board flow for creating, discovering/joining public lobbies, accepting private invitations, selecting nearby invitees, leader start and cancellation. Proximity/world checks are repeated at action time.
-3. **P3 — Instance boundaries, P3-01 policy, P3-02 durable registry and P3-03 Paper provider:** added approved-template/name/capacity/expiry/release policy, bounded atomic YAML lease storage, and a persistent lease state machine. On restart, every persisted lease becomes ORPHANED and retains capacity. Added a Paper adapter that copies only allowlisted staged templates, rejects links/special files, enforces copy bounds, stamps lease ownership, loads worlds on the primary thread, and unloads/deletes only after ownership and empty-world checks. Plugin startup wiring is opt-in and requires both dungeon/instance switches plus configured template IDs; defaults remain disabled. Absent-only orphan reconciliation is wired through the adapter. Still incomplete: binding existing dungeon runs to leases/worlds, participant entry/return teleports, entity/claim/event isolation, safe owner-reviewed recovery for existing orphan folders, and disposable-server acceptance. Existing dungeon encounters still use shared terrain until that integration is completed.
+3. **P3 — Instance boundaries, P3-01 policy, P3-02 durable registry, P3-03 Paper provider and P3-04 run routing:** added approved-template/name/capacity/expiry/release policy, bounded atomic YAML lease storage, persistent lease state, and a Paper provider for safe staged-template copy/load/unload. Existing public/private lobby starts and direct party starts now reserve an instance, load the configured approved template, move the party to checked spawn positions and retain original return points. Failure rolls participants back; successful completion and run failure return online participants; failed-run deaths are routed to their original respawn location. Managed-world teleport boundaries restrict entry to run participants and block normal exits except to the recorded return point; staff bypass is permission-gated. Restart orphans are not deleted and players reconnecting into an orphan are evacuated to a non-managed world. Instance mode is opt-in and defaults off; if enabled but its provider/template is unavailable, run start is refused rather than using shared terrain. Still incomplete: persistent return-point records, comprehensive third-party plugin/claim/command isolation, staff-reviewed recovery for existing orphan folders, and disposable Paper acceptance. The instance mode has not been runtime-verified.
 4. **P4 — Objectives, boss and checkpoints:** bounded objective ledger, three-wave enemy objectives and a named 120-health Ravager champion with a separate final-wave boss objective. Rewards require objective completion.
 5. **P5-02 — Durable run interruption:** bounded atomic run-state persistence with validated backup fallback/repair. Startup marks saved LOBBY/ACTIVE runs INTERRUPTED rather than resuming mobs or replaying rewards. Storage failure interrupts runs, removes tracked mobs and suppresses rewards; startup orphan cleanup is documented.
 6. **P5-03 — Checkpoint revival:** one revival per participant after the first cleared wave, using a safe already-loaded group location. Revival state is in-memory; inventory is not restored.
@@ -28,9 +28,9 @@ Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` 
 
 ## Remaining V2-16 work
 
-The P3-03 Paper adapter is source-authored and wired behind disabled-by-default configuration. It is not yet connected to the existing dungeon lobby/start/finish flow; do not enable it on a live server.
+The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-default configuration. The existing dungeon start paths now call the provider when enabled, but return locations are in-memory only and broader third-party/claim/command isolation plus disposable-server acceptance remain outstanding. Do not enable it on a live server.
 
-- **Dedicated instances:** staged-template validation, durable lease registry and an opt-in Paper world provider now exist. Remaining work is run-to-lease/world binding, participant entry/return teleports, entity/claim/event isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
+- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Remaining work is persistent return-point recovery, comprehensive third-party/claim/command isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
 - **Activity expansion:** tournament brackets, on-foot parkour, synchronized multiplayer races, target ranges, treasure/puzzle activities and timed survival arenas. Reuse existing quest/objective authorities; avoid duplicate progression systems.
 - **Player-created challenges:** submission, moderation/approval, validation, safe objective allowlist, bounded rewards, persistence and audit.
