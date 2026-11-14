@@ -3259,7 +3259,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     /** Read-only world lifecycle preview; no world or filesystem operation is executed. */
     private void handleWorldLifecyclePreview(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) return;
-        if (args.length != 5 || !"preview".equalsIgnoreCase(args[1])) {
+        if (args.length != 4 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum world preview <create|import|export|reset|delete> <world>");
             sender.sendMessage(LEGACY_GRAY + "This command only checks safety; it never changes a world.");
             return;
