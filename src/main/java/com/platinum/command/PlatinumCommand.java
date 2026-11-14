@@ -2675,18 +2675,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      */
     private void recordCommittedAdminMutation(CommandSender sender, String action,
                                                java.util.UUID targetId, String details) {
-        try {
-            var auditModule = plugin.getAuditModule();
-            if (auditModule == null || !auditModule.audit().record(sender.getName(),
-                    sender instanceof Player actor ? actor.getUniqueId() : null,
-                    action, targetId.toString(), "SUCCESS", details)) {
-                plugin.getLogger().severe("[Admin] Audit record rejected after committed mutation: "
-                        + action + " target=" + targetId + ".");
-            }
-        } catch (RuntimeException auditFailure) {
-            plugin.getLogger().severe("[Admin] Audit recording failed after committed mutation: "
-                    + action + " target=" + targetId + ": " + auditFailure.getMessage());
-        }
+        var auditModule = plugin.getAuditModule();
+        com.platinum.core.audit.PostCommitAudit.record(
+                () -> auditModule != null && auditModule.audit().record(sender.getName(),
+                        sender instanceof Player actor ? actor.getUniqueId() : null,
+                        action, targetId.toString(), "SUCCESS", details),
+                failure -> plugin.getLogger().severe("[Admin] " + failure
+                        + " after committed mutation: " + action + " target=" + targetId + "."));
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
