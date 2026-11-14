@@ -82,3 +82,7 @@ Managed worlds now also block common travel/claim/world-management command roots
 ## P6-02 update — weekly target practice
 
 Added weekly Bullseye: twenty player-fired Arrow hits on TARGET blocks, using the shared `target_hit` objective and existing profile-backed weekly reward/Activity Board path. It is a target-block challenge, not a dedicated range or tournament. Source only; no build/tests/runtime checks were run. See [P6-02](PLATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md).
+
+## P6-03 update — configured parkour courses
+
+Added an opt-in, configured marker-based parkour service with ordered checkpoints, on-foot/same-world movement checks, teleport/death/disconnect reset, 30-minute timeout, and profile-backed attempts/completions/personal bests. Added weekly Trailblazer for three course completions. It does not create terrain or a global leaderboard. Disabled by default; no build/tests/runtime checks were run. See [P6-03](PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md).
