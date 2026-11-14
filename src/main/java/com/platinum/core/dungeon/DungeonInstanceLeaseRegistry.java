@@ -37,9 +37,8 @@ public final class DungeonInstanceLeaseRegistry {
     }
 
     public synchronized int activeLeaseCount() {
-        return (int) leases.values().stream()
-                .filter(lease -> lease.state() != DungeonInstanceLeaseRules.State.RELEASING)
-                .count();
+        // A releasing world still occupies a slot until deletion is confirmed and persisted.
+        return leases.size();
     }
 
     public synchronized DungeonInstanceLeaseRules.Lease reserve(
