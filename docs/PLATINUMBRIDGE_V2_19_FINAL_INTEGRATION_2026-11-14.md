@@ -1,8 +1,8 @@
-# V2-19 Final Integration — P8–P12
+# V2-19 Final Integration — P8–P13
 
 **Date:** 2026-11-14  
 **Branch:** `feature/standalone-core`  
-**Status:** P8–P12 source slices and integration wiring committed; verification and the listed gameplay gaps remain open.
+**Status:** P8–P13 source slices and integration wiring committed; verification and the listed gameplay gaps remain open.
 
 ## Integrated architecture
 
