@@ -9,7 +9,7 @@
 - Added a `ServerIdentityProvider` contract for canonical server identity and proxy-connected status.
 - Added `LocalServerIdentityProvider` as the standalone fallback; it always reports no proxy transport.
 - Added `NetworkIdentityService` to expose the server identity and server-scoped network-player identity.
-- Added `core.network.server-id`, defaulting to `standalone`, plus an explicitly disabled proxy setting.
+- Added `core.network.server-id`, defaulting to `standalone`; no unused proxy-enable switch was exposed before an adapter exists.
 - Initialized the service during plugin bootstrap and exposed it through the Platinum plugin API surface.
 - Invalid configured server IDs fail safely to the standalone identity rather than preventing the plugin from loading.
 - Added tests for canonical server IDs, server-scoped player IDs, no-proxy fallback and invalid provider identities.
@@ -17,7 +17,7 @@
 ## Boundaries
 
 - This is an identity foundation, not multi-server support.
-- No proxy API, plugin-message channel, player transfer, shared profile store, shared economy, party/guild synchronization or distributed transaction protocol was added.
+- No proxy API, plugin-message channel, player transfer, shared profile store, shared economy, party/guild synchronization or distributed transaction protocol was added. Proxy presence is explicitly separate from durable cross-server transport readiness.
 - `crossServerTransportAvailable()` remains false with the local provider.
 - Existing single-server YAML stores remain authoritative and unchanged.
 
