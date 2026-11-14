@@ -38,7 +38,8 @@ final class PropertyDataStore {
     synchronized YamlConfiguration load() {
         if (cache != null) return cache;
         Path backup = backupPath();
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())
+                || !isSafePath(backupTemporaryPath())) {
             throw new IllegalStateException("Property storage paths are unsafe: " + file);
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -77,7 +78,9 @@ final class PropertyDataStore {
         Objects.requireNonNull(updated, "updated");
         Path backup = backupPath();
         Path temporary = temporaryPath();
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        Path backupTemporary = backupTemporaryPath();
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary)) {
             throw new IOException("Property storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
@@ -98,6 +101,11 @@ final class PropertyDataStore {
             throw new IOException("Refusing to write through an unsafe property temporary path.");
         }
 
+        if (Files.exists(backupTemporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(backupTemporary)) {
+            throw new IOException("Refusing to write through an unsafe property backup temporary path.");
+        }
+
         if (isSafeRegularFile(file) && recoveredFromBackup) {
             if (damagedPrimary) {
                 Path preserved = file.resolveSibling(file.getFileName()
@@ -107,7 +115,7 @@ final class PropertyDataStore {
             // Keep the known-good backup: the current primary was not trusted.
         } else if (isSafeRegularFile(file)) {
             read(file); // Do not rotate externally damaged data over the last known-good backup.
-            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+            rotateBackupAtomically(backup, backupTemporary);
         }
         try {
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
@@ -147,6 +155,31 @@ final class PropertyDataStore {
     }
 
 
+    private void rotateBackupAtomically(Path backup, Path backupTemporary) throws IOException {
+        try {
+            try (FileChannel source = FileChannel.open(file, StandardOpenOption.READ);
+                 FileChannel destination = FileChannel.open(backupTemporary, StandardOpenOption.CREATE,
+                         StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                ByteBuffer buffer = ByteBuffer.allocateDirect(8192);
+                while (source.read(buffer) >= 0) {
+                    buffer.flip();
+                    while (buffer.hasRemaining()) destination.write(buffer);
+                    buffer.clear();
+                }
+                destination.force(true);
+            }
+            read(backupTemporary);
+            try {
+                Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic property backup rotation is unavailable; refusing to replace the known-good backup.", unsupported);
+            }
+        } finally {
+            Files.deleteIfExists(backupTemporary);
+        }
+    }
+
     private static boolean isSafeParentPath(Path path) {
         if (path == null) return false;
         Path current = path.toAbsolutePath().normalize().getParent();
@@ -185,5 +218,9 @@ final class PropertyDataStore {
 
     private Path temporaryPath() {
         return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private Path backupTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".bak.tmp");
     }
 }
