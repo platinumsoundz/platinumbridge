@@ -99,6 +99,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             Pressure previous = pressure;
             pressure = next.pressure();
             latest = next;
+            applyPopulationBudget(next.platinumWorkBudgetPercent());
             if (previous != pressure) {
                 String reason = pressureReason(next);
                 String message = "Adaptive performance mode changed from " + previous + " to "
@@ -145,6 +146,23 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         return new Snapshot(Instant.now(), tps, used, max, load,
                 runtime.availableProcessors(), plugin.getServer().getOnlinePlayers().size(),
                 chunks, entities, dropped, nextPressure, budget);
+    }
+
+    private void applyPopulationBudget(int percent) {
+        if (!adaptiveBackgroundWork) return;
+        var population = plugin.getPopulationModule();
+        if (population == null) return;
+        int before = population.adaptiveUpdateBudget();
+        population.setAdaptiveUpdateBudgetPercent(percent);
+        int after = population.adaptiveUpdateBudget();
+        if (after > 0 && before > 0 && before != after && notifyAffectedPlayers) {
+            String detail = "Living Population NPC updates are temporarily adjusted from "
+                    + before + " to " + after + " operations per tick because server performance is "
+                    + pressure.toString().toLowerCase(Locale.ROOT) + ". This is reversible; no NPCs or player property were removed.";
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                player.sendMessage(Component.text("[Platinum] " + detail));
+            }
+        }
     }
 
     private String pressureReason(Snapshot snapshot) {
