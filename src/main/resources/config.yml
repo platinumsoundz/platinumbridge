@@ -3,6 +3,14 @@ core:
   network:
     # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
     server-id: standalone
+  performance:
+    # Observation-first monitoring; it never changes vanilla gameplay or third-party plugin settings.
+    enabled: true
+    sample-interval-seconds: 60
+    notify-admins: true
+    notify-affected-players: true
+    # Automatic controls may only reduce Platinum-owned background workload, never delete player content.
+    adaptive-background-work: true
   setup:
     # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
