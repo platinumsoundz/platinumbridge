@@ -157,3 +157,13 @@ This is a source-level menu reorganisation. It still requires a clean Termux tes
 - The player-facing Sleeve Collection category, Sleeve loadout page/actions, profile Sleeve counters, developer-menu prototype grant and `/platinum sleeves` developer command were removed from the active menu/command surface.
 - The `sleeves` module, prototype implementation, stable IDs and persisted profile fields remain preserved but disabled; no player data was migrated or deleted.
 - The current menu source snapshot is `130d49a25175bc7eb36b8acff98ed7e48f179a24`. This matrix remains static source evidence, not runtime GUI acceptance.
+
+## V1 menu layout consistency — 2026-11-14
+
+- Every Platinum custom menu inventory now opens at **54 slots (6 rows)**, including short action/confirmation pages and moderation actions.
+- The seven category tabs remain in the same top-row positions, with the same close-menu position. This keeps navigation predictable between pages.
+- The category tabs are the main navigation surface: Player, Progression, World, Community, Economy, Settings and permission-restricted Admin. Common player routes remain grouped by purpose rather than placing every feature on one crowded screen.
+- Jobs & Professions remains directly available from the Progression tab. Shop, selling, marketplace and Forge remain grouped in Economy; Community and trading remain grouped in Community.
+- Confirmation and detail pages are retained where they protect consequential actions or carry necessary detail. The aim is fewer unnecessary navigation steps, not removing safeguards or features.
+- The larger inventory provides consistent spacing and room for clearer grouping. Existing action slot mappings are preserved; this change does not alter service permissions or gameplay behaviour.
+- This is a source change only. A clean Termux test/build and in-game Paper/client check are still required before runtime acceptance.
