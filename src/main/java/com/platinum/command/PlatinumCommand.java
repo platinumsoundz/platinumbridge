@@ -2668,6 +2668,27 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 component == null ? Component.empty() : component);
     }
 
+    /**
+     * Records an administrative mutation after its authoritative store has committed.
+     * Audit failure is reported separately and must never make a completed mutation
+     * look failed or invite the operator to replay it.
+     */
+    private void recordCommittedAdminMutation(CommandSender sender, String action,
+                                               java.util.UUID targetId, String details) {
+        try {
+            var auditModule = plugin.getAuditModule();
+            if (auditModule == null || !auditModule.audit().record(sender.getName(),
+                    sender instanceof Player actor ? actor.getUniqueId() : null,
+                    action, targetId.toString(), "SUCCESS", details)) {
+                plugin.getLogger().severe("[Admin] Audit record rejected after committed mutation: "
+                        + action + " target=" + targetId + ".");
+            }
+        } catch (RuntimeException auditFailure) {
+            plugin.getLogger().severe("[Admin] Audit recording failed after committed mutation: "
+                    + action + " target=" + targetId + ": " + auditFailure.getMessage());
+        }
+    }
+
     private boolean requireCapability(CommandSender sender, String capabilityId) {
         if (plugin.getCapabilityService().allows(sender, capabilityId)) return true;
         sender.sendMessage(LEGACY_RED + "You don't have permission to do that.");
@@ -2895,24 +2916,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(LEGACY_RED + "Balance adjustment failed: " + result.message());
                 return;
             }
-            try {
-                boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
-                        sender instanceof Player actor ? actor.getUniqueId() : null,
-                        "admin.economy.balance_adjustment", target.getUniqueId().toString(), "SUCCESS",
-                        "mode=" + (deposit ? "add" : "take")
-                                + ", amount=" + amount.toPlainString()
-                                + ", balance_after=" + result.balanceAfter().toPlainString()
-                                + ", transaction=" + transactionId);
-                if (!audited) {
-                    plugin.getLogger().severe("[Economy] Audit record rejected after committed admin balance adjustment "
-                            + transactionId + ".");
-                }
-            } catch (RuntimeException auditFailure) {
-                // The economy transaction is already committed. Never imply it failed or replay it
-                // merely because the separate audit writer could not record the outcome.
-                plugin.getLogger().severe("[Economy] Audit recording failed after committed admin balance adjustment "
-                        + transactionId + ": " + auditFailure.getMessage());
-            }
+            recordCommittedAdminMutation(sender, "admin.economy.balance_adjustment",
+                    target.getUniqueId(), "mode=" + (deposit ? "add" : "take")
+                            + ", amount=" + amount.toPlainString()
+                            + ", balance_after=" + result.balanceAfter().toPlainString()
+                            + ", transaction=" + transactionId);
             sender.sendMessage(LEGACY_GREEN + "Updated " + target.getName() + "'s balance to "
                     + result.balanceAfter().toPlainString() + ".");
             target.sendMessage(LEGACY_GOLD + "Your Platinum balance was updated by an administrator.");
@@ -3421,12 +3429,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 progression.setExperience(profile, before);
                 throw saveFailure;
             }
-            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
-                    sender instanceof Player actor ? actor.getUniqueId() : null,
-                    "admin.profile.xp", target.getUniqueId().toString(), "SUCCESS",
+            recordCommittedAdminMutation(sender, "admin.profile.xp", target.getUniqueId(),
                     "mode=" + args[2].toLowerCase(java.util.Locale.ROOT)
                             + ", before=" + before + ", after=" + after + ", level=" + resultingLevel);
-            if (!audited) plugin.getLogger().severe("Audit record rejected for XP change to " + target.getUniqueId());
             sender.sendMessage(LEGACY_GREEN + "Updated " + target.getName()
                     + "'s Platinum XP: " + before + " -> " + after + " (Level " + resultingLevel + ").");
             target.sendMessage(LEGACY_YELLOW + "Your Platinum XP and level were updated by staff.");
@@ -3471,12 +3476,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 plugin.getProgressionService().setExperience(profile, beforeExperience);
                 throw saveFailure;
             }
-            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
-                    sender instanceof Player actor ? actor.getUniqueId() : null,
-                    "admin.profile.level", target.getUniqueId().toString(), "SUCCESS",
+            recordCommittedAdminMutation(sender, "admin.profile.level", target.getUniqueId(),
                     "before_level=" + beforeLevel + ", after_level=" + level
                             + ", resulting_xp=" + profile.experience());
-            if (!audited) plugin.getLogger().severe("Audit record rejected for level change to " + target.getUniqueId());
             sender.sendMessage(LEGACY_GREEN + "Set " + target.getName() + "'s Platinum level to "
                     + level + " (XP: " + profile.experience() + ").");
         } catch (NumberFormatException invalid) {
@@ -3583,11 +3585,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 }
                 throw saveFailure;
             }
-            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
-                    sender instanceof Player actor ? actor.getUniqueId() : null,
+            recordCommittedAdminMutation(sender,
                     unlock ? "admin.profile.ability_unlock" : "admin.profile.ability_revoke",
-                    target.getUniqueId().toString(), "SUCCESS", "ability=" + abilityId);
-            if (!audited) plugin.getLogger().severe("Audit record rejected for ability change to " + target.getUniqueId());
+                    target.getUniqueId(), "ability=" + abilityId);
             sender.sendMessage(LEGACY_GREEN + (unlock ? "Unlocked " : "Revoked ") + abilityId
                     + (unlock ? " for " : " from ") + target.getName() + ".");
         } catch (Exception failure) {
