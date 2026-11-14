@@ -68,7 +68,10 @@ public final class PopulationNpcInventoryRecord {
     public List<ItemStack> items() {
         ItemStack[] decoded = ItemStack.deserializeItemsFromBytes(payload.clone());
         List<ItemStack> result = new ArrayList<>(decoded.length);
-        for (ItemStack item : decoded) result.add(item == null ? null : item.clone());
+        for (ItemStack item : decoded) {
+            result.add(item == null || item.getType().isAir() || item.getAmount() <= 0
+                    ? null : item.clone());
+        }
         return Collections.unmodifiableList(result);
     }
 
