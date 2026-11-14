@@ -90,3 +90,7 @@ Added an opt-in, configured marker-based parkour service with ordered checkpoint
 ## P6-04 update — configured puzzle sequence courses
 
 Added opt-in ordered block-interaction puzzle courses with exact coordinates, bounded sequence length, reset on incorrect marker and session reset on teleport/death/disconnect. Completion attempts/counts are profile-backed and weekly Puzzle Solver uses the shared quest reward path. Owner-created puzzle blocks; no scripts or terrain edits. Disabled by default; no build/tests/runtime checks were run. See [P6-04](PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md).
+
+## P6-05 update — player-created challenge governance
+
+Added bounded, durable player submissions and staff moderation (approve/reject/disable). Approved challenges are data-only, use a curated existing objective allow-list, have bounded targets/rewards and appear dynamically on the Activity Board. Storage is atomic YAML with backup validation; moderation is audited. No scripts, custom commands or arbitrary world effects. Source only; no build/tests/runtime checks were run. See [P6-05](PLATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md).
