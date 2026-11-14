@@ -3277,7 +3277,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             var events = plugin.getSurvivalModule().eventDirector();
             java.nio.file.Path managedRoot = Bukkit.getWorldContainer().toPath();
             var provider = new com.platinum.core.world.BukkitWorldLifecycleSnapshotProvider(
-                    Bukkit.getServer(), properties, events,
+                    Bukkit.getServer(), properties, events, plugin.getCombatModule().encounters(),
                     worldName -> {
                         boolean primary = !Bukkit.getWorlds().isEmpty()
                                 && Bukkit.getWorlds().get(0).getName().equalsIgnoreCase(worldName);
