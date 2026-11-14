@@ -14,6 +14,7 @@ The command provides a read-only view of:
 - Forge PREPARED, DEBITED, COMMITTING, COMPENSATION_PENDING and MANUAL_REVIEW operations, including operation ID, player UUID, upgrade ID and amount.
 - Guild Bank PROCESSING and MANUAL_REVIEW requests, including request ID, member UUID, guild UUID, action and amount.
 - Journal-unavailable states, explicitly reported rather than shown as an empty queue.
+- Exact original-debit and deterministic-refund receipts for Forge, and exact sender/recipient/amount/request receipts for Guild Bank. Unsupported providers and failed receipt lookups are shown distinctly.
 
 Successful views are recorded in the audit log. The command cannot retry, refund, clear, mark complete or otherwise mutate a transaction.
 
@@ -23,4 +24,4 @@ Manual reconciliation remains a human-reviewed operation. Staff must compare the
 
 ## Verification boundary
 
-Source and documentation only. No tests/builds/compilation/CI/JAR/Paper/client/server/MineKeep/deployment/merge/release operations were performed.
+V2-03H adds exact read-only economy receipt evidence to the queue. Source and documentation only. No tests/builds/compilation/CI/JAR/Paper/client/server/MineKeep/deployment/merge/release operations were performed.
