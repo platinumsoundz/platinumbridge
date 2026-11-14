@@ -1,3 +1,5 @@
+> **Current execution authority — 2026-11-14:** Follow [Overnight Source-Build Roadmap](OVERNIGHT_BUILD_ROADMAP_2026-11-14.md) for the current phased/batched order and uninterrupted source-session rules. The immediate next approved work is Emergency Respawn and Permanent Tombstones: only the tombstone owner can retrieve contents for 10 minutes, public retrieval is allowed after that, and tombstones do not automatically expire. Consolidated JAR verification is deferred until the Owner reopens that gate. Existing minigame/dungeon expansion remains on hold.
+
 # PlatinumBridge Implementation Backlog
 
 This backlog translates the product specification into dependency-aware work packages. Batch 0 repository navigation/hygiene and the current Batch 1 diagnostics safety tranche are complete in source. Continue remaining work in dependency order; risky data changes, merges, releases and live operations still require Owner approval.
