@@ -9,11 +9,12 @@
 - **Guild progression:** the existing guild XP, cumulative level and shared challenge systems remain canonical. P8 adds post-save level-up feedback rather than a duplicate progression service.
 - **Guild storage:** item storage is separate from the existing Guild Bank money treasury and uses a dedicated atomic store.
 - **Factions:** membership, owner/officer/member roles and faction leadership are stored independently from guild membership.
-- **Territory:** faction chunks are recorded in the existing PropertyService claim store and protected by its existing claim pipeline. No second chunk-claim engine was introduced.
+- **Territory:** faction, town and nation chunks are recorded in the existing PropertyService claim store and protected by its existing claim pipeline. No second chunk-claim engine was introduced.
 - **Towns and nations:** towns own their membership and mayor elections; nations are made up of towns and use member-town mayor votes for nation leadership.
 - **Diplomacy:** one typed group reference covers guilds, factions, towns and nations. Alliance proposals, accepted alliances, wars and peace use one relation store.
 - **Permissions:** the existing owner/officer/member normalization and rank rules are reused for guild, faction and town membership. Nation actions are limited to the current nation leader or member-town mayor as appropriate.
-- **Economy:** town/nation taxes and upkeep use the existing native EconomyService and durable transfer receipts. No second balance provider was added.
+- **Economy:** town/nation taxes, upkeep, member contributions and leader-only withdrawals use the existing native EconomyService and durable transfer receipts. No second balance provider was added.
+- **War gameplay:** formal war relations now apply a bounded PvP damage multiplier between members of groups at war; safe zones remain authoritative.
 
 ## Persistence boundaries
 
@@ -27,20 +28,20 @@
 
 ## Cross-server dependency
 
-V2-24 has the server identity context and standalone fallback, but proxy transport, shared state storage and cross-server transaction authority remain unimplemented. Therefore these new records and treasuries are currently server-local. Cross-server membership, chat, diplomacy, storage and treasury consistency must wait for V2-24 shared-state transport; no network behavior is claimed.
+V2-24 now includes adapter-neutral contracts for durable at-least-once state transport and globally serialized transaction authority, plus stricter readiness reporting. The local provider remains local-only. No proxy-specific adapter, shared database or transaction authority implementation is active, so all records and treasuries remain server-local. Cross-server membership, chat, diplomacy, storage and treasury consistency remain unavailable until a proxy target and durable shared-state strategy are selected and implemented.
 
 ## Remaining source/gameplay work
 
-- Add faction/town/nation territory ownership through the existing PropertyService pipeline; P10 currently connects faction territory only.
-- Connect war state to actual PvP, siege, territory contest and capture rules. Current wars are recorded diplomatic states; they do not change combat damage or PvP permissions.
-- Add richer treasury contribution/withdrawal workflows and tax/upkeep policy configuration beyond the current menu presets.
-- Add service-level and Paper integration tests for faction/town/nation persistence, leadership changes, territory access, alliance/war transitions and monthly settlement recovery.
-- Add cross-server adapters only after V2-24 shared-state and transaction authority are implemented.
+- Add siege timers, contested-territory handling and explicit claim capture/recapture rules. War currently changes PvP damage only; it does not yet create a siege or capture objective.
+- Add broader treasury governance, contribution history/receipts, spending categories and more detailed tax/upkeep policy controls.
+- Add service-level and Paper integration tests for faction/town/nation persistence, leadership changes, all territory access paths, war combat, treasury transfers and monthly settlement recovery.
+- Select the first proxy target and durable shared-state strategy; implement and verify concrete transport and transaction-authority adapters before enabling cross-server state.
 
 ## Verification and release status
 
 - Source files were committed individually to `feature/standalone-core` and fetched back from GitHub for presence checks.
-- Authored test coverage includes guild progression milestones, shared guild-role rules, deterministic election results and tax calculation. These tests are **not run**.
+- Authored test coverage includes guild progression milestones, shared guild-role rules, deterministic election results, tax calculation, network envelope validation and adapter readiness. These tests are **not run**.
+- V2-19 P13 adds town/nation territory, treasury contribution/withdrawal workflows and war PvP damage effects. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
 - No Gradle build, compilation, CI, JAR, Paper runtime, Java/Bedrock acceptance, live-server, deployment, merge or release verification has been performed.
 - `master` remains untouched.
 - This checkpoint is source implementation evidence, not a runtime-ready or release-ready claim.
