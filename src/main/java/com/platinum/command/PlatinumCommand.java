@@ -132,6 +132,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleDragonStewardship(sender, args);
             return true;
         }
+        if (args.length > 0 && "wither".equalsIgnoreCase(args[0])) {
+            handleWitherStewardship(sender, args);
+            return true;
+        }
         if (args.length > 0 && "economy".equalsIgnoreCase(args[0])) {
             handleEconomyReconciliation(sender, args);
             return true;
@@ -1545,6 +1549,56 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (RuntimeException unavailable) {
             sender.sendMessage(LEGACY_RED + "Dragon stewardship could not be read.");
             plugin.getLogger().warning("[Dragon] Stewardship inspection failed: " + unavailable.getMessage());
+        }
+    }
+
+    private void handleWitherStewardship(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        if (args.length < 2 || !"status".equalsIgnoreCase(args[1]) || args.length > 3) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum wither status [world-uuid]");
+            return;
+        }
+        if (plugin.getModuleRegistry().stateOf("quests") != com.platinum.core.module.ModuleState.ENABLED
+                || !plugin.getModuleRegistry().isFeatureEnabled("endgame.wither")) {
+            sender.sendMessage(LEGACY_RED + "Wither stewardship is disabled or unavailable.");
+            return;
+        }
+        java.util.UUID worldId;
+        try {
+            if (args.length == 3) worldId = java.util.UUID.fromString(args[2]);
+            else if (sender instanceof Player player) worldId = player.getWorld().getUID();
+            else {
+                sender.sendMessage(LEGACY_YELLOW + "Console usage: /platinum wither status <world-uuid>");
+                return;
+            }
+        } catch (IllegalArgumentException invalid) {
+            sender.sendMessage(LEGACY_RED + "Invalid world UUID.");
+            return;
+        }
+        try {
+            var service = plugin.getQuestModule().witherEndgameService();
+            if (!service.available()) {
+                sender.sendMessage(LEGACY_RED + "Wither stewardship storage is unavailable.");
+                return;
+            }
+            var snapshot = service.world(worldId);
+            sender.sendMessage(LEGACY_GOLD + "Wither stewardship • " + worldId);
+            if (snapshot == null) {
+                sender.sendMessage(LEGACY_GRAY + "No committed Wither defeats are recorded for this world.");
+                return;
+            }
+            sender.sendMessage(LEGACY_AQUA + "Recorded defeats: " + snapshot.totalDefeats());
+            sender.sendMessage(LEGACY_WHITE + "First defeat: " + java.time.Instant.ofEpochMilli(snapshot.firstDefeatAt()));
+            sender.sendMessage(LEGACY_WHITE + "First Wither entity: " + snapshot.firstEntityId());
+            sender.sendMessage(LEGACY_WHITE + "First-defeat contributors: " + snapshot.firstContributors().size());
+            sender.sendMessage(LEGACY_GRAY + "Read-only stewardship record; vanilla drops and Platinum rewards are unchanged.");
+            if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                    sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                    "wither.stewardship.view", worldId.toString(), "SUCCESS",
+                    "defeats=" + snapshot.totalDefeats());
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(LEGACY_RED + "Wither stewardship could not be read.");
+            plugin.getLogger().warning("[Wither] Stewardship inspection failed: " + unavailable.getMessage());
         }
     }
 
