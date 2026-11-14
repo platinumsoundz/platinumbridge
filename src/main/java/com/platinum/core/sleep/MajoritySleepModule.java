@@ -8,6 +8,7 @@ import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Applies Minecraft's native sleep-percentage rule to every Overworld.
@@ -17,6 +18,7 @@ import org.bukkit.event.world.WorldLoadEvent;
  */
 public final class MajoritySleepModule implements PlatinumModule, Listener {
     private static final int DEFAULT_PERCENTAGE = 40;
+    private JavaPlugin plugin;
 
     @Override
     public String id() {
@@ -30,7 +32,7 @@ public final class MajoritySleepModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
-        var plugin = context.plugin();
+        plugin = context.plugin();
         if (!plugin.getConfig().getBoolean("core.majority-sleep.enabled", true)) {
             return;
         }
@@ -53,7 +55,6 @@ public final class MajoritySleepModule implements PlatinumModule, Listener {
 
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
-        var plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(getClass());
         if (!plugin.getConfig().getBoolean("core.majority-sleep.enabled", true)) {
             return;
         }
@@ -63,7 +64,7 @@ public final class MajoritySleepModule implements PlatinumModule, Listener {
         apply(event.getWorld(), percentage, plugin);
     }
 
-    private void apply(World world, int percentage, org.bukkit.plugin.java.JavaPlugin plugin) {
+    private void apply(World world, int percentage, JavaPlugin plugin) {
         if (world.getEnvironment() != World.Environment.NORMAL) {
             return;
         }
