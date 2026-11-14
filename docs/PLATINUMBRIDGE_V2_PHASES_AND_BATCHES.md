@@ -286,6 +286,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Add furniture, decorations, mailboxes, stalls and interactive spaces with protection integration.
 
 ### Batch V2-21 — Social, chat and community tools
+**Source continuation:** V2-21 P1 adds persistent UUID-based social blocks, Community Hub block/unblock flows and bilateral direct-contact enforcement across friend requests, party/guild invitations, mail and teleport requests. Existing shared group membership and reporting remain intact. Policy tests authored but not run. See [V2-21 P1](PLATINUMBRIDGE_V2_21_P1_SOCIAL_BLOCKS_2026-11-14.md).
 - Complete friends, blocking, private messages, channels, profiles, noticeboards and mail.
 - Add moderation reports/appeals, polls, voting, suggestions, feedback and recruitment.
 - Add optional Discord/webhook integrations.
