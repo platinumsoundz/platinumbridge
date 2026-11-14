@@ -76,4 +76,39 @@ class DungeonRunCoordinatorTest {
         assertNull(service.create("run", "crypt", leader, 13, 0L, 60_000L));
         assertNull(service.create("run", "crypt", leader, 1, 0L, Long.MAX_VALUE));
     }
+    @Test void privateLobbiesRequireLeaderInvitationsWhilePublicLobbiesAllowOpenMatchmaking() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        UUID invited = UUID.randomUUID();
+        UUID stranger = UUID.randomUUID();
+        var privateRun = service.create("private-run", "crypt", leader, 2,
+                1_000L, 600_000L, DungeonRunCoordinator.Access.PRIVATE);
+        assertNotNull(privateRun);
+        assertEquals(DungeonRunCoordinator.Access.PRIVATE, privateRun.access());
+        assertFalse(service.join(privateRun.id(), stranger, 2_000L));
+        assertFalse(service.invite(privateRun.id(), stranger, invited, 2_000L));
+        assertTrue(service.invite(privateRun.id(), leader, invited, 2_000L));
+        assertFalse(service.invite(privateRun.id(), leader, invited, 2_000L));
+        assertFalse(service.join(privateRun.id(), stranger, 3_000L));
+        assertTrue(service.join(privateRun.id(), invited, 3_000L));
+
+        var publicRun = service.create("public-run", "crypt", leader, 2,
+                4_000L, 600_000L, DungeonRunCoordinator.Access.PUBLIC);
+        assertNotNull(publicRun);
+        assertTrue(service.join(publicRun.id(), stranger, 5_000L));
+    }
+
+    @Test void privateLobbyInvitationsCannotBeAddedAfterStartOrToFullRuns() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        UUID member = UUID.randomUUID();
+        var run = service.create("closed-private", "crypt", leader, 1,
+                1_000L, 600_000L, DungeonRunCoordinator.Access.PRIVATE);
+        assertTrue(service.invite(run.id(), leader, member, 2_000L));
+        assertTrue(service.join(run.id(), member, 3_000L));
+        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), 4_000L));
+        assertTrue(service.start(run.id(), leader, 4_000L));
+        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), 5_000L));
+    }
+
 }
