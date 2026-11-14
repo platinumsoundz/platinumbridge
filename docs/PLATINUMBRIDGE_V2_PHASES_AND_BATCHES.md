@@ -441,3 +441,9 @@ Routine read-only inspection and documentation may proceed as a group. Source im
 ## Current Owner execution boundary — 2026-11-13
 
 Continue the dependency-ordered V2 source programme from V2-01 through V2-27 on `feature/standalone-core`. The current approval is source and documentation work only. Tests may be added or updated but must not be run. Do not build, compile, run CI, package a JAR, start Paper, run Java/Bedrock clients, alter MineKeep/live server state, deploy, merge or release. Keep runtime-only acceptance gates visible and continue source work wherever possible. Stop only for a genuine Owner decision or an operation that necessarily requires user verification.
+
+
+
+### V2-19 P13 continuation — territory, treasury and war foundations (2026-11-14)
+
+P13 extends the existing PropertyService claim model to town and nation ownership, adds member treasury deposits and leader-only withdrawals through native EconomyService, and connects formal war state to a bounded PvP damage modifier while preserving safe-zone policy. V2-24 now has adapter-neutral durable message and transaction-authority contracts, but no concrete proxy/shared-store adapter is active. Siege/capture mechanics, concrete adapter selection, integration tests and all verification gates remain open. See [V2-19 P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
