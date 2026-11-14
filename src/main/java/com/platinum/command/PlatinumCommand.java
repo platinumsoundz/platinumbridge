@@ -200,6 +200,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleDungeonInstanceRecovery(sender, args);
             return true;
         }
+        if (args.length > 0 && "challenge".equalsIgnoreCase(args[0])) {
+            handlePlayerChallengeGovernance(sender, args);
+            return true;
+        }
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
             handleRewardDiagnostics(sender, args);
             return true;
@@ -3335,6 +3339,106 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (RuntimeException unavailable) {
             sender.sendMessage(LEGACY_RED + "World lifecycle preview unavailable: required state could not be inspected.");
             plugin.getLogger().warning("[World Lifecycle] Preview unavailable: " + unavailable.getMessage());
+        }
+    }
+
+    /**
+     * Player challenge submission and staff moderation. Approved definitions
+     * remain data-only and use the existing allow-listed quest objective/reward path.
+     */
+    private void handlePlayerChallengeGovernance(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge submit <title | description | objective | daily|weekly | target | rewardXP> OR /platinum challenge pending|approve|reject|disable [id]");
+            return;
+        }
+        String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        try {
+            var governance = plugin.getQuestModule().challengeGovernance();
+            if ("submit".equals(action)) {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(LEGACY_RED + "Only a player can submit a community challenge.");
+                    return;
+                }
+                if (args.length < 3) {
+                    sender.sendMessage(LEGACY_YELLOW + "Use: /platinum challenge submit <title | description | objective | daily|weekly | target | rewardXP>");
+                    return;
+                }
+                String raw = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
+                String[] fields = raw.split("\\|", -1);
+                if (fields.length != 6) {
+                    sender.sendMessage(LEGACY_YELLOW + "Provide exactly six fields separated by |: title | description | objective | daily/weekly | target | rewardXP");
+                    return;
+                }
+                int target;
+                int reward;
+                try {
+                    target = Integer.parseInt(fields[4].trim());
+                    reward = Integer.parseInt(fields[5].trim());
+                } catch (NumberFormatException invalid) {
+                    sender.sendMessage(LEGACY_RED + "Target and reward must be whole numbers.");
+                    return;
+                }
+                var submitted = governance.submit(player.getUniqueId(), fields[0], fields[1],
+                        fields[2], fields[3], target, reward, System.currentTimeMillis());
+                if (submitted == null) {
+                    sender.sendMessage(LEGACY_RED + "Submission refused. Check the text, objective, period and bounds; you may also have reached your pending-submission limit.");
+                    return;
+                }
+                sender.sendMessage(LEGACY_GREEN + "Challenge submitted for staff review. ID: " + submitted.id());
+                return;
+            }
+            if (!requireCapability(sender, "admin.panel")) return;
+            if ("pending".equals(action) && args.length == 2) {
+                var pending = governance.pending();
+                sender.sendMessage(LEGACY_GOLD + "Community challenge review queue • " + pending.size());
+                for (var definition : pending) {
+                    sender.sendMessage(LEGACY_AQUA + definition.id() + LEGACY_GRAY + " • "
+                            + definition.title() + " • " + definition.objective() + " • "
+                            + definition.period() + " • target " + definition.target()
+                            + " • reward " + definition.rewardXp() + " XP • by " + definition.creator());
+                }
+                return;
+            }
+            if (args.length != 3 || !java.util.Set.of("approve", "reject", "disable").contains(action)) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge pending | /platinum challenge approve|reject|disable <id>");
+                return;
+            }
+            if (!(sender instanceof Player reviewer)) {
+                sender.sendMessage(LEGACY_RED + "Challenge approval decisions require an in-game staff reviewer.");
+                return;
+            }
+            String id = args[2];
+            boolean changed = switch (action) {
+                case "approve" -> governance.approve(id, reviewer.getUniqueId(), System.currentTimeMillis());
+                case "reject" -> governance.reject(id, reviewer.getUniqueId(), System.currentTimeMillis());
+                case "disable" -> governance.disable(id, reviewer.getUniqueId(), System.currentTimeMillis());
+                default -> false;
+            };
+            if (!changed) {
+                sender.sendMessage(LEGACY_RED + "That challenge could not be changed. It may be missing, already reviewed, or the approval limit may have been reached.");
+                return;
+            }
+            sender.sendMessage(LEGACY_GREEN + "Community challenge " + id + " was " + action + "d.");
+            try {
+                if (plugin.getAuditModule() != null) {
+                    plugin.getAuditModule().audit().record(reviewer.getName(), reviewer.getUniqueId(),
+                            "challenge.community." + action, id, "SUCCESS",
+                            "Moderated data-only community challenge definition.");
+                }
+            } catch (IOException | RuntimeException auditFailure) {
+                plugin.getLogger().warning("[Challenges] Moderation succeeded but its audit event could not be recorded: "
+                        + auditFailure.getMessage());
+            }
+        } catch (IllegalStateException unavailable) {
+            sender.sendMessage(LEGACY_RED + "Community challenge moderation storage is unavailable; no changes were made.");
+        } catch (IOException | RuntimeException failure) {
+            sender.sendMessage(LEGACY_RED + "Challenge moderation stopped safely: " + failure.getMessage());
+            if (plugin.getDiagnosticService() != null) {
+                plugin.getDiagnosticService().record(
+                        com.platinum.core.diagnostics.DiagnosticSeverity.WARNING,
+                        "challenges", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                        "Community challenge submission or moderation did not complete.", failure);
+            }
         }
     }
 
