@@ -52,6 +52,7 @@ import com.platinum.core.sleeve.SleeveModule;
 import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
 import com.platinum.core.survival.SurvivalModule;
+import com.platinum.core.starterkit.StarterKitModule;
 import com.platinum.core.forge.ForgeModule;
 import com.platinum.core.trade.TradeModule;
 import com.platinum.core.profession.ProfessionModule;
@@ -296,6 +297,7 @@ public class Platinum extends JavaPlugin implements Listener {
                     "progression-gameplay", () -> new ProgressionGameplayModule(this, progressionService));
             survivalModule = moduleRegistry.registerSafely(
                     "survival", () -> new SurvivalModule(playerProfileModule, itemModule));
+            moduleRegistry.registerSafely("starter-kit", StarterKitModule::new);
             movementAbilityModule = moduleRegistry.registerSafely(
                     "movement-abilities", MovementAbilityModule::new);
             aerialTraversalModule = moduleRegistry.registerSafely(
