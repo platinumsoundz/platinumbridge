@@ -827,6 +827,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     disconnectedAt, System.currentTimeMillis())) {
                 runs.leave(run.id(), player.getUniqueId(), System.currentTimeMillis());
                 persistRunState();
+                restoreInstanceReturn(player);
                 player.sendMessage(LEGACY_YELLOW + "Your 120-second dungeon reconnect period expired; you have been removed from that run.");
                 continue;
             }
@@ -1100,10 +1101,19 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         String runId = instanceReturnRuns.get(player.getUniqueId());
         Location original = instanceReturnLocations.get(player.getUniqueId());
         if (runId == null || original == null || !player.isOnline()) return;
-        player.teleport(original);
+        var run = runs.snapshot(runId);
+        if (run != null && run.state() == DungeonRunCoordinator.State.ACTIVE
+                && run.participants().contains(player.getUniqueId())) {
+            var lease = instanceLeases.get(runId);
+            World instanceWorld = lease == null ? null : Bukkit.getWorld(lease.worldName());
+            if (instanceWorld != null && !player.getWorld().equals(instanceWorld)) {
+                player.teleport(instanceWorld.getSpawnLocation());
+            }
+            return;
+        }
+        if (!player.teleport(original)) return;
         instanceReturnRuns.remove(player.getUniqueId());
         instanceReturnLocations.remove(player.getUniqueId());
-        var run = runs.snapshot(runId);
         if (run != null) releaseDungeonInstance(runId, run);
     }
 
