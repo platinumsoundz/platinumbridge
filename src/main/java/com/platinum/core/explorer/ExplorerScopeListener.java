@@ -1,7 +1,9 @@
 package com.platinum.core.explorer;
 
 import com.platinum.core.module.ModuleContext;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -21,6 +23,12 @@ import java.util.UUID;
 
 /** Main-hand spyglass interaction for the safe, visible-target Scope feature. */
 public final class ExplorerScopeListener implements Listener {
+    private static String legacyColor(NamedTextColor color) {
+        String serialized = LegacyComponentSerializer.legacySection()
+                .serialize(Component.text(" ", color));
+        return serialized.substring(0, 2);
+    }
+
     private final ModuleContext context;
     private final ExplorerScopeService scope;
     private final double maximumRange;
@@ -65,17 +73,17 @@ public final class ExplorerScopeListener implements Listener {
                 maximumRange, 0.25, entity -> entity != player);
         Entity target = trace == null ? null : trace.getHitEntity();
         if (target == null) {
-            player.sendMessage(ChatColor.GRAY + "Explorer's Scope: no visible target in range.");
+            player.sendMessage(legacyColor(NamedTextColor.GRAY) + "Explorer's Scope: no visible target in range.");
             return;
         }
 
         scope.inspect(player, target, maximumRange).ifPresentOrElse(observation ->
-                player.sendMessage(ChatColor.AQUA + "Scope: " + ChatColor.WHITE
+                player.sendMessage(legacyColor(NamedTextColor.AQUA) + "Scope: " + legacyColor(NamedTextColor.WHITE)
                         + observation.entityType().name().toLowerCase(java.util.Locale.ROOT)
-                        + ChatColor.GRAY + " | " + String.format(java.util.Locale.ROOT, "%.1f", observation.distance())
+                        + legacyColor(NamedTextColor.GRAY) + " | " + String.format(java.util.Locale.ROOT, "%.1f", observation.distance())
                         + " blocks | " + String.format(java.util.Locale.ROOT, "%.1f", observation.health())
                         + "/" + String.format(java.util.Locale.ROOT, "%.1f", observation.maximumHealth()) + " HP"),
-                () -> player.sendMessage(ChatColor.GRAY
+                () -> player.sendMessage(legacyColor(NamedTextColor.GRAY)
                         + "Explorer's Scope: target is not available for inspection."));
     }
 
