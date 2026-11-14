@@ -44,6 +44,7 @@ public final class ContentPackLoader {
         int definitionsLoaded = 0;
         int rejectedPacks = 0;
         int rejectedDefinitions = 0;
+        int totalExamined = 0;
         Set<String> namespaces = new HashSet<>();
         try (Stream<Path> paths = Files.list(root)) {
             var packDirectories = paths.filter(path -> Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))
@@ -88,9 +89,12 @@ public final class ContentPackLoader {
                                 })
                                 .sorted().toList();
                         for (Path file : files) {
-                            if (++examined > MAX_DEFINITIONS_PER_PACK
-                                    || definitionsLoaded + loadedForPack >= MAX_TOTAL_DEFINITIONS) {
-                                logger.warning("[Content Packs] Definition limit reached in pack " + manifest.id() + ".");
+                            examined++;
+                            totalExamined++;
+                            if (examined > MAX_DEFINITIONS_PER_PACK
+                                    || totalExamined > MAX_TOTAL_DEFINITIONS) {
+                                logger.warning("[Content Packs] Definition scan limit reached in pack "
+                                        + manifest.id() + ".");
                                 rejectedDefinitions++;
                                 break;
                             }
