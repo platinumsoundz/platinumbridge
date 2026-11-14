@@ -236,6 +236,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             runs.interruptAll(now);
             objectives.interruptAll(now);
             for (var run : active) {
+                clearReviveState(run.id());
                 try { encounters.complete(run.id() + ":wave:" + (run.wave() + 1),
                         EncounterDirector.State.CANCELLED); }
                 catch (RuntimeException ignored) { }
