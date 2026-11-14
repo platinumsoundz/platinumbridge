@@ -135,8 +135,15 @@ public final class FeedbackCentre implements Listener {
             player.sendMessage("§cPlease keep feedback to " + MAX_MESSAGE_LENGTH + " characters or fewer.");
             return;
         }
+        long now = System.currentTimeMillis();
+        long previous = lastSubmissionAt.getOrDefault(player.getUniqueId(), 0L);
+        if (now - previous < 30_000L) {
+            player.sendMessage("§ePlease wait a little before sending another feedback message.");
+            return;
+        }
         try {
             append(player.getUniqueId(), player.getName(), type, safe);
+            lastSubmissionAt.put(player.getUniqueId(), now);
             player.sendMessage("§aThank you. Your " + type + " feedback has been saved for the Platinum team.");
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().warning("[Feedback] Could not save a player submission: " + failure.getMessage());
