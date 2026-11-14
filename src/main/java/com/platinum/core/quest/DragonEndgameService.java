@@ -10,7 +10,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * Optional, non-rewarding Ender Dragon progression adapter.
  * Vanilla drops, resummoning and End terrain remain entirely vanilla-owned.
  */
-public final class DragonEndgameService implements Listener {
+public final class DragonEndgameService implements Listener, AutoCloseable {
     private final JavaPlugin plugin;
     private final DragonStewardshipLedger ledger;
 
@@ -24,6 +24,8 @@ public final class DragonEndgameService implements Listener {
     public DragonStewardshipLedger.WorldSnapshot world(java.util.UUID worldId) {
         return ledger.world(worldId);
     }
+
+    @Override public void close() { }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBossDefeated(PlatinumBossDefeatedEvent event) {
