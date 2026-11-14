@@ -98,8 +98,8 @@ Batch IDs below are roadmap identifiers, not Git branches. A batch can contain s
 
 | Batch | Work package | Scope and completion checks |
 |---|---|---|
-| 1.1 | Emergency Respawn and Permanent Tombstones | First audit the existing death-recovery configuration and source so existing work is reused. Complete the approved death/recovery flow: tombstone contents are retrievable only by the player who owns the tombstone for the first 10 minutes; after that they become publicly retrievable. Tombstones do not automatically expire. Preserve item ownership and prevent duplicate retrieval, overwrite or loss during retries/restarts. |
-| 1.2 | Tombstone interaction and recovery safety | Add clear player-facing access, permissions, feedback and staff recovery/audit paths as needed. Validate full inventory, disconnect, death, restart, unavailable storage and competing retrieval cases. |
+| 1.1 | Emergency Respawn and Permanent Tombstones | Existing implementation found and source-audited: confirmation/cancellation, UUID ownership, exact ten-minute public boundary, permanent records, bounded atomic storage, protected markers and journalled claims are present. Treat as Implemented (unverified); close remaining source/test gaps under Batch 1.2 and keep all feature gates disabled until build and disposable-Paper acceptance. See [V1 Tombstone Source Audit](V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md). |
+| 1.2 | Tombstone interaction and recovery safety | Close the audit gaps: add focused service/storage/claim tests, exercise full inventory, disconnect, death, restart, unavailable storage and competing retrieval, review malformed pending-record visibility and external claim-provider boundaries, and measure synchronous storage impact. Preserve manual-review-only handling for ambiguous claims. |
 | 1.3 | Survival systems integration review | Trace thirst, stamina, temperature, injuries/conditions, food/water, treatment and environmental effects through their existing shared profile/config/HUD services. Fix genuine gaps rather than duplicating systems. |
 | 1.4 | Player Vitality integration review | Review the already implemented virtual health/hunger progression and its interaction with native Minecraft HUD, food, profile persistence and other survival modules. Keep `core.vitality.enabled: false` until the later verification gate passes. |
 | 1.5 | Player QoL and Feedback Centre review | Review warnings, level-up notices, food feedback, safe-zone notices, `/vitals`, Feedback Centre menu/chat flow, staff review, file bounds and restart persistence. Correct source-level defects and keep the spec current. |
@@ -197,7 +197,7 @@ Update this table as work proceeds. Use evidence labels exactly; do not use a pe
 | Batch | Status | Evidence / commit |
 |---|---|---|
 | 0.1–0.3 | Documented | This roadmap, 2026-11-14 |
-| 1.1–1.2 | Next approved implementation | Emergency Respawn and Permanent Tombstones |
+| 1.1 | Implemented (unverified); source audit complete | [Source audit](V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md); audit commit `b3fc06260f57884eae02c583696f0bfc7f77cfc0` |\n| 1.2 | Next approved source work | Tombstone service tests, failure/restart coverage and recovery-safety closeout |
 | 1.3–1.5 | Source implemented in part; review batch pending | Survival systems, Player Vitality and QoL/Feedback Centre specs |
 | 2.1–2.5 | Existing source; integration review pending | Record exact source evidence per batch |
 | 3.1–3.5 | Existing source; playable-loop selection pending | Record exact source evidence per batch |
