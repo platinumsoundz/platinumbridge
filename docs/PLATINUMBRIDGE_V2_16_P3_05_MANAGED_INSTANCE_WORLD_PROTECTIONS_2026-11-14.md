@@ -3,6 +3,7 @@
 ## Added
 
 - Managed dungeon worlds now reject block breaking/placing, bucket empty/fill, block and entity explosions, entity block changes, burning and ignition.
+- Managed worlds also cancel fluid flow, block spread, piston extension/retraction, leaf decay, block/entity block formation, fertilisation and structure growth. These are first-party vanilla-event guards, not a universal third-party plugin sandbox.
 - Creature spawning is cancelled in managed dungeon worlds unless it is a scoped CUSTOM spawn made synchronously by the dungeon encounter service itself. Ambient/spawner/patrol/raid and unrelated third-party CUSTOM spawn calls are rejected.
 - Player-versus-player damage is disabled in managed dungeon worlds.
 - Existing run-tagged mob targeting and damage checks remain responsible for participant-only encounter combat.
