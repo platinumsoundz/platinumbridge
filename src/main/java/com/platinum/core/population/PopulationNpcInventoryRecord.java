@@ -41,8 +41,13 @@ public final class PopulationNpcInventoryRecord {
         this.updatedAtEpochMillis = updatedAtEpochMillis;
         this.payload = payload.clone();
         Objects.requireNonNull(depositReceipts, "depositReceipts");
-        if (depositReceipts.size() > 128 || depositReceipts.contains(null)) {
+        if (depositReceipts.size() > 128) {
             throw new IllegalArgumentException("NPC inventory receipt history exceeds its bounded limit.");
+        }
+        for (UUID receipt : depositReceipts) {
+            if (receipt == null) {
+                throw new IllegalArgumentException("NPC inventory receipt history cannot contain null.");
+            }
         }
         this.depositReceipts = Collections.unmodifiableSet(new LinkedHashSet<>(depositReceipts));
     }
