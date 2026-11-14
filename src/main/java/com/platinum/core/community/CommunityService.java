@@ -944,6 +944,7 @@ public final class CommunityService implements Listener {
                             .append(Component.text(senderPlayer.getName()+": ",NamedTextColor.YELLOW))
                             .append(Component.text(guildMessage,NamedTextColor.WHITE));
                     for(UUID member:guildMembers(sender)){
+                        if(!interactionAllowed(sender,member))continue;
                         Player online=Bukkit.getPlayer(member);
                         if(online!=null)online.sendMessage(message);
                     }
@@ -967,6 +968,7 @@ public final class CommunityService implements Listener {
                         .append(Component.text(senderPlayer.getName()+": ",NamedTextColor.AQUA))
                         .append(Component.text(partyMessage,NamedTextColor.WHITE));
                 for(UUID member:partyMembers(sender)){
+                    if(!interactionAllowed(sender,member))continue;
                     Player online=Bukkit.getPlayer(member);
                     if(online!=null)online.sendMessage(message);
                 }
