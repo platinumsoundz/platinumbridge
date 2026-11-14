@@ -275,6 +275,8 @@ public final class TownNationService {
                 counts.merge(candidate, 1, Integer::sum);
         }
         String winner = CommunityElectionRules.winner(counts, town.mayor().toString());
+        if (!winner.equals(town.mayor().toString()))
+            yaml.set("towns." + town.id() + ".roles." + town.mayor(), "officer");
         yaml.set("towns." + town.id() + ".mayor", winner);
         yaml.set("towns." + town.id() + ".roles." + winner, "owner");
         if (town.nationId() != null
