@@ -2,9 +2,9 @@ package com.platinum.core.combat;
 
 /** Config-driven damage affinity layer for elemental and environmental causes. */
 public final class ElementalDamageModifier implements CombatModifier {
-    private final org.bukkit.plugin.java.JavaPlugin plugin;
+    private final com.platinum.Platinum plugin;
 
-    public ElementalDamageModifier(org.bukkit.plugin.java.JavaPlugin plugin) {
+    public ElementalDamageModifier(com.platinum.Platinum plugin) {
         this.plugin = plugin;
     }
 
