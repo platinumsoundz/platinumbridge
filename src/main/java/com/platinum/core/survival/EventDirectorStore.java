@@ -43,7 +43,9 @@ public final class EventDirectorStore {
         for (EventDirectorService.PersistedEvent event : events) rows.add(encode(event));
         yaml.set("events", rows);
         Path temporary = temporaryPath();
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        Path backupTemporary = backupTemporaryPath();
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary)) {
             throw new IOException("Event director storage paths are unsafe.");
         }
         String snapshot = yaml.saveToString();
@@ -54,9 +56,14 @@ public final class EventDirectorStore {
         try {
             yaml.save(temporary.toFile());
             force(temporary);
+            if (!isValidStoreFile(temporary)) throw new IOException("Temporary event director snapshot failed validation.");
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && !isSafeRegularFile(backup)) {
                 throw new IOException("Refusing to replace an unsafe event director backup path.");
+            }
+            if (Files.exists(backupTemporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(backupTemporary)) {
+                throw new IOException("Refusing to write through an unsafe event director backup temporary path.");
             }
             if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 if (!isSafeRegularFile(file)) {
@@ -70,8 +77,7 @@ public final class EventDirectorStore {
                     // Never overwrite a known-good backup with a corrupt primary file.
                     try {
                         decode(file);
-                        Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-                        force(backup);
+                        rotateBackupAtomically(backup, backupTemporary);
                     } catch (Exception invalidPreviousState) {
                         if (!isValidStoreFile(backup)) {
                             throw new IOException("Refusing to replace an invalid event director primary without a validated backup.",
@@ -83,7 +89,7 @@ public final class EventDirectorStore {
             try {
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic event director replacement is unavailable; refusing a non-atomic save.", unsupported);
             }
             force(file);
         } finally {
@@ -93,7 +99,8 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())
+                || !isSafePath(backupTemporaryPath())) {
             throw new IOException("Event director storage paths are unsafe.");
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -284,8 +291,30 @@ public final class EventDirectorStore {
         }
     }
 
+    private void rotateBackupAtomically(Path backup, Path backupTemporary) throws IOException {
+        try {
+            Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+            force(backupTemporary);
+            if (!isValidStoreFile(backupTemporary)) {
+                throw new IOException("Temporary event director backup failed validation.");
+            }
+            try {
+                Files.move(backupTemporary, backup, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic event director backup rotation is unavailable; preserving the existing backup.", unsupported);
+            }
+        } finally {
+            Files.deleteIfExists(backupTemporary);
+        }
+    }
+
     private Path temporaryPath() {
         return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private Path backupTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".bak.tmp");
     }
 
     private static boolean isSafeParentPath(Path path) {
