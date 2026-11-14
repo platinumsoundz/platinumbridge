@@ -53,6 +53,9 @@ import java.util.UUID;
 public final class PropertyService implements Listener {
     public record Claim(String key,UUID owner,UUID guildId,UUID factionId,UUID townId,UUID nationId,String world,int chunkX,int chunkZ,
                         List<UUID> members,String name,boolean unavailable) { }
+    public enum SiegeStatus { NOT_AT_WAR, STARTED, IN_PROGRESS, CONTESTED, CAPTURED, INVALID }
+    public record SiegeResult(SiegeStatus status,long endsAt) { }
+    private static final long SIEGE_DURATION_MILLIS=300_000L;
     private static final UUID UNAVAILABLE_OWNER = new UUID(0L, 0L);
     private final Platinum plugin;
     private final PropertyDataStore dataStore;
@@ -188,6 +191,90 @@ public final class PropertyService implements Listener {
         y.set(path+".faction-id",faction.id().toString());y.set(path+".public-visit",false);
         y.set(path+".created-at",System.currentTimeMillis());
         return save(y,actor,"property.faction.territory.claim",claimKey);
+    }
+
+    private com.platinum.core.community.CommunityDiplomacyService.GroupRef ownerGroup(Claim claim){
+        if(claim==null)return null;
+        var type=com.platinum.core.community.CommunityDiplomacyService.GroupType.class;
+        if(claim.guildId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.GUILD,claim.guildId());
+        if(claim.factionId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.FACTION,claim.factionId());
+        if(claim.townId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.TOWN,claim.townId());
+        if(claim.nationId()!=null)return new com.platinum.core.community.CommunityDiplomacyService.GroupRef(type.NATION,claim.nationId());
+        return null;
+    }
+
+    public synchronized boolean canSiegeCurrentTerritory(Player actor){
+        if(actor==null)return false;
+        Claim claim=current(actor);
+        if(claim==null||claim.unavailable())return false;
+        var defender=ownerGroup(claim);
+        if(defender==null)return false;
+        try{return plugin.getCommunityModule().diplomacy().warGroupForPlayer(actor.getUniqueId(),defender)!=null;}
+        catch(RuntimeException unavailable){return false;}
+    }
+
+    /**
+     * Starts a five-minute siege or completes it after the attacker returns to the same chunk.
+     * Online defenders in the chunk contest the objective and restart the timer.
+     */
+    public synchronized SiegeResult siegeCurrentTerritory(Player actor){
+        if(actor==null||!featureEnabled("properties.core"))return new SiegeResult(SiegeStatus.INVALID,0L);
+        Claim claim=current(actor);
+        if(claim==null||claim.unavailable())return new SiegeResult(SiegeStatus.INVALID,0L);
+        var defender=ownerGroup(claim);
+        if(defender==null)return new SiegeResult(SiegeStatus.INVALID,0L);
+        var diplomacy=plugin.getCommunityModule().diplomacy();
+        var attacker=diplomacy.warGroupForPlayer(actor.getUniqueId(),defender);
+        if(attacker==null)return new SiegeResult(SiegeStatus.NOT_AT_WAR,0L);
+        String root="sieges."+claim.key();
+        YamlConfiguration data=copy();
+        String storedAttacker=data.getString(root+".attacker","");
+        String attackerKey=attacker.key();
+        long now=System.currentTimeMillis();
+        if(!attackerKey.equals(storedAttacker)){
+            data.set(root+".attacker",attackerKey);data.set(root+".started-at",now);
+            if(!save(data,actor,"property.siege.start",claim.key()))return new SiegeResult(SiegeStatus.INVALID,0L);
+            return new SiegeResult(SiegeStatus.STARTED,now+SIEGE_DURATION_MILLIS);
+        }
+        long started=data.getLong(root+".started-at",0L);
+        if(started<=0L){
+            data.set(root+".started-at",now);
+            if(!save(data,actor,"property.siege.recover",claim.key()))return new SiegeResult(SiegeStatus.INVALID,0L);
+            return new SiegeResult(SiegeStatus.STARTED,now+SIEGE_DURATION_MILLIS);
+        }
+        long endsAt=started+SIEGE_DURATION_MILLIS;
+        if(now<endsAt)return new SiegeResult(SiegeStatus.IN_PROGRESS,endsAt);
+        if(!diplomacy.isMemberOfGroup(actor.getUniqueId(),attacker)
+                ||diplomacy.relation(attacker,defender)!=com.platinum.core.community.CommunityDiplomacyService.Relation.WAR)
+            return new SiegeResult(SiegeStatus.NOT_AT_WAR,0L);
+        for(Player online:Bukkit.getOnlinePlayers()){
+            if(!online.getWorld().equals(actor.getWorld()))continue;
+            if((online.getLocation().getBlockX()>>4)!=claim.chunkX()
+                    ||(online.getLocation().getBlockZ()>>4)!=claim.chunkZ())continue;
+            if(diplomacy.isMemberOfGroup(online.getUniqueId(),defender)){
+                data.set(root+".started-at",now);
+                if(!save(data,actor,"property.siege.contested",claim.key()))
+                    return new SiegeResult(SiegeStatus.INVALID,0L);
+                return new SiegeResult(SiegeStatus.CONTESTED,now+SIEGE_DURATION_MILLIS);
+            }
+        }
+        String claimPath="claims."+claim.key();
+        data.set(claimPath+".guild-id",null);data.set(claimPath+".faction-id",null);
+        data.set(claimPath+".town-id",null);data.set(claimPath+".nation-id",null);
+        switch(attacker.type()){
+            case GUILD -> data.set(claimPath+".guild-id",attacker.id().toString());
+            case FACTION -> data.set(claimPath+".faction-id",attacker.id().toString());
+            case TOWN -> data.set(claimPath+".town-id",attacker.id().toString());
+            case NATION -> data.set(claimPath+".nation-id",attacker.id().toString());
+        }
+        data.set(claimPath+".owner",actor.getUniqueId().toString());
+        data.set(claimPath+".name",diplomacy.groupName(attacker)+" Territory");
+        data.set(claimPath+".members",List.of());
+        data.set(claimPath+".public-visit",false);
+        data.set(root,null);
+        if(!save(data,actor,"property.siege.capture",claim.key()))
+            return new SiegeResult(SiegeStatus.INVALID,0L);
+        return new SiegeResult(SiegeStatus.CAPTURED,0L);
     }
 
     /** Claims the current chunk for a town or nation through the canonical PropertyService store. */
