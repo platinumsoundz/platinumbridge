@@ -2,7 +2,6 @@ package com.platinum.core.item;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Bukkit;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -338,8 +337,8 @@ public final class EquipmentMasteryService implements Listener {
             case CROSSBOW -> milestone == 5 ? "quick_charge" : "unbreaking";
             case ARMOUR -> milestone == 5 ? "protection" : "unbreaking";
         };
-        var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
-                .get(NamespacedKey.minecraft(enchantmentId));
+        var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(enchantmentId));
         if (enchantment == null || !enchantment.canEnchantItem(item)) return;
         ItemMeta meta = item.getItemMeta();
         if (meta == null || meta.hasEnchant(enchantment)) return;
