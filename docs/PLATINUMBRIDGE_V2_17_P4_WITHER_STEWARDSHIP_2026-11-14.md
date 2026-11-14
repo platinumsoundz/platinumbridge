@@ -13,6 +13,7 @@ Extend the committed boss-defeat event into a second vanilla endgame activity wi
 - Extracted a shared `BossStewardshipLedger` while preserving the existing Dragon facade and its original `dragon/stewardship.yml` data path.
 - Added a separate Wither ledger at `wither/stewardship.yml`; entity receipts and world records cannot collide with Dragon records.
 - Added an optional `WitherEndgameService` that consumes only the committed `PlatinumBossDefeatedEvent` for `wither`.
+- Registered the listener through the existing ModuleContext ownership lifecycle; diagnostics use boss-specific labels and independent Dragon/Wither storage.
 - Added `core.endgame.wither.enabled`, disabled by default.
 - Added the admin-panel-gated, read-only `/platinum wither status [world-uuid]` inspection command and audit event.
 - Reused the shared bounded, validated, forced-write, atomic-only persistence implementation.
