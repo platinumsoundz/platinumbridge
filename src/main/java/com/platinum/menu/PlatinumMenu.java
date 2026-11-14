@@ -57,7 +57,7 @@ import java.util.UUID;
  */
 public final class PlatinumMenu implements Listener {
 
-    private static final int MENU_SIZE = 27;
+    private static final int MENU_SIZE = 54;
     private static final int SHOP_SLOT = 10;
     private static final int SKILLS_SLOT = 11;
     private static final int PROFILE_SLOT = 12;
@@ -3064,7 +3064,7 @@ public final class PlatinumMenu implements Listener {
     }
     private void openModerationActions(Player moderator,Player target){
         if(!canUseModerationActions(moderator)||target==null){openCommunity(moderator);return;}
-        Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,legacy(NamedTextColor.DARK_RED, "")+"Moderate • "+target.getName(),27,target.getUniqueId().toString());
+        Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,legacy(NamedTextColor.DARK_RED, "")+"Moderate • "+target.getName(),54,target.getUniqueId().toString());
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.warn"))
             inventory.setItem(10,button(Material.PAPER,legacy(NamedTextColor.YELLOW, "")+"Warn","Record a reasoned warning. Reason is entered privately."));
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.mute")){
