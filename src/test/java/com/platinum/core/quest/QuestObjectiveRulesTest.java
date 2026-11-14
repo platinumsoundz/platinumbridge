@@ -15,6 +15,8 @@ class QuestObjectiveRulesTest {
         assertTrue(QuestObjectiveRules.isSupported("discover_structure"));
         assertTrue(QuestObjectiveRules.isSupported("discover_landmark"));
         assertTrue(QuestObjectiveRules.isSupported("archery_hit"));
+        assertTrue(QuestObjectiveRules.isSupported("target_hit"));
+        assertTrue(QuestObjectiveRules.isSupported("complete_parkour"));
         assertTrue(QuestObjectiveRules.isSupported("complete_race"));
         assertFalse(QuestObjectiveRules.isSupported("give_admin"));
         assertFalse(QuestObjectiveRules.isSupported(null));
