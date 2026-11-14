@@ -4,9 +4,12 @@ core:
     # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
     server-id: standalone
   setup:
-    # Set this to the server owner's Minecraft UUID before enabling setup approvals.
-    # Blank or invalid values deliberately disable owner identity verification.
+    # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
+  tester:
+    # Grants the verified owner scoped Platinum admin/developer test permissions only.
+    # Does not grant Minecraft OP or permissions in other plugins.
+    enabled: true
   death-recovery:
     # Keep disabled until the source-only implementation has passed a disposable-server acceptance pass.
     enabled: false
