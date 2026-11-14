@@ -12,6 +12,7 @@ class CharacterStatProviderTest {
         var builds = new CharacterBuildService(100, 5);
         var provider = new CharacterStatProvider(builds);
         var profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(6);
         profile.setLongStatistic("skills.defense.level", 11L);
         profile.setLongStatistic("skills.agility.level", 5L);
         assertTrue(builds.unlock(profile, "endurance") == CharacterBuildService.PurchaseResult.UNLOCKED);
