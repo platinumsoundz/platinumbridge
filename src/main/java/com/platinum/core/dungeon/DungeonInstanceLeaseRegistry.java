@@ -20,7 +20,7 @@ public final class DungeonInstanceLeaseRegistry {
 
     public DungeonInstanceLeaseRegistry(DungeonInstanceLeaseStore store, Set<String> approvedTemplates,
                                          int configuredMaximum) throws IOException {
-        if (store == null || approvedTemplates == null || approvedTemplates.isEmpty()
+        if (store == null || approvedTemplates == null
                 || configuredMaximum < 1 || configuredMaximum > DungeonInstanceLeaseRules.MAX_ACTIVE_LEASES) {
             throw new IllegalArgumentException("Dungeon instance registry configuration is invalid.");
         }
@@ -44,7 +44,7 @@ public final class DungeonInstanceLeaseRegistry {
     public synchronized DungeonInstanceLeaseRules.Lease reserve(
             String leaseId, String runId, String templateId, int capacity, long now, long lifetimeMillis)
             throws IOException {
-        if (leaseId == null || leases.containsKey(leaseId)
+        if (leaseId == null || leases.containsKey(leaseId) || !approvedTemplates.contains(templateId)
                 || !DungeonInstanceLeaseRules.mayAllocate(activeLeaseCount(), configuredMaximum)
                 || lifetimeMillis < 1L || lifetimeMillis > DungeonInstanceLeaseRules.MAX_LEASE_MILLIS
                 || now < 0L) return null;
