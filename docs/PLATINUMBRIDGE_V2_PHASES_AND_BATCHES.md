@@ -299,6 +299,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** provide changing worlds and scalable multi-server capability without making external infrastructure mandatory.
 
 ### Batch V2-22 — Event Director and dynamic world state
+**Source continuation:** V2-22 P1 hardens Event Director persistence: backup rotation now uses a forced, validated temporary backup and atomic promotion; failed rotation or unsupported atomic primary replacement aborts the save. A symlinked backup-temp regression test is authored but not run. See [V2-22 P1](PLATINUMBRIDGE_V2_22_P1_EVENT_DIRECTOR_BACKUP_ATOMICITY_2026-11-14.md).
 - Complete scheduled/manual events, participation, announcements, contribution, cancellation and recovery.
 - Add world bosses, invasions, weather/disaster events, supply drops, festivals, guild wars and community challenges.
 - Add temporary regional changes to mobs, prices, resources, weather and NPC schedules.
