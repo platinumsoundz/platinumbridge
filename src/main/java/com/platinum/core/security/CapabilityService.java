@@ -47,6 +47,8 @@ public final class CapabilityService {
         service.register(new Capability("admin.abilities.inspect", "platinum.admin", "Inspect another player's unlocked abilities."));
         service.register(new Capability("admin.abilities.manage", "platinum.admin", "Grant or revoke player abilities."));
         service.register(new Capability("admin.plugins.inspect", "platinum.admin", "Inspect installed plugin integrations."));
+        service.register(new Capability("feedback.review", "platinum.feedback.review", "Review player feedback submissions."));
+        service.register(new Capability("performance.notify", "platinum.performance.notify", "Receive adaptive performance notices."));
         service.register(new Capability("admin.tombstones.review", "platinum.tombstone.admin", "Review interrupted permanent tombstone claims."));
         service.register(new Capability("vip.ender-chest", "platinum.vip", "Use the VIP Ender Chest convenience feature."));
         service.register(new Capability("explorer.atlas", "platinum.explorer.atlas", "Access the personal World Atlas."));
