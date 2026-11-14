@@ -138,6 +138,28 @@ class PropertyDataStoreTest {
     }
 
     @Test
+    void refusesSymlinkedBackupTemporaryPath() throws Exception {
+        Path primary = temporaryDirectory.resolve("properties.yml");
+        Path backupTemporary = temporaryDirectory.resolve("properties.yml.bak.tmp");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(primary, data("valid-primary").saveToString());
+        Files.writeString(outside, "outside data must remain unchanged");
+        try {
+            Files.createSymbolicLink(backupTemporary, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        PropertyDataStore unsafe = store();
+        assertThrows(IllegalStateException.class, unsafe::load);
+        assertThrows(java.io.IOException.class, () -> unsafe.save(data("blocked")));
+        assertEquals("outside data must remain unchanged", Files.readString(outside));
+        assertEquals("valid-primary", YamlConfiguration.loadConfiguration(primary.toFile())
+                .getString("claims.example.owner"));
+    }
+
+    @Test
     void backupRotationOccursOnlyAfterAValidPrimaryHasBeenLoaded() throws Exception {
         Path primary = temporaryDirectory.resolve("properties.yml");
         Path backup = temporaryDirectory.resolve("properties.yml.bak");
