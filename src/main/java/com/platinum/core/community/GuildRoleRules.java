@@ -35,6 +35,14 @@ public final class GuildRoleRules {
         return normalize(existingRole);
     }
 
+    /** All recognized guild ranks may use shared item storage; membership is checked by the service. */
+    public static boolean canAccessStorage(String role) {
+        return switch (normalize(role)) {
+            case "owner", "officer", "member" -> true;
+            default -> false;
+        };
+    }
+
     public static boolean canDisband(String role) {
         return normalize(role).equals("owner");
     }
