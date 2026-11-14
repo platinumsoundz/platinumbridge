@@ -324,6 +324,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         if (!runs.start(runId, owner, System.currentTimeMillis())) {
             runs.leave(runId, owner, System.currentTimeMillis());
+            persistRunState();
             leader.sendMessage(LEGACY_RED + "The dungeon run could not start.");
             return false;
         }
