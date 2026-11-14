@@ -6,6 +6,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 
 import com.platinum.Platinum;
+import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
@@ -322,10 +323,19 @@ public final class QuestService implements Listener {
     }
     private ProfileRewardTransaction.Result<AchievementGrant> commitReward(
             Player player, PlayerProfile profile, String claimKey, long rewardXp, String achievementId) {
-        return ProfileRewardTransaction.commit(profile, claimKey, rewardXp, plugin.getProgressionService(),
+        ProfileRewardTransaction.Result<AchievementGrant> result = ProfileRewardTransaction.commit(
+                profile, claimKey, rewardXp, plugin.getProgressionService(),
                 () -> stageAchievement(profile, achievementId),
                 grant -> rollbackAchievement(profile, grant),
                 () -> persist(player, profile));
+        if (result.committed() && plugin.getAuditModule() != null) {
+            PostCommitAudit.record(
+                    () -> plugin.getAuditModule().audit().record(player.getName(), player.getUniqueId(),
+                            "quest.reward.commit", claimKey, "SUCCESS",
+                            "xp=" + rewardXp + ", achievement=" + achievementId),
+                    message -> plugin.getLogger().warning("[Quest] " + message));
+        }
+        return result;
     }
     private boolean persist(Player player,PlayerProfile profile){
         try{profiles.profiles().save(profile.playerId());return true;}
