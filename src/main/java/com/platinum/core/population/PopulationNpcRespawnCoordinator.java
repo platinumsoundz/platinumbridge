@@ -107,10 +107,10 @@ public final class PopulationNpcRespawnCoordinator {
                 deferred++;
                 continue;
             }
-            List<Entity> existing = world.getNearbyEntities(home,
+            List<Entity> existing = new java.util.ArrayList<>(world.getNearbyEntities(home,
                     limits.spawnSearchRadius() + 1.0D, 16.0D,
                     limits.spawnSearchRadius() + 1.0D,
-                    entity -> entities.identityId(entity).filter(npcId::equals).isPresent());
+                    entity -> entities.identityId(entity).filter(npcId::equals).isPresent()));
             if (existing.size() == 1 && existing.getFirst() instanceof Mannequin mannequin
                     && entities.isPopulationNpc(mannequin)
                     && entities.role(mannequin).filter(identity.role()::equals).isPresent()
@@ -183,10 +183,10 @@ public final class PopulationNpcRespawnCoordinator {
                 continue;
             }
 
-            List<Entity> existing = world.getNearbyEntities(home,
+            List<Entity> existing = new java.util.ArrayList<>(world.getNearbyEntities(home,
                     limits.spawnSearchRadius() + 1.0D, 16.0D,
                     limits.spawnSearchRadius() + 1.0D,
-                    entity -> entities.identityId(entity).filter(npcId::equals).isPresent());
+                    entity -> entities.identityId(entity).filter(npcId::equals).isPresent()));
             if (existing.size() > 1) {
                 deferToReview(npcId, nowEpochMillis);
                 review++;
@@ -203,7 +203,7 @@ public final class PopulationNpcRespawnCoordinator {
                     continue;
                 }
                 try {
-                    if (loadedEntityIndex != null && entity instanceof Mannequin mannequin) {
+                    if (loadedEntityIndex != null) {
                         loadedEntityIndex.registerSpawned(mannequin);
                     }
                     lifeStates.markActive(npcId, nowEpochMillis);
