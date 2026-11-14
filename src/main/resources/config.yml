@@ -1,5 +1,10 @@
 # PlatinumBridge Core Modules
 core:
+  network:
+    # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
+    server-id: standalone
+    proxy:
+      enabled: false
   setup:
     # Set this to the server owner's Minecraft UUID before enabling setup approvals.
     # Blank or invalid values deliberately disable owner identity verification.
