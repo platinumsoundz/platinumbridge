@@ -3337,8 +3337,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private void handleRecovery(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) return;
         String scope = args.length >= 2 ? args[1].toLowerCase(java.util.Locale.ROOT) : "all";
-        if (!"all".equals(scope) && !"forge".equals(scope) && !"guildbank".equals(scope)) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank]");
+        if (!"all".equals(scope) && !"forge".equals(scope) && !"guildbank".equals(scope)
+                && !"marketplace".equals(scope)) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank|marketplace]");
             return;
         }
         sender.sendMessage(LEGACY_GOLD + "Platinum Recovery Queue • Read only");
@@ -3395,6 +3396,28 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 }
             } catch (RuntimeException unavailable) {
                 sender.sendMessage(LEGACY_RED + "Guild Bank recovery journal is unavailable.");
+            }
+        }
+        if ("all".equals(scope) || "marketplace".equals(scope)) {
+            try {
+                var marketplace = plugin.getMarketplaceModule().service();
+                var entries = marketplace.recoveryEvidence();
+                sender.sendMessage(LEGACY_AQUA + "Marketplace SETTLING listings: " + entries.size());
+                for (var evidence : entries) {
+                    String receipt = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                            : !evidence.receiptLookupCompleted() ? "LOOKUP FAILED"
+                            : evidence.paymentReceiptFound() ? "FOUND" : "NOT FOUND";
+                    sender.sendMessage(LEGACY_WHITE + evidence.listingId()
+                            + " • seller=" + evidence.seller() + " • buyer=" + evidence.buyer()
+                            + " • gross=" + evidence.gross() + " • fee=" + evidence.fee()
+                            + " • payment receipt=" + receipt
+                            + " • transaction=" + evidence.transactionId());
+                }
+                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "recovery.queue.view", "marketplace", "SUCCESS", "settling=" + entries.size());
+            } catch (RuntimeException unavailable) {
+                sender.sendMessage(LEGACY_RED + "Marketplace recovery journal is unavailable.");
             }
         }
         sender.sendMessage(LEGACY_GRAY + "This view does not retry, refund, clear or alter any transaction.");
