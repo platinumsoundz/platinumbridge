@@ -21,6 +21,11 @@ public final class GuildProgression {
         return level;
     }
 
+    /** Number of guild levels crossed by a cumulative XP change. */
+    public static int levelsGained(long previousXp, long currentXp) {
+        return Math.max(0, levelFor(currentXp) - levelFor(previousXp));
+    }
+
     public static long nextLevelThreshold(int currentLevel) {
         int level=Math.max(1,Math.min(MAX_LEVEL,currentLevel));
         return level==MAX_LEVEL?MAX_LEVEL*XP_PER_LEVEL:(long)level*XP_PER_LEVEL;
