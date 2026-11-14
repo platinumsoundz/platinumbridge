@@ -426,7 +426,8 @@ core:
     enabled: true
     update-interval-ticks: 20
     health:
-      players-below-name: true
+      # Use Minecraft's native health HUD; do not add a custom below-name health objective.
+      players-below-name: false
       mobs: true
     combat-feedback:
       mob-abilities: true
