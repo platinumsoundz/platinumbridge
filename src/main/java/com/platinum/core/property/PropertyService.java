@@ -232,10 +232,12 @@ public final class PropertyService implements Listener {
         String root="sieges."+claim.key();
         YamlConfiguration data=copy();
         String storedAttacker=data.getString(root+".attacker","");
+        String storedDefender=data.getString(root+".defender","");
         String attackerKey=attacker.key();
+        String defenderKey=defender.key();
         long now=System.currentTimeMillis();
-        if(!attackerKey.equals(storedAttacker)){
-            data.set(root+".attacker",attackerKey);data.set(root+".started-at",now);
+        if(!attackerKey.equals(storedAttacker)||!defenderKey.equals(storedDefender)){
+            data.set(root+".attacker",attackerKey);data.set(root+".defender",defenderKey);data.set(root+".started-at",now);
             if(!save(data,actor,"property.siege.start",claim.key()))return new SiegeResult(SiegeStatus.INVALID,0L);
             return new SiegeResult(SiegeStatus.STARTED,now+SIEGE_DURATION_MILLIS);
         }
