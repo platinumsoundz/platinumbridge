@@ -13,7 +13,7 @@ class TreasuryTransactionRulesTest {
                 new BigDecimal("10.00"), BigDecimal.ZERO, null, null, null, "");
     }
 
-    @Test void committedAndDuplicateReceiptsAreCommitted() {
+    @Test void successfulTransferIsCommitted() {
         assertEquals(TreasuryTransactionRules.Outcome.COMMITTED,
                 TreasuryTransactionRules.classify(result(EconomyTransferResult.Status.SUCCESS)));
     }
