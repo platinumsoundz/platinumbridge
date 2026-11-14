@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -311,8 +310,8 @@ public final class TownNationService {
         requirePrimaryThread();
         TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
         if (actorTown == null || actorTown.nationId() == null) return false;
-        NationInfo nation = nationInfo(nationOwner.getUniqueId());
         YamlConfiguration yaml = copy();
+        if (!yaml.contains("nations." + actorTown.nationId() + ".owner")) return false;
         String root = "nations." + actorTown.nationId() + ".election";
         if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
