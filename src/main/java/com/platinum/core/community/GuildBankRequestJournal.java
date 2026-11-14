@@ -63,14 +63,18 @@ public final class GuildBankRequestJournal {
         try { normalized = normalizeAmount(amount); }
         catch (IllegalArgumentException invalid) { return false; }
         String key = key(memberId, guildId);
-        if (requests.containsKey(key) || requests.size() >= MAXIMUM_REQUESTS) return false;
+        if (requests.containsKey(key)) return false;
+        Map<String, Request> before = new LinkedHashMap<>(requests);
+        pruneTerminalForCapacity();
+        if (requests.size() >= MAXIMUM_REQUESTS) return false;
         TransactionId requestId = TransactionId.random("guild-bank");
         if (requests.values().stream().anyMatch(existing -> existing.requestId().equals(requestId))) return false;
         Request request = new Request(requestId, memberId, guildId,
                 action, normalized, Status.PREPARED, nowMillis, nowMillis, "");
         requests.put(key, request);
         if (persist()) return true;
-        requests.remove(key);
+        requests.clear();
+        requests.putAll(before);
         return false;
     }
 
@@ -204,6 +208,18 @@ public final class GuildBankRequestJournal {
         } catch (IOException | RuntimeException failure) {
             failClosed("Could not persist Guild Bank request journal: " + failure.getMessage());
             return false;
+        }
+    }
+
+    private void pruneTerminalForCapacity() {
+        if (requests.size() < MAXIMUM_REQUESTS) return;
+        List<String> keys = requests.entrySet().stream()
+                .filter(entry -> terminal(entry.getValue().status()))
+                .sorted(java.util.Comparator.comparingLong(entry -> entry.getValue().updatedAtMillis()))
+                .map(Map.Entry::getKey).toList();
+        for (String key : keys) {
+            if (requests.size() < MAXIMUM_REQUESTS) break;
+            requests.remove(key);
         }
     }
 
