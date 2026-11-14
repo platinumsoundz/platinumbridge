@@ -931,6 +931,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (lease == null) return false;
             World world = provider.createAndLoad(lease, System.currentTimeMillis());
             if (world == null) return false;
+            instanceLeases.put(run.id(), lease);
             Location spawn = safeInstanceSpawn(world);
             if (spawn == null) {
                 releasePreparedInstance(provider, lease, world);
@@ -976,9 +977,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease,
             World world, List<Player> moved) {
         for (Player participant : moved) {
-            Location original = instanceReturnLocations.remove(participant.getUniqueId());
-            instanceReturnRuns.remove(participant.getUniqueId());
-            if (original != null && participant.isOnline()) participant.teleport(original);
+            Location original = instanceReturnLocations.get(participant.getUniqueId());
+            if (original != null && participant.isOnline() && participant.teleport(original)) {
+                instanceReturnLocations.remove(participant.getUniqueId());
+                instanceReturnRuns.remove(participant.getUniqueId());
+            }
         }
         if (lease != null) releasePreparedInstance(provider, lease, world);
     }
@@ -993,7 +996,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     if (!(entity instanceof Player)) entity.remove();
                 }
             }
-            provider.release(lease);
+            if (provider.release(lease)) {
+                instanceLeases.entrySet().removeIf(entry -> entry.getValue().leaseId().equals(lease.leaseId()));
+            }
         } catch (IOException | RuntimeException cleanupFailure) {
             plugin.getLogger().warning("[Dungeon Instances] Failed staging cleanup remains reserved for review: "
                     + cleanupFailure.getMessage());
