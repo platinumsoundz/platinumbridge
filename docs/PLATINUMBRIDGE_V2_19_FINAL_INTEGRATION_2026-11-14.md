@@ -32,7 +32,7 @@ V2-24 now includes adapter-neutral contracts for durable at-least-once state tra
 
 ## Remaining source/gameplay work
 
-- Add continuous attacker-presence tracking and richer siege objectives/recapture rules. Current siege progress persists between interactions and checks defender presence at the final capture attempt; it does not yet prove uninterrupted attacker presence.
+- Add richer siege objectives/recapture rules. P14 now proves uninterrupted attacker presence for the five-minute capture objective; broader siege mechanics remain open.
 - Add broader treasury governance, contribution history/receipts, spending categories and more detailed tax/upkeep policy controls.
 - Add service-level and Paper integration tests for faction/town/nation persistence, leadership changes, all territory access paths, war combat, treasury transfers and monthly settlement recovery.
 - Select the first proxy target and durable shared-state strategy; implement and verify concrete transport and transaction-authority adapters before enabling cross-server state.
@@ -42,6 +42,7 @@ V2-24 now includes adapter-neutral contracts for durable at-least-once state tra
 - Source files were committed individually to `feature/standalone-core` and fetched back from GitHub for presence checks.
 - Authored test coverage includes guild progression milestones, shared guild-role rules, deterministic election results, tax calculation, network envelope validation and adapter readiness. These tests are **not run**.
 - V2-19 P13 adds town/nation territory, treasury contribution/withdrawal workflows, war PvP damage effects and contested five-minute siege capture. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
+- V2-19 P14 requires the same attacker to remain in the target chunk for the full siege duration; chunk exit, world change, disconnect or server restart cancels the objective. See [P14](PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md).
 - No Gradle build, compilation, CI, JAR, Paper runtime, Java/Bedrock acceptance, live-server, deployment, merge or release verification has been performed.
 - `master` remains untouched.
 - This checkpoint is source implementation evidence, not a runtime-ready or release-ready claim.
