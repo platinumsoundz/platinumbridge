@@ -122,6 +122,28 @@ public final class BukkitDungeonInstanceWorldProvider {
         return leases.confirmReleased(lease.leaseId(), 0, 0, false);
     }
 
+    public boolean markInUse(String leaseId, long now) throws IOException {
+        requireServerThread();
+        return leases.markInUse(leaseId, now);
+    }
+
+    public World worldFor(DungeonInstanceLeaseRules.Lease lease) {
+        requireServerThread();
+        if (!registeredLease(lease, DungeonInstanceLeaseRules.State.LOADED)
+                && !registeredLease(lease, DungeonInstanceLeaseRules.State.IN_USE)) return null;
+        return server.getWorld(lease.worldName());
+    }
+
+    public boolean release(DungeonInstanceLeaseRules.Lease lease) throws IOException {
+        requireServerThread();
+        if (lease == null) return false;
+        if (lease.state() != DungeonInstanceLeaseRules.State.RELEASING
+                && !leases.beginRelease(lease.leaseId())) return false;
+        var releasing = leases.snapshots().stream()
+                .filter(item -> item.leaseId().equals(lease.leaseId())).findFirst().orElse(null);
+        return releasing != null && unloadAndDelete(releasing);
+    }
+
     /** A restart orphan is only cleared automatically when its world folder is absent. */
     public boolean reconcileAbsent(DungeonInstanceLeaseRules.Lease lease) throws IOException {
         requireServerThread();
