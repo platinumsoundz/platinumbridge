@@ -1358,6 +1358,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
+        if(guildInfo!=null)inventory.setItem(3,button(
+                service.guildChatEnabled(player.getUniqueId())?Material.LIME_DYE:Material.WRITABLE_BOOK,
+                legacy(service.guildChatEnabled(player.getUniqueId())?NamedTextColor.GREEN:NamedTextColor.GOLD, "")
+                        +"Guild Chat: "+(service.guildChatEnabled(player.getUniqueId())?"ON":"OFF"),
+                "Toggle private messages for your current guild only."));
         inventory.setItem(14,button(Material.WHITE_BANNER,legacy(NamedTextColor.GOLD, "")+"Guild",
                 guildInfo==null?"Not in a guild":"Guild: "+guildInfo.name()+" • Level "+guildInfo.level(),
                 guildInfo==null?"Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size():
@@ -1554,6 +1559,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
+        if(slot==3){service.toggleGuildChat(player);openCommunity(player);return;}
         if(slot==4){service.togglePartyChat(player);openCommunity(player);return;}
         if(slot==5){UUID partyOwner=service.partyLeader(player.getUniqueId());if(partyOwner!=null&&partyOwner.equals(player.getUniqueId()))openCommunityPlayers(player,"party-officer");return;}
         if(slot==6){openCommunityPlayers(player,"block");return;}
