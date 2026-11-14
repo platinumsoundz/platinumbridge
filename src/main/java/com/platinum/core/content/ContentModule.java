@@ -34,6 +34,18 @@ public final class ContentModule implements PlatinumModule {
             context.plugin().getLogger().warning("[Content] Could not scan content definitions: "
                     + failure.getMessage());
         }
+        try {
+            ContentPackLoader.LoadSummary packs = ContentPackLoader.loadDirectory(
+                    context.plugin().getDataFolder().toPath().resolve("content-packs"),
+                    registry, context.plugin().getLogger());
+            context.plugin().getLogger().info("[Content Packs] Loaded " + packs.packsLoaded()
+                    + " pack(s), " + packs.definitionsLoaded() + " definition(s); rejected "
+                    + packs.rejectedPacks() + " pack(s) and " + packs.rejectedDefinitions()
+                    + " definition(s).");
+        } catch (java.io.IOException failure) {
+            context.plugin().getLogger().warning("[Content Packs] Pack directory unavailable; "
+                    + "built-in and flat content definitions remain active: " + failure.getMessage());
+        }
         registry.freeze();
     }
 
