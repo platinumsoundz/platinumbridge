@@ -11,7 +11,7 @@ class PlatinumApiContractTest {
 
     @Test
     void exposesAnIndependentSemanticVersion() {
-        assertEquals(new PlatinumApi.ApiVersion(1, 0), PlatinumApi.VERSION);
+        assertEquals(new PlatinumApi.ApiVersion(1, 1), PlatinumApi.VERSION);
     }
 
     @Test
