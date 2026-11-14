@@ -4,4 +4,7 @@ package com.platinum.core.identity;
 public interface ServerIdentityProvider {
     IdentityKey serverIdentity();
     boolean proxyConnected();
+
+    /** True only when a durable cross-server transport is configured and ready. */
+    default boolean durableTransportAvailable() { return false; }
 }
