@@ -262,10 +262,10 @@ public final class PlayerVitalityModule implements PlatinumModule {
             case HONEY_BOTTLE -> new FoodValue(6, 0.1D);
             case MELON_SLICE -> new FoodValue(2, 0.3D);
             case PUMPKIN_PIE -> new FoodValue(8, 0.3D);
-            case RAW_BEEF, RAW_PORKCHOP -> new FoodValue(3, 0.3D);
-            case RAW_CHICKEN -> new FoodValue(2, 0.3D);
-            case RAW_COD, RAW_SALMON, TROPICAL_FISH, PUFFERFISH -> new FoodValue(2, 0.1D);
-            case RAW_MUTTON, RAW_RABBIT -> new FoodValue(2, 0.3D);
+            case BEEF, PORKCHOP -> new FoodValue(3, 0.3D);
+            case CHICKEN -> new FoodValue(2, 0.3D);
+            case COD, SALMON, TROPICAL_FISH, PUFFERFISH -> new FoodValue(2, 0.1D);
+            case MUTTON, RABBIT -> new FoodValue(2, 0.3D);
             case ROTTEN_FLESH -> new FoodValue(4, 0.1D);
             case SPIDER_EYE, POISONOUS_POTATO -> new FoodValue(2, 0.3D);
             default -> material.isEdible() ? new FoodValue(2, 0.3D) : null;
@@ -284,7 +284,8 @@ public final class PlayerVitalityModule implements PlatinumModule {
         }
 
         @EventHandler public void onQuit(PlayerQuitEvent event) {
-            originalHealthBases.remove(event.getPlayer().getUniqueId());
+            // Keep the original attribute baseline for a later reconnect; the map
+            // is cleared when this module is disabled and restored before shutdown.
         }
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
