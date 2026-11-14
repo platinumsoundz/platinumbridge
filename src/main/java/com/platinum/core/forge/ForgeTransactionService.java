@@ -68,6 +68,29 @@ public final class ForgeTransactionService {
         return compensationJournal.unresolved();
     }
 
+    public record RecoveryEvidence(ForgeCompensationJournal.Entry entry,
+                                   boolean receiptLookupSupported,
+                                   boolean debitReceiptFound,
+                                   boolean refundReceiptFound) { }
+
+    /** Read-only exact economy receipt evidence for staff; never retries or refunds. */
+    public java.util.List<RecoveryEvidence> recoveryEvidence() {
+        requirePrimaryThread();
+        var economy = plugin.getEconomyModule().service();
+        boolean supported = economy.supportsDurableTransferReceipts();
+        java.util.List<RecoveryEvidence> result = new java.util.ArrayList<>();
+        for (ForgeCompensationJournal.Entry entry : recoveryEntries()) {
+            boolean debit = false;
+            boolean refund = false;
+            if (supported) {
+                debit = economy.hasProcessedTransaction(entry.transactionId());
+                refund = economy.hasProcessedTransaction(entry.refundTransactionId());
+            }
+            result.add(new RecoveryEvidence(entry, supported, debit, refund));
+        }
+        return java.util.List.copyOf(result);
+    }
+
     static TransactionId refundTransactionId(TransactionId original) {
         Objects.requireNonNull(original, "original");
         return TransactionId.deterministic("forge-refund", original.toString());
