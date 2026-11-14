@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Server-thread-owned, durable lease state machine. World operations are
- * deliberately delegated to a future Paper adapter; this class never touches Bukkit.
+ * Server-thread-owned, durable lease state machine. Paper world operations are
+ * delegated to BukkitDungeonInstanceWorldProvider; this registry remains Bukkit-independent.
  */
 public final class DungeonInstanceLeaseRegistry {
     private final DungeonInstanceLeaseStore store;
