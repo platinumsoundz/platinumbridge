@@ -109,7 +109,7 @@ public final class BukkitDungeonInstanceWorldProvider {
     public boolean unloadAndDelete(DungeonInstanceLeaseRules.Lease lease) throws IOException {
         requireServerThread();
         Objects.requireNonNull(lease, "lease");
-        if (lease.state() != DungeonInstanceLeaseRules.State.RELEASING) return false;
+        if (!registeredLease(lease, DungeonInstanceLeaseRules.State.RELEASING)) return false;
         Path folder = worldContainer.resolve(lease.worldName()).normalize();
         if (!folder.startsWith(worldContainer) || !ownsFolder(folder, lease)) return false;
         World world = server.getWorld(lease.worldName());
@@ -125,7 +125,7 @@ public final class BukkitDungeonInstanceWorldProvider {
     /** A restart orphan is only cleared automatically when its world folder is absent. */
     public boolean reconcileAbsent(DungeonInstanceLeaseRules.Lease lease) throws IOException {
         requireServerThread();
-        if (lease == null || lease.state() != DungeonInstanceLeaseRules.State.ORPHANED) return false;
+        if (!registeredLease(lease, DungeonInstanceLeaseRules.State.ORPHANED)) return false;
         Path folder = worldContainer.resolve(lease.worldName()).normalize();
         if (!folder.startsWith(worldContainer)) return false;
         return leases.reconcileOrphanAbsent(lease.leaseId(),
@@ -256,6 +256,12 @@ public final class BukkitDungeonInstanceWorldProvider {
             current = current.getParent();
         }
         return true;
+    }
+
+    private boolean registeredLease(DungeonInstanceLeaseRules.Lease lease,
+                                    DungeonInstanceLeaseRules.State expected) {
+        return lease != null && lease.state() == expected
+                && leases.snapshots().stream().anyMatch(lease::equals);
     }
 
     private void requireServerThread() {
