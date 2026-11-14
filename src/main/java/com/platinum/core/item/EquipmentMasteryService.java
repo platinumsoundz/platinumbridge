@@ -338,7 +338,7 @@ public final class EquipmentMasteryService implements Listener {
             case CROSSBOW -> milestone == 5 ? "quick_charge" : "unbreaking";
             case ARMOUR -> milestone == 5 ? "protection" : "unbreaking";
         };
-        var enchantment = Bukkit.getRegistryAccess().getRegistry(RegistryKey.ENCHANTMENT)
+        var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
                 .get(NamespacedKey.minecraft(enchantmentId));
         if (enchantment == null || !enchantment.canEnchantItem(item)) return;
         ItemMeta meta = item.getItemMeta();
