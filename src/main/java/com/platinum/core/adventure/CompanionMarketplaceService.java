@@ -157,10 +157,8 @@ public final class CompanionMarketplaceService {
         }
         try {
             journal.transition(purchaseId, CompanionPurchaseRecord.Status.GRANTED, System.currentTimeMillis());
-            CompanionPurchaseRecord committed = journal.find(purchaseId).orElse(null);
             recordAudit(owner.playerId(), "companion.purchase", purchaseId.toString(), "SUCCESS",
-                    "catalogue=" + entry.catalogueId() + ", price=" + entry.marketplacePrice()
-                            + ", provider=" + (committed == null ? "unknown" : committed.providerId()));
+                    "catalogue=" + entry.catalogueId() + ", price=" + entry.marketplacePrice());
             return Result.PURCHASED;
         } catch (Exception failure) {
             // Profile ownership is durable. The DEBITED journal state lets restart
