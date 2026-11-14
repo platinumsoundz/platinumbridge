@@ -135,7 +135,7 @@ core:
       # Separate template-backed worlds remain opt-in and require owner-staged templates.
       enabled: false
       maximum-active: 4
-      # Each ID must match a folder under plugins/platinum-core/dungeons/templates/.
+      # Each ID must match a folder under this plugin's data folder at dungeons/templates/.
       approved-templates: []
       template-crypt: ""
       template-arena: ""
