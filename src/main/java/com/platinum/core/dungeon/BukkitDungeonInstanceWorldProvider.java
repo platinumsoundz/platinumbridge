@@ -141,7 +141,14 @@ public final class BukkitDungeonInstanceWorldProvider {
                 && !leases.beginRelease(lease.leaseId())) return false;
         var releasing = leases.snapshots().stream()
                 .filter(item -> item.leaseId().equals(lease.leaseId())).findFirst().orElse(null);
-        return releasing != null && unloadAndDelete(releasing);
+        if (releasing == null) return false;
+        Path folder = worldContainer.resolve(releasing.worldName()).normalize();
+        if (!folder.startsWith(worldContainer)) return false;
+        if (server.getWorld(releasing.worldName()) == null
+                && !Files.exists(folder, LinkOption.NOFOLLOW_LINKS)) {
+            return leases.confirmReleased(releasing.leaseId(), 0, 0, false);
+        }
+        return unloadAndDelete(releasing);
     }
 
     /** A restart orphan is only cleared automatically when its world folder is absent. */
