@@ -490,6 +490,8 @@ public final class ShopService implements Listener {
             if (!deliver(player, order.id(), item)) {
                 player.sendMessage("§eYou have a paid shop delivery waiting. Make room in your inventory and rejoin to receive it.");
             } else {
+                recordShopAudit(player, "shop.purchase.recovered", order.id(), "SUCCESS",
+                        "transaction=" + order.transactionId());
                 player.sendMessage("§aRecovered a paid shop delivery from your purchase history.");
             }
         }
@@ -522,6 +524,8 @@ public final class ShopService implements Listener {
                 }
                 if (setSaleState(sale.id(), ShopSaleLedger.State.COMPLETE)) {
                     clearSaleMarkers(player, sale.id());
+                    recordShopAudit(player, "shop.sale.recovered", sale.id(), "SUCCESS",
+                            "transaction=" + sale.transactionId());
                     player.sendMessage("§aA pending marketplace sale was safely reconciled.");
                 }
             } else {
