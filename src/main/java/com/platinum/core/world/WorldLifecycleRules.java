@@ -26,14 +26,23 @@ public final class WorldLifecycleRules {
     public static Preview preview(Operation operation, String worldName, Snapshot snapshot) {
         List<String> blockers = new ArrayList<>();
         String normalizedName = null;
-        try {
-            normalizedName = WorldProfileRegistry.normalizeWorldId(worldName);
-        } catch (RuntimeException invalidName) {
+        if (worldName == null) {
             blockers.add("World name is invalid.");
+        } else {
+            String candidate = worldName.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!candidate.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+                blockers.add("World name must be a safe 1–64 character path segment.");
+            } else {
+                normalizedName = candidate;
+            }
         }
         if (operation == null) blockers.add("Operation is missing.");
         if (snapshot == null) blockers.add("World state snapshot is unavailable.");
 
+        if (snapshot != null && (snapshot.onlinePlayers() < 0 || snapshot.activeClaims() < 0
+                || snapshot.activeEvents() < 0 || snapshot.unresolvedTransactions() < 0)) {
+            blockers.add("World state snapshot contains invalid counts.");
+        }
         if (operation != null && snapshot != null) {
             switch (operation) {
                 case CREATE -> {
