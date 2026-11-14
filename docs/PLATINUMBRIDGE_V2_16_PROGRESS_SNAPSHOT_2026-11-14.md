@@ -86,3 +86,7 @@ Added weekly Bullseye: twenty player-fired Arrow hits on TARGET blocks, using th
 ## P6-03 update — configured parkour courses
 
 Added an opt-in, configured marker-based parkour service with ordered checkpoints, on-foot/same-world movement checks, teleport/death/disconnect reset, 30-minute timeout, and profile-backed attempts/completions/personal bests. Added weekly Trailblazer for three course completions. It does not create terrain or a global leaderboard. Disabled by default; no build/tests/runtime checks were run. See [P6-03](PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md).
+
+## P6-04 update — configured puzzle sequence courses
+
+Added opt-in ordered block-interaction puzzle courses with exact coordinates, bounded sequence length, reset on incorrect marker and session reset on teleport/death/disconnect. Completion attempts/counts are profile-backed and weekly Puzzle Solver uses the shared quest reward path. Owner-created puzzle blocks; no scripts or terrain edits. Disabled by default; no build/tests/runtime checks were run. See [P6-04](PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md).
