@@ -555,6 +555,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                         || (toInstance && item.worldName().equals(toWorld.getName())))
                 .findFirst().orElse(null);
         if (lease == null) {
+            // Permit evacuation from a restart orphan, but never entry into an unregistered instance.
+            if (fromInstance && !toInstance) return;
             event.setCancelled(true);
             return;
         }
@@ -563,7 +565,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             event.setCancelled(true);
             return;
         }
-        if (toInstance && !fromInstance) return;
+        if (toInstance && !fromInstance) {
+            if (run.state() != DungeonRunCoordinator.State.ACTIVE) event.setCancelled(true);
+            return;
+        }
         if (fromInstance && !toInstance) {
             Location expected = instanceReturnLocations.get(player.getUniqueId());
             if (expected == null || event.getTo() == null || expected.getWorld() == null
