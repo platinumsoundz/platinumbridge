@@ -304,7 +304,14 @@ public final class CommunityDiplomacyService {
 
     private boolean payUpkeepInternal(GroupRef group, String period) {
         BigDecimal amount = monthlyUpkeep(group);
-        if (amount.signum() <= 0) return true;
+        if (amount.signum() <= 0) {
+            if (upkeepDelinquent(group)) {
+                YamlConfiguration cleared = copy();
+                cleared.set("economy." + group.key() + ".delinquent", false);
+                save(cleared, null, "community.settlement.upkeep.status", group.key());
+            }
+            return true;
+        }
         if (!economy.supportsDurableTransferReceipts()) return false;
         TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
         boolean paid;
@@ -317,10 +324,14 @@ public final class CommunityDiplomacyService {
             paid = false;
         }
         YamlConfiguration yaml = copy();
-        yaml.set("economy." + group.key() + ".delinquent", !paid);
-        yaml.set("economy." + group.key() + ".last-upkeep-period", period);
-        if (!save(yaml, null, "community.settlement.upkeep.status", group.key()))
-            plugin.getLogger().warning("Could not persist settlement upkeep status for " + group.key());
+        String statusPath = "economy." + group.key() + ".delinquent";
+        String periodPath = "economy." + group.key() + ".last-upkeep-period";
+        if (yaml.getBoolean(statusPath, false) != !paid || !period.equals(yaml.getString(periodPath, ""))) {
+            yaml.set(statusPath, !paid);
+            yaml.set(periodPath, period);
+            if (!save(yaml, null, "community.settlement.upkeep.status", group.key()))
+                plugin.getLogger().warning("Could not persist settlement upkeep status for " + group.key());
+        }
         return paid;
     }
 
