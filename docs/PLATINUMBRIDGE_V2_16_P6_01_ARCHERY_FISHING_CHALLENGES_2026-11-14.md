@@ -7,7 +7,7 @@
 ## Delivered
 
 - Added a weekly Fishing Trial challenge for ten fish, reusing the existing server-authoritative fishing event and profile challenge reward path.
-- Added a weekly Marksman challenge for fifteen bow hits on hostile monsters.
+- Added a weekly Marksman challenge for fifteen arrow hits on hostile monsters.
 - Added the allowlisted `archery_hit` activity objective.
 - Added a weekly Night Watch survival challenge using the existing sleep-through-night objective.
 - Archery progress is recorded only for a non-cancelled, positive-damage hit by a player-fired Arrow against a Monster; other projectiles, player targets and cancelled/zero-damage hits do not count.
