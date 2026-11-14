@@ -13,9 +13,9 @@ The definition is queued as PENDING. Submission limits are three pending definit
 
 ## Staff moderation
 
-All review actions require the existing `admin.panel` capability and an in-game staff player identity:
+All review actions require the existing `admin.panel` capability and an in-game staff player identity. The pending queue is paginated in groups of 25:
 
-- `/platinum challenge pending` — show the pending queue (first 25 entries per command).
+- `/platinum challenge pending [page]` — show the pending queue in pages of 25.
 - `/platinum challenge approve <id>` — approve a pending definition.
 - `/platinum challenge reject <id>` — reject a pending definition.
 - `/platinum challenge disable <id>` — disable an already-approved definition.
