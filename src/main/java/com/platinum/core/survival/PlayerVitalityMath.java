@@ -53,7 +53,8 @@ public final class PlayerVitalityMath {
         }
         double nextSaturation = Math.min(capacity, saturation);
         double nextHunger = Math.min(capacity, hunger);
-        double nextExhaustion = exhaustion + Math.min(100.0D, incomingExhaustion) * depletionMultiplier;
+        double nextExhaustion = Math.min(100.0D, exhaustion)
+                + Math.min(100.0D, incomingExhaustion) * depletionMultiplier;
         double drainSteps = Math.floor(nextExhaustion / 4.0D);
         nextExhaustion -= drainSteps * 4.0D;
         if (drainSteps > 0.0D && nextSaturation > 0.0D) {
