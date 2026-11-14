@@ -60,6 +60,8 @@ public final class WorldLifecycleRules {
                     requireManagedReadableSource(snapshot, blockers);
                     if (snapshot.targetLoaded()) blockers.add("World must be safely unloaded before export.");
                     if (snapshot.onlinePlayers() > 0) blockers.add("Players are still present in the world.");
+                    if (snapshot.activeClaims() > 0) blockers.add("World still contains active property claims.");
+                    if (snapshot.activeEvents() > 0) blockers.add("World still has active events or encounters.");
                     if (snapshot.unresolvedTransactions() > 0) blockers.add("World has unresolved transactions.");
                 }
                 case RESET, DELETE -> {
