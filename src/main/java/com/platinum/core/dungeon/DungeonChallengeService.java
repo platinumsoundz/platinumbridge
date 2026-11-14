@@ -74,6 +74,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     public synchronized DungeonRunCoordinator.Snapshot createLobby(
             Player leader, String dungeonId, DungeonRunCoordinator.Access access) {
         if (!canCreateLobby(leader, dungeonId) || access == null) return null;
+        if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS) {
+            leader.sendMessage(LEGACY_RED + "The dungeon lobby limit has been reached. Try again shortly.");
+            return null;
+        }
         String id = dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
         UUID partyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
         if (partyLeader != null && !partyLeader.equals(leader.getUniqueId())) {
@@ -196,7 +200,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(LEGACY_RED + "This dungeon activity is disabled or its encounter service is unavailable.");
             return false;
         }
-        if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
+        if (activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
             leader.sendMessage(LEGACY_RED + "The dungeon activity limit has been reached. Try again shortly.");
             return false;
         }
