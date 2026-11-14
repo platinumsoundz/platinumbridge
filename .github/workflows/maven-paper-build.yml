@@ -1,9 +1,8 @@
 name: Maven Paper Build
 
 on:
-  push:
-    branches:
-      - feature/standalone-core
+  # Retained as an optional manual comparison only. Gradle is the authoritative
+  # build path for candidate JARs; do not produce a second artifact on every push.
   workflow_dispatch:
 
 permissions:
