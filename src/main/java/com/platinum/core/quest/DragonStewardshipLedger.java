@@ -6,6 +6,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -177,11 +180,14 @@ public final class DragonStewardshipLedger {
             return false;
         }
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        if (!safePath(temporary)) {
-            failClosed("Dragon stewardship temporary path is unsafe.");
-            return false;
-        }
+        boolean temporaryOwned = false;
         try {
+            if (!safePath(temporary)) throw new IOException("Dragon stewardship temporary path is unsafe.");
+            Files.createDirectories(file.getParent());
+            if (!safePath(file) || !safePath(temporary)) {
+                throw new IOException("Dragon stewardship path changed during save.");
+            }
+
             YamlConfiguration yaml = new YamlConfiguration();
             for (Map.Entry<UUID, MutableWorld> entry : worlds.entrySet()) {
                 String key = entry.getKey().toString();
@@ -195,20 +201,35 @@ public final class DragonStewardshipLedger {
             }
             processedEntities.forEach((entity, world) ->
                     yaml.set("processed-entities." + entity, world.toString()));
-            Files.createDirectories(file.getParent());
-            yaml.save(temporary.toFile());
-            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) throw new IOException("Stewardship file exceeds 2 MiB.");
-            try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+
+            byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
+            if (bytes.length > MAXIMUM_FILE_BYTES) throw new IOException("Stewardship file exceeds 2 MiB.");
+            temporaryOwned = true;
+            try (FileChannel channel = FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                    java.nio.file.StandardOpenOption.WRITE,
+                    LinkOption.NOFOLLOW_LINKS)) {
+                ByteBuffer buffer = ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
             }
+            if (Files.size(temporary) != bytes.length || !safePath(temporary) || !safePath(file)) {
+                throw new IOException("Dragon stewardship temporary snapshot failed validation.");
+            }
+            // Never fall back to a non-atomic replacement: the previous committed file must survive.
+            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            temporaryOwned = false;
             return true;
         } catch (IOException failure) {
-            logger.severe("[Dragon] Stewardship ledger save failed: " + safeMessage(failure));
+            available = false;
+            logger.severe("[Dragon] Stewardship ledger save failed; tracking is disabled and the previous file is preserved: "
+                    + safeMessage(failure));
             return false;
         } finally {
-            try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
+            if (temporaryOwned && safePath(temporary)) {
+                try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
+            }
         }
     }
 
