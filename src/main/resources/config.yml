@@ -24,7 +24,6 @@ core:
       spyglass:
         enabled: true
         material: SPYGLASS
-        amount: 1
   tester:
     # Grants the verified owner scoped Platinum admin/developer test permissions,
     # maximum registered progression/abilities and journalled test funds.
