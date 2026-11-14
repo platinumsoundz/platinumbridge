@@ -77,3 +77,7 @@ Managed instance listeners now also cancel fluid flow, block spread, piston exte
 ## P3-05 first-party boundary expansion — 2026-11-14
 
 Managed worlds now also block common travel/claim/world-management command roots, entity portal travel, hanging entity placement/breakage, armour-stand manipulation and damage to unowned non-player entities. A staff bypass permission is declared. These guards reduce common player-command escape paths but do not sandbox arbitrary plugin APIs or unknown third-party aliases.
+
+## P6-02 update — weekly target practice
+
+Added weekly Bullseye: twenty player-fired Arrow hits on TARGET blocks, using the shared `target_hit` objective and existing profile-backed weekly reward/Activity Board path. It is a target-block challenge, not a dedicated range or tournament. Source only; no build/tests/runtime checks were run. See [P6-02](PLATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md).
