@@ -39,10 +39,12 @@ public final class DungeonObjectiveTracker {
                                          List<Definition> definitions, long now) {
         String id = normalize(runId);
         if (id == null || participants == null || participants.isEmpty()
-                || participants.size() > MAXIMUM_PARTICIPANTS || participants.contains(null)
+                || participants.size() > MAXIMUM_PARTICIPANTS
                 || definitions == null || definitions.isEmpty()
                 || definitions.size() > MAXIMUM_OBJECTIVES || now < 0L
-                || runs.containsKey(id) || runs.size() >= MAXIMUM_RUNS) return null;
+                || runs.containsKey(id)) return null;
+        pruneTerminalRuns();
+        if (runs.size() >= MAXIMUM_RUNS) return null;
         LinkedHashMap<String, MutableObjective> objectives = new LinkedHashMap<>();
         for (Definition definition : definitions) {
             if (definition == null || definition.type() == null
@@ -115,6 +117,15 @@ public final class DungeonObjectiveTracker {
                 run.state = State.FAILED;
                 run.updatedAt = Math.max(run.updatedAt, now);
             }
+        }
+    }
+
+    private void pruneTerminalRuns() {
+        if (runs.size() < MAXIMUM_RUNS) return;
+        var iterator = runs.entrySet().iterator();
+        while (iterator.hasNext() && runs.size() >= MAXIMUM_RUNS) {
+            MutableRun run = iterator.next().getValue();
+            if (run.state != State.ACTIVE) iterator.remove();
         }
     }
 
