@@ -293,6 +293,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case GUILD_BANK -> handleGuildBankClick(player, slot);
+            case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
+            case GUILD_BANK_RECEIPT -> handleGuildBankReceiptClick(player, holder.payload, slot);
             case MODERATION_ACTIONS -> handleModerationActionsClick(player,holder.payload,slot);
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
@@ -1373,24 +1375,74 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        if(!bank.journalAvailable()){unavailable(player,"Guild Bank request storage is unavailable; transfers are disabled.");return;}
+        var request=bank.currentRequest(player.getUniqueId(),guild.id());
+        if(request!=null){
+            if(request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PREPARED
+                    ||request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PROCESSING){
+                openGuildBankConfirm(player,request);return;
+            }
+            openGuildBankReceipt(player,request);return;
+        }
         java.math.BigDecimal balance=bank.balance(player.getUniqueId());
         Inventory inventory=createInventory(MenuPage.GUILD_BANK,0,legacy(NamedTextColor.GOLD, "")+"Guild Bank",54);
         inventory.setItem(4,button(Material.GOLD_BLOCK,legacy(NamedTextColor.GOLD, "")+guild.name()+" Treasury",
                 "Available balance: "+(balance==null?"Unavailable":balance.toPlainString()+" Platinum"),
                 "Your guild rank: "+guild.role(),
                 "Deposits are available to all guild members.",
-                "Withdrawals are restricted to owner and officers."));
+                "Withdrawals are restricted to owner and officers.",
+                "Each transfer has a saved confirmation receipt."));
         String[] amounts={"10.00","100.00","500.00"};
         int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
         for(int i=0;i<amounts.length;i++){
             String amount=amounts[i];
             inventory.setItem(depositSlots[i],button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Deposit "+amount,
-                    "Move "+amount+" Platinum from your wallet to the guild treasury."));
+                    "Prepare a transfer from your wallet to the guild treasury."));
             if(com.platinum.core.community.GuildRoleRules.canWithdraw(guild.role()))
                 inventory.setItem(withdrawSlots[i],button(Material.GOLD_NUGGET,legacy(NamedTextColor.YELLOW, "")+"Withdraw "+amount,
-                        "Move "+amount+" Platinum from the guild treasury to your wallet."));
+                        "Prepare a transfer from the guild treasury to your wallet."));
         }
         inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void openGuildBankConfirm(Player player, com.platinum.core.community.GuildBankRequestJournal.Request request) {
+        boolean deposit="deposit".equals(request.action());
+        boolean retry=request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PROCESSING;
+        Inventory inventory=createInventory(MenuPage.GUILD_BANK_CONFIRM,0,
+                legacy(NamedTextColor.GOLD, "")+"Confirm Guild Bank Transfer",27,request.requestId().toString());
+        inventory.setItem(4,button(Material.GOLD_BLOCK,legacy(NamedTextColor.GOLD, "")+"Transfer details",
+                (deposit?"Deposit ":"Withdraw ")+request.amount().toPlainString()+" Platinum",
+                "Request: "+request.requestId(),
+                "State: "+request.status(),
+                retry?"The server is checking the same saved request ID.":"No money moves until you confirm."));
+        inventory.setItem(20,button(Material.LIME_DYE,
+                legacy(NamedTextColor.GREEN, "")+(retry?"Check / Retry Same Request":"Confirm Transfer"),
+                "Uses the saved request ID; reconnects cannot create a second transfer."));
+        if(!retry)inventory.setItem(22,button(Material.BARRIER,
+                legacy(NamedTextColor.RED, "")+"Cancel Request","Cancel before any transfer is attempted."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void openGuildBankReceipt(Player player, com.platinum.core.community.GuildBankRequestJournal.Request request) {
+        Inventory inventory=createInventory(MenuPage.GUILD_BANK_RECEIPT,0,
+                legacy(NamedTextColor.GOLD, "")+"Guild Bank Receipt",27,request.requestId().toString());
+        String status=request.status().name();
+        inventory.setItem(4,button(request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.COMMITTED
+                        ?Material.LIME_DYE:Material.YELLOW_DYE,
+                legacy(NamedTextColor.GOLD, "")+"Saved transfer receipt",
+                request.action()+" • "+request.amount().toPlainString()+" Platinum",
+                "Request: "+request.requestId(),
+                "State: "+status,
+                request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.MANUAL_REVIEW
+                        ?"Staff reconciliation is required. No retry or new transfer is allowed."
+                        :"This receipt remains until you explicitly prepare another transfer."));
+        if(request.status()!=com.platinum.core.community.GuildBankRequestJournal.Status.MANUAL_REVIEW)
+            inventory.setItem(22,button(Material.WRITABLE_BOOK,
+                    legacy(NamedTextColor.GREEN, "")+"New Transfer",
+                    "Close this receipt and prepare a separate new transfer."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         player.openInventory(inventory);
     }
 
@@ -1406,17 +1458,51 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"You must belong to a guild.");openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
-        java.math.BigDecimal amount = new java.math.BigDecimal(amounts[index]);
-        String transactionId = com.platinum.core.community.GuildBankService.transactionId(
-                player.getUniqueId(), guild.id(), deposit ? "deposit" : "withdraw",
-                amount, System.currentTimeMillis());
-        var result=deposit
-                ?bank.deposit(player.getUniqueId(),amount,transactionId)
-                :bank.withdraw(player.getUniqueId(),amount,transactionId);
-        player.sendMessage(result.successful()
-                ?legacy(NamedTextColor.GREEN, "")+(deposit?"Deposited ":"Withdrew ")+amounts[index]+" Platinum."
-                :legacy(NamedTextColor.RED, "")+"Guild bank transaction failed: "+result.message());
+        if(!bank.journalAvailable()){unavailable(player,"Guild Bank request storage is unavailable; no transfer was started.");return;}
+        if(bank.currentRequest(player.getUniqueId(),guild.id())!=null){openGuildBank(player);return;}
+        java.math.BigDecimal amount=new java.math.BigDecimal(amounts[index]);
+        var request=bank.prepareRequest(player.getUniqueId(),guild.id(),deposit?"deposit":"withdraw",amount);
+        if(request==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"A Guild Bank request could not be prepared safely.");return;}
         openGuildBank(player);
+    }
+
+    private void handleGuildBankConfirmClick(Player player,String payload,int slot) {
+        if(slot==26){openCommunity(player);return;}
+        if(payload==null)return;
+        com.platinum.core.transaction.TransactionId requestId;
+        try{requestId=com.platinum.core.transaction.TransactionId.parse(payload);}
+        catch(IllegalArgumentException invalid){openCommunity(player);return;}
+        var community=plugin.getCommunityModule().service();
+        var guild=community.guildInfo(player.getUniqueId());
+        if(guild==null){openCommunity(player);return;}
+        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var request=bank.currentRequest(player.getUniqueId(),guild.id());
+        if(request==null||!request.requestId().equals(requestId)){openGuildBank(player);return;}
+        if(slot==22){
+            if(bank.cancelRequest(player.getUniqueId(),guild.id(),requestId))
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"Guild Bank request cancelled; no transfer was attempted.");
+            openGuildBank(player);return;
+        }
+        if(slot!=20)return;
+        var result=bank.executeRequest(player.getUniqueId(),requestId);
+        if(result.successful())
+            player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Guild Bank transfer completed: "+request.amount().toPlainString()+" Platinum.");
+        else if(result.status()==com.platinum.core.economy.EconomyTransferResult.Status.DUPLICATE_TRANSACTION)
+            player.sendMessage(legacy(NamedTextColor.GREEN, "")+"This exact request was already processed. No second transfer was made.");
+        else
+            player.sendMessage(legacy(NamedTextColor.RED, "")+"Guild Bank transfer: "+result.message());
+        openGuildBank(player);
+    }
+
+    private void handleGuildBankReceiptClick(Player player,String payload,int slot) {
+        if(slot==26){openCommunity(player);return;}
+        if(slot!=22||payload==null)return;
+        var community=plugin.getCommunityModule().service();
+        var guild=community.guildInfo(player.getUniqueId());
+        if(guild==null){openCommunity(player);return;}
+        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        if(bank.clearTerminalRequest(player.getUniqueId(),guild.id()))openGuildBank(player);
+        else player.sendMessage(legacy(NamedTextColor.RED, "")+"This request cannot be cleared while its outcome is unresolved.");
     }
 
     private void openGuildChallenges(Player player){
@@ -4425,7 +4511,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
