@@ -1185,7 +1185,7 @@ public final class CommunityService implements Listener {
                 ()->featureEnabled("community.party-travel")
                         &&Bukkit.getPlayer(leaderId)!=null
                         &&partyMembers(leaderId).contains(recipient.getUniqueId())
-                        &&!isCombatTagged(recipient)&&!isCombatTagged(leader)
+                        &&!isCombatTagged(recipient)&&!isCombatTagged(Bukkit.getPlayer(leaderId))
                         &&safeTeleportDestination(destination),
                 ()->{synchronized(CommunityService.this){
                     List<PendingPartyTravel> current=pendingPartyTravel.get(recipient.getUniqueId());
