@@ -77,7 +77,6 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         this.encounters = plugin.getCombatModule().encounters();
         this.runKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_run_id");
         this.waveKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_wave");
-        cleanupOrphanedLoadedEntities();
     }
 
     /** Creates a visible lobby without spawning entities or changing the world. */
@@ -769,15 +768,6 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if (entity.getPersistentDataContainer().has(key, PersistentDataType.STRING)) entity.remove();
-            }
-        }
-    }
-
-    private void cleanupOrphanedLoadedEntities() {
-        for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : world.getEntities()) {
-                String runId = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
-                if (runId != null) entity.remove();
             }
         }
     }
