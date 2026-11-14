@@ -33,7 +33,8 @@ public final class StarterKitModule implements PlatinumModule, Listener {
 
     private static final Map<String, StarterItem> ITEMS = Map.of(
             "map", new StarterItem("map", "core.starter-kit.items.map", Material.MAP),
-            "spyglass", new StarterItem("spyglass", "core.starter-kit.items.spyglass", Material.SPYGLASS)
+            "spyglass", new StarterItem("spyglass", "core.starter-kit.items.spyglass", Material.SPYGLASS),
+            "water-bottle", new StarterItem("water-bottle", "core.starter-kit.items.water-bottle", Material.POTION)
     );
 
     private JavaPlugin plugin;
@@ -50,7 +51,9 @@ public final class StarterKitModule implements PlatinumModule, Listener {
                 new FeatureRegistry.Definition("starter-kit.map",
                         "core.starter-kit.items.map.enabled", java.util.List.of(), true),
                 new FeatureRegistry.Definition("starter-kit.spyglass",
-                        "core.starter-kit.items.spyglass.enabled", java.util.List.of(), true)
+                        "core.starter-kit.items.spyglass.enabled", java.util.List.of(), true),
+                new FeatureRegistry.Definition("starter-kit.water-bottle",
+                        "core.starter-kit.items.water-bottle.enabled", java.util.List.of(), true)
         );
     }
 
