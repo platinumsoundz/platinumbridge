@@ -1439,8 +1439,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(14, button(Material.IRON_SWORD, legacy(NamedTextColor.GOLD, "") + "Start Your Lobby",
                     "Players: " + own.participants().size() + "/5", "Starts the dungeon waves."));
             inventory.setItem(16, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Cancel Your Lobby"));
-            inventory.setItem(18, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + "Invite More Players",
-                    "Choose nearby online players to invite."));
+            if (own.access() == com.platinum.core.dungeon.DungeonRunCoordinator.Access.PRIVATE) {
+                inventory.setItem(18, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + "Invite More Players",
+                        "Choose nearby online players to invite."));
+            }
         }
         List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> publicLobbies =
                 service.availableLobbies().stream().filter(run -> run.dungeonId().equals(dungeonId))
