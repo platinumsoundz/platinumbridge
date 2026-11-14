@@ -41,6 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class MobProfileModule implements PlatinumModule, Listener {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
     private org.bukkit.plugin.java.JavaPlugin plugin;
+    private ModuleContext moduleContext;
     private NamespacedKey levelKey;
     private NamespacedKey rankKey;
     private NamespacedKey scaledKey;
