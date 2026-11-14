@@ -448,3 +448,7 @@ Continue the dependency-ordered V2 source programme from V2-01 through V2-27 on 
 
 P13 extends the existing PropertyService claim model to town and nation ownership, adds member treasury deposits and leader-only withdrawals through native EconomyService, and connects formal war state to a bounded PvP damage modifier while preserving safe-zone policy. V2-24 now has adapter-neutral durable message and transaction-authority contracts, but no concrete proxy/shared-store adapter is active. Siege/capture mechanics, concrete adapter selection, integration tests and all verification gates remain open. See [V2-19 P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
 P13 now also includes a persisted five-minute siege/capture path for group-owned claims. The attacker must return to the same chunk after the timer; online defenders in the chunk restart the timer. Continuous attacker-presence tracking remains open.
+
+### Batch V2-24 — P3 durable sync contracts (2026-11-14)
+
+P3 adds a bounded versioned network state envelope, durable at-least-once transport contract and separate global transaction-authority contract. NetworkIdentityService now reports cross-server readiness only when explicit adapters are ready. The standalone provider remains local-only; no concrete proxy or shared-state implementation is active. Proxy target and durable shared-state strategy remain Owner decisions. See [V2-24 P3](PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md).
