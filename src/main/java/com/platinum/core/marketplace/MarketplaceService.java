@@ -45,6 +45,7 @@ public final class MarketplaceService implements Listener {
     private final MarketplaceLedger ledger;
     private final NamespacedKey escrowKey;
     private final NamespacedKey deliveryKey;
+    private boolean unsupportedSettlementRecoveryWarned;
 
     public MarketplaceService(Platinum plugin, EconomyService economy) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -376,6 +377,10 @@ public final class MarketplaceService implements Listener {
     private PurchaseResult settle(MarketplaceLedger.Listing listing, UUID buyer,
                                   BigDecimal gross, String offerId) {
         if (buyer == null || buyer.equals(listing.seller())) return new PurchaseResult(false, "Invalid buyer.");
+        if (!MarketplaceSettlementRules.mayStartSettlement(economy.supportsDurableTransferReceipts())) {
+            return new PurchaseResult(false,
+                    "Marketplace settlement is paused because the active economy provider cannot prove durable transfer receipts.");
+        }
         BigDecimal fee = marketplaceFee(gross);
         String transactionId = "marketplace:settle:" + listing.id();
         try {
@@ -410,6 +415,16 @@ public final class MarketplaceService implements Listener {
     }
 
     private void recoverSettlements() {
+        boolean durableReceipts = economy.supportsDurableTransferReceipts();
+        if (!durableReceipts) {
+            if (!unsupportedSettlementRecoveryWarned) {
+                plugin.getLogger().severe("[Marketplace] Settlement recovery is paused: the active economy provider "
+                        + "cannot prove exact durable transfer receipts. SETTLING listings remain reserved for manual review.");
+                unsupportedSettlementRecoveryWarned = true;
+            }
+            return;
+        }
+        unsupportedSettlementRecoveryWarned = false;
         for (MarketplaceLedger.Listing listing : ledger.listings()) {
             if (listing.state() != MarketplaceLedger.ListingState.SETTLING
                     || listing.transactionId() == null) continue;
@@ -417,9 +432,11 @@ public final class MarketplaceService implements Listener {
                 boolean paymentCommitted = economy.hasProcessedTransfer(
                         listing.buyer(), listing.seller(), listing.settlementAmount(),
                         listing.settlementFee(), null, listing.transactionId());
-                if (paymentCommitted) {
+                MarketplaceSettlementRules.RecoveryDecision decision =
+                        MarketplaceSettlementRules.recoveryDecision(durableReceipts, paymentCommitted);
+                if (decision == MarketplaceSettlementRules.RecoveryDecision.PAYMENT_COMMITTED) {
                     ledger.completeSettlement(listing.id(), System.currentTimeMillis());
-                } else {
+                } else if (decision == MarketplaceSettlementRules.RecoveryDecision.PAYMENT_NOT_COMMITTED) {
                     ledger.restoreActive(listing.id());
                 }
             } catch (IOException | RuntimeException failure) {
