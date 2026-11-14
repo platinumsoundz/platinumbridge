@@ -7,6 +7,7 @@ import com.platinum.core.module.PlatinumModule;
 /** Owns persistent social relationships and mail. */
 public final class CommunityModule implements PlatinumModule {
     private CommunityService service;
+    private GuildStorageService storage;
     @Override public String id(){return "community";}
     @Override public String displayName(){return "Community, Guilds, Property Links and Moderation";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit","economy");}
@@ -30,7 +31,9 @@ public final class CommunityModule implements PlatinumModule {
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new CommunityService(plugin);
+        storage=new GuildStorageService(plugin.getDataFolder(),service);
         if(context.isFeatureEnabled("community.core"))context.registerListener(service);
     }
     public CommunityService service(){if(service==null)throw new IllegalStateException("Community module unavailable.");return service;}
+    public GuildStorageService storage(){if(storage==null)throw new IllegalStateException("Guild storage service unavailable.");return storage;}
 }
