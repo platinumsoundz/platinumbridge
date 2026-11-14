@@ -525,10 +525,9 @@ public final class CommunityService implements Listener {
         if(y.contains(nextPath))return false;
         y.set(nextPath+".members",members);
         for(String memberId:members){
-            String role;
-            if(memberId.equals(target.toString()))role="owner";
-            else if(memberId.equals(owner.getUniqueId().toString()))role="officer";
-            else role=PartyRoleRules.normalize(y.getString(currentPath+".roles."+memberId,"member"));
+            String role=PartyRoleRules.roleAfterLeadershipTransfer(
+                    memberId,owner.getUniqueId().toString(),target.toString(),
+                    y.getString(currentPath+".roles."+memberId,"member"));
             y.set(nextPath+".roles."+memberId,role);
         }
         y.set(currentPath,null);
