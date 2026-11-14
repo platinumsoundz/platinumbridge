@@ -2,7 +2,7 @@
 
 ## Repository safety and source baseline
 
-- Latest source checkpoint: `1656f731286090cff79cc2479325010ec8146159`.
+- Latest source checkpoint before this snapshot refresh: `df50364eb9e89f43f4940b9d6f9b3e9a95f24ec2`.
 
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
@@ -30,7 +30,7 @@ Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` 
 
 The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-default configuration. Existing lobby and direct-party starts now use approved templates, move participants, retain original return points, and return online players on completion/failure. Death-respawn and reconnect handling were extended, and managed-world teleports are participant-gated. Return points remain in-memory only; broader third-party/claim/command isolation and disposable-server acceptance remain outstanding. Do not enable it on a live server.
 
-- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Remaining work is persistent return-point recovery, comprehensive third-party/claim/command isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
+- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Remaining work is persistent return-point recovery, comprehensive third-party/claim/command isolation (including plugins that use CUSTOM entity spawning), owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
 - **Activity expansion:** tournament brackets, on-foot parkour, synchronized multiplayer races, target ranges, treasure/puzzle activities and timed survival arenas. Reuse existing quest/objective authorities; avoid duplicate progression systems.
 - **Player-created challenges:** submission, moderation/approval, validation, safe objective allowlist, bounded rewards, persistence and audit.
