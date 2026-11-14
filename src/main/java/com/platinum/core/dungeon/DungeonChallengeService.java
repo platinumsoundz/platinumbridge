@@ -451,7 +451,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     maxHealth.setBaseValue(120.0D);
                     monster.setHealth(120.0D);
                 }
-                monster.setCustomName(run.dungeonId().equals("arena") ? "Arena Champion" : "Crypt Warden");
+                monster.customName(net.kyori.adventure.text.Component.text(
+                        run.dungeonId().equals("arena") ? "Arena Champion" : "Crypt Warden"));
                 monster.setCustomNameVisible(true);
             }
             boolean encounterSaved;
