@@ -2,7 +2,9 @@ package com.platinum.core.explorer;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.world.WorldProfileContext;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,6 +17,12 @@ import java.io.IOException;
 
 /** Player proximity trigger for explicitly configured, per-player Atlas landmarks. */
 public final class AtlasLandmarkListener implements Listener {
+    private static String legacyColor(NamedTextColor color) {
+        String serialized = LegacyComponentSerializer.legacySection()
+                .serialize(Component.text(" ", color));
+        return serialized.substring(0, 2);
+    }
+
     private final ModuleContext context;
     private final AtlasLandmarkCatalog catalog;
     private final DiscoveryService discoveries;
@@ -56,13 +64,13 @@ public final class AtlasLandmarkListener implements Listener {
             DiscoveryRecordResult result = discoveries.discover(
                     profile.worldName(), profile.profile().id(), landmark.discoveryId(), player.getUniqueId());
             if (result == DiscoveryRecordResult.CREATED) {
-                player.sendMessage(ChatColor.GOLD + "Atlas discovered: " + ChatColor.YELLOW
+                player.sendMessage(legacyColor(NamedTextColor.GOLD) + "Atlas discovered: " + legacyColor(NamedTextColor.YELLOW)
                         + landmark.displayName());
             } else if (result == DiscoveryRecordResult.PERSISTENCE_FAILED) {
-                player.sendMessage(ChatColor.RED + "Atlas found " + landmark.displayName()
+                player.sendMessage(legacyColor(NamedTextColor.RED) + "Atlas found " + landmark.displayName()
                         + ", but your discovery could not be saved yet. Stay nearby and it will retry.");
             } else if (result == DiscoveryRecordResult.CAPACITY_REACHED) {
-                player.sendMessage(ChatColor.RED + "Your Atlas discovery journal is full. Please contact staff.");
+                player.sendMessage(legacyColor(NamedTextColor.RED) + "Your Atlas discovery journal is full. Please contact staff.");
             }
             if (rewards != null && rewardPoints > 0L
                     && result != DiscoveryRecordResult.PERSISTENCE_FAILED
@@ -72,11 +80,11 @@ public final class AtlasLandmarkListener implements Listener {
                             profile.worldName(), profile.profile().id(), player.getUniqueId(),
                             landmark.discoveryId(), rewardPoints);
                     if (reward == AtlasRewardLedger.ClaimResult.AWARDED) {
-                        player.sendMessage(ChatColor.GOLD + "+" + rewardPoints
+                        player.sendMessage(legacyColor(NamedTextColor.GOLD) + "+" + rewardPoints
                                 + " Atlas point" + (rewardPoints == 1 ? "" : "s"));
                     }
                 } catch (IOException failure) {
-                    player.sendMessage(ChatColor.RED
+                    player.sendMessage(legacyColor(NamedTextColor.RED)
                             + "Your Atlas reward could not be saved yet. Stay near the landmark and it will retry.");
                 }
             }
