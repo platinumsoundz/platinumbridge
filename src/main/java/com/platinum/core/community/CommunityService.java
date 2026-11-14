@@ -724,11 +724,13 @@ public final class CommunityService implements Listener {
             boolean completed=oldPeriod==period&&y.getBoolean(path+"completed",false);
             if(completed)return;
             long next=Math.min(challenge.target(),progress+1);y.set(path+"period",period);y.set(path+"progress",next);
+            long previousGuildXp=0L;
+            long updatedGuildXp=0L;
             if(next>=challenge.target()){
                 y.set(path+"completed",true);
-                String guildPath="guilds."+id;long xp=y.getLong(guildPath+".xp",0L);
-                long updatedXp=GuildProgression.addXp(xp,challenge.rewardXp());
-                y.set(guildPath+".xp",updatedXp);y.set(guildPath+".level",GuildProgression.levelFor(updatedXp));
+                String guildPath="guilds."+id;previousGuildXp=Math.max(0L,y.getLong(guildPath+".xp",0L));
+                updatedGuildXp=GuildProgression.addXp(previousGuildXp,challenge.rewardXp());
+                y.set(guildPath+".xp",updatedGuildXp);y.set(guildPath+".level",GuildProgression.levelFor(updatedGuildXp));
             }
             if(!save(y,member,"community.guild.challenge.progress",challenge.id()))return;
             if(next>=challenge.target()){
@@ -736,6 +738,7 @@ public final class CommunityService implements Listener {
                     Player online=Bukkit.getPlayer(memberId);
                     if(online!=null)online.sendMessage(Component.text("Guild challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Guild XP", NamedTextColor.GOLD));
                 }
+                announceGuildLevelUp(id,previousGuildXp,updatedGuildXp);
             }
             return;
         }
@@ -788,12 +791,26 @@ public final class CommunityService implements Listener {
         return save(y,owner,"community.guild.rank",target.toString());
     }
     public synchronized boolean awardGuildXp(Player member,long amount){
-        if(amount<=0||!featureEnabled("community.core"))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
-        YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
-        long next=GuildProgression.addXp(xp,amount);
+        if(member==null||amount<=0||!featureEnabled("community.core"))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
+        YamlConfiguration y=copy();String path="guilds."+id;long previousXp=Math.max(0L,y.getLong(path+".xp",0L));
+        long next=GuildProgression.addXp(previousXp,amount);
         int newLevel=GuildProgression.levelFor(next);
         y.set(path+".xp",next);y.set(path+".level",newLevel);
-        return save(y,member,"community.guild.progress",id.toString());
+        if(!save(y,member,"community.guild.progress",id.toString()))return false;
+        announceGuildLevelUp(id,previousXp,next);
+        return true;
+    }
+
+    private void announceGuildLevelUp(UUID guildId,long previousXp,long currentXp){
+        int levelsGained=GuildProgression.levelsGained(previousXp,currentXp);
+        if(levelsGained<=0)return;
+        int level=GuildProgression.levelFor(currentXp);
+        for(UUID memberId:guildMembers(guildId)){
+            Player online=Bukkit.getPlayer(memberId);
+            if(online!=null)online.sendMessage(Component.text(
+                    "Your guild reached Level "+level+"! ("+levelsGained+" level"+(levelsGained==1?"":"s")+" gained)",
+                    NamedTextColor.GOLD));
+        }
     }
     public synchronized String guildName(UUID member){
         UUID id=guildId(member);return id==null?null:guildNameById(id);
