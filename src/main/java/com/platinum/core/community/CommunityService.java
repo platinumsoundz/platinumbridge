@@ -624,6 +624,26 @@ public final class CommunityService implements Listener {
             try{return UUID.fromString(id);}catch(IllegalArgumentException ignored){}
         return null;
     }
+    public synchronized List<UUID> allGuildIds(){
+        ConfigurationSection guilds=load().getConfigurationSection("guilds");
+        if(guilds==null)return List.of();
+        List<UUID> result=new ArrayList<>();
+        for(String value:guilds.getKeys(false))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        return List.copyOf(result);
+    }
+    public synchronized UUID guildOwnerId(UUID id){
+        if(id==null)return null;
+        try{return UUID.fromString(load().getString("guilds."+id+".owner",""));}
+        catch(IllegalArgumentException invalid){return null;}
+    }
+    public synchronized List<UUID> guildMembersById(UUID id){
+        if(id==null)return List.of();
+        List<UUID> result=new ArrayList<>();
+        for(String value:load().getStringList("guilds."+id+".members"))
+            try{result.add(UUID.fromString(value));}catch(IllegalArgumentException invalid){return List.of();}
+        return List.copyOf(result);
+    }
+
     public synchronized boolean createGuild(Player actor,String name){
         String cleanName=name==null?"":plainText(name).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(guildId(actor.getUniqueId())!=null||cleanName.isBlank()||cleanName.length()>24)return false;
