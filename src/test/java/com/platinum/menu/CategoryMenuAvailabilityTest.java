@@ -44,6 +44,7 @@ class CategoryMenuAvailabilityTest {
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 16, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 28, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 30, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 32, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 14, state)),
@@ -79,6 +80,10 @@ class CategoryMenuAvailabilityTest {
         var disabledConfig = state(Set.of("spawn-village"), false, null, true, true, true, true);
         assertNotNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 28, disabledModule));
         assertNotNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 28, disabledConfig));
+        var missingProperties = state(ALL_MODULES.stream().filter(id -> !id.equals("properties")).collect(java.util.stream.Collectors.toSet()),
+                true, null, true, true, true, true);
+        assertEquals("Property services are currently unavailable.",
+                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 32, missingProperties));
         assertEquals("Movement abilities are currently unavailable.",
                 CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 30, disabledModule));
     }
