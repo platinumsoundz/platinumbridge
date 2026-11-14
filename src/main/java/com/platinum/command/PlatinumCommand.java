@@ -3348,13 +3348,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      */
     private void handlePlayerChallengeGovernance(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge submit <title | description | objective | daily|weekly | target | rewardXP> OR /platinum challenge pending|approve|reject|disable [id]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge submit <title | description | objective | period(daily/weekly) | target | rewardXP> OR /platinum challenge pending|approve|reject|disable [id]");
             return;
         }
         String action = args[1].toLowerCase(java.util.Locale.ROOT);
         try {
             var governance = plugin.getQuestModule().challengeGovernance();
             if ("submit".equals(action)) {
+                if (!plugin.getConfig().getBoolean("core.quests.enabled", true)) {
+                    sender.sendMessage(LEGACY_RED + "The Activity Board is disabled; challenge submissions are unavailable.");
+                    return;
+                }
                 if (!(sender instanceof Player player)) {
                     sender.sendMessage(LEGACY_RED + "Only a player can submit a community challenge.");
                     return;
@@ -3366,7 +3370,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 String raw = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
                 String[] fields = raw.split("\\|", -1);
                 if (fields.length != 6) {
-                    sender.sendMessage(LEGACY_YELLOW + "Provide exactly six fields separated by |: title | description | objective | daily/weekly | target | rewardXP");
+                    sender.sendMessage(LEGACY_YELLOW + "Provide exactly six fields separated by |: title | description | objective | period (daily or weekly) | target | rewardXP");
                     return;
                 }
                 int target;
