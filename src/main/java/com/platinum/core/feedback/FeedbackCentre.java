@@ -159,7 +159,12 @@ public final class FeedbackCentre implements Listener {
         }
         long bytes = Files.exists(file) ? Files.size(file) : 0L;
         if (bytes >= MAX_DAILY_FILE_BYTES) throw new IOException("Daily feedback storage limit reached.");
-        long count = Files.exists(file) ? Files.lines(file, StandardCharsets.UTF_8).limit(MAX_DAILY_ENTRIES).count() : 0L;
+        long count = 0L;
+        if (Files.exists(file)) {
+            try (var lines = Files.lines(file, StandardCharsets.UTF_8)) {
+                count = lines.limit(MAX_DAILY_ENTRIES).count();
+            }
+        }
         if (count >= MAX_DAILY_ENTRIES) throw new IOException("Daily feedback entry limit reached.");
         String encoded = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
         String line = Instant.now().toString() + "|" + type + "|" + playerId + "|"
