@@ -144,7 +144,21 @@ public final class QuestService implements Listener {
 
     private final Platinum plugin;
     private final PlayerProfileModule profiles;
-    public QuestService(Platinum plugin,PlayerProfileModule profiles){this.plugin=plugin;this.profiles=profiles;}
+    private final PlayerChallengeGovernance playerChallenges;
+    public QuestService(Platinum plugin, PlayerProfileModule profiles) {
+        this(plugin, profiles, null);
+    }
+    public QuestService(Platinum plugin, PlayerProfileModule profiles,
+                        PlayerChallengeGovernance playerChallenges) {
+        this.plugin = plugin;
+        this.profiles = profiles;
+        this.playerChallenges = playerChallenges;
+    }
+    private List<Challenge> challengeDefinitions() {
+        List<Challenge> values = new java.util.ArrayList<>(CHALLENGES);
+        if (playerChallenges != null) values.addAll(playerChallenges.approvedChallenges());
+        return List.copyOf(values);
+    }
 
     public List<QuestState> states(Player player){
         PlayerProfile profile=profile(player);
@@ -249,7 +263,7 @@ public final class QuestService implements Listener {
     }
     public List<ChallengeState> challengeStates(Player player){
         PlayerProfile p=profile(player);List<ChallengeState> states=new java.util.ArrayList<>();
-        for(Challenge challenge:CHALLENGES){
+        for(Challenge challenge:challengeDefinitions()){
             long period=currentPeriod(challenge.period());String path="challenges."+challenge.id()+".";
             long stored=p.longStatistic(path+"period"),progress=p.longStatistic(path+"progress"),completed=p.longStatistic(path+"completed");
             if(stored!=period){
