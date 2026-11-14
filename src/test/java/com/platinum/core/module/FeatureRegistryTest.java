@@ -147,18 +147,18 @@ class FeatureRegistryTest {
                 "combat", ModuleState.ENABLED,
                 "community", ModuleState.ENABLED,
                 "forge", ModuleState.ENABLED);
-        var snapshot = registry.resolve(states, Map.of(
-                "core.combat.safe-zones.enabled", false,
-                "core.combat.boss-phases.enabled", true,
-                "core.combat.elemental-affinities.enabled", false,
-                "core.community.enabled", true,
-                "core.community.reports.enabled", false,
-                "core.community.moderation.enabled", true,
-                "core.community.teleport-requests.enabled", true,
-                "core.forge.enabled", true,
-                "core.forge.upgrades.platinum_sword_temper.enabled", true,
-                "core.forge.upgrades.leather_survival_treatment.enabled", false,
-                "core.forge.upgrades.wooden_pickaxe_reinforcement.enabled", true));
+        var snapshot = registry.resolve(states, Map.ofEntries(
+                Map.entry("core.combat.safe-zones.enabled", false),
+                Map.entry("core.combat.boss-phases.enabled", true),
+                Map.entry("core.combat.elemental-affinities.enabled", false),
+                Map.entry("core.community.enabled", true),
+                Map.entry("core.community.reports.enabled", false),
+                Map.entry("core.community.moderation.enabled", true),
+                Map.entry("core.community.teleport-requests.enabled", true),
+                Map.entry("core.forge.enabled", true),
+                Map.entry("core.forge.upgrades.platinum_sword_temper.enabled", true),
+                Map.entry("core.forge.upgrades.leather_survival_treatment.enabled", false),
+                Map.entry("core.forge.upgrades.wooden_pickaxe_reinforcement.enabled", true)));
 
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("combat.safe-zones").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("combat.boss-phases").state());
