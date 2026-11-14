@@ -405,7 +405,11 @@ public final class TownNationService {
                 counts.merge(candidate, 1, Integer::sum);
         }
         if (currentTowns.isEmpty()) return false;
-        String winnerTown = CommunityElectionRules.winner(counts, currentTowns.get(0));
+        String currentOwner = yaml.getString(root + ".owner", "");
+        String fallbackTown = currentTowns.stream()
+                .filter(townId -> currentOwner.equals(yaml.getString("towns." + townId + ".mayor", "")))
+                .findFirst().orElse(currentTowns.get(0));
+        String winnerTown = CommunityElectionRules.winner(counts, fallbackTown);
         String newOwner = yaml.getString("towns." + winnerTown + ".mayor", "");
         try { UUID.fromString(newOwner); }
         catch (IllegalArgumentException invalid) { return false; }
