@@ -126,7 +126,8 @@ public final class FeedbackCentre implements Listener {
     }
 
     private void submit(Player player, String type, String message) {
-        String safe = message == null ? "" : message.strip();
+        String safe = message == null ? "" : message.strip()
+                .replace("§", "").replace("\\n", " ").replace("\\r", " ");
         if (safe.isBlank()) {
             player.sendMessage("§cYour feedback cannot be empty.");
             return;
