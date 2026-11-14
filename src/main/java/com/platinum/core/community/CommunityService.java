@@ -512,6 +512,29 @@ public final class CommunityService implements Listener {
         }
         return save(y,actor,"community.party.leave",leader.toString());
     }
+    public synchronized boolean transferPartyLeadership(Player owner,UUID target) {
+        if(owner==null||target==null)return false;
+        UUID currentLeader=partyLeader(owner.getUniqueId());
+        if(currentLeader==null||!currentLeader.equals(owner.getUniqueId())
+                ||target.equals(owner.getUniqueId()))return false;
+        YamlConfiguration y=copy();
+        String currentPath="parties."+currentLeader;
+        List<String> members=new ArrayList<>(y.getStringList(currentPath+".members"));
+        if(!members.contains(target.toString()))return false;
+        String nextPath="parties."+target;
+        if(y.contains(nextPath))return false;
+        y.set(nextPath+".members",members);
+        for(String memberId:members){
+            String role;
+            if(memberId.equals(target.toString()))role="owner";
+            else if(memberId.equals(owner.getUniqueId().toString()))role="officer";
+            else role=PartyRoleRules.normalize(y.getString(currentPath+".roles."+memberId,"member"));
+            y.set(nextPath+".roles."+memberId,role);
+        }
+        y.set(currentPath,null);
+        return save(y,owner,"community.party.leadership.transfer",target.toString());
+    }
+
     public synchronized boolean togglePartyOfficer(Player owner,UUID target) {
         if(owner==null||target==null)return false;
         UUID leader=partyLeader(owner.getUniqueId());
