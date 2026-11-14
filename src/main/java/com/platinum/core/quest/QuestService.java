@@ -29,6 +29,7 @@ import org.bukkit.event.player.PlayerBedLeaveEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.List;
@@ -74,6 +75,7 @@ public final class QuestService implements Listener {
             new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
             new Challenge("weekly_archaeology","Careful Excavator","Investigate five suspicious sand or gravel sites this week.","archaeology","weekly",5,120,Material.BRUSH),
             new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST),
+            new Challenge("weekly_landmarks","Landmark Explorer","Discover two new vanilla landmarks this week.","discover_landmark","weekly",2,160,Material.COMPASS),
             new Challenge("weekly_courier","Community Courier","Send five messages through the Platinum Mailbox this week.","deliver_item","weekly",5,75,Material.PAPER));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
@@ -588,6 +590,32 @@ public final class QuestService implements Listener {
             plugin.getLogger().warning("Treasure discovery could not be saved: " + failure.getMessage());
         }
     }
+    @EventHandler
+    public void onVanillaLandmarkAdvancement(PlayerAdvancementDoneEvent event) {
+        String landmark = VanillaStructureDiscoveryRules.landmarkId(
+                event.getAdvancement().getKey().toString());
+        if (landmark == null || !plugin.getConfig().getBoolean("core.quests.enabled", true)) return;
+        Player player = event.getPlayer();
+        try {
+            PlayerProfile profile = profile(player);
+            String key = "quests.structures.ids." + landmark;
+            String totalKey = "quests.structures.discovered";
+            if (profile.longStatistic(key) != 0L
+                    || profile.longStatistic(totalKey) >= 64L) return;
+            long previous = profile.longStatistic(totalKey);
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic(totalKey, previous + 1L);
+            if (!persist(player, profile)) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic(totalKey, previous);
+                return;
+            }
+            advance(player, "discover_landmark");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Vanilla landmark discovery could not be saved: " + failure.getMessage());
+        }
+    }
+
     @EventHandler(ignoreCancelled=true)
     public void onMineOre(BlockBreakEvent event) {
         Material material = event.getBlock().getType();
