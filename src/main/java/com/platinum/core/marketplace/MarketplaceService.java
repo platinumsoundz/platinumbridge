@@ -103,6 +103,9 @@ public final class MarketplaceService implements Listener {
             // fails or the server stops, PREPARED recovery can still cancel safely.
             seller.saveData();
             ledger.activate(id);
+            recordMutation(seller, "marketplace.listing.create", id,
+                    "item=" + snapshot.getType().name() + ", amount=" + snapshot.getAmount()
+                            + ", price=" + price.toPlainString() + ", category=" + category);
             seller.updateInventory();
             return new CreateResult(true, id, "Listing created. The item is held safely until sale, cancellation or expiry.");
         } catch (IOException | RuntimeException failure) {
@@ -133,7 +136,7 @@ public final class MarketplaceService implements Listener {
         if (buyer == null || !buyer.isOnline()) return new PurchaseResult(false, "You must be online to buy.");
         MarketplaceLedger.Listing listing = ledger.listing(listingId);
         if (!available(listing, buyer)) return new PurchaseResult(false, "That listing is unavailable.");
-        return settle(listing, buyer.getUniqueId(), listing.price(), null);
+        return settle(listing, buyer, buyer.getUniqueId(), listing.price(), null);
     }
 
     public boolean offer(Player buyer, String listingId, BigDecimal rawAmount) {
@@ -157,6 +160,8 @@ public final class MarketplaceService implements Listener {
         try {
             ledger.addOffer(listingId, offerId, buyer.getUniqueId(), amount, now,
                     Math.addExact(now, Math.multiplyExact(offerMinutes, 60_000L)));
+            recordMutation(buyer, "marketplace.offer.create", listingId,
+                    "offer=" + offerId + ", amount=" + amount.toPlainString());
             buyer.sendMessage("§aOffer sent. Funds are not reserved; your balance is checked again if the seller accepts.");
             Player seller = Bukkit.getPlayer(listing.seller());
             if (seller != null) seller.sendMessage("§6" + buyer.getName() + " offered " + amount
@@ -180,7 +185,7 @@ public final class MarketplaceService implements Listener {
                 || offer.expiresAt() <= System.currentTimeMillis()) {
             return new PurchaseResult(false, "That offer is no longer available.");
         }
-        return settle(listing, offer.buyer(), offer.amount(), offerId);
+        return settle(listing, seller, offer.buyer(), offer.amount(), offerId);
     }
 
     public boolean declineOffer(Player seller, String listingId, String offerId) {
@@ -190,6 +195,7 @@ public final class MarketplaceService implements Listener {
         if (listing == null || seller == null || !listing.seller().equals(seller.getUniqueId())) return false;
         try {
             ledger.setOfferState(listingId, offerId, MarketplaceLedger.OfferState.DECLINED);
+            recordMutation(seller, "marketplace.offer.decline", listingId, "offer=" + offerId);
             return true;
         } catch (IOException failure) {
             plugin.getLogger().warning("[Marketplace] Could not decline offer: " + failure.getMessage());
@@ -204,6 +210,8 @@ public final class MarketplaceService implements Listener {
                 || listing.state() != MarketplaceLedger.ListingState.ACTIVE) return false;
         try {
             ledger.returnListing(listingId, false);
+            recordMutation(seller, "marketplace.listing.cancel", listingId,
+                    "item=" + listing.item().getType().name() + ", amount=" + listing.item().getAmount());
             deliverMailbox(seller);
             return true;
         } catch (IOException failure) {
@@ -374,7 +382,7 @@ public final class MarketplaceService implements Listener {
         return new ReconciliationResult(pendingBefore, pendingAfter, completed, restored);
     }
 
-    private PurchaseResult settle(MarketplaceLedger.Listing listing, UUID buyer,
+    private PurchaseResult settle(MarketplaceLedger.Listing listing, Player actor, UUID buyer,
                                   BigDecimal gross, String offerId) {
         if (buyer == null || buyer.equals(listing.seller())) return new PurchaseResult(false, "Invalid buyer.");
         if (!MarketplaceSettlementRules.mayStartSettlement(economy.supportsDurableTransferReceipts())) {
@@ -399,6 +407,10 @@ public final class MarketplaceService implements Listener {
             }
             return new PurchaseResult(false, transfer.message());
         }
+        recordMutation(actor, "marketplace.purchase.payment_committed", listing.id(),
+                "buyer=" + buyer + ", gross=" + gross.toPlainString()
+                        + ", fee=" + fee.toPlainString() + ", transaction=" + transactionId
+                        + (offerId == null ? "" : ", offer=" + offerId));
         try {
             ledger.completeSettlement(listing.id(), System.currentTimeMillis());
             Player recipient = Bukkit.getPlayer(buyer);
@@ -444,6 +456,15 @@ public final class MarketplaceService implements Listener {
                         + listing.id() + ": " + failure.getMessage());
             }
         }
+    }
+
+    private void recordMutation(Player actor, String action, String target, String details) {
+        var auditModule = plugin.getAuditModule();
+        com.platinum.core.audit.PostCommitAudit.record(
+                () -> auditModule != null && auditModule.audit().record(actor.getName(),
+                        actor.getUniqueId(), action, target, "SUCCESS", details),
+                failure -> plugin.getLogger().severe("[Marketplace] " + failure
+                        + " after committed action " + action + " target=" + target + "."));
     }
 
     private BigDecimal marketplaceFee(BigDecimal gross) {
