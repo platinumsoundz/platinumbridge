@@ -21,3 +21,9 @@
 - Source changes are committed on `feature/standalone-core`.
 - Maven, automated tests and Paper runtime acceptance remain unverified. Current GitHub Actions jobs fail immediately without accessible step logs.
 - No merge, release, deployment or live-server change was performed.
+
+## Additional first-party boundaries — 2026-11-14
+
+- Common player travel/claim/world-management command roots are denied inside managed instances, with a declared staff bypass permission.
+- Entity portal travel, hanging entity placement/breakage, armour-stand manipulation and damage to unowned non-player entities are blocked.
+- These are targeted guards only. They do not sandbox arbitrary plugin APIs, unknown third-party command aliases or external claim databases; disposable Paper compatibility review remains required.
