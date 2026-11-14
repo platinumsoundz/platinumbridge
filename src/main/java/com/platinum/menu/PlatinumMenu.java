@@ -83,6 +83,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private final java.util.Set<UUID> pendingShopSearch = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.Set<UUID> pendingFactionCreate = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.ConcurrentHashMap<UUID, String> pendingSettlementName = new java.util.concurrent.ConcurrentHashMap<>();
+    private record PendingSettlementTreasury(com.platinum.core.community.CommunityDiplomacyService.GroupRef group, boolean withdrawal) { }
+    private final java.util.concurrent.ConcurrentHashMap<UUID, PendingSettlementTreasury> pendingSettlementTreasury = new java.util.concurrent.ConcurrentHashMap<>();
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -158,10 +160,46 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
+    public void onSettlementTreasuryChat(AsyncPlayerChatEvent event) {
+        Player player=event.getPlayer();
+        PendingSettlementTreasury pending=pendingSettlementTreasury.remove(player.getUniqueId());
+        if(pending==null)return;
+        event.setCancelled(true);
+        String raw=event.getMessage()==null?"":event.getMessage().trim();
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if(!player.isOnline())return;
+            if(raw.equalsIgnoreCase("cancel")){
+                player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Treasury action cancelled.");
+                openTownNationHub(player);return;
+            }
+            try{
+                java.math.BigDecimal amount=new java.math.BigDecimal(raw);
+                var diplomacy=plugin.getCommunityModule().diplomacy();
+                var result=pending.withdrawal()
+                        ?diplomacy.withdrawTreasury(player,pending.group(),amount)
+                        :diplomacy.depositTreasury(player,pending.group(),amount);
+                if(result==null){
+                    player.sendMessage(legacy(NamedTextColor.RED,"")+"You do not have permission, or the amount is outside the allowed range.");
+                }else if(result.successful()){
+                    player.sendMessage(legacy(NamedTextColor.GREEN,"")+"Treasury "+(pending.withdrawal()?"withdrawal":"deposit")+" completed: "+result.amount().toPlainString()+".");
+                }else{
+                    player.sendMessage(legacy(NamedTextColor.RED,"")+"Treasury transfer failed: "+result.message());
+                }
+            }catch(NumberFormatException invalid){
+                player.sendMessage(legacy(NamedTextColor.RED,"")+"Enter a valid amount, for example 25.00.");
+            }catch(RuntimeException failure){
+                player.sendMessage(legacy(NamedTextColor.RED,"")+"Treasury service is unavailable.");
+            }
+            openTownNationHub(player);
+        });
+    }
+
+    @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         pendingShopSearch.remove(event.getPlayer().getUniqueId());
         pendingFactionCreate.remove(event.getPlayer().getUniqueId());
         pendingSettlementName.remove(event.getPlayer().getUniqueId());
+        pendingSettlementTreasury.remove(event.getPlayer().getUniqueId());
         upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
     }
@@ -1628,15 +1666,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role(),
                 nation == null ? "Nation: not joined" : "Nation: " + nation.name() + " • " + nation.townCount() + " towns"));
         var diplomacy = plugin.getCommunityModule().diplomacy();
-        if (town != null && town.mayor().equals(player.getUniqueId())) {
+        if (town != null) {
             var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
-            int tax = diplomacy.taxRateBasisPoints(townRef);
-            var upkeep = diplomacy.monthlyUpkeep(townRef);
             var treasury = diplomacy.treasuryBalance(townRef);
             inventory.setItem(3, button(Material.CHEST,
                     legacy(NamedTextColor.GOLD, "") + "Town Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
-                    "Shared town funds. Monthly taxes are paid into this account."));
+                    "Click to deposit funds into your town treasury.",
+                    town.mayor().equals(player.getUniqueId()) ? "Use the withdrawal control to take funds out." : "Only the mayor can withdraw funds."));
+            if(town.mayor().equals(player.getUniqueId()))inventory.setItem(11,button(Material.GOLD_INGOT,
+                    legacy(NamedTextColor.YELLOW, "")+"Withdraw from Town Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
+            int tax = diplomacy.taxRateBasisPoints(townRef);
+            var upkeep = diplomacy.monthlyUpkeep(townRef);
             inventory.setItem(6, button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
                     "Cycle the monthly tax rate on member wallet balances.",
@@ -1647,15 +1688,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "A zero amount disables town upkeep.",
                     diplomacy.upkeepDelinquent(townRef) ? "Status: upkeep overdue" : "Status: up to date"));
         }
-        if (nation != null && nation.leader()) {
+        if (nation != null) {
             var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
-            int tax = diplomacy.taxRateBasisPoints(nationRef);
-            var upkeep = diplomacy.monthlyUpkeep(nationRef);
             var treasury = diplomacy.treasuryBalance(nationRef);
             inventory.setItem(5, button(Material.CHEST,
                     legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
-                    "Shared nation funds. Monthly taxes are paid into this account."));
+                    "Click to deposit funds into your nation treasury.",
+                    nation.leader() ? "Use the withdrawal control to take funds out." : "Only the nation leader can withdraw funds."));
+            if(nation.leader())inventory.setItem(13,button(Material.GOLD_INGOT,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "")+"Withdraw from Nation Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
+            int tax = diplomacy.taxRateBasisPoints(nationRef);
+            var upkeep = diplomacy.monthlyUpkeep(nationRef);
             inventory.setItem(0, button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
                     "Cycle the monthly tax rate on member wallet balances.",
@@ -1666,6 +1710,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "A zero amount disables nation upkeep.",
                     diplomacy.upkeepDelinquent(nationRef) ? "Status: upkeep overdue" : "Status: up to date"));
         }
+        if(town!=null&&town.mayor().equals(player.getUniqueId()))inventory.setItem(7,button(Material.MAP,
+                legacy(NamedTextColor.GREEN, "")+"Claim Town Territory","Claim the current unclaimed chunk for your town.","Uses the existing protected property claim system."));
+        if(nation!=null&&nation.leader())inventory.setItem(1,button(Material.FILLED_MAP,
+                legacy(NamedTextColor.LIGHT_PURPLE, "")+"Claim Nation Territory","Claim the current unclaimed chunk for your nation.","Uses the existing protected property claim system."));
         inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
                 legacy(NamedTextColor.AQUA, "") + (town == null
                         ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town"),
@@ -1718,6 +1766,38 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var nation = service.nationInfo(player.getUniqueId());
         if (slot == 26) { openCommunityGroups(player); return; }
         var diplomacy = plugin.getCommunityModule().diplomacy();
+        if(slot==3&&town!=null){
+            var ref=new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN,town.id());
+            pendingSettlementTreasury.put(player.getUniqueId(),new PendingSettlementTreasury(ref,false));
+            player.closeInventory();player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Enter the amount to deposit into your town treasury (max 100,000.00), or type cancel.");return;
+        }
+        if(slot==5&&nation!=null){
+            var ref=new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION,nation.id());
+            pendingSettlementTreasury.put(player.getUniqueId(),new PendingSettlementTreasury(ref,false));
+            player.closeInventory();player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Enter the amount to deposit into your nation treasury (max 100,000.00), or type cancel.");return;
+        }
+        if(slot==11&&town!=null&&town.mayor().equals(player.getUniqueId())){
+            var ref=new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN,town.id());
+            pendingSettlementTreasury.put(player.getUniqueId(),new PendingSettlementTreasury(ref,true));
+            player.closeInventory();player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Enter the amount to withdraw from your town treasury (max 100,000.00), or type cancel.");return;
+        }
+        if(slot==13&&nation!=null&&nation.leader()){
+            var ref=new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION,nation.id());
+            pendingSettlementTreasury.put(player.getUniqueId(),new PendingSettlementTreasury(ref,true));
+            player.closeInventory();player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Enter the amount to withdraw from your nation treasury (max 100,000.00), or type cancel.");return;
+        }
+        if(slot==7&&town!=null&&town.mayor().equals(player.getUniqueId())){
+            boolean claimed=plugin.getPropertyModule().service().claimSettlementTerritory(player,false);
+            player.sendMessage(claimed?legacy(NamedTextColor.GREEN,"")+"Town territory claimed.":legacy(NamedTextColor.RED,"")+"Could not claim this chunk. It may already be claimed, protected or over the territory limit.");openTownNationHub(player);return;
+        }
+        if(slot==1&&nation!=null&&nation.leader()){
+            boolean claimed=plugin.getPropertyModule().service().claimSettlementTerritory(player,true);
+            player.sendMessage(claimed?legacy(NamedTextColor.GREEN,"")+"Nation territory claimed.":legacy(NamedTextColor.RED,"")+"Could not claim this chunk. It may already be claimed, protected or over the territory limit.");openTownNationHub(player);return;
+        }
         if (town != null && town.mayor().equals(player.getUniqueId()) && (slot == 6 || slot == 8)) {
             var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
