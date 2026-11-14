@@ -83,7 +83,8 @@ public final class CommunityDiplomacyService {
     public synchronized boolean acceptAlliance(Player actor, GroupRef receivingGroup, GroupRef requestingGroup) {
         requirePrimaryThread();
         if (actor == null || !validPair(receivingGroup, requestingGroup)
-                || !isLeader(actor.getUniqueId(), receivingGroup)) return false;
+                || !isLeader(actor.getUniqueId(), receivingGroup)
+                || relation(receivingGroup, requestingGroup) == Relation.WAR) return false;
         YamlConfiguration yaml = copy();
         String key = pairKey(receivingGroup, requestingGroup);
         String path = "proposals." + key;
