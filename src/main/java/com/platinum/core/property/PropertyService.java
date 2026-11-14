@@ -186,10 +186,11 @@ public final class PropertyService implements Listener {
 
     public synchronized boolean hasFactionTerritory(UUID factionId){
         if(factionId==null)return false;
-        ConfigurationSection claims=load().getConfigurationSection("claims");
+        YamlConfiguration data=load();
+        ConfigurationSection claims=data.getConfigurationSection("claims");
         if(claims==null)return false;
         for(String id:claims.getKeys(false))
-            if(factionId.toString().equals(load().getString("claims."+id+".faction-id")))return true;
+            if(factionId.toString().equals(data.getString("claims."+id+".faction-id")))return true;
         return false;
     }
 
