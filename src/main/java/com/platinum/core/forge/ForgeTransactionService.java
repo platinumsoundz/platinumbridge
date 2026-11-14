@@ -204,22 +204,11 @@ public final class ForgeTransactionService {
                             System.currentTimeMillis(), failure.getClass().getSimpleName())) {
                         plugin.getLogger().severe("[Forge] Could not persist pending compensation for " + transactionId);
                     }
-                    try {
-                        EconomyResult refund = plugin.getEconomyModule().service().deposit(
-                                player.getUniqueId(), definition.currencyCost(), refundKey,
-                                "Rollback of failed Forge upgrade " + definition.id());
-                        refundSuccessful = refund.successful();
-                        refundStatus = refund.status().name();
-                        if (refundSuccessful && !compensationJournal.markRefunded(
-                                transactionKey, System.currentTimeMillis())) {
-                            plugin.getLogger().severe("[Forge] Refund committed but its journal receipt could not be saved for "
-                                    + transactionId + "; manual reconciliation is required.");
-                        }
-                    } catch (RuntimeException refundFailure) {
-                        refundStatus = "ERROR:" + refundFailure.getClass().getSimpleName();
-                        plugin.getLogger().severe("[Forge] Refund attempt failed for transaction "
-                                + transactionId + ": " + refundFailure.getMessage());
-                    }
+                    refundStatus = "PENDING_REVIEW";
+                    plugin.getLogger().severe("[Forge] Paid Forge operation " + transactionId
+                            + " was rolled back in-session; currency compensation is queued for staff review. "
+                            + "No automatic refund was issued because Bukkit inventory persistence across a crash "
+                            + "cannot be proven here.");
                 }
             }
             try {
