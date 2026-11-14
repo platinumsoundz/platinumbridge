@@ -63,6 +63,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final Map<String, Set<UUID>> waveEntities = new LinkedHashMap<>();
     private final DungeonObjectiveTracker objectives = new DungeonObjectiveTracker();
     private final DungeonRunStore runStore;
+    private final DungeonInstanceReturnStore instanceReturnStore;
+    private final Map<UUID, DungeonInstanceReturnStore.ReturnPoint> instanceReturnRecords = new LinkedHashMap<>();
     private final Map<UUID, String> pendingRevives = new LinkedHashMap<>();
     private final Map<UUID, Location> pendingReviveAnchors = new LinkedHashMap<>();
     private final Set<String> usedRevives = new LinkedHashSet<>();
@@ -575,6 +577,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         if (fromInstance && !toInstance) {
             Location expected = instanceReturnLocations.get(player.getUniqueId());
+            if (expected == null) {
+                var point = instanceReturnRecords.get(player.getUniqueId());
+                if (point != null) expected = resolveReturnLocation(point);
+            }
             if (expected == null || event.getTo() == null || expected.getWorld() == null
                     || !expected.getWorld().equals(toWorld)
                     || expected.distanceSquared(event.getTo()) > 4.0D) {
@@ -842,15 +848,23 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void routeInstanceRespawn(PlayerRespawnEvent event, UUID playerId) {
-        String returnRunId = instanceReturnRuns.get(playerId);
-        Location returnLocation = instanceReturnLocations.get(playerId);
-        if (returnRunId == null || returnLocation == null) return;
+        var point = instanceReturnRecords.get(playerId);
+        if (point == null && instanceReturnStore != null) point = instanceReturnStore.get(playerId);
+        if (point == null) return;
+        Location returnLocation = safeReturnLocation(point);
+        if (returnLocation == null) {
+            plugin.getLogger().warning("[Dungeon Instances] No safe return world is loaded for participant " + playerId + "; durable return point retained.");
+            return;
+        }
         event.setRespawnLocation(returnLocation);
+        String returnRunId = point.runId();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            instanceReturnRuns.remove(playerId);
-            instanceReturnLocations.remove(playerId);
-            var returnRun = runs.snapshot(returnRunId);
-            if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null && player.isOnline() && !isManagedDungeonWorld(player.getWorld())) {
+                clearInstanceReturn(playerId);
+                var returnRun = runs.snapshot(returnRunId);
+                if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
+            }
         });
     }
 
@@ -1035,7 +1049,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
      */
     private boolean prepareDungeonInstance(DungeonRunCoordinator.Snapshot run, List<Player> participants) {
         if (!plugin.getConfig().getBoolean("core.dungeons.instances.enabled", false)) return true;
-        if (run == null || participants == null || participants.isEmpty()) return false;
+        if (run == null || participants == null || participants.isEmpty() || instanceReturnStore == null) {
+            plugin.getLogger().warning("[Dungeon Instances] Durable participant return storage is unavailable; run refused.");
+            return false;
+        }
         com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider provider;
         com.platinum.core.dungeon.DungeonInstanceLeaseRegistry registry;
         try {
@@ -1073,13 +1090,16 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 Location destination = spawn.clone().add((index % 3) - 1, 0, index / 3);
                 Location original = participant.getLocation().clone();
                 if (!safeInstancePosition(destination)
-                        || !participant.teleport(destination,
-                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                        || !persistInstanceReturn(participant, run.id(), leaseId, original)) {
                     rollbackInstanceEntry(provider, lease, world, moved);
                     return false;
                 }
-                instanceReturnLocations.put(participant.getUniqueId(), original);
-                instanceReturnRuns.put(participant.getUniqueId(), run.id());
+                if (!participant.teleport(destination,
+                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                    clearInstanceReturn(participant.getUniqueId());
+                    rollbackInstanceEntry(provider, lease, world, moved);
+                    return false;
+                }
                 moved.add(participant);
             }
             if (!provider.markInUse(leaseId, System.currentTimeMillis())) {
@@ -1110,8 +1130,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         for (Player participant : moved) {
             Location original = instanceReturnLocations.get(participant.getUniqueId());
             if (original != null && participant.isOnline() && participant.teleport(original)) {
-                instanceReturnLocations.remove(participant.getUniqueId());
-                instanceReturnRuns.remove(participant.getUniqueId());
+                clearInstanceReturn(participant.getUniqueId());
             }
         }
         if (lease != null) releasePreparedInstance(provider, lease, world);
@@ -1133,6 +1152,55 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         } catch (IOException | RuntimeException cleanupFailure) {
             plugin.getLogger().warning("[Dungeon Instances] Failed staging cleanup remains reserved for review: "
                     + cleanupFailure.getMessage());
+        }
+    }
+
+    private boolean persistInstanceReturn(Player player, String runId, String leaseId, Location original) {
+        if (instanceReturnStore == null || player == null || original == null || original.getWorld() == null) return false;
+        World world = original.getWorld();
+        if (isManagedDungeonWorld(world)) return false;
+        var point = new DungeonInstanceReturnStore.ReturnPoint(player.getUniqueId(), runId, leaseId,
+                world.getUID(), world.getName(), original.getX(), original.getY(), original.getZ(),
+                original.getYaw(), original.getPitch());
+        try {
+            instanceReturnStore.put(point);
+            instanceReturnRecords.put(player.getUniqueId(), point);
+            instanceReturnRuns.put(player.getUniqueId(), runId);
+            instanceReturnLocations.put(player.getUniqueId(), original.clone());
+            return true;
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().warning("[Dungeon Instances] Could not persist a participant return point; entry refused: "
+                    + failure.getMessage());
+            return false;
+        }
+    }
+
+    private Location resolveReturnLocation(DungeonInstanceReturnStore.ReturnPoint point) {
+        if (point == null) return null;
+        World world = Bukkit.getWorld(point.worldId());
+        if (world == null) world = Bukkit.getWorld(point.worldName());
+        if (world == null || isManagedDungeonWorld(world) || !world.getUID().equals(point.worldId())) return null;
+        return new Location(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+    }
+
+    private Location safeReturnLocation(DungeonInstanceReturnStore.ReturnPoint point) {
+        Location original = resolveReturnLocation(point);
+        if (original != null) return original;
+        World fallback = Bukkit.getWorlds().stream().filter(world -> !isManagedDungeonWorld(world))
+                .findFirst().orElse(null);
+        return fallback == null ? null : fallback.getSpawnLocation();
+    }
+
+    private void clearInstanceReturn(UUID playerId) {
+        if (playerId == null) return;
+        try {
+            if (instanceReturnStore != null) instanceReturnStore.remove(playerId);
+            instanceReturnRecords.remove(playerId);
+            instanceReturnRuns.remove(playerId);
+            instanceReturnLocations.remove(playerId);
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Dungeon Instances] Participant was returned, but its durable return record could not be cleared; it will be reconciled on next join: "
+                    + failure.getMessage());
         }
     }
 
@@ -1159,9 +1227,17 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void restoreInstanceReturn(Player player) {
-        String runId = instanceReturnRuns.get(player.getUniqueId());
-        Location original = instanceReturnLocations.get(player.getUniqueId());
-        if (runId == null || original == null || !player.isOnline()) return;
+        if (!player.isOnline()) return;
+        UUID playerId = player.getUniqueId();
+        var point = instanceReturnRecords.get(playerId);
+        if (point == null && instanceReturnStore != null) point = instanceReturnStore.get(playerId);
+        if (point == null) return;
+        String runId = point.runId();
+        Location original = safeReturnLocation(point);
+        if (original == null) {
+            plugin.getLogger().warning("[Dungeon Instances] No safe return world is loaded for participant " + playerId + "; durable return point retained.");
+            return;
+        }
         var run = runs.snapshot(runId);
         if (run != null && run.state() == DungeonRunCoordinator.State.ACTIVE
                 && run.participants().contains(player.getUniqueId())) {
@@ -1173,8 +1249,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return;
         }
         if (!player.teleport(original)) return;
-        instanceReturnRuns.remove(player.getUniqueId());
-        instanceReturnLocations.remove(player.getUniqueId());
+        clearInstanceReturn(playerId);
         if (run != null) releaseDungeonInstance(runId, run);
     }
 
@@ -1183,17 +1258,21 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (lease == null || run == null) return;
         for (UUID participantId : run.participants()) {
             Player participant = Bukkit.getPlayer(participantId);
-            Location original = instanceReturnLocations.get(participantId);
-            if (original != null && (participant == null || !participant.isOnline())) {
-                // Keep the world loaded until this participant can be returned safely.
+            var point = instanceReturnRecords.get(participantId);
+            if (point == null && instanceReturnStore != null) point = instanceReturnStore.get(participantId);
+            if (point != null && (participant == null || !participant.isOnline())) {
+                // Keep the world reserved until the offline participant can be returned.
                 return;
             }
             if (participant != null && participant.isOnline() && participant.isDead()) return;
-            if (participant != null && participant.isOnline() && original != null
-                    && participant.getWorld().getName().equals(lease.worldName())) {
-                if (!participant.teleport(original)) return;
-                instanceReturnLocations.remove(participantId);
-                instanceReturnRuns.remove(participantId);
+            if (participant != null && participant.isOnline() && point != null) {
+                if (participant.getWorld().getName().equals(lease.worldName())) {
+                    Location original = safeReturnLocation(point);
+                    if (original == null || !participant.teleport(original)) return;
+                } else if (isManagedDungeonWorld(participant.getWorld())) {
+                    return;
+                }
+                clearInstanceReturn(participantId);
             }
         }
         World world = Bukkit.getWorld(lease.worldName());
