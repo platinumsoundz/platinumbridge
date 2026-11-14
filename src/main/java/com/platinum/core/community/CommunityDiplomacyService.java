@@ -235,7 +235,7 @@ public final class CommunityDiplomacyService {
             result=economy.transfer(sender,recipient,amount,BigDecimal.ZERO,null,transactionId,
                     "Settlement treasury "+action.toLowerCase(java.util.Locale.ROOT)+" "+group.key());
             TreasuryTransactionRules.Outcome outcome=TreasuryTransactionRules.classify(result);
-            if (result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
+            if (result!=null && result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
                 outcome=exactTransferReceipt(sender,recipient,amount,transactionId)
                         ?TreasuryTransactionRules.Outcome.COMMITTED
                         :TreasuryTransactionRules.Outcome.REVIEW_REQUIRED;
@@ -547,14 +547,14 @@ public final class CommunityDiplomacyService {
                 EconomyTransferResult result = economy.transfer(member, treasury, tax,
                         BigDecimal.ZERO, null, id, "Monthly settlement tax " + group.key() + " " + period);
                 TreasuryTransactionRules.Outcome outcome=TreasuryTransactionRules.classify(result);
-                if(result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION)
+                if(result!=null && result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION)
                     outcome=exactTransferReceipt(member,treasury,tax,id)
                             ?TreasuryTransactionRules.Outcome.COMMITTED
                             :TreasuryTransactionRules.Outcome.REVIEW_REQUIRED;
                 status=outcome.name();
                 if(outcome==TreasuryTransactionRules.Outcome.COMMITTED)paid++;
                 else if(outcome==TreasuryTransactionRules.Outcome.FAILED
-                        &&result.status()==EconomyTransferResult.Status.INSUFFICIENT_FUNDS)unpaid++;
+                        &&result!=null&&result.status()==EconomyTransferResult.Status.INSUFFICIENT_FUNDS)unpaid++;
                 else errors++;
             } catch (RuntimeException failure) {
                 status="REVIEW_REQUIRED";
