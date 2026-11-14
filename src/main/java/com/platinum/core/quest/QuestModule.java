@@ -6,12 +6,14 @@ import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.dungeon.DungeonRunCoordinator;
 import com.platinum.core.dungeon.DungeonChallengeService;
 import com.platinum.core.dungeon.DungeonRunStore;
+import com.platinum.core.dungeon.DungeonInstanceReturnStore;
 
 /** Owns the starter quest board and player onboarding. */
 public final class QuestModule implements PlatinumModule {
     private QuestService service;
     private final DungeonRunCoordinator dungeonRuns = new DungeonRunCoordinator();
     private DungeonRunStore dungeonRunStore;
+    private DungeonInstanceReturnStore dungeonInstanceReturnStore;
     private boolean dungeonRunStorageAvailable;
     private DungeonChallengeService dungeonService;
     private DragonEndgameService dragonEndgameService;
@@ -31,6 +33,14 @@ public final class QuestModule implements PlatinumModule {
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
         dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath());
+        dungeonInstanceReturnStore = new DungeonInstanceReturnStore(plugin.getDataFolder().toPath());
+        try {
+            dungeonInstanceReturnStore.load();
+        } catch (java.io.IOException | RuntimeException failure) {
+            dungeonInstanceReturnStore = null;
+            plugin.getLogger().severe("[Dungeons] Persistent instance return points are unavailable; isolated dungeon runs will fail closed: "
+                    + failure.getMessage());
+        }
         try {
             var recoveredRuns = dungeonRunStore.load();
             if (!dungeonRuns.restoreInterrupted(recoveredRuns)) {
@@ -57,7 +67,7 @@ public final class QuestModule implements PlatinumModule {
             context.registerListener(witherEndgameService);
         }
         if (context.isFeatureEnabled("dungeons.core") && dungeonRunStorageAvailable) {
-            dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service, dungeonRunStore));
+            dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service, dungeonRunStore, dungeonInstanceReturnStore));
             context.registerListener(dungeonService);
             context.runTaskTimer(dungeonService::tick, 20L, 20L);
         }
