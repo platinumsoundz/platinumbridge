@@ -732,9 +732,9 @@ public final class CommunityService implements Listener {
         if(reportTarget==null&&recipient==null){
             if(!partyChatEnabled.contains(sender))return;
             event.setCancelled(true);
-            String partyMessage=plainText(event.message()).trim();
+            String partyMessage=PartyChatRules.clean(plainText(event.message()));
             Bukkit.getScheduler().runTask(plugin,()->{
-                if(partyMessage.isBlank()||partyMessage.length()>300){
+                if(!PartyChatRules.valid(partyMessage)){
                     senderPlayer.sendMessage(Component.text("Party messages must contain 1–300 characters.",NamedTextColor.RED));
                     return;
                 }
