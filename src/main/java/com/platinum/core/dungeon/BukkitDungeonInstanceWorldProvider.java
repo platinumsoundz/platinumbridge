@@ -426,6 +426,11 @@ public final class BukkitDungeonInstanceWorldProvider {
         });
     }
 
+    private static boolean safeRegularFile(Path file) {
+        return file != null && !Files.isSymbolicLink(file)
+                && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS);
+    }
+
     private static boolean safeDirectory(Path directory) {
         if (directory == null || Files.isSymbolicLink(directory)
                 || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return false;
