@@ -39,8 +39,12 @@ public final class DragonStewardshipLedger {
     private boolean available = true;
 
     public DragonStewardshipLedger(JavaPlugin plugin) {
-        this.logger = plugin.getLogger();
-        this.file = plugin.getDataFolder().toPath().resolve("dragon").resolve("stewardship.yml");
+        this(plugin.getDataFolder().toPath().resolve("dragon").resolve("stewardship.yml"), plugin.getLogger());
+    }
+
+    DragonStewardshipLedger(Path file, Logger logger) {
+        this.logger = java.util.Objects.requireNonNull(logger, "logger");
+        this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         load();
     }
 
