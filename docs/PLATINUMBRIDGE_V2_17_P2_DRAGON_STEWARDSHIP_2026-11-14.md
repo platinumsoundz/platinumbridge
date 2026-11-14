@@ -9,6 +9,7 @@
 - Added an opt-in `core.endgame.dragon.enabled` feature, defaulting to `false`.
 - Added `DragonEndgameService`, which consumes the committed `PlatinumBossDefeatedEvent` and records only Ender Dragon defeats.
 - Added `DragonStewardshipLedger`, a bounded, world-UUID-scoped YAML ledger.
+- Added admin-panel-gated, read-only `/platinum dragon status [world-uuid]` inspection with audit logging.
 - Each world records its first defeat timestamp, first dragon entity UUID, first contribution snapshot, total defeats and last defeat timestamp.
 - Every processed dragon entity UUID is retained as an idempotency receipt. A repeated event for the same entity is ignored, including after restart.
 - Storage is bounded to 256 worlds, 8,192 processed dragon entities, 128 first-defeat contributors and a 2 MiB file. Unsafe paths, corrupt data, inconsistent receipt counts or failed writes do not grant rewards.
@@ -25,7 +26,7 @@
 
 - Add explicit player-facing Dragon Hunt contracts and repeat-event scheduling.
 - Define contribution thresholds and first-kill/repeat reward policy before adding any reward.
-- Add staff read-only inspection and archive/retention tooling for the bounded ledger.
+- Add archive/retention tooling for the bounded ledger.
 - Extend the same pattern to Wither, raids, Trial Chambers, Ancient Cities, monuments, Nether fortresses/bastions and End City expeditions.
 - Run Java 25 / Paper 26.1.2 build/tests and disposable-world acceptance later; tests were authored but not run.
 
