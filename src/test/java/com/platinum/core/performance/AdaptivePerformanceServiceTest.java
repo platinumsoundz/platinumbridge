@@ -1,0 +1,29 @@
+package com.platinum.core.performance;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class AdaptivePerformanceServiceTest {
+    @Test
+    void snapshotCalculatesMemoryPressureSafely() {
+        var snapshot = new AdaptivePerformanceService.Snapshot(
+                Instant.parse("2026-11-14T00:00:00Z"),
+                19.5, 850L, 1_000L, 0.5, 8, 2, 12, 40, 3,
+                AdaptivePerformanceService.Pressure.ELEVATED, 75);
+
+        assertEquals(85.0, snapshot.memoryUsePercent(), 0.0001);
+    }
+
+    @Test
+    void snapshotWithNoMaximumHeapReportsZeroPercent() {
+        var snapshot = new AdaptivePerformanceService.Snapshot(
+                Instant.parse("2026-11-14T00:00:00Z"),
+                20.0, 850L, 0L, -1.0, 8, 0, 0, 0, 0,
+                AdaptivePerformanceService.Pressure.NORMAL, 100);
+
+        assertEquals(0.0, snapshot.memoryUsePercent(), 0.0001);
+    }
+}
