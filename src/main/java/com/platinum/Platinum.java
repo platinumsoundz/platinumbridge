@@ -336,6 +336,7 @@ public class Platinum extends JavaPlugin implements Listener {
                     new BootstrapStageRunner.Stage("commands", () -> {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
+                        bindCommand("menu", platinumCommand);
                         bindCommand("population", platinumCommand);
                         bindCommand("grave", platinumCommand);
                         bindCommand("tombstones", platinumCommand);
