@@ -72,8 +72,10 @@ public final class TownNationService {
         if (!yaml.contains(root + ".owner")) return null;
         try {
             UUID owner = UUID.fromString(yaml.getString(root + ".owner", ""));
+            List<String> memberTowns = yaml.getStringList(root + ".towns");
+            if (!memberTowns.contains(town.id().toString())) return null;
             return new NationInfo(town.nationId(), yaml.getString(root + ".name", "Nation"),
-                    owner, yaml.getStringList(root + ".towns").size(), owner.equals(playerId));
+                    owner, memberTowns.size(), owner.equals(playerId));
         } catch (IllegalArgumentException corrupt) {
             plugin.getLogger().severe("Nation ownership data is invalid for " + town.nationId() + ".");
             return null;
@@ -173,6 +175,8 @@ public final class TownNationService {
         List<String> invites = new ArrayList<>(yaml.getStringList(invitePath));
         String root = "towns." + townId;
         List<String> members = new ArrayList<>(yaml.getStringList(root + ".members"));
+        try { UUID.fromString(yaml.getString(root + ".mayor", "")); }
+        catch (IllegalArgumentException invalid) { return false; }
         if (!invites.remove(townId.toString()) || members.isEmpty()
                 || members.size() >= MAXIMUM_TOWN_MEMBERS || !yaml.contains(root + ".mayor")) return false;
         members.add(actor.getUniqueId().toString());
@@ -264,9 +268,10 @@ public final class TownNationService {
             return save(yaml, actor, "town.election.no-result", town.id().toString());
         }
         java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        List<String> currentMembers = yaml.getStringList("towns." + town.id() + ".members");
         for (String voter : votes.getKeys(false)) {
             String candidate = yaml.getString(root + ".votes." + voter, "");
-            if (yaml.getStringList("towns." + town.id() + ".members").contains(candidate))
+            if (currentMembers.contains(voter) && currentMembers.contains(candidate))
                 counts.merge(candidate, 1, Integer::sum);
         }
         int highest = counts.values().stream().max(Integer::compareTo).orElse(0);
@@ -352,7 +357,8 @@ public final class TownNationService {
     public synchronized boolean startNationElection(Player nationOwner) {
         requirePrimaryThread();
         TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
-        if (actorTown == null || actorTown.nationId() == null) return false;
+        if (actorTown == null || !actorTown.mayor().equals(nationOwner.getUniqueId())
+                || actorTown.nationId() == null) return false;
         YamlConfiguration yaml = copy();
         if (!yaml.contains("nations." + actorTown.nationId() + ".owner")) return false;
         String root = "nations." + actorTown.nationId() + ".election";
@@ -390,9 +396,10 @@ public final class TownNationService {
             return save(yaml, nationOwner, "nation.election.no-result", nation.id().toString());
         }
         java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        List<String> currentTowns = yaml.getStringList("nations." + actorTown.nationId() + ".towns");
         for (String townId : votes.getKeys(false)) {
             String candidate = yaml.getString(root + ".votes." + townId, "");
-            if (yaml.getStringList("nations." + nation.id() + ".towns").contains(candidate))
+            if (currentTowns.contains(townId) && currentTowns.contains(candidate))
                 counts.merge(candidate, 1, Integer::sum);
         }
         int highest = counts.values().stream().max(Integer::compareTo).orElse(0);
