@@ -579,6 +579,63 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
     }
 
+    private boolean isManagedDungeonWorld(World world) {
+        return world != null && world.getName().startsWith("pb-dungeon-");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockBreak(org.bukkit.event.block.BlockBreakEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockPlace(org.bukkit.event.block.BlockPlaceEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBucketEmpty(org.bukkit.event.player.PlayerBucketEmptyEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBucketFill(org.bukkit.event.player.PlayerBucketFillEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockExplosion(org.bukkit.event.block.BlockExplodeEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceEntityExplosion(org.bukkit.event.entity.EntityExplodeEvent event) {
+        if (isManagedDungeonWorld(event.getLocation().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceEntityBlockChange(org.bukkit.event.entity.EntityChangeBlockEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockBurn(org.bukkit.event.block.BlockBurnEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockIgnite(org.bukkit.event.block.BlockIgniteEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceNaturalSpawn(org.bukkit.event.entity.CreatureSpawnEvent event) {
+        if (isManagedDungeonWorld(event.getLocation().getWorld())
+                && event.getSpawnReason() != org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonMobCombust(EntityCombustEvent event) {
         if (event.getEntity().getPersistentDataContainer().has(runKey, PersistentDataType.STRING)) {
