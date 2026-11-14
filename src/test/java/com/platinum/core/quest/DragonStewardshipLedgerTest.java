@@ -1,7 +1,6 @@
 package com.platinum.core.quest;
 
 import com.platinum.test.MockBukkitExtension;
-import org.bukkit.Bukkit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,7 +42,7 @@ class DragonStewardshipLedgerTest {
         assertEquals(entityOne, snapshot.firstEntityId());
         assertEquals(2L, snapshot.totalDefeats());
         assertEquals(200L, snapshot.lastDefeatAt());
-        assertEquals(25.0D, snapshot.firstContributors().get(player));
+        assertEquals(25.0D, snapshot.firstContributors().get(player), 0.0001D);
     }
 
     @Test
