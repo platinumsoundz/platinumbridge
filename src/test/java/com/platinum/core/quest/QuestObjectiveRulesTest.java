@@ -7,6 +7,7 @@ class QuestObjectiveRulesTest {
     @Test void objectiveIdsAreNormalizedAndAllowlisted() {
         assertTrue(QuestObjectiveRules.isSupported("  MINE_ORE "));
         assertTrue(QuestObjectiveRules.isSupported("complete_dungeon"));
+        assertTrue(QuestObjectiveRules.isSupported("boss_hunter"));
         assertTrue(QuestObjectiveRules.isSupported("deliver_item"));
         assertTrue(QuestObjectiveRules.isSupported("interact_npc"));
         assertTrue(QuestObjectiveRules.isSupported("survive_night"));
