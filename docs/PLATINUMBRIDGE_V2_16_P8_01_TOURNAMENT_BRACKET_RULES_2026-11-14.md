@@ -12,11 +12,12 @@
 - Represents byes as already-resolved matches.
 - Accepts a winner only when they are one of the two entrants in an undecided match.
 - Exposes round winners in stable match order only when every match is resolved.
+- Builds subsequent rounds only from fully resolved rounds, pairing opposing bracket halves from the outside inward so the highest opening seeds remain separated until later rounds.
 - Returns immutable round snapshots; it does not mutate a caller's bracket.
 
 ## Deliberately not included
 
-This is the first small tournament slice, not a player-ready tournament system. It does not create or persist tournaments, register players, schedule events, handle disconnects, award prizes, create later-round pairings, expose commands/menus, or synchronize multiple servers. Those require separate slices and explicit integration with existing permission, audit, profile and event authorities.
+This is the first small tournament slice, not a player-ready tournament system. It does not create or persist tournaments, register players, schedule events, handle disconnects, award prizes, create later-round pairings, expose commands/menus, or synchronize multiple servers. Those require separate slices and explicit integration with existing permission, audit, profile and event authorities. Automatic prize settlement and synchronized cross-server brackets are deliberately excluded.
 
 ## Source verification boundary
 
