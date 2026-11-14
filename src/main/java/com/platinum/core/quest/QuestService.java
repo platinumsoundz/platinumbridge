@@ -76,6 +76,7 @@ public final class QuestService implements Listener {
             new Challenge("monthly_angler","Monthly Catch","Catch thirty fish this month.","angler","monthly",30,250,Material.FISHING_ROD),
             new Challenge("weekly_angler","Weekly Fishing Trial","Catch ten fish this week.","angler","weekly",10,90,Material.FISHING_ROD),
             new Challenge("weekly_marksman","Weekly Marksman","Land fifteen arrow hits on hostile monsters this week.","archery_hit","weekly",15,120,Material.BOW),
+            new Challenge("weekly_bullseye","Weekly Bullseye","Hit target blocks with twenty player-fired arrows this week.","target_hit","weekly",20,110,Material.TARGET),
             new Challenge("weekly_night_watch","Weekly Night Watch","Sleep through three nights this week.","survive_night","weekly",3,100,Material.RED_BED),
             new Challenge("weekly_racer","Weekly Racer","Complete three marked minecart races this week.","complete_race","weekly",3,150,Material.MINECART),
             new Challenge("weekly_dungeoneer","Dungeon Delver","Complete two cooperative dungeon expeditions this week.","complete_dungeon","weekly",2,180,Material.CHEST),
@@ -567,6 +568,15 @@ public final class QuestService implements Listener {
             advance(event.getPlayer(), "survive_night");
         }
     }
+    @EventHandler(ignoreCancelled = true)
+    public void onTargetRangeHit(org.bukkit.event.entity.ProjectileHitEvent event) {
+        if (!(event.getEntity() instanceof org.bukkit.entity.Arrow arrow)
+                || !(arrow.getShooter() instanceof Player player)) return;
+        org.bukkit.block.Block target = event.getHitBlock();
+        if (target == null || target.getType() != Material.TARGET) return;
+        advance(player, "target_hit");
+    }
+
     @EventHandler(ignoreCancelled=true)
     public void onCraft(CraftItemEvent event) {
         if (event.getWhoClicked() instanceof Player player) advance(player, "craft_item");
