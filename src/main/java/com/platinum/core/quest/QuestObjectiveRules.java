@@ -10,7 +10,7 @@ public final class QuestObjectiveRules {
     private static final Set<String> OBJECTIVES = Set.of(
             "gather_wood", "monster_hunter", "angler", "mine_ore", "craft_item",
             "explore_biome", "complete_dungeon", "event_participant", "boss_hunter", "deliver_item",
-            "survive_night", "interact_npc", "discover_structure", "discover_landmark", "archaeology", "archery_hit");
+            "survive_night", "interact_npc", "discover_structure", "discover_landmark", "archaeology", "archery_hit", "complete_race");
 
     private QuestObjectiveRules() { }
 
