@@ -145,6 +145,10 @@ core:
       # Configured courses use exact marker coordinates; no terrain is generated or modified.
       enabled: false
       courses: []
+    puzzles:
+      # Configured ordered block-interaction sequences; the plugin does not edit puzzle blocks.
+      enabled: false
+      courses: []
   endgame:
     dragon:
       # Records first/repeat dragon defeats only; vanilla drops and mechanics are untouched.
