@@ -1501,6 +1501,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        com.platinum.core.transaction.TransactionId requestId;
+        try{requestId=com.platinum.core.transaction.TransactionId.parse(payload);}
+        catch(IllegalArgumentException invalid){openGuildBank(player);return;}
+        var current=bank.currentRequest(player.getUniqueId(),guild.id());
+        if(current==null||!current.requestId().equals(requestId)){openGuildBank(player);return;}
         if(bank.clearTerminalRequest(player.getUniqueId(),guild.id()))openGuildBank(player);
         else player.sendMessage(legacy(NamedTextColor.RED, "")+"This request cannot be cleared while its outcome is unresolved.");
     }
