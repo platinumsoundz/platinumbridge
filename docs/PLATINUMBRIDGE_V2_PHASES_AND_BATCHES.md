@@ -263,6 +263,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** connect player effort to meaningful trade, ownership and social play.
 
 ### Batch V2-18 — Economy and market completion
+**Source continuation:** V2-18 P1 fixes Marketplace Mailbox commit ordering: the marked player inventory is explicitly saved before the durable parcel-delivered receipt is committed, so reconnect/restart recovery cannot acknowledge an unsaved insertion. Runtime crash-window acceptance remains open. See [V2-18 P1](PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md).
 - Complete wallet/bank/treasury, NPC and player shops, physical stalls, auctions, buy/sell orders and escrow.
 - Add mail/parcels/offline delivery, stock, dynamic pricing and regional economy.
 - Add transaction receipts, audit, anti-inflation sinks and safe staff reconciliation.
