@@ -21,7 +21,7 @@ public final class CombatModule implements PlatinumModule {
     private EncounterDirector encounters;
 
     @Override public String id() { return "combat"; }
-    @Override public List<String> dependencies() { return List.of("profiles", "ui"); }
+    @Override public List<String> dependencies() { return List.of("profiles", "ui", "community"); }
     @Override public String displayName() { return "Combat Engine"; }
 
     @Override
