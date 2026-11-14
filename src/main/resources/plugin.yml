@@ -23,6 +23,9 @@ permissions:
   platinum.tombstone.admin:
     description: Review interrupted permanent tombstone claims without replaying them.
     default: op
+  platinum.dungeons.instance.bypass:
+    description: Staff-only bypass for managed dungeon instance teleport boundaries.
+    default: op
   platinum.population.interact:
     description: Interact with enabled Living Population services.
     default: true
