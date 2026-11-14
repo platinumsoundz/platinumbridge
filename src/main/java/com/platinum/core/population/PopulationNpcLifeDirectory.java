@@ -136,6 +136,7 @@ public final class PopulationNpcLifeDirectory {
             throw new IllegalArgumentException("Due-respawn page size is outside the supported bound.");
         }
         Map<UUID, PopulationNpcLifeState> due = new LinkedHashMap<>();
+        java.util.List<DueEntry> deferred = new ArrayList<>();
         while (due.size() < maximumRecords && !dueRespawns.isEmpty()
                 && dueRespawns.peek().dueAtEpochMillis() <= nowEpochMillis) {
             DueEntry entry = dueRespawns.poll();
@@ -143,8 +144,9 @@ public final class PopulationNpcLifeDirectory {
             if (state == null || state.status() != PopulationNpcLifeState.Status.RESPAWN_PENDING
                     || state.respawnAtEpochMillis() != entry.dueAtEpochMillis()) continue;
             due.put(entry.npcId(), state);
-            dueRespawns.add(new DueEntry(entry.dueAtEpochMillis(), queueSequence++, entry.npcId()));
+            deferred.add(new DueEntry(entry.dueAtEpochMillis(), queueSequence++, entry.npcId()));
         }
+        dueRespawns.addAll(deferred);
         return Map.copyOf(due);
     }
 
