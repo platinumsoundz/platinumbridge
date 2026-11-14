@@ -43,7 +43,7 @@ class WorldLifecyclePreviewServiceTest {
     @Test void missingDestructiveTargetCannotBecomePermitted() throws Exception {
         Path root = Files.createDirectory(temporary.resolve("managed"));
         WorldLifecyclePreviewService service = new WorldLifecyclePreviewService(root,
-                (name, path) -> new WorldLifecycleRules.Snapshot(
+                (operation, name, path) -> new WorldLifecycleRules.Snapshot(
                         false, false, 0, 0, 0, 0, false, true, true, true));
 
         var result = service.preview(WorldLifecycleRules.Operation.DELETE, "missing");
