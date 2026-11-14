@@ -10,6 +10,7 @@
 - Added a validated backup and temporary-file rotation flow with forced writes and atomic replacement only.
 - Primary load falls back to a validated backup; invalid primary repair is allowed only when a valid backup exists.
 - The coordinator can restore validated snapshots, converting any previously active lobby/run to INTERRUPTED rather than resuming it.
+- Non-leader participants receive a 120-second reconnect grace after disconnect; after it expires they are removed from the active run and cannot claim its completion reward.
 - Startup loads and normalizes run history before enabling dungeon activities. If storage is unsafe or invalid, dungeon activities remain disabled. Plugin-tagged orphan dungeon mobs are removed on startup even when the feature is disabled or its run store is unavailable.
 - Lobby creation, join, start, cancellation, disconnect membership changes and wave transitions persist run state.
 - Storage failure interrupts all active runs, removes their tracked dungeon mobs and suppresses rewards.
