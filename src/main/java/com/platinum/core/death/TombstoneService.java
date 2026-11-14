@@ -1,6 +1,7 @@
 package com.platinum.core.death;
 
 import com.platinum.Platinum;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -8,6 +9,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.block.TileState;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -190,7 +192,7 @@ public final class TombstoneService implements Listener {
         }
         GraveHolder holder = new GraveHolder(id);
         Inventory inventory = Bukkit.createInventory(holder, 54,
-                "Tombstone • " + record.owner.toString().substring(0, 8));
+                Component.text("Tombstone • " + record.owner.toString().substring(0, 8)));
         holder.inventory = inventory;
         for (int i = 0; i < Math.min(45, record.items.size()); i++) {
             inventory.setItem(i, record.items.get(i).clone());
@@ -430,12 +432,13 @@ public final class TombstoneService implements Listener {
                     signBlock.setType(Material.OAK_SIGN, false);
                     boolean signTagged = false;
                     if (signBlock.getState() instanceof Sign sign) {
-                        sign.setLine(0, "Tombstone");
-                        sign.setLine(1, record.ownerName.length() > 15 ? record.ownerName.substring(0, 15) : record.ownerName);
-                        sign.setLine(2, record.cause.length() > 15 ? record.cause.substring(0, 15) : record.cause);
-                        sign.setLine(3, java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")
+                        var front = sign.getSide(Side.FRONT);
+                        front.line(0, Component.text("Tombstone"));
+                        front.line(1, Component.text(record.ownerName.length() > 15 ? record.ownerName.substring(0, 15) : record.ownerName));
+                        front.line(2, Component.text(record.cause.length() > 15 ? record.cause.substring(0, 15) : record.cause));
+                        front.line(3, Component.text(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")
                                 .withZone(java.time.ZoneId.systemDefault())
-                                .format(java.time.Instant.ofEpochMilli(record.createdAt)));
+                                .format(java.time.Instant.ofEpochMilli(record.createdAt))));
                         sign.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
                         signTagged = sign.update(true, false);
                     }
@@ -683,7 +686,7 @@ public final class TombstoneService implements Listener {
 
     private static ItemStack named(Material material, String name) {
         ItemStack item = new ItemStack(material);
-        var meta = item.getItemMeta(); meta.setDisplayName(name); item.setItemMeta(meta);
+        var meta = item.getItemMeta(); meta.displayName(Component.text(name)); item.setItemMeta(meta);
         return item;
     }
 
