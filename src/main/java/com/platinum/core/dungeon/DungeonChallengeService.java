@@ -540,6 +540,41 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceTeleport(
+            org.bukkit.event.player.PlayerTeleportEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPermission("platinum.dungeons.instance.bypass")) return;
+        World fromWorld = event.getFrom().getWorld();
+        World toWorld = event.getTo() == null ? null : event.getTo().getWorld();
+        boolean fromInstance = fromWorld != null && fromWorld.getName().startsWith("pb-dungeon-");
+        boolean toInstance = toWorld != null && toWorld.getName().startsWith("pb-dungeon-");
+        if (!fromInstance && !toInstance) return;
+
+        var lease = instanceLeases.values().stream()
+                .filter(item -> (fromInstance && item.worldName().equals(fromWorld.getName()))
+                        || (toInstance && item.worldName().equals(toWorld.getName())))
+                .findFirst().orElse(null);
+        if (lease == null) {
+            event.setCancelled(true);
+            return;
+        }
+        var run = runs.snapshot(lease.runId());
+        if (run == null || !run.participants().contains(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+        if (toInstance && !fromInstance) return;
+        if (fromInstance && !toInstance) {
+            Location expected = instanceReturnLocations.get(player.getUniqueId());
+            if (expected == null || event.getTo() == null || expected.getWorld() == null
+                    || !expected.getWorld().equals(toWorld)
+                    || expected.distanceSquared(event.getTo()) > 4.0D) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonMobCombust(EntityCombustEvent event) {
         if (event.getEntity().getPersistentDataContainer().has(runKey, PersistentDataType.STRING)) {
             event.setCancelled(true);
@@ -750,6 +785,17 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     public synchronized void onDungeonParticipantJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         restoreInstanceReturn(player);
+        if (player.getWorld().getName().startsWith("pb-dungeon-")
+                && instanceLeases.values().stream().noneMatch(lease ->
+                lease.worldName().equals(player.getWorld().getName()))) {
+            World fallback = Bukkit.getWorlds().stream()
+                    .filter(world -> !world.getName().startsWith("pb-dungeon-")).findFirst().orElse(null);
+            if (fallback != null) {
+                player.teleport(fallback.getSpawnLocation());
+                player.sendMessage(LEGACY_YELLOW
+                        + "Your previous dungeon instance needs staff recovery. You were moved to the main world safely.");
+            }
+        }
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(player.getUniqueId())) continue;
             Player leader = Bukkit.getPlayer(run.leader());
