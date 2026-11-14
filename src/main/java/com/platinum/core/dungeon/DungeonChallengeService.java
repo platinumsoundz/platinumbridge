@@ -659,7 +659,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (!run.participants().contains(playerId)) continue;
             var objectiveState = objectives.snapshot(run.id());
             String reviveKey = run.id() + ":" + playerId;
-            if (objectiveState != null && !objectiveState.checkpointId().isBlank()
+            if (objectiveState != null
+                    && DungeonRevivalRules.mayRevive(objectiveState.checkpointId(), usedRevives.contains(reviveKey))
                     && usedRevives.add(reviveKey)) {
                 pendingRevives.put(playerId, run.id());
                 Player leader = Bukkit.getPlayer(run.leader());
