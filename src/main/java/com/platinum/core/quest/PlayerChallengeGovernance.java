@@ -58,7 +58,9 @@ public final class PlayerChallengeGovernance {
         this.backup = directory.resolve("player-challenges.yml.bak");
         this.temporary = directory.resolve("player-challenges.yml.tmp");
         this.backupTemporary = directory.resolve("player-challenges.yml.bak.tmp");
-        definitions.putAll(load());
+        for (Definition definition : load()) {
+            definitions.put(definition.id(), definition);
+        }
     }
 
     public synchronized List<Definition> snapshots() {
