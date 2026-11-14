@@ -3391,12 +3391,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             if ("pending".equals(action) && args.length == 2) {
                 var pending = governance.pending();
                 sender.sendMessage(LEGACY_GOLD + "Community challenge review queue • " + pending.size());
-                for (var definition : pending) {
+                for (var definition : pending.stream().limit(25).toList()) {
                     sender.sendMessage(LEGACY_AQUA + definition.id() + LEGACY_GRAY + " • "
                             + definition.title() + " • " + definition.objective() + " • "
                             + definition.period() + " • target " + definition.target()
                             + " • reward " + definition.rewardXp() + " XP • by " + definition.creator());
                 }
+                if (pending.size() > 25) sender.sendMessage(LEGACY_GRAY
+                        + (pending.size() - 25) + " additional submission(s) not shown; review the next batch after decisions.");
                 return;
             }
             if (args.length != 3 || !java.util.Set.of("approve", "reject", "disable").contains(action)) {
