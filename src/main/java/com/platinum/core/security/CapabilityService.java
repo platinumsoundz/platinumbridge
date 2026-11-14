@@ -50,6 +50,7 @@ public final class CapabilityService {
         service.register(new Capability("admin.tombstones.review", "platinum.tombstone.admin", "Review interrupted permanent tombstone claims."));
         service.register(new Capability("vip.ender-chest", "platinum.vip", "Use the VIP Ender Chest convenience feature."));
         service.register(new Capability("explorer.atlas", "platinum.explorer.atlas", "Access the personal World Atlas."));
+        service.register(new Capability("dungeons.instance.bypass", "platinum.dungeons.instance.bypass", "Bypass managed dungeon instance teleport boundaries."));
         service.register(new Capability("population.view", "platinum.population.view", "View registered Living Population NPCs."));
         service.register(new Capability("population.interact", "platinum.population.interact", "Use enabled Living Population services."));
         service.register(new Capability("population.manage", "platinum.population.manage", "Manage Living Population identities and behaviour."));
