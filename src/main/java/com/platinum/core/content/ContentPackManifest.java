@@ -16,9 +16,11 @@ public record ContentPackManifest(String id, String name, String description,
             throw new IllegalArgumentException("Pack ID must be a safe lowercase namespace.");
         }
         name = required(name, "name");
-        if (name.length() > 128) throw new IllegalArgumentException("Pack name is too long.");
+        if (name.length() > 128 || name.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("Pack name is too long or contains control characters.");
         description = description == null ? "" : description.trim();
-        if (description.length() > 512) throw new IllegalArgumentException("Pack description is too long.");
+        if (description.length() > 512 || description.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("Pack description is too long or contains control characters.");
         Objects.requireNonNull(version, "version");
         if (schemaVersion != CURRENT_SCHEMA_VERSION) {
             throw new IllegalArgumentException("Unsupported content-pack manifest schema: " + schemaVersion);
