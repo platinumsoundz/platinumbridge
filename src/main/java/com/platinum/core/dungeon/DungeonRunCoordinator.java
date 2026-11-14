@@ -16,8 +16,9 @@ import java.util.UUID;
  */
 public final class DungeonRunCoordinator {
     public enum State { LOBBY, ACTIVE, COMPLETED, FAILED, CANCELLED, INTERRUPTED }
+    public enum Access { PUBLIC, PRIVATE }
     public record Snapshot(String id, String dungeonId, UUID leader, Set<UUID> participants,
-                           int wave, int totalWaves, State state, long createdAt,
+                           int wave, int totalWaves, State state, Access access, long createdAt,
                            long updatedAt, long expiresAt) {
         public Snapshot { participants = Set.copyOf(participants); }
     }
@@ -32,6 +33,11 @@ public final class DungeonRunCoordinator {
 
     public synchronized Snapshot create(String id, String dungeonId, UUID leader,
                                          int totalWaves, long now, long timeoutMillis) {
+        return create(id, dungeonId, leader, totalWaves, now, timeoutMillis, Access.PUBLIC);
+    }
+
+    public synchronized Snapshot create(String id, String dungeonId, UUID leader,
+                                         int totalWaves, long now, long timeoutMillis, Access access) {
         final String safeId;
         final String safeDungeon;
         try {
@@ -40,24 +46,36 @@ public final class DungeonRunCoordinator {
         } catch (IllegalArgumentException invalidId) {
             return null;
         }
-        if (leader == null || totalWaves < 1 || totalWaves > MAXIMUM_WAVES
+        if (leader == null || access == null || totalWaves < 1 || totalWaves > MAXIMUM_WAVES
                 || now < 0L || timeoutMillis < MINIMUM_TIMEOUT_MILLIS
                 || timeoutMillis > MAXIMUM_TIMEOUT_MILLIS
                 || runs.containsKey(safeId) || activeCount() >= MAXIMUM_ACTIVE_RUNS) return null;
         long expiresAt;
         try { expiresAt = Math.addExact(now, timeoutMillis); }
         catch (ArithmeticException overflow) { return null; }
-        MutableRun run = new MutableRun(safeId, safeDungeon, leader, totalWaves, now, expiresAt);
+        MutableRun run = new MutableRun(safeId, safeDungeon, leader, totalWaves, now, expiresAt, access);
         run.participants.add(leader);
         runs.put(safeId, run);
         return run.snapshot();
     }
 
+    public synchronized boolean invite(String id, UUID actor, UUID player, long now) {
+        MutableRun run = find(id);
+        if (run == null || actor == null || player == null || actor.equals(player)
+                || !actor.equals(run.leader) || run.access != Access.PRIVATE
+                || run.state != State.LOBBY || now < run.updatedAt || now >= run.expiresAt
+                || run.participants.size() >= MAXIMUM_PARTICIPANTS
+                || run.participants.contains(player)) return false;
+        return run.invited.add(player);
+    }
+
     public synchronized boolean join(String id, UUID player, long now) {
         MutableRun run = find(id);
         if (run == null || player == null || now < run.updatedAt || now >= run.expiresAt
-                || run.state != State.LOBBY || run.participants.size() >= MAXIMUM_PARTICIPANTS) return false;
+                || run.state != State.LOBBY || run.participants.size() >= MAXIMUM_PARTICIPANTS
+                || (run.access == Access.PRIVATE && !run.invited.contains(player))) return false;
         if (!run.participants.add(player)) return false;
+        run.invited.remove(player);
         run.updatedAt = now;
         return true;
     }
@@ -178,18 +196,20 @@ public final class DungeonRunCoordinator {
         final long createdAt;
         final long expiresAt;
         final Set<UUID> participants = new LinkedHashSet<>();
+        final Set<UUID> invited = new LinkedHashSet<>();
+        final Access access;
         int wave;
         State state = State.LOBBY;
         long updatedAt;
 
-        MutableRun(String id, String dungeonId, UUID leader, int totalWaves, long createdAt, long expiresAt) {
+        MutableRun(String id, String dungeonId, UUID leader, int totalWaves, long createdAt, long expiresAt, Access access) {
             this.id = id; this.dungeonId = dungeonId; this.leader = leader;
             this.totalWaves = totalWaves; this.createdAt = createdAt;
-            this.updatedAt = createdAt; this.expiresAt = expiresAt;
+            this.updatedAt = createdAt; this.expiresAt = expiresAt; this.access = access;
         }
         Snapshot snapshot() {
             return new Snapshot(id, dungeonId, leader, participants, wave, totalWaves,
-                    state, createdAt, updatedAt, expiresAt);
+                    state, access, createdAt, updatedAt, expiresAt);
         }
     }
 }
