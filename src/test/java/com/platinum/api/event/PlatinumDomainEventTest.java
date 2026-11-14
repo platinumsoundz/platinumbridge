@@ -68,7 +68,7 @@ class PlatinumDomainEventTest {
         assertEquals("ender_dragon", event.getBossType());
         assertEquals(entity, event.getEntityId());
         assertEquals(world, event.getWorldId());
-        assertEquals(12.5D, event.getContributions().get(contributor));
+        assertEquals(12.5D, event.getContributions().get(contributor), 0.0001D);
         assertThrows(UnsupportedOperationException.class,
                 () -> event.getContributions().clear());
         assertSame(PlatinumBossDefeatedEvent.getHandlerList(), event.getHandlers());
