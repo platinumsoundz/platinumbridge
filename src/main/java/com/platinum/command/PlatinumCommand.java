@@ -3418,7 +3418,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(LEGACY_RED + "That challenge could not be changed. It may be missing, already reviewed, or the approval limit may have been reached.");
                 return;
             }
-            sender.sendMessage(LEGACY_GREEN + "Community challenge " + id + " was " + action + "d.");
+            String outcome = switch (action) { case "approve" -> "approved"; case "reject" -> "rejected"; default -> "disabled"; };
+            sender.sendMessage(LEGACY_GREEN + "Community challenge " + id + " was " + outcome + ".");
             try {
                 if (plugin.getAuditModule() != null) {
                     plugin.getAuditModule().audit().record(reviewer.getName(), reviewer.getUniqueId(),
