@@ -48,11 +48,13 @@ public final class TournamentBracketRules {
             throw new IllegalArgumentException("A tournament requires between 2 and 64 entrants.");
         }
         List<Entrant> entrants = new ArrayList<>(supplied);
+        if (entrants.stream().anyMatch(entrant -> entrant == null)) {
+            throw new IllegalArgumentException("Entrants cannot contain null.");
+        }
         entrants.sort(Comparator.comparingInt(Entrant::seed));
         Set<UUID> playerIds = new HashSet<>();
         Set<Integer> seeds = new HashSet<>();
         for (Entrant entrant : entrants) {
-            if (entrant == null) throw new IllegalArgumentException("Entrants cannot contain null.");
             if (!playerIds.add(entrant.playerId())) throw new IllegalArgumentException("A player may enter only once.");
             if (!seeds.add(entrant.seed())) throw new IllegalArgumentException("Seeds must be unique.");
         }
