@@ -24,6 +24,9 @@ public final class CommunityModule implements PlatinumModule {
                         "community.teleport-requests", "core.community.teleport-requests.enabled",
                         java.util.List.of("community.core"), true),
                 new com.platinum.core.module.FeatureRegistry.Definition(
+                        "community.party-travel", "core.community.party-travel.enabled",
+                        java.util.List.of("community.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
                         "community.reports", "core.community.reports.enabled",
                         java.util.List.of("community.core"), true),
                 new com.platinum.core.module.FeatureRegistry.Definition(
