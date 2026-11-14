@@ -64,15 +64,15 @@ public final class ContentPackLoader {
                         throw new IOException("pack.yml is missing, unsafe or larger than 64 KiB.");
                     }
                     ContentPackManifest manifest = parseManifest(manifestFile);
-                    if (!namespaces.add(manifest.id())) {
-                        throw new IOException("Duplicate content-pack namespace: " + manifest.id());
-                    }
                     Path contentDirectory = packDirectory.resolve(manifest.contentDirectory()).normalize();
                     if (!packDirectory.equals(contentDirectory.getParent())
                             || Files.isSymbolicLink(contentDirectory)
                             || !Files.isDirectory(contentDirectory, LinkOption.NOFOLLOW_LINKS)
                             || !isSafeDirectoryPath(contentDirectory)) {
                         throw new IOException("Pack content directory is missing or unsafe.");
+                    }
+                    if (!namespaces.add(manifest.id())) {
+                        throw new IOException("Duplicate content-pack namespace: " + manifest.id());
                     }
 
                     int examined = 0;
