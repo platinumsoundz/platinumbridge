@@ -155,6 +155,12 @@ core:
       enabled: true
     moderation:
       enabled: true
+    diplomacy:
+      # Multiplier applied only to PvP between members of groups formally at war; safe zones still block combat.
+      war-damage-multiplier: 1.10
+  settlements:
+    # Maximum town/nation chunks each settlement may claim through PropertyService.
+    maximum-territory-claims: 50
   properties:
     enabled: true
     maximum-claims-per-player: 1
