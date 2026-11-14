@@ -1,3 +1,5 @@
+> **V2-23 P8 checkpoint — 2026-11-14:** Export preflight now blocks active property claims and active event/encounter state, preventing a world-folder-only export from omitting external PlatinumBridge records. Focused tests authored, not run. No world executor or verified backup provider. See [P8](PLATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md).
+
 > **V2-24 P4 checkpoint — 2026-11-14:** Added read-only network readiness to `/platinum platform` diagnostics: server ID, proxy route, durable state transport and global transaction authority. The current provider remains standalone/local-only; no actual cross-server adapter is enabled. Verification pending. See [P4](PLATINUMBRIDGE_V2_24_P4_NETWORK_READINESS_DIAGNOSTICS_2026-11-14.md).
 
 > **V2-17 P6 checkpoint — 2026-11-14:** Added Endgame Champion boss contract and weekly Boss Hunter challenge from the committed boss-defeat event, using per-player/per-entity deduplication and the existing quest reward path. Offline replay and broader non-boss structure journeys remain open; verification pending. See [P6](PLATINUMBRIDGE_V2_17_P6_BOSS_CONTRACTS_AND_WEEKLY_HUNT_2026-11-14.md).
