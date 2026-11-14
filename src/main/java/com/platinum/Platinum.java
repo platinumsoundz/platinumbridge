@@ -340,18 +340,11 @@ public class Platinum extends JavaPlugin implements Listener {
                         bindCommand("grave", platinumCommand);
                         bindCommand("tombstones", platinumCommand);
                         bindCommand("atlas", new AtlasCommand(this));
-                        org.bukkit.command.PluginCommand menuCommand = getCommand("menu");
-                        if (menuCommand != null) {
-                            org.bukkit.command.CommandMap commandMap = getServer().getCommandMap();
-                            registerMenuNamespaceAlias(commandMap, "platinum", menuCommand);
-                            registerMenuNamespaceAlias(commandMap, "platinum-core-v1", menuCommand);
-                        }
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
                                 this, diagnosticService, "commands");
                     }),
                     new BootstrapStageRunner.Stage("menus", () -> {
                         platinumMenu = new PlatinumMenu(this);
-                        bindCommand("menu", platinumMenu);
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
                                 this, diagnosticService, "menus");
                     }));
@@ -422,21 +415,6 @@ public class Platinum extends JavaPlugin implements Listener {
                     "Could not safely migrate the legacy plugin data directory. Both locations were preserved where possible; startup was stopped.",
                     failure);
             return false;
-        }
-    }
-
-    private void registerMenuNamespaceAlias(org.bukkit.command.CommandMap commandMap,
-                                            String namespace,
-                                            org.bukkit.command.PluginCommand menuCommand) {
-        String qualified = namespace + ":menu";
-        if (commandMap.getCommand(qualified) == menuCommand) return;
-        if (commandMap.getCommand(qualified) != null) {
-            getLogger().warning("The /" + qualified + " alias is already owned by another command; it was not replaced.");
-            return;
-        }
-        commandMap.register(namespace, "menu", menuCommand);
-        if (commandMap.getCommand(qualified) != menuCommand) {
-            getLogger().warning("Could not register the /" + qualified + " compatibility alias.");
         }
     }
 

@@ -14,9 +14,6 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -58,7 +55,7 @@ import java.util.UUID;
  * reserved hotbar slot. Menu actions are server-authoritative and profile
  * changes are persisted before success is reported.
  */
-public final class PlatinumMenu implements CommandExecutor, Listener {
+public final class PlatinumMenu implements Listener {
 
     private static final int MENU_SIZE = 27;
     private static final int SHOP_SLOT = 10;
@@ -91,16 +88,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.menuItemKey = com.platinum.core.persistence.PersistentDataKeys.key("menu_item");
         this.menuItemValue = com.platinum.core.persistence.PersistentDataKeys.key("menu_item_type");
-    }
-
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("The Platinum menu can only be opened in-game.");
-            return true;
-        }
-        openPlayerMenu(player);
-        return true;
     }
 
     @EventHandler
@@ -244,7 +231,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         event.setCancelled(true);
         // Route the Nether Star through the same simple command players can type.
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline()) player.performCommand("menu");
+            if (player.isOnline()) openPlayerMenu(player);
         });
     }
 
@@ -659,7 +646,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!player.isOnline() || hasMenuItem(player)) return;
         if (player.getInventory().firstEmpty() < 0) {
             player.sendMessage(legacy(NamedTextColor.LIGHT_PURPLE, "")
-                    + "Your Platinum Menu is ready. Use /menu to open it (your inventory was full).");
+                    + "Your Platinum Menu is ready. Use /platinum to open it (your inventory was full).");
             return;
         }
         player.getInventory().addItem(createMenuItem());
