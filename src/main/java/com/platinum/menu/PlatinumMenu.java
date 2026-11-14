@@ -1471,6 +1471,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openDungeonInvitePlayers(Player player, String runId) {
         List<Player> online = Bukkit.getOnlinePlayers().stream()
+                .map(target -> (Player) target)
                 .filter(target -> !target.getUniqueId().equals(player.getUniqueId()))
                 .filter(target -> target.getWorld().equals(player.getWorld()))
                 .filter(target -> target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D)
