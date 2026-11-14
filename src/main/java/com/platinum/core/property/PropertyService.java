@@ -51,7 +51,7 @@ import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
 public final class PropertyService implements Listener {
-    public record Claim(String key,UUID owner,UUID guildId,UUID factionId,String world,int chunkX,int chunkZ,
+    public record Claim(String key,UUID owner,UUID guildId,UUID factionId,UUID townId,UUID nationId,String world,int chunkX,int chunkZ,
                         List<UUID> members,String name,boolean unavailable) { }
     private static final UUID UNAVAILABLE_OWNER = new UUID(0L, 0L);
     private final Platinum plugin;
@@ -100,9 +100,15 @@ public final class PropertyService implements Listener {
             if(data.contains(path+".faction-id")&&factionRaw==null)
                 return unavailableClaim(claimKey,location,chunkX,chunkZ);
             UUID factionId=factionRaw==null?null:UUID.fromString(factionRaw);
-            if(factionId!=null&&guildId!=null)
-                return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            return new Claim(claimKey,owner,guildId,factionId,storedWorld,chunkX,chunkZ,List.copyOf(members),
+            String townRaw=data.getString(path+".town-id");
+            if(data.contains(path+".town-id")&&townRaw==null)return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            UUID townId=townRaw==null?null:UUID.fromString(townRaw);
+            String nationRaw=data.getString(path+".nation-id");
+            if(data.contains(path+".nation-id")&&nationRaw==null)return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            UUID nationId=nationRaw==null?null:UUID.fromString(nationRaw);
+            int ownershipKinds=(guildId==null?0:1)+(factionId==null?0:1)+(townId==null?0:1)+(nationId==null?0:1);
+            if(ownershipKinds>1)return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            return new Claim(claimKey,owner,guildId,factionId,townId,nationId,storedWorld,chunkX,chunkZ,List.copyOf(members),
                     data.getString(path+".name","Player Property"),false);
         }catch(IllegalArgumentException corrupt){
             plugin.getLogger().severe("Property claim data is invalid for "+claimKey+"; the affected chunk is protected until repaired.");
@@ -110,7 +116,7 @@ public final class PropertyService implements Listener {
         }
     }
     private Claim unavailableClaim(String claimKey,Location location,int chunkX,int chunkZ){
-        return new Claim(claimKey,UNAVAILABLE_OWNER,null,null,location.getWorld().getName(),
+        return new Claim(claimKey,UNAVAILABLE_OWNER,null,null,null,null,location.getWorld().getName(),
                 chunkX,chunkZ,List.of(),"Property data unavailable",true);
     }
     /** Storage or record corruption must never be interpreted as unclaimed land. */
@@ -184,6 +190,51 @@ public final class PropertyService implements Listener {
         return save(y,actor,"property.faction.territory.claim",claimKey);
     }
 
+    /** Claims the current chunk for a town or nation through the canonical PropertyService store. */
+    public synchronized boolean claimSettlementTerritory(Player actor, boolean nationTerritory){
+        if(actor==null||!featureEnabled("properties.core"))return false;
+        var settlements=plugin.getCommunityModule().settlements();
+        var town=settlements.townInfo(actor.getUniqueId());
+        var nation=settlements.nationInfo(actor.getUniqueId());
+        UUID groupId;
+        String groupName;
+        String ownershipField;
+        if(nationTerritory){
+            if(nation==null||!nation.leader())return false;
+            groupId=nation.id();groupName=nation.name();ownershipField="nation-id";
+        }else{
+            if(town==null||!town.mayor().equals(actor.getUniqueId()))return false;
+            groupId=town.id();groupName=town.name();ownershipField="town-id";
+        }
+        World world=actor.getWorld();int cx=actor.getLocation().getBlockX()>>4,cz=actor.getLocation().getBlockZ()>>4;
+        if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)
+                &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
+            try{var spawn=plugin.getSpawnVillageModule().service().bounds();
+                if(spawn!=null&&spawn.intersectsChunk(world,cx,cz))return false;
+            }catch(RuntimeException unavailable){return false;}
+        }
+        YamlConfiguration y=copy();String claimKey=key(world,cx,cz),path="claims."+claimKey;
+        if(y.contains(path))return false;
+        ConfigurationSection claims=y.getConfigurationSection("claims");int owned=0;
+        if(claims!=null)for(String id:claims.getKeys(false))
+            if(groupId.toString().equals(y.getString("claims."+id+"."+ownershipField)))owned++;
+        int maximum=Math.max(1,Math.min(500,plugin.getConfig().getInt("core.settlements.maximum-territory-claims",50)));
+        if(owned>=maximum)return false;
+        y.set(path+".owner",actor.getUniqueId().toString());y.set(path+".world",world.getName());
+        y.set(path+".chunk-x",cx);y.set(path+".chunk-z",cz);y.set(path+".name",groupName+" Territory");
+        y.set(path+".members",List.of());y.set(path+"."+ownershipField,groupId.toString());
+        y.set(path+".public-visit",false);y.set(path+".created-at",System.currentTimeMillis());
+        return save(y,actor,nationTerritory?"property.nation.territory.claim":"property.town.territory.claim",claimKey);
+    }
+
+    public synchronized boolean hasSettlementTerritory(UUID groupId, boolean nationTerritory){
+        if(groupId==null)return false;
+        String field=nationTerritory?"nation-id":"town-id";YamlConfiguration data=load();
+        ConfigurationSection claims=data.getConfigurationSection("claims");if(claims==null)return false;
+        for(String id:claims.getKeys(false))if(groupId.toString().equals(data.getString("claims."+id+"."+field)))return true;
+        return false;
+    }
+
     public synchronized boolean hasFactionTerritory(UUID factionId){
         if(factionId==null)return false;
         YamlConfiguration data=load();
@@ -200,6 +251,13 @@ public final class PropertyService implements Listener {
             var faction=plugin.getCommunityModule().factions().factionInfo(actor.getUniqueId());
             if(faction==null||!faction.id().equals(claim.factionId())
                     ||!com.platinum.core.community.GuildRoleRules.canInvite(faction.role()))return false;
+        }else if(claim.townId()!=null){
+            var town=plugin.getCommunityModule().settlements().townInfo(actor.getUniqueId());
+            if(town==null||!town.id().equals(claim.townId())
+                    ||!com.platinum.core.community.GuildRoleRules.canInvite(town.role()))return false;
+        }else if(claim.nationId()!=null){
+            var nation=plugin.getCommunityModule().settlements().nationInfo(actor.getUniqueId());
+            if(nation==null||!nation.id().equals(claim.nationId())||!nation.leader())return false;
         }else if(!claim.owner().equals(actor.getUniqueId()))return false;
         // Do not orphan persistent furniture displays outside the protection boundary.
         var chunk=actor.getWorld().getChunkAt(claim.chunkX(),claim.chunkZ());
@@ -506,9 +564,21 @@ public final class PropertyService implements Listener {
             try {
                 boolean member=plugin.getCommunityModule().factions().isMember(claim.factionId(),player);
                 return ClaimProtectionRules.mayBuild(!claim.unavailable(),member);
-            } catch(RuntimeException unavailable) {
-                return false;
-            }
+            } catch(RuntimeException unavailable) { return false; }
+        }
+        if(claim.townId()!=null){
+            try{return ClaimProtectionRules.mayBuild(!claim.unavailable(),
+                    plugin.getCommunityModule().settlements().townMembersById(claim.townId()).contains(player));}
+            catch(RuntimeException unavailable){return false;}
+        }
+        if(claim.nationId()!=null){
+            try{
+                var settlements=plugin.getCommunityModule().settlements();
+                boolean member=false;
+                for(UUID townId:settlements.nationTownIdsById(claim.nationId()))
+                    if(settlements.townMembersById(townId).contains(player)){member=true;break;}
+                return ClaimProtectionRules.mayBuild(!claim.unavailable(),member);
+            }catch(RuntimeException unavailable){return false;}
         }
         boolean trusted=claim.owner().equals(player)||claim.members().contains(player);
         if(!trusted&&claim.guildId()!=null)try{
