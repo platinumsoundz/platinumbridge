@@ -1190,5 +1190,6 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 ## V2-19 P13 — Territory, treasury, war and network foundations (2026-11-14)
 
 Source implementation continued on `feature/standalone-core`: town/nation territory now uses PropertyService's canonical claim store; settlement members can deposit to town/nation treasuries and only current leaders can withdraw; war relations apply a bounded PvP damage multiplier outside safe zones; V2-24 now has adapter-neutral durable state transport and global transaction-authority contracts with strict readiness checks. Source tests were added but not run. Siege/capture gameplay, concrete proxy/shared-store adapters and integration verification remain open. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
+P13 now also includes a persisted five-minute siege/capture path for group-owned claims. The attacker must return to the same chunk after the timer; online defenders in the chunk restart the timer. Continuous attacker-presence tracking remains open.
 
 No build, compile, tests, CI, JAR, Paper runtime, Java/Bedrock client, live server, deployment, merge or release was performed. `master` remains untouched.
