@@ -1370,11 +1370,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void openGuildBank(Player player) {
-        if(!moduleEnabled("community")||!moduleEnabled("economy")){unavailable(player,"Guild banking is unavailable.");return;}
+        if(!moduleEnabled("community")||!moduleEnabled("economy")||!moduleEnabled("marketplace")){unavailable(player,"Guild banking is unavailable.");return;}
         var community=plugin.getCommunityModule().service();
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
-        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var bank=plugin.getMarketplaceModule().guildBank();
         if(!bank.journalAvailable()){unavailable(player,"Guild Bank request storage is unavailable; transfers are disabled.");return;}
         var request=bank.reconcileCurrentRequest(player.getUniqueId(),guild.id());
         if(request!=null){
@@ -1457,7 +1457,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var community=plugin.getCommunityModule().service();
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"You must belong to a guild.");openCommunity(player);return;}
-        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var bank=plugin.getMarketplaceModule().guildBank();
         if(!bank.journalAvailable()){unavailable(player,"Guild Bank request storage is unavailable; no transfer was started.");return;}
         if(bank.currentRequest(player.getUniqueId(),guild.id())!=null){openGuildBank(player);return;}
         java.math.BigDecimal amount=new java.math.BigDecimal(amounts[index]);
@@ -1475,7 +1475,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var community=plugin.getCommunityModule().service();
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
-        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var bank=plugin.getMarketplaceModule().guildBank();
         var request=bank.currentRequest(player.getUniqueId(),guild.id());
         if(request==null||!request.requestId().equals(requestId)){openGuildBank(player);return;}
         if(slot==22){
@@ -1500,7 +1500,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var community=plugin.getCommunityModule().service();
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
-        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var bank=plugin.getMarketplaceModule().guildBank();
         com.platinum.core.transaction.TransactionId requestId;
         try{requestId=com.platinum.core.transaction.TransactionId.parse(payload);}
         catch(IllegalArgumentException invalid){openGuildBank(player);return;}
