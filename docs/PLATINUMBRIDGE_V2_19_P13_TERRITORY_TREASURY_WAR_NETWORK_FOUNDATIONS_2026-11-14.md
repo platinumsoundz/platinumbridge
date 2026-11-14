@@ -30,7 +30,7 @@
 - CombatRulesListener applies the configured war damage multiplier to hostile player-vs-player damage when the players' groups are at war.
 - Default multiplier is 1.10 and is bounded to 1.00–2.00.
 - Existing safe-zone protection runs at LOWEST and remains authoritative; missing/corrupt diplomacy data never grants the bonus.
-- PropertyService now supports a persisted five-minute siege against group-owned claims. The attacker must return to the same chunk after the timer; online defenders in that chunk contest the attempt and restart the timer. A successful capture transfers the claim's group ownership in the same atomic property-store save.
+- PropertyService now supports a persisted five-minute siege against group-owned claims. The attacker must return to the same chunk after the timer; online defenders in that chunk contest the attempt and restart the timer. A successful capture transfers the claim's group ownership in the same atomic property-store save, subject to the destination group's territory cap. Spawn-village protected chunks are excluded from siege capture.
 - The Towns & Nations menu exposes siege start/progress/contest/capture feedback.
 - CombatModule now depends on CommunityModule so the diplomacy service is available before combat rules are registered.
 
