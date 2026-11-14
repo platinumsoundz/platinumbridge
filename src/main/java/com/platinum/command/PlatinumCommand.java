@@ -1574,8 +1574,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (args.length < 2 || "help".equalsIgnoreCase(args[1])) {
             player.sendMessage(LEGACY_GOLD + "Guild Bank");
             player.sendMessage(LEGACY_YELLOW + "/platinum guildbank balance");
-            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank deposit <amount>");
-            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank withdraw <amount> (owner/officer)");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank deposit <amount> | withdraw <amount>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank confirm <request-id> | cancel <request-id>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank status | new");
             return;
         }
         if (plugin.getModuleRegistry().stateOf("marketplace")
@@ -1584,10 +1585,70 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         var bank = plugin.getMarketplaceModule().guildBank();
+        if (!bank.journalAvailable()) {
+            player.sendMessage(LEGACY_RED + "Guild Bank request storage is unavailable; transfers are disabled.");
+            return;
+        }
+        var community = plugin.getCommunityModule().service();
+        var guild = community.guildInfo(player.getUniqueId());
+        if (guild == null) {
+            player.sendMessage(LEGACY_RED + "You must belong to a guild.");
+            return;
+        }
         if ("balance".equalsIgnoreCase(args[1]) && args.length == 2) {
             java.math.BigDecimal balance = bank.balance(player.getUniqueId());
-            player.sendMessage(balance == null ? LEGACY_RED + "You must belong to a guild."
+            player.sendMessage(balance == null ? LEGACY_RED + "Guild bank balance is unavailable."
                     : LEGACY_GOLD + "Guild bank balance: " + balance.toPlainString());
+            return;
+        }
+        if ("status".equalsIgnoreCase(args[1]) && args.length == 2) {
+            var request = bank.reconcileCurrentRequest(player.getUniqueId(), guild.id());
+            if (request == null) {
+                player.sendMessage(LEGACY_YELLOW + "No saved Guild Bank request.");
+            } else {
+                player.sendMessage(LEGACY_GOLD + "Guild Bank request " + request.requestId());
+                player.sendMessage(LEGACY_WHITE + request.action() + " " + request.amount().toPlainString()
+                        + " • " + request.status());
+                player.sendMessage(LEGACY_YELLOW + "Use /platinum guildbank confirm " + request.requestId()
+                        + " to continue the same request.");
+            }
+            return;
+        }
+        if ("new".equalsIgnoreCase(args[1]) && args.length == 2) {
+            if (bank.clearTerminalRequest(player.getUniqueId(), guild.id())) {
+                player.sendMessage(LEGACY_GREEN + "Previous Guild Bank receipt cleared. Prepare a new transfer.");
+            } else {
+                player.sendMessage(LEGACY_RED + "There is no completed/failed receipt to clear. Resolve the current request first.");
+            }
+            return;
+        }
+        if ("cancel".equalsIgnoreCase(args[1]) && args.length == 3) {
+            try {
+                var requestId = com.platinum.core.transaction.TransactionId.parse(args[2]);
+                if (bank.cancelRequest(player.getUniqueId(), guild.id(), requestId)) {
+                    player.sendMessage(LEGACY_YELLOW + "Guild Bank request cancelled; no transfer was attempted.");
+                } else {
+                    player.sendMessage(LEGACY_RED + "That request cannot be cancelled. Check its current status.");
+                }
+            } catch (IllegalArgumentException invalid) {
+                player.sendMessage(LEGACY_RED + "Invalid Guild Bank request ID.");
+            }
+            return;
+        }
+        if ("confirm".equalsIgnoreCase(args[1]) && args.length == 3) {
+            try {
+                var requestId = com.platinum.core.transaction.TransactionId.parse(args[2]);
+                var result = bank.executeRequest(player.getUniqueId(), requestId);
+                if (result.successful()) {
+                    player.sendMessage(LEGACY_GREEN + result.message());
+                } else if (result.status() == com.platinum.core.economy.EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
+                    player.sendMessage(LEGACY_GREEN + "This exact request was already processed; no second transfer was made.");
+                } else {
+                    player.sendMessage(LEGACY_RED + "Guild Bank transfer: " + result.message());
+                }
+            } catch (IllegalArgumentException invalid) {
+                player.sendMessage(LEGACY_RED + "Invalid Guild Bank request ID.");
+            }
             return;
         }
         if (args.length != 3 || !("deposit".equalsIgnoreCase(args[1]) || "withdraw".equalsIgnoreCase(args[1]))) {
@@ -1604,15 +1665,21 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(LEGACY_RED + "Enter a positive amount with no more than two decimal places.");
             return;
         }
-        String transaction = "guild-bank:" + java.util.UUID.randomUUID();
-        var result = "deposit".equalsIgnoreCase(args[1])
-                ? bank.deposit(player.getUniqueId(), amount, transaction)
-                : bank.withdraw(player.getUniqueId(), amount, transaction);
-        player.sendMessage(result.successful() ? LEGACY_GREEN + result.message()
-                : LEGACY_RED + "Guild bank transaction failed: " + result.message());
-        if (result.successful()) player.sendMessage(LEGACY_GOLD + "Personal balance: "
-                + plugin.getEconomyModule().service().balance(player.getUniqueId()).toPlainString()
-                + " • Guild bank: " + bank.balance(player.getUniqueId()).toPlainString());
+        var existing = bank.currentRequest(player.getUniqueId(), guild.id());
+        if (existing != null) {
+            player.sendMessage(LEGACY_YELLOW + "A Guild Bank request already exists: " + existing.requestId()
+                    + " • " + existing.status() + ". Use status/confirm/cancel/new as appropriate.");
+            return;
+        }
+        var request = bank.prepareRequest(player.getUniqueId(), guild.id(),
+                args[1].toLowerCase(java.util.Locale.ROOT), amount);
+        if (request == null) {
+            player.sendMessage(LEGACY_RED + "Guild Bank request could not be prepared safely.");
+            return;
+        }
+        player.sendMessage(LEGACY_GREEN + "Transfer prepared: " + request.action() + " "
+                + request.amount().toPlainString() + " Platinum.");
+        player.sendMessage(LEGACY_YELLOW + "Confirm with /platinum guildbank confirm " + request.requestId());
     }
 
     private void handleMarket(CommandSender sender, String[] args) {
