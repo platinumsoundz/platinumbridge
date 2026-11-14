@@ -16,7 +16,10 @@ class TreasuryTransactionRulesTest {
     @Test void committedAndDuplicateReceiptsAreCommitted() {
         assertEquals(TreasuryTransactionRules.Outcome.COMMITTED,
                 TreasuryTransactionRules.classify(result(EconomyTransferResult.Status.SUCCESS)));
-        assertEquals(TreasuryTransactionRules.Outcome.COMMITTED,
+    }
+
+    @Test void duplicateTransactionNeedsExactReceiptReview() {
+        assertEquals(TreasuryTransactionRules.Outcome.REVIEW_REQUIRED,
                 TreasuryTransactionRules.classify(result(EconomyTransferResult.Status.DUPLICATE_TRANSACTION)));
     }
 
