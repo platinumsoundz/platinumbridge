@@ -362,7 +362,11 @@ public final class PropertyService implements Listener {
 
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null)return false;
-        if(claim.factionId()!=null){
+        if(claim.guildId()!=null){
+            var guild=plugin.getCommunityModule().service().guildInfo(actor.getUniqueId());
+            if(guild==null||!guild.id().equals(claim.guildId())
+                    ||!com.platinum.core.community.GuildRoleRules.canInvite(guild.role()))return false;
+        }else if(claim.factionId()!=null){
             var faction=plugin.getCommunityModule().factions().factionInfo(actor.getUniqueId());
             if(faction==null||!faction.id().equals(claim.factionId())
                     ||!com.platinum.core.community.GuildRoleRules.canInvite(faction.role()))return false;
