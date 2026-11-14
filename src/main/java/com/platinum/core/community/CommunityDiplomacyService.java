@@ -218,6 +218,18 @@ public final class CommunityDiplomacyService {
         return false;
     }
 
+    /** Returns the player's current group that is formally at war with the supplied defender. */
+    public synchronized GroupRef warGroupForPlayer(UUID playerId, GroupRef defender) {
+        if(playerId==null||defender==null||!exists(defender))return null;
+        for(GroupRef candidate:groupsFor(playerId))
+            if(!candidate.equals(defender)&&relation(candidate,defender)==Relation.WAR)return candidate;
+        return null;
+    }
+
+    public synchronized boolean isMemberOfGroup(UUID playerId, GroupRef group) {
+        return playerId!=null&&group!=null&&exists(group)&&members(group).contains(playerId);
+    }
+
     private List<GroupRef> groupsFor(UUID playerId) {
         List<GroupRef> result=new ArrayList<>();
         UUID guild=community.guildId(playerId);
