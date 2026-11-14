@@ -1376,7 +1376,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(guild==null){openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
         if(!bank.journalAvailable()){unavailable(player,"Guild Bank request storage is unavailable; transfers are disabled.");return;}
-        var request=bank.currentRequest(player.getUniqueId(),guild.id());
+        var request=bank.reconcileCurrentRequest(player.getUniqueId(),guild.id());
         if(request!=null){
             if(request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PREPARED
                     ||request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PROCESSING){
