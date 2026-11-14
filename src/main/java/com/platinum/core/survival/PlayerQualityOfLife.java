@@ -110,14 +110,16 @@ public final class PlayerQualityOfLife implements Listener {
         player.sendMessage("§cHealth: §f" + Math.round(player.getHealth() * 5.0D) + " / "
                 + Math.round(maxHealth * 5.0D) + " RPG HP");
         if (profile != null && profile.statistic("vitality.hunger.initialised") >= 1.0D) {
-            double hunger = clamp(profile.statistic("vitality.hunger"));
-            double hungerCapacity = plugin.getConfig().getDouble("core.vitality.hunger.start", 100.0D);
+            double hunger = Double.isFinite(profile.statistic("vitality.hunger"))
+                    ? Math.max(0.0D, Math.min(200.0D, profile.statistic("vitality.hunger"))) : 0.0D;
             int startLevel = Math.max(1, plugin.getConfig().getInt("core.vitality.start-level", 1));
             int capLevel = Math.max(startLevel, plugin.getConfig().getInt("core.vitality.cap-level", 100));
-            double maximum = plugin.getConfig().getDouble("core.vitality.hunger.maximum", 200.0D);
-            double ratio = Math.max(0.0D, Math.min(1.0D,
-                    (double) (profile.level() - startLevel) / Math.max(1, capLevel - startLevel)));
-            hungerCapacity = Math.max(hungerCapacity, hungerCapacity + (maximum - hungerCapacity) * ratio);
+            double startCapacity = Math.max(1.0D, Math.min(200.0D,
+                    plugin.getConfig().getDouble("core.vitality.hunger.start", 100.0D)));
+            double maximum = Math.max(startCapacity, Math.min(200.0D,
+                    plugin.getConfig().getDouble("core.vitality.hunger.maximum", 200.0D)));
+            double hungerCapacity = PlayerVitalityMath.capacityAtLevel(
+                    profile.level(), startLevel, capLevel, startCapacity, maximum);
             player.sendMessage("§eHunger: §f" + Math.round(hunger) + " / " + Math.round(hungerCapacity)
                     + " RPG points §7(native drumsticks show percentage§7)");
         } else {
