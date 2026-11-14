@@ -135,7 +135,7 @@ public final class SkillProgressionService {
         BigInteger value = BigInteger.valueOf(xp);
         while (low < high) {
             int middle = low + (high - low + 1) / 2;
-            if (BigInteger.valueOf(xpRequiredForLevel(middle, base, increment)).compareTo(value) <= 0) low = middle;
+            if (BigInteger.valueOf(xpRequiredForLevel(middle, base, increment, maximum)).compareTo(value) <= 0) low = middle;
             else high = middle - 1;
         }
         return low;
