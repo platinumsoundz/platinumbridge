@@ -101,6 +101,35 @@ public final class TournamentBracketRules {
         return List.copyOf(updated);
     }
 
+    /**
+     * Builds the next round after every match is resolved. Opposing bracket halves
+     * are paired from the outside inward, keeping the top opening seeds apart.
+     */
+    public static List<Match> nextRound(List<Match> completedRound) {
+        List<UUID> winners = roundWinners(completedRound);
+        if (winners.size() < 2 || (winners.size() & 1) != 0) {
+            throw new IllegalStateException("A completed round must have at least two paired winners to advance.");
+        }
+        java.util.Map<UUID, Entrant> entrants = new java.util.HashMap<>();
+        for (Match match : completedRound) {
+            entrants.put(match.first().playerId(), match.first());
+            if (match.second() != null) entrants.put(match.second().playerId(), match.second());
+        }
+        List<Match> next = new ArrayList<>(winners.size() / 2);
+        int low = 0;
+        int high = winners.size() - 1;
+        int number = 1;
+        while (low < high) {
+            Entrant first = entrants.get(winners.get(low++));
+            Entrant second = entrants.get(winners.get(high--));
+            if (first == null || second == null) {
+                throw new IllegalStateException("A round winner is missing its entrant record.");
+            }
+            next.add(new Match(number++, first, second, null));
+        }
+        return List.copyOf(next);
+    }
+
     /** Returns winners in match order only after every match in the round is resolved. */
     public static List<UUID> roundWinners(List<Match> round) {
         if (round == null || round.isEmpty()) throw new IllegalArgumentException("A non-empty round is required.");
