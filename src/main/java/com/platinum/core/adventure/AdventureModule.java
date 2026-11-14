@@ -946,7 +946,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         } catch (RuntimeException failure) { return 0; }
     }
 
-    public java.util.List<com.platinum.core.content.ContentInstance> companionRoster(Player player) {
+    public java.util.List<com.platinum.core.content.ContentInstance> companionRosterInstances(Player player) {
         try {
             return profile(player).contentInstances().values().stream()
                     .filter(CompanionRoster::isCompanion)
