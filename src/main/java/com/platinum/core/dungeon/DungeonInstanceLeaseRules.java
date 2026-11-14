@@ -30,7 +30,7 @@ public final class DungeonInstanceLeaseRules {
             blockers.add("Owning dungeon run ID is invalid.");
         }
         if (lease.templateId() == null || !lease.templateId().matches("[a-z0-9][a-z0-9_-]{0,31}")
-                || approvedTemplates == null || !approvedTemplates.contains(lease.templateId())) {
+                || (approvedTemplates != null && !approvedTemplates.contains(lease.templateId()))) {
             blockers.add("Dungeon template is not on the approved template list.");
         }
         if (lease.worldName() == null || !lease.worldName().matches("pb-dungeon-[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}")) {
