@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fail-closed policy contract for future managed dungeon-world leases.
- * This class does not create, load, unload, copy or delete worlds.
+ * Fail-closed policy contract for managed dungeon-world leases.
+ * Paper world operations remain in BukkitDungeonInstanceWorldProvider.
  */
 public final class DungeonInstanceLeaseRules {
     public static final int MAX_ACTIVE_LEASES = 8;
