@@ -180,6 +180,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleHealthDiagnostics(sender);
             return true;
         }
+        if (args.length > 0 && "performance".equalsIgnoreCase(args[0])) {
+            if (!sender.hasPermission("platinum.performance.notify")
+                    && !sender.hasPermission("platinum.admin")
+                    && !sender.hasPermission("platinum.developer")) {
+                sender.sendMessage(LEGACY_RED + "You do not have permission to view performance diagnostics.");
+                return true;
+            }
+            var performance = plugin.getAdaptivePerformanceService();
+            if (performance == null) {
+                sender.sendMessage(LEGACY_RED + "Adaptive performance monitoring is unavailable.");
+                return true;
+            }
+            sender.sendMessage(LEGACY_GOLD + "Platinum Adaptive Performance");
+            for (String line : performance.statusLines()) sender.sendMessage(LEGACY_YELLOW + line);
+            return true;
+        }
         if (args.length > 0 && "platform".equalsIgnoreCase(args[0])) {
             handlePlatformDiagnostics(sender);
             return true;
