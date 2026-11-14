@@ -65,11 +65,26 @@ public final class ParkourCourseService implements Listener, AutoCloseable {
         for (int index = 0; index < Math.min(configured.size(), MAXIMUM_COURSES); index++) {
             Map<?, ?> row = configured.get(index);
             Course course = parseCourse(row);
-            if (course == null || courses.putIfAbsent(course.id(), course) != null) {
-                plugin.getLogger().warning("[Parkour] Ignoring invalid or duplicate configured course at index " + index + ".");
+            if (course == null || courses.containsKey(course.id()) || overlapsExistingMarkers(course)) {
+                plugin.getLogger().warning("[Parkour] Ignoring invalid, duplicate or marker-overlapping course at index " + index + ".");
+                continue;
             }
+            courses.put(course.id(), course);
         }
         plugin.getLogger().info("[Parkour] Loaded " + courses.size() + " validated course(s).");
+    }
+
+    private boolean overlapsExistingMarkers(Course candidate) {
+        for (Course existing : courses.values()) {
+            if (!existing.worldName().equals(candidate.worldName())) continue;
+            java.util.Set<Point> occupied = new java.util.LinkedHashSet<>();
+            occupied.add(existing.start());
+            occupied.add(existing.finish());
+            occupied.addAll(existing.checkpoints());
+            if (occupied.contains(candidate.start()) || occupied.contains(candidate.finish())
+                    || candidate.checkpoints().stream().anyMatch(occupied::contains)) return true;
+        }
+        return false;
     }
 
     private static Course parseCourse(Map<?, ?> row) {
@@ -188,9 +203,10 @@ public final class ParkourCourseService implements Listener, AutoCloseable {
             long oldAttempts = profile.longStatistic(prefix + "attempts");
             long oldCompletions = profile.longStatistic(prefix + "completions");
             long oldBest = profile.longStatistic(prefix + "best-ms");
-            long nextAttempts = Math.min(1_000_000L, oldAttempts + 1L);
-            long nextCompletions = Math.min(1_000_000L, oldCompletions + 1L);
-            long nextBest = oldBest <= 0L ? elapsedMillis : Math.min(oldBest, elapsedMillis);
+            long nextAttempts = Math.min(1_000_000L, Math.max(0L, oldAttempts) + 1L);
+            long nextCompletions = Math.min(1_000_000L, Math.max(0L, oldCompletions) + 1L);
+            boolean newBest = oldBest <= 0L || elapsedMillis < oldBest;
+            long nextBest = newBest ? elapsedMillis : oldBest;
             profile.setLongStatistic(prefix + "attempts", nextAttempts);
             profile.setLongStatistic(prefix + "completions", nextCompletions);
             profile.setLongStatistic(prefix + "best-ms", nextBest);
@@ -204,7 +220,7 @@ public final class ParkourCourseService implements Listener, AutoCloseable {
             }
             quests.recordActivity(player, "complete_parkour");
             player.sendMessage("§aParkour complete! §f" + formatTime(elapsedMillis)
-                    + (nextBest == elapsedMillis ? " §6(New personal best!)" : "")
+                    + (newBest ? " §6(New personal best!)" : "")
                     + " §7Best: " + formatTime(nextBest));
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().warning("[Parkour] Completion could not be saved for "
