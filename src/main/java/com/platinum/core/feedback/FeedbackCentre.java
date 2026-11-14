@@ -36,6 +36,7 @@ public final class FeedbackCentre implements Listener {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ISO_LOCAL_DATE;
     private final Platinum plugin;
     private final Map<UUID, Boolean> awaitingMessage = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastSubmissionAt = new ConcurrentHashMap<>();
 
     public FeedbackCentre(Platinum plugin) {
         this.plugin = plugin;
