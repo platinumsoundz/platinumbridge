@@ -473,6 +473,11 @@ public final class VehicleModule implements PlatinumModule, Listener {
             profile.addLongStatistic("adventure.racing.completed", 1L);
             if (oldBest == 0L || elapsed < oldBest) profile.setLongStatistic("adventure.racing.best-ms", elapsed);
             save(player, profile);
+            try {
+                plugin.getQuestModule().service().recordActivity(player, "complete_race");
+            } catch (RuntimeException unavailable) {
+                plugin.getLogger().warning("Race challenge progress could not be recorded: " + unavailable.getMessage());
+            }
             int reward = clamp(plugin.getConfig().getInt("core.vehicles.racing.reward-xp", 25), 1, 250);
             player.giveExp(reward);
             player.sendMessage(Component.text("Race complete in " + formatTime(elapsed) + "! +" + reward + " vanilla Minecraft XP", NamedTextColor.GOLD));
