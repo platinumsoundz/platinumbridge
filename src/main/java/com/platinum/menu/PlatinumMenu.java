@@ -412,6 +412,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case ACHIEVEMENTS -> { if(slot==22)openTitles(player); else if(slot==26)openQuestBoard(player); }
             case TITLES -> handleTitlesClick(player,slot);
             case COMMUNITY -> handleCommunityClick(player, slot);
+            case PARTY_TRAVEL -> handlePartyTravelClick(player, slot);
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
@@ -1549,7 +1550,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 guild == null ? "Guild: not joined" : "Guild: " + guild.name() + " • Level " + guild.level(),
                 faction == null ? "Faction: not joined" : "Faction: " + faction.name() + " • " + faction.role(),
                 "Guilds, factions and territory use separate membership records."));
-        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
+        inventory.setItem(8, button(Material.ENDER_PEARL,\n                legacy(NamedTextColor.GREEN, "") + "Party Travel",\n                "Party leader: invite online party members to your location.",\n                "Members: accept or decline travel invitations."));\n        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
                 legacy(guild == null ? NamedTextColor.GRAY : NamedTextColor.GOLD, "") + "Guild Storage",
                 guild == null ? "Join a guild to access its shared item storage."
                         : "Shared 54-slot storage for all guild members."));
@@ -1584,6 +1585,59 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Propose alliances, declare wars and make peace for groups you lead."));
         inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
+    }
+
+    private void openPartyTravel(Player player) {
+        var service=plugin.getCommunityModule().service();
+        UUID leader=service.partyLeader(player.getUniqueId());
+        List<UUID> requests=service.pendingPartyTravelRequests(player.getUniqueId());
+        Inventory inventory=createInventory(MenuPage.PARTY_TRAVEL,0,
+                legacy(NamedTextColor.DARK_AQUA, "")+"Party Travel",27);
+        inventory.setItem(4,button(Material.ENDER_PEARL,legacy(NamedTextColor.GOLD, "")+"Consent-based Party Travel",
+                leader==null?"You are not currently in a party.":"Party leader: "+Bukkit.getOfflinePlayer(leader).getName(),
+                "Each member chooses whether to travel.",
+                "A five-second countdown can be cancelled by movement or damage.",
+                "Combat and destination safety are checked again before arrival."));
+        if(leader!=null&&leader.equals(player.getUniqueId()))
+            inventory.setItem(11,button(Material.ENDER_EYE,legacy(NamedTextColor.GREEN, "")+"Invite Party Online",
+                    "Send a 60-second travel invitation to each eligible online party member.",
+                    "Your current safe location is the destination."));
+        if(!requests.isEmpty()){
+            UUID requester=requests.get(0);
+            String name=Bukkit.getOfflinePlayer(requester).getName();
+            inventory.setItem(20,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Accept Party Travel",
+                    "From: "+(name==null?requester:name),
+                    "Pending invitations: "+requests.size(),
+                    "Starts the shared five-second teleport countdown."));
+            inventory.setItem(22,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Invitation",
+                    "From: "+(name==null?requester:name),
+                    "Declines the oldest valid invitation."));
+        }
+        inventory.setItem(24,button(Material.SUNFLOWER,legacy(NamedTextColor.YELLOW, "")+"Refresh"));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handlePartyTravelClick(Player player,int slot) {
+        var service=plugin.getCommunityModule().service();
+        if(slot==26){openCommunityGroups(player);return;}
+        if(slot==11){
+            int sent=service.requestPartyTravel(player);
+            if(sent==0)player.sendMessage(legacy(NamedTextColor.RED, "")+"No invitations were sent. Check party leadership, feature settings, combat status and online members.");
+            openPartyTravel(player);return;
+        }
+        if(slot==20||slot==22){
+            List<UUID> requests=service.pendingPartyTravelRequests(player.getUniqueId());
+            if(requests.isEmpty()){player.sendMessage(legacy(NamedTextColor.GRAY, "")+"No party travel invitations are waiting.");}
+            else {
+                UUID leader=requests.get(0);
+                boolean changed=slot==20?service.acceptPartyTravel(player,leader):service.declinePartyTravel(player,leader);
+                player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+(slot==20?"Party travel accepted. Stay still during the countdown.":"Invitation declined.")
+                        :legacy(NamedTextColor.RED, "")+"That invitation expired or is no longer valid.");
+            }
+            openPartyTravel(player);return;
+        }
+        if(slot==24)openPartyTravel(player);
     }
 
     private void handleCommunityGroupsClick(Player player, int slot) {
@@ -5545,7 +5599,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
