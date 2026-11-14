@@ -1,5 +1,6 @@
 package com.platinum.core.starterkit;
 
+import com.platinum.core.module.FeatureRegistry;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import net.kyori.adventure.text.Component;
@@ -112,8 +113,7 @@ public final class StarterKitModule implements PlatinumModule, Listener {
                         + definition.id() + "; grant remains pending.");
                 continue;
             }
-            int amount = Math.max(1, Math.min(material.getMaxStackSize(),
-                    plugin.getConfig().getInt(definition.configPath() + ".amount", 1)));
+            int amount = 1; // Keep each grant atomic so a full inventory cannot cause partial duplicate grants.
 
             ItemStack item = new ItemStack(material, amount);
             ItemMeta meta = item.getItemMeta();
