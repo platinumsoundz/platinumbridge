@@ -70,6 +70,143 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         cleanupOrphanedLoadedEntities();
     }
 
+    /** Creates a visible lobby without spawning entities or changing the world. */
+    public synchronized DungeonRunCoordinator.Snapshot createLobby(
+            Player leader, String dungeonId, DungeonRunCoordinator.Access access) {
+        if (!canCreateLobby(leader, dungeonId) || access == null) return null;
+        String id = dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
+        UUID partyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
+        if (partyLeader != null && !partyLeader.equals(leader.getUniqueId())) {
+            leader.sendMessage(LEGACY_YELLOW + "Only your party leader can create a dungeon lobby.");
+            return null;
+        }
+        boolean alreadyRunning = runs.activeRuns().stream()
+                .anyMatch(active -> active.participants().contains(leader.getUniqueId()));
+        if (alreadyRunning) {
+            leader.sendMessage(LEGACY_YELLOW + "You already have an active dungeon lobby or run.");
+            return null;
+        }
+        String runId = "dungeon-" + UUID.randomUUID().toString().replace("-", "");
+        var lobby = runs.create(runId, id, leader.getUniqueId(), 3,
+                System.currentTimeMillis(), RUN_TIMEOUT_MILLIS, access);
+        if (lobby == null) {
+            leader.sendMessage(LEGACY_RED + "A new dungeon lobby could not be created.");
+            return null;
+        }
+        leader.sendMessage(LEGACY_GOLD + "Dungeon lobby created: " + lobby.id()
+                + " • " + (access == DungeonRunCoordinator.Access.PRIVATE ? "Private" : "Public")
+                + ". Start it when your group is ready.");
+        return lobby;
+    }
+
+    /** Public lobbies are discoverable; private lobbies remain invitation-only. */
+    public synchronized List<DungeonRunCoordinator.Snapshot> availableLobbies() {
+        return runs.activeRuns().stream()
+                .filter(run -> run.state() == DungeonRunCoordinator.State.LOBBY)
+                .filter(run -> run.access() == DungeonRunCoordinator.Access.PUBLIC)
+                .toList();
+    }
+
+    public synchronized boolean joinLobby(Player player, String runId) {
+        if (closed || player == null || !player.isOnline()) return false;
+        var lobby = runs.snapshot(runId);
+        Player leader = lobby == null ? null : Bukkit.getPlayer(lobby.leader());
+        if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY
+                || leader == null || !leader.isOnline()
+                || !leader.getWorld().equals(player.getWorld())
+                || leader.getLocation().distanceSquared(player.getLocation()) > 32.0D * 32.0D) {
+            player.sendMessage(LEGACY_YELLOW + "That lobby is unavailable or too far away.");
+            return false;
+        }
+        if (!runs.join(runId, player.getUniqueId(), System.currentTimeMillis())) {
+            player.sendMessage(LEGACY_RED + "You cannot join that lobby. It may be private, full or closed.");
+            return false;
+        }
+        notifyParticipants(runs.snapshot(runId), LEGACY_GREEN + player.getName() + " joined the dungeon lobby.");
+        return true;
+    }
+
+    public synchronized boolean inviteLobby(Player leader, String runId, Player target) {
+        if (closed || leader == null || target == null || !leader.isOnline() || !target.isOnline()
+                || leader.getUniqueId().equals(target.getUniqueId())
+                || !leader.getWorld().equals(target.getWorld())
+                || leader.getLocation().distanceSquared(target.getLocation()) > 32.0D * 32.0D
+                || !runs.invite(runId, leader.getUniqueId(), target.getUniqueId(), System.currentTimeMillis())) {
+            if (leader != null) leader.sendMessage(LEGACY_RED + "That invitation could not be sent.");
+            return false;
+        }
+        var lobby = runs.snapshot(runId);
+        if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY) return false;
+        target.sendMessage(LEGACY_GOLD + "You have been invited to a private dungeon lobby: " + lobby.id()
+                + ". Join through the Activity Board while near its leader.");
+        leader.sendMessage(LEGACY_GREEN + "Dungeon invitation sent to " + target.getName() + ".");
+        return true;
+    }
+
+    public synchronized boolean startLobby(Player leader, String runId) {
+        if (closed || leader == null || !leader.isOnline()) return false;
+        var lobby = runs.snapshot(runId);
+        if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY
+                || !leader.getUniqueId().equals(lobby.leader())) return false;
+        for (UUID participantId : lobby.participants()) {
+            Player participant = Bukkit.getPlayer(participantId);
+            if (participant == null || !participant.isOnline()
+                    || !participant.getWorld().equals(leader.getWorld())
+                    || participant.getLocation().distanceSquared(leader.getLocation()) > 32.0D * 32.0D) {
+                leader.sendMessage(LEGACY_YELLOW + "Every lobby member must be online, in the same world and within 32 blocks.");
+                return false;
+            }
+        }
+        if (!canCreateLobby(leader, lobby.dungeonId())
+                || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) return false;
+        if (!runs.start(runId, leader.getUniqueId(), System.currentTimeMillis())) return false;
+        var active = runs.snapshot(runId);
+        notifyParticipants(active, LEGACY_GOLD + "Dungeon started: "
+                + (active.dungeonId().equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves.");
+        boolean spawned;
+        try { spawned = spawnWave(active); }
+        catch (RuntimeException failure) {
+            plugin.getLogger().warning("Dungeon lobby start failed: " + failure.getMessage());
+            spawned = false;
+        }
+        if (!spawned) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(active, LEGACY_RED + "No safe, already-loaded area was available. No world changes were made.");
+            return false;
+        }
+        return true;
+    }
+
+    public synchronized boolean cancelLobby(Player leader, String runId) {
+        var lobby = runs.snapshot(runId);
+        if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY
+                || !runs.leave(runId, leader == null ? null : leader.getUniqueId(), System.currentTimeMillis())) return false;
+        notifyParticipants(lobby, LEGACY_YELLOW + "The dungeon lobby was cancelled by its leader.");
+        return true;
+    }
+
+    private boolean canCreateLobby(Player leader, String dungeonId) {
+        if (closed || leader == null || !leader.isOnline() || dungeonId == null) return false;
+        String id = dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!id.equals("crypt") && !id.equals("arena")) return false;
+        if (!featureEnabled("dungeons.core")
+                || (id.equals("arena") && !featureEnabled("dungeons.arena"))
+                || !plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
+            leader.sendMessage(LEGACY_RED + "This dungeon activity is disabled or its encounter service is unavailable.");
+            return false;
+        }
+        if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
+            leader.sendMessage(LEGACY_RED + "The dungeon activity limit has been reached. Try again shortly.");
+            return false;
+        }
+        if (insideSpawnVillage(leader.getLocation())) {
+            leader.sendMessage(LEGACY_YELLOW + "Dungeon activities cannot be started inside the protected spawn village.");
+            return false;
+        }
+        return true;
+    }
+
     public synchronized boolean start(Player leader, String dungeonId) {
         if (closed || leader == null || !leader.isOnline()) return false;
         String id = dungeonId == null ? "" : dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
