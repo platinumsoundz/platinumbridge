@@ -210,8 +210,11 @@ public final class FactionService {
 
     /** PropertyService calls this before allowing the final member to disband a faction. */
     public boolean hasTerritory(UUID factionId) {
-        return plugin.getPropertyModule() != null
-                && plugin.getPropertyModule().service().hasFactionTerritory(factionId);
+        try {
+            return plugin.getPropertyModule().service().hasFactionTerritory(factionId);
+        } catch (RuntimeException unavailable) {
+            return true;
+        }
     }
 
     private boolean save(YamlConfiguration yaml, Player actor, String action, String target) {
