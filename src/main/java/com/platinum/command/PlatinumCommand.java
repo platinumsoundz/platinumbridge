@@ -3408,8 +3408,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + page + "/" + pages + " • " + pending.size() + " pending");
                 for (var definition : pending.stream().skip((long) (page - 1) * 25L).limit(25).toList()) {
                     sender.sendMessage(LEGACY_AQUA + definition.id() + LEGACY_GRAY + " • "
-                            + definition.title() + " • " + definition.objective() + " • "
-                            + definition.period() + " • target " + definition.target()
+                            + definition.title() + " • " + definition.description() + " • "
+                            + definition.objective() + " • " + definition.period() + " • target " + definition.target()
                             + " • reward " + definition.rewardXp() + " XP • by " + definition.creator());
                 }
                 return;
