@@ -1778,10 +1778,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + " • still pending: " + result.pendingAfter());
                 sender.sendMessage(LEGACY_GREEN + "Completed: " + result.completed()
                         + " • returned to active: " + result.restored());
-                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
-                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
-                        "marketplace.reconcile", "marketplace", "SUCCESS",
-                        "pending_before=" + result.pendingBefore() + ", pending_after=" + result.pendingAfter());
+                var auditModule = plugin.getAuditModule();
+                com.platinum.core.audit.PostCommitAudit.record(
+                        () -> auditModule != null && auditModule.audit().record(
+                                sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                                "marketplace.reconcile", "marketplace", "SUCCESS",
+                                "pending_before=" + result.pendingBefore()
+                                        + ", pending_after=" + result.pendingAfter()
+                                        + ", completed=" + result.completed()
+                                        + ", restored=" + result.restored()),
+                        failure -> plugin.getLogger().severe("[Marketplace] " + failure
+                                + " after reconciliation completed."));
             } catch (RuntimeException failure) {
                 sender.sendMessage(LEGACY_RED + "Marketplace reconciliation failed. Check diagnostics.");
                 plugin.getLogger().warning("[Marketplace] Staff reconciliation failed: " + failure.getMessage());
