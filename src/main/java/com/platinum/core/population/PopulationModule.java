@@ -759,7 +759,7 @@ public final class PopulationModule implements PlatinumModule {
     }
 
     public synchronized boolean isAdaptiveRuntimeActive() {
-        return featureFlags != null && featureFlags.isFeatureEnabled("population.enabled")
+        return featureFlags != null && featureFlags.enabled()
                 && (featureFlags.isFeatureEnabled("population.roaming")
                 || featureFlags.isFeatureEnabled("population.combat")
                 || featureFlags.isFeatureEnabled("population.gathering")
