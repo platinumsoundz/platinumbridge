@@ -43,6 +43,9 @@ public final class WorldLifecycleRules {
                 || snapshot.activeEvents() < 0 || snapshot.unresolvedTransactions() < 0)) {
             blockers.add("World state snapshot contains invalid counts.");
         }
+        if (snapshot != null && snapshot.targetLoaded() && !snapshot.targetExists()) {
+            blockers.add("World state snapshot is inconsistent: a missing world cannot be loaded.");
+        }
         if (operation != null && snapshot != null) {
             switch (operation) {
                 case CREATE -> {
@@ -50,16 +53,18 @@ public final class WorldLifecycleRules {
                 }
                 case IMPORT -> {
                     if (snapshot.targetExists()) blockers.add("Import target already exists.");
-                    if (!snapshot.sourceWithinManagedRoot()) blockers.add("Import source is outside the approved managed root.");
-                    if (!snapshot.sourceReadable()) blockers.add("Import source is not readable.");
+                    requireManagedReadableSource(snapshot, blockers);
                 }
                 case EXPORT -> {
                     if (!snapshot.targetExists()) blockers.add("Export source world does not exist.");
+                    requireManagedReadableSource(snapshot, blockers);
                     if (snapshot.targetLoaded()) blockers.add("World must be safely unloaded before export.");
+                    if (snapshot.onlinePlayers() > 0) blockers.add("Players are still present in the world.");
                     if (snapshot.unresolvedTransactions() > 0) blockers.add("World has unresolved transactions.");
                 }
                 case RESET, DELETE -> {
                     if (!snapshot.targetExists()) blockers.add("Target world does not exist.");
+                    requireManagedReadableSource(snapshot, blockers);
                     if (snapshot.targetLoaded()) blockers.add("World must be safely unloaded before a destructive operation.");
                     if (snapshot.onlinePlayers() > 0) blockers.add("Players are still present in the world.");
                     if (snapshot.activeClaims() > 0) blockers.add("World still contains active property claims.");
@@ -72,5 +77,14 @@ public final class WorldLifecycleRules {
         }
         boolean destructive = operation == Operation.RESET || operation == Operation.DELETE;
         return new Preview(operation, normalizedName, destructive, destructive, blockers);
+    }
+
+    private static void requireManagedReadableSource(Snapshot snapshot, List<String> blockers) {
+        if (!snapshot.sourceWithinManagedRoot()) {
+            blockers.add("World source is outside the approved managed root.");
+        }
+        if (!snapshot.sourceReadable()) {
+            blockers.add("World source is not readable.");
+        }
     }
 }
