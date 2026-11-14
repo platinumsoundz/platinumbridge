@@ -89,6 +89,30 @@ class DragonStewardshipLedgerTest {
     }
 
     @Test
+    void refusesSymlinkedTemporarySnapshotWithoutTouchingItsTarget() throws Exception {
+        Path file = temporaryDirectory.resolve("dragon").resolve("stewardship.yml");
+        Files.createDirectories(file.getParent());
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(outside, "external data remains untouched");
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.createSymbolicLink(temporary, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        var ledger = ledger(file);
+        assertEquals(DragonStewardshipLedger.Outcome.UNAVAILABLE,
+                ledger.recordDefeat(UUID.randomUUID(), UUID.randomUUID(), 1L, Map.of()));
+        assertFalse(ledger.available());
+        assertFalse(Files.exists(file));
+        assertEquals("external data remains untouched", Files.readString(outside));
+        assertTrue(Files.isSymbolicLink(temporary));
+    }
+
+    @Test
     void corruptLedgerFailsClosedAndPreservesOriginalFile() throws Exception {
         Path file = temporaryDirectory.resolve("dragon").resolve("stewardship.yml");
         Files.createDirectories(file.getParent());
