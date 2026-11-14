@@ -423,6 +423,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
+            case TREASURY_HISTORY -> { if (slot == 26) openTownNationHub(player); }
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
             case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.pageIndex, holder.payload, slot);
             case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
@@ -1676,6 +1677,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role(),
                 nation == null ? "Nation: not joined" : "Nation: " + nation.name() + " • " + nation.townCount() + " towns"));
         var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (town != null || nation != null) inventory.setItem(17, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "Treasury History",
+                "View recent town and nation deposits/withdrawals.",
+                "Includes exact payment receipt evidence where supported."));
         if (town != null) {
             var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
@@ -1778,11 +1783,54 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
+    private void openSettlementTreasuryHistory(Player player) {
+        var settlements = plugin.getCommunityModule().settlements();
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        var town = settlements.townInfo(player.getUniqueId());
+        var nation = settlements.nationInfo(player.getUniqueId());
+        List<com.platinum.core.community.CommunityDiplomacyService.TreasuryHistoryEntry> entries = new ArrayList<>();
+        if (town != null) {
+            var group = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
+            entries.addAll(diplomacy.treasuryHistory(player.getUniqueId(), group));
+        }
+        if (nation != null) {
+            var group = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
+            entries.addAll(diplomacy.treasuryHistory(player.getUniqueId(), group));
+        }
+        entries.sort(java.util.Comparator.comparingLong(
+                com.platinum.core.community.CommunityDiplomacyService.TreasuryHistoryEntry::createdAt).reversed());
+        Inventory inventory = createInventory(MenuPage.TREASURY_HISTORY, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Settlement Treasury History", 27);
+        inventory.setItem(4, button(Material.BOOK,
+                legacy(NamedTextColor.GOLD, "") + "Recent Treasury Activity",
+                "Showing up to 17 recent entries across your town and nation.",
+                "A payment receipt confirms the economy transfer only."));
+        int slot = 9;
+        for (var entry : entries.stream().limit(17).toList()) {
+            String receipt = !entry.receiptLookupSupported() ? "Receipt: unsupported"
+                    : entry.receiptFound() ? "Receipt: FOUND" : "Receipt: not found";
+            String groupName = entry.group().type().name() + " " + entry.group().id().toString().substring(0, 8);
+            inventory.setItem(slot++, button(Material.GOLD_NUGGET,
+                    legacy(NamedTextColor.YELLOW, "") + entry.action() + " " + entry.amount().toPlainString(),
+                    groupName + " • " + entry.status(),
+                    receipt,
+                    "Transaction: " + entry.transactionId()));
+        }
+        if (entries.isEmpty()) inventory.setItem(13, button(Material.PAPER,
+                legacy(NamedTextColor.GRAY, "") + "No treasury activity yet",
+                "Deposits and withdrawals will appear here."));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
     private void handleTownNationHubClick(Player player, int slot) {
         var service = plugin.getCommunityModule().settlements();
         var town = service.townInfo(player.getUniqueId());
         var nation = service.nationInfo(player.getUniqueId());
         if (slot == 26) { openCommunityGroups(player); return; }
+        if (slot == 17 && (town != null || nation != null)) { openSettlementTreasuryHistory(player); return; }
         var diplomacy = plugin.getCommunityModule().diplomacy();
         if(slot==3&&town!=null){
             var ref=new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
@@ -5456,7 +5504,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
