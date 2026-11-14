@@ -94,7 +94,8 @@ public final class ConfigurationEngine {
                     .toList();
             return new ChangeImpact(true, changed, restart,
                     changed.isEmpty() ? "Candidate matches active configuration."
-                            : "Candidate contains changes; runtime reload is not yet safe for these settings.");
+                            : restart.isEmpty() ? "Candidate contains only explicitly live-reloadable changes."
+                            : "Candidate contains changes that still require restart or an owner-service lifecycle.");
         } catch (IOException | org.bukkit.configuration.InvalidConfigurationException failure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
