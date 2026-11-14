@@ -124,7 +124,7 @@ public final class GuildBankService {
         return journal.clearTerminal(memberId, guildId);
     }
 
-    public EconomyTransferResult executeRequest(UUID memberId, UUID requestId) {
+    public EconomyTransferResult executeRequest(UUID memberId, TransactionId requestId) {
         requirePrimaryThread();
         if (memberId == null || requestId == null) {
             return unavailable(requestId == null ? "" : requestId.toString(), BigDecimal.ZERO,
