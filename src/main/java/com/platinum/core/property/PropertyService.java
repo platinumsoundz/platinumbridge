@@ -13,6 +13,7 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Hanging;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.World;
@@ -47,6 +48,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
@@ -62,6 +65,9 @@ public final class PropertyService implements Listener {
     private final NamespacedKey furnitureKey;
     private final NamespacedKey furnitureOwnerKey;
     private final Map<UUID,String> pendingFurniturePlacements=new HashMap<>();
+    /** Runtime-only proof that each siege attacker has remained in the target chunk. */
+    private final Map<UUID,Set<String>> activeSiegesByAttacker=new HashMap<>();
+    private final String siegeRuntimeId=UUID.randomUUID().toString();
     public PropertyService(Platinum plugin){this.plugin=plugin;
         this.dataStore=new PropertyDataStore(plugin.getDataFolder().toPath().resolve("properties").resolve("properties.yml"),
                 plugin.getLogger());
@@ -217,7 +223,8 @@ public final class PropertyService implements Listener {
     }
 
     /**
-     * Starts a five-minute siege or completes it after the attacker returns to the same chunk.
+     * Starts a five-minute siege. The same attacker must remain inside the target chunk
+     * for the entire period; leaving, disconnecting or a server restart cancels the siege.
      * Online defenders in the chunk contest the objective and restart the timer.
      */
     public synchronized SiegeResult siegeCurrentTerritory(Player actor){
@@ -236,30 +243,56 @@ public final class PropertyService implements Listener {
         if(defender==null)return new SiegeResult(SiegeStatus.INVALID,0L);
         var diplomacy=plugin.getCommunityModule().diplomacy();
         var attacker=diplomacy.warGroupForPlayer(actor.getUniqueId(),defender);
-        if(attacker==null)return new SiegeResult(SiegeStatus.NOT_AT_WAR,0L);
+        if(attacker==null){
+            cancelSiege(claim.key(),actor,null);
+            return new SiegeResult(SiegeStatus.NOT_AT_WAR,0L);
+        }
         String root="sieges."+claim.key();
         YamlConfiguration data=copy();
         String storedAttacker=data.getString(root+".attacker","");
+        String storedAttackerPlayer=data.getString(root+".attacker-player","");
         String storedDefender=data.getString(root+".defender","");
+        String storedRuntime=data.getString(root+".runtime-id","");
         String attackerKey=attacker.key();
         String defenderKey=defender.key();
         long now=System.currentTimeMillis();
-        if(!attackerKey.equals(storedAttacker)||!defenderKey.equals(storedDefender)){
-            data.set(root+".attacker",attackerKey);data.set(root+".defender",defenderKey);data.set(root+".started-at",now);
-            if(!save(data,actor,"property.siege.start",claim.key()))return new SiegeResult(SiegeStatus.INVALID,0L);
+        boolean sameSiege=attackerKey.equals(storedAttacker)
+                &&defenderKey.equals(storedDefender)
+                &&actor.getUniqueId().toString().equals(storedAttackerPlayer)
+                &&siegeRuntimeId.equals(storedRuntime)
+                &&activeSiegesByAttacker.getOrDefault(actor.getUniqueId(),Set.of()).contains(claim.key());
+        if(!sameSiege){
+            if(!storedAttackerPlayer.isBlank()){
+                try{UUID old=UUID.fromString(storedAttackerPlayer);removeActiveSiege(old,claim.key());}
+                catch(IllegalArgumentException ignored){}
+            }
+            data.set(root+".attacker",attackerKey);
+            data.set(root+".defender",defenderKey);
+            data.set(root+".attacker-player",actor.getUniqueId().toString());
+            data.set(root+".runtime-id",siegeRuntimeId);
+            data.set(root+".world-id",actor.getWorld().getUID().toString());
+            data.set(root+".chunk-x",claim.chunkX());
+            data.set(root+".chunk-z",claim.chunkZ());
+            data.set(root+".started-at",now);
+            if(!save(data,actor,"property.siege.start",claim.key()))
+                return new SiegeResult(SiegeStatus.INVALID,0L);
+            activeSiegesByAttacker.computeIfAbsent(actor.getUniqueId(),ignored->new HashSet<>()).add(claim.key());
             return new SiegeResult(SiegeStatus.STARTED,now+SIEGE_DURATION_MILLIS);
         }
         long started=data.getLong(root+".started-at",0L);
         if(started<=0L){
             data.set(root+".started-at",now);
-            if(!save(data,actor,"property.siege.recover",claim.key()))return new SiegeResult(SiegeStatus.INVALID,0L);
+            if(!save(data,actor,"property.siege.recover",claim.key()))
+                return new SiegeResult(SiegeStatus.INVALID,0L);
             return new SiegeResult(SiegeStatus.STARTED,now+SIEGE_DURATION_MILLIS);
         }
         long endsAt=started+SIEGE_DURATION_MILLIS;
         if(now<endsAt)return new SiegeResult(SiegeStatus.IN_PROGRESS,endsAt);
         if(!diplomacy.isMemberOfGroup(actor.getUniqueId(),attacker)
-                ||diplomacy.relation(attacker,defender)!=com.platinum.core.community.CommunityDiplomacyService.Relation.WAR)
+                ||diplomacy.relation(attacker,defender)!=com.platinum.core.community.CommunityDiplomacyService.Relation.WAR){
+            cancelSiege(claim.key(),actor,null);
             return new SiegeResult(SiegeStatus.NOT_AT_WAR,0L);
+        }
         for(Player online:Bukkit.getOnlinePlayers()){
             if(!online.getWorld().equals(actor.getWorld()))continue;
             if((online.getLocation().getBlockX()>>4)!=claim.chunkX()
@@ -302,7 +335,54 @@ public final class PropertyService implements Listener {
         data.set(root,null);
         if(!save(data,actor,"property.siege.capture",claim.key()))
             return new SiegeResult(SiegeStatus.INVALID,0L);
+        removeActiveSiege(actor.getUniqueId(),claim.key());
         return new SiegeResult(SiegeStatus.CAPTURED,0L);
+    }
+
+    private void removeActiveSiege(UUID attacker,String claimKey){
+        Set<String> keys=activeSiegesByAttacker.get(attacker);
+        if(keys==null)return;
+        keys.remove(claimKey);
+        if(keys.isEmpty())activeSiegesByAttacker.remove(attacker);
+    }
+
+    private synchronized void cancelSiege(String claimKey,Player actor,String action){
+        YamlConfiguration data=copy();
+        String root="sieges."+claimKey;
+        String attackerRaw=data.getString(root+".attacker-player","");
+        if(!data.contains(root))return;
+        data.set(root,null);
+        if(actor!=null)save(data,actor,action==null?"property.siege.cancel":action,claimKey);
+        else{
+            try{dataStore.save(data);}
+            catch(IOException failure){plugin.getLogger().severe("Could not cancel interrupted siege "+claimKey+": "+failure.getMessage());}
+        }
+        if(!attackerRaw.isBlank()){
+            try{removeActiveSiege(UUID.fromString(attackerRaw),claimKey);}
+            catch(IllegalArgumentException ignored){}
+        }
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void onSiegeAttackerMove(PlayerMoveEvent event){
+        if(event.getTo()==null||event.getFrom().getWorld()==null||event.getTo().getWorld()==null)return;
+        if(event.getFrom().getWorld().equals(event.getTo().getWorld())
+                &&(event.getFrom().getBlockX()>>4)==(event.getTo().getBlockX()>>4)
+                &&(event.getFrom().getBlockZ()>>4)==(event.getTo().getBlockZ()>>4))return;
+        UUID playerId=event.getPlayer().getUniqueId();
+        Set<String> active=activeSiegesByAttacker.get(playerId);
+        if(active==null||active.isEmpty())return;
+        for(String claimKey:new ArrayList<>(active))
+            cancelSiege(claimKey,event.getPlayer(),"property.siege.interrupted.move");
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void onSiegeAttackerQuit(org.bukkit.event.player.PlayerQuitEvent event){
+        UUID playerId=event.getPlayer().getUniqueId();
+        Set<String> active=activeSiegesByAttacker.get(playerId);
+        if(active==null||active.isEmpty())return;
+        for(String claimKey:new ArrayList<>(active))
+            cancelSiege(claimKey,event.getPlayer(),"property.siege.interrupted.quit");
     }
 
     /** Claims the current chunk for a town or nation through the canonical PropertyService store. */
