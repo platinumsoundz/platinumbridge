@@ -17,6 +17,7 @@ public final class QuestModule implements PlatinumModule {
     private boolean dungeonRunStorageAvailable;
     private DungeonChallengeService dungeonService;
     private ParkourCourseService parkourService;
+    private PuzzleCourseService puzzleService;
     private DragonEndgameService dragonEndgameService;
     private WitherEndgameService witherEndgameService;
     @Override public String id(){return "quests";}
@@ -28,6 +29,7 @@ public final class QuestModule implements PlatinumModule {
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.core", "core.dungeons.enabled", java.util.List.of(), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.arena", "core.dungeons.arena.enabled", java.util.List.of("dungeons.core"), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.parkour", "core.dungeons.parkour.enabled", java.util.List.of("quests.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("dungeons.puzzles", "core.dungeons.puzzles.enabled", java.util.List.of("quests.core"), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("endgame.dragon", "core.endgame.dragon.enabled", java.util.List.of(), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("endgame.wither", "core.endgame.wither.enabled", java.util.List.of(), false));
     }
@@ -72,6 +74,10 @@ public final class QuestModule implements PlatinumModule {
             parkourService = context.track(new ParkourCourseService(plugin, plugin.getPlayerProfileModule(), service));
             context.registerListener(parkourService);
         }
+        if (context.isFeatureEnabled("dungeons.puzzles")) {
+            puzzleService = context.track(new PuzzleCourseService(plugin, plugin.getPlayerProfileModule(), service));
+            context.registerListener(puzzleService);
+        }
         if (context.isFeatureEnabled("dungeons.core") && dungeonRunStorageAvailable) {
             dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service, dungeonRunStore, dungeonInstanceReturnStore));
             context.registerListener(dungeonService);
@@ -95,6 +101,7 @@ public final class QuestModule implements PlatinumModule {
     @Override public void disable(){
         if(dungeonService!=null) dungeonService.close();
         if(parkourService!=null) parkourService.close();
+        if(puzzleService!=null) puzzleService.close();
         dungeonRuns.interruptAll(System.currentTimeMillis());
     }
 }
