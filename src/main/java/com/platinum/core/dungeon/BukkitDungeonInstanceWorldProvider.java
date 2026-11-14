@@ -10,6 +10,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Objects;
@@ -38,6 +39,20 @@ public final class BukkitDungeonInstanceWorldProvider {
     private final Path worldContainer;
     private final DungeonInstanceLeaseRegistry leases;
     private final Set<String> approvedTemplates;
+
+    public record OrphanInspection(
+            DungeonInstanceLeaseRules.Lease lease,
+            boolean worldLoaded,
+            boolean folderExists,
+            boolean ownershipMarkerMatches,
+            boolean folderTreeSafe,
+            String blocker) {
+        public boolean recoverableByQuarantine() {
+            return lease != null && lease.state() == DungeonInstanceLeaseRules.State.ORPHANED
+                    && !worldLoaded && folderExists && ownershipMarkerMatches && folderTreeSafe
+                    && (blocker == null || blocker.isBlank());
+        }
+    }
 
     public BukkitDungeonInstanceWorldProvider(Server server, Path pluginDataFolder,
                                                DungeonInstanceLeaseRegistry leases,
@@ -163,6 +178,129 @@ public final class BukkitDungeonInstanceWorldProvider {
                 server.getWorld(lease.worldName()) == null ? 0 : server.getWorld(lease.worldName()).getPlayers().size(),
                 server.getWorld(lease.worldName()) == null ? 0 : server.getWorld(lease.worldName()).getEntities().size(),
                 Files.exists(folder, LinkOption.NOFOLLOW_LINKS));
+    }
+
+    /**
+     * Read-only inspection of a restart orphan. No world is loaded, deleted,
+     * renamed or adopted by this operation.
+     */
+    public OrphanInspection inspectOrphan(DungeonInstanceLeaseRules.Lease lease) {
+        requireServerThread();
+        if (lease == null || lease.state() != DungeonInstanceLeaseRules.State.ORPHANED) {
+            return new OrphanInspection(lease, false, false, false, false, "Lease is not an ORPHANED restart record.");
+        }
+        Path folder = worldContainer.resolve(lease.worldName()).normalize();
+        if (!folder.startsWith(worldContainer)) {
+            return new OrphanInspection(lease, false, false, false, false, "World path escapes the configured world container.");
+        }
+        World loaded = server.getWorld(lease.worldName());
+        boolean exists = Files.exists(folder, LinkOption.NOFOLLOW_LINKS);
+        if (loaded != null) {
+            return new OrphanInspection(lease, true, exists, false, false,
+                    "A Bukkit world with this name is loaded; quarantine is refused.");
+        }
+        if (!exists) {
+            return new OrphanInspection(lease, false, false, false, false,
+                    "World folder is already absent; use absent-orphan reconciliation.");
+        }
+        try {
+            boolean markerMatches = ownsFolder(folder, lease);
+            if (!markerMatches) {
+                return new OrphanInspection(lease, false, true, false, false,
+                        "Ownership marker does not match this lease; folder is untouched.");
+            }
+            validateRecoveryTree(folder);
+            return new OrphanInspection(lease, false, true, true, true, "");
+        } catch (IOException | RuntimeException unsafe) {
+            return new OrphanInspection(lease, false, true, true, false,
+                    "Folder contains unsafe or unsupported filesystem entries: " + unsafe.getMessage());
+        }
+    }
+
+    /**
+     * Owner/staff-confirmed recovery: move a matching, unloaded ORPHANED world
+     * into plugin-data quarantine using an atomic same-filesystem rename.
+     * The world is preserved; this method never recursively deletes it.
+     */
+    public Path quarantineOrphan(DungeonInstanceLeaseRules.Lease lease, String reviewedBy, long reviewedAt)
+            throws IOException {
+        requireServerThread();
+        if (reviewedBy == null || reviewedBy.isBlank() || reviewedBy.length() > 128 || reviewedAt < 0L) {
+            throw new IOException("A valid staff reviewer and review timestamp are required.");
+        }
+        OrphanInspection inspection = inspectOrphan(lease);
+        if (!inspection.recoverableByQuarantine()) {
+            throw new IOException(inspection.blocker().isBlank()
+                    ? "Dungeon orphan is not eligible for quarantine." : inspection.blocker());
+        }
+        Path source = worldContainer.resolve(lease.worldName()).normalize();
+        Path recoveryRoot = templateRoot.getParent().resolve("recovery").normalize();
+        if (!recoveryRoot.startsWith(templateRoot.getParent())) {
+            throw new IOException("Dungeon recovery path is unsafe.");
+        }
+        Files.createDirectories(recoveryRoot);
+        if (!safeDirectory(recoveryRoot)) throw new IOException("Dungeon recovery directory contains a symlink or unsafe path.");
+        Path destination = recoveryRoot.resolve(lease.leaseId() + "-" + lease.worldName()).normalize();
+        if (!destination.startsWith(recoveryRoot) || Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Dungeon recovery destination already exists or is unsafe.");
+        }
+
+        Properties review = new Properties();
+        review.setProperty("schema", "1");
+        review.setProperty("action", "quarantined-not-deleted");
+        review.setProperty("lease-id", lease.leaseId());
+        review.setProperty("run-id", lease.runId());
+        review.setProperty("world-name", lease.worldName());
+        review.setProperty("reviewed-by", reviewedBy);
+        review.setProperty("reviewed-at", Long.toString(reviewedAt));
+        Path reviewFile = source.resolve(".platinum-dungeon-recovery-review.properties");
+        try (var output = Files.newOutputStream(reviewFile,
+                java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
+            review.store(output, "PlatinumBridge staff-reviewed dungeon recovery; world data retained");
+        }
+
+        try {
+            Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException moveFailure) {
+            // Keep the original world folder intact if atomic same-filesystem rename is unavailable.
+            throw new IOException("Atomic quarantine move failed; original dungeon world remains in place.", moveFailure);
+        }
+        try {
+            if (!leases.reconcileOrphanAbsent(lease.leaseId(), false, 0, 0, false)) {
+                throw new IOException("World was quarantined, but its orphan lease could not be reconciled.");
+            }
+        } catch (IOException reconcileFailure) {
+            throw new IOException("World data is preserved in quarantine at " + destination
+                    + "; the orphan lease remains for manual reconciliation.", reconcileFailure);
+        }
+        return destination;
+    }
+
+    private static void validateRecoveryTree(Path root) throws IOException {
+        final long[] bytes = {0L};
+        final int[] files = {0};
+        Files.walkFileTree(root, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                if (Files.isSymbolicLink(dir) || !attrs.isDirectory()) {
+                    throw new IOException("Symbolic link or non-directory entry found.");
+                }
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                if (Files.isSymbolicLink(file) || !attrs.isRegularFile()) {
+                    throw new IOException("Symbolic link or special file found.");
+                }
+                files[0]++;
+                bytes[0] = Math.addExact(bytes[0], attrs.size());
+                if (files[0] > MAX_TEMPLATE_FILES || bytes[0] > MAX_TEMPLATE_BYTES) {
+                    throw new IOException("World folder exceeds bounded quarantine inspection limits.");
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 
     private void validateTemplate(Path template) throws IOException {
