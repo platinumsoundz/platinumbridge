@@ -313,7 +313,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Keep heavy world operations asynchronous/bounded and admin-confirmed.
 
 ### Batch V2-24 — Multi-server and proxy adapters
-**Source continuation:** V2-24 P1 confirms that typed server/network-player identities exist, but runtime proxy detection, shared-state transport and cross-server transaction authority do not. The report records the proxy target and shared-storage decisions required before implementation. See [V2-24 P1 audit](PLATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md).
+**Source continuation:** V2-24 P1 confirms that typed server/network-player identities exist, but runtime proxy detection, shared-state transport and cross-server transaction authority do not. V2-24 P2 adds an adapter-neutral server identity provider, standalone fallback, canonical server-scoped player IDs and plugin-level identity service; proxy transport remains unavailable. The reports record the proxy target and shared-storage decisions required before cross-server implementation. See [V2-24 P1 audit](PLATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md) and [V2-24 P2](PLATINUMBRIDGE_V2_24_P2_SERVER_IDENTITY_CONTEXT_2026-11-14.md).
 - Add optional proxy identity, server selector, cross-server profiles, currency, parties, guilds, events, leaderboards and messaging.
 - Add transfer recovery and cross-server moderation/audit.
 - Provide safe single-server fallback without proxy infrastructure.
