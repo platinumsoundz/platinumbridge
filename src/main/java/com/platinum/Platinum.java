@@ -142,7 +142,9 @@ public class Platinum extends JavaPlugin implements Listener {
     private VehicleModule vehicleModule;
     private ExplorerModule explorerModule;
     private TeleportCountdownService teleportCountdownService;
-    private TombstoneService tombstoneService;\n    private com.platinum.core.dungeon.DungeonInstanceLeaseRegistry dungeonInstanceLeaseRegistry;\n    private com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider dungeonInstanceWorldProvider;
+    private TombstoneService tombstoneService;
+    private com.platinum.core.dungeon.DungeonInstanceLeaseRegistry dungeonInstanceLeaseRegistry;
+    private com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider dungeonInstanceWorldProvider;
 
     /**
      * Classifies an interrupted setup transaction without attempting an
