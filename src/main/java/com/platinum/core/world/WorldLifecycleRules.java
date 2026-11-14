@@ -29,8 +29,8 @@ public final class WorldLifecycleRules {
         if (worldName == null) {
             blockers.add("World name is invalid.");
         } else {
-            String candidate = worldName.trim().toLowerCase(java.util.Locale.ROOT);
-            if (!candidate.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+            String candidate = worldName.trim();
+            if (!candidate.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")) {
                 blockers.add("World name must be a safe 1–64 character path segment.");
             } else {
                 normalizedName = candidate;
