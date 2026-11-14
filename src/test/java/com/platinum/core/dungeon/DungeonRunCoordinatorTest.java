@@ -163,4 +163,16 @@ class DungeonRunCoordinatorTest {
         assertTrue(restored.allRuns().isEmpty());
     }
 
+    @Test void terminalRunHistoryRemainsBoundedAsNewRunsAreCreated() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        for (int index = 0; index < 300; index++) {
+            long now = 1_000L + index * 2_000L;
+            var run = service.create("history-" + index, "crypt", leader, 1, now, 60_000L);
+            assertNotNull(run);
+            assertTrue(service.leave(run.id(), leader, now + 1L));
+        }
+        assertTrue(service.allRuns().size() <= DungeonRunCoordinator.MAXIMUM_ACTIVE_RUNS * 4);
+    }
+
 }
