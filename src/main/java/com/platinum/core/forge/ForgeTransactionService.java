@@ -60,6 +60,10 @@ public final class ForgeTransactionService {
         }
     }
 
+    public boolean recoveryAvailable() {
+        return compensationJournal.available();
+    }
+
     public java.util.List<ForgeCompensationJournal.Entry> recoveryEntries() {
         return compensationJournal.unresolved();
     }
