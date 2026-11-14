@@ -50,6 +50,24 @@ public final class CombatRulesListener implements Listener {
         }
     }
 
+    /** War relations affect only hostile player-vs-player damage; safe-zone protection remains authoritative. */
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void applyWarCombatModifier(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player target)) return;
+        Player attacker=playerDamager(event.getDamager());
+        if(attacker==null||attacker.equals(target)||isSafe(attacker.getLocation())||isSafe(target.getLocation()))return;
+        try {
+            var diplomacy=plugin.getCommunityModule().diplomacy();
+            if(!diplomacy.isAtWar(attacker.getUniqueId(),target.getUniqueId()))return;
+            double multiplier=plugin.getConfig().getDouble("core.community.diplomacy.war-damage-multiplier",1.10D);
+            if(!Double.isFinite(multiplier))multiplier=1.10D;
+            multiplier=Math.max(1.0D,Math.min(2.0D,multiplier));
+            event.setDamage(event.getDamage()*multiplier);
+        } catch(RuntimeException unavailable) {
+            // Missing diplomacy data must never grant extra combat damage.
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void tagSuccessfulPlayerCombat(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player target) || event.getFinalDamage() <= 0.0D) return;
