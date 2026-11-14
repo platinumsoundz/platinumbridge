@@ -290,8 +290,9 @@ public final class PlayerProfileModule implements PlatinumModule {
                 return "The saved original balance is invalid; no reset was made.";
             }
             var economy = ((Platinum) plugin).getEconomyModule().service();
-            profiles.importProfile(ownerId, backup);
             BigDecimal current = economy.balance(ownerId);
+            if (current == null) return "Native economy is unavailable; no reset was made.";
+            profiles.importProfile(ownerId, backup);
             BigDecimal difference = baseline.subtract(current).setScale(2);
             BigDecimal chunkLimit = new BigDecimal("1000000000000.00");
             while (difference.signum() != 0) {
