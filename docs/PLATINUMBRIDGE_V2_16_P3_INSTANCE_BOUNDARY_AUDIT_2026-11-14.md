@@ -32,3 +32,7 @@ P3 depends on a concrete V2-23 managed-world executor and an approved template/r
 ## Verification
 
 Read-only source inspection only. No world was created, loaded, unloaded, copied, reset, deleted or modified. No build, tests, Paper runtime, Java/Bedrock acceptance, deployment, merge or release was performed.
+
+## Superseding implementation note — 2026-11-14
+
+This original boundary audit is historical and its statement that no instance allocator/provider exists has been superseded by the later P3-01 through P3-06 source slices. The current branch now contains a bounded lease registry, approved-template Paper provider, run routing, participant return persistence and first-party protections. The current remaining gaps are broader third-party/claim/command isolation, owner/staff-reviewed recovery of existing orphan folders, and disposable Paper acceptance. Instance mode remains disabled by default and is not runtime-certified.
