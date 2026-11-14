@@ -60,6 +60,7 @@ public final class GuildBankService {
 
     public record RecoveryEvidence(GuildBankRequestJournal.Request request,
                                    boolean receiptLookupSupported,
+                                   boolean receiptLookupCompleted,
                                    boolean transferReceiptFound) { }
 
     /** Read-only exact transfer receipt evidence; this method never retries or mutates a request. */
@@ -69,15 +70,22 @@ public final class GuildBankService {
         java.util.List<RecoveryEvidence> result = new java.util.ArrayList<>();
         for (GuildBankRequestJournal.Request request : recoveryRequests()) {
             boolean found = false;
+            boolean completed = false;
             if (supported) {
-                UUID sender = "deposit".equals(request.action())
-                        ? request.memberId() : accountId(request.guildId());
-                UUID recipient = "deposit".equals(request.action())
-                        ? accountId(request.guildId()) : request.memberId();
-                found = economy.hasProcessedTransfer(sender, recipient, request.amount(),
-                        BigDecimal.ZERO, null, request.requestId());
+                try {
+                    UUID sender = "deposit".equals(request.action())
+                            ? request.memberId() : accountId(request.guildId());
+                    UUID recipient = "deposit".equals(request.action())
+                            ? accountId(request.guildId()) : request.memberId();
+                    found = economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                            BigDecimal.ZERO, null, request.requestId());
+                    completed = true;
+                } catch (RuntimeException lookupFailure) {
+                    plugin.getLogger().warning("[Guild Bank] Could not inspect transfer receipt for "
+                            + request.requestId() + ": " + lookupFailure.getMessage());
+                }
             }
-            result.add(new RecoveryEvidence(request, supported, found));
+            result.add(new RecoveryEvidence(request, supported, completed, found));
         }
         return java.util.List.copyOf(result);
     }
