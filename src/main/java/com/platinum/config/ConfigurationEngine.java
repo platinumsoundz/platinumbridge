@@ -69,7 +69,7 @@ public final class ConfigurationEngine {
 
     /**
      * Compares the on-disk candidate with the active configuration and reports
-     * which paths need a restart. This is read-only and never changes live config.
+     * which paths can reload live and which still require restart or a service-owned lifecycle. This is read-only.
      */
     public ChangeImpact previewChangeImpact() {
         File file = new File(plugin.getDataFolder(), "config.yml");
@@ -90,7 +90,7 @@ public final class ConfigurationEngine {
             Collections.sort(changed);
             List<String> restart = changed.stream()
                     .filter(path -> ConfigSchema.reloadPolicy(path)
-                            == ConfigSchema.ReloadPolicy.RESTART_REQUIRED)
+                            != ConfigSchema.ReloadPolicy.LIVE)
                     .toList();
             return new ChangeImpact(true, changed, restart,
                     changed.isEmpty() ? "Candidate matches active configuration."
