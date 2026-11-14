@@ -64,11 +64,11 @@ public final class CategoryMenuAvailability {
                     yield "The Quest Board is currently unavailable.";
                 if (slot == 14 && !state.moduleEnabled().test("explorer"))
                     yield "The World Atlas is currently unavailable.";
-                if (slot == 16 && !state.moduleEnabled().test("properties"))
+                if ((slot == 16 || slot == 32) && !state.moduleEnabled().test("properties"))
                     yield "Property services are currently unavailable.";
                 if (slot == 28 && (!state.moduleEnabled().test("spawn-village")
                         || !state.spawnVillageEnabled()))
-                    yield "The spawn hub is unavailable or disabled.";
+                    yield "The Kingdom Hub is unavailable or disabled.";
                 if (slot == 30 && !state.moduleEnabled().test("movement-abilities"))
                     yield "Movement abilities are currently unavailable.";
                 yield null;
