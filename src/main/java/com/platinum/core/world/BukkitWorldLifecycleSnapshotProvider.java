@@ -37,20 +37,22 @@ public final class BukkitWorldLifecycleSnapshotProvider
     }
 
     @Override
-    public WorldLifecycleRules.Snapshot capture(String worldName, Path resolvedWorldPath) {
+    public WorldLifecycleRules.Snapshot capture(WorldLifecycleRules.Operation operation,
+                                                String worldName, Path resolvedWorldPath) {
+        Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(resolvedWorldPath, "resolvedWorldPath");
         boolean exists = Files.isDirectory(resolvedWorldPath) && Files.isReadable(resolvedWorldPath);
         World loaded = server.getWorld(worldName);
         int onlinePlayers = loaded == null ? 0 : loaded.getPlayers().size();
         int claims = properties.countClaimsInWorld(worldName);
         int activeEvents = (int) events.snapshots().stream()
-                .filter(snapshot -> snapshot.plan().region().worldId().equals(
-                        loaded == null ? worldIdFromLoadedWorldName(worldName) : loaded.getUID()))
                 .filter(snapshot -> snapshot.status() == EventDirectorService.Status.SCHEDULED
                         || snapshot.status() == EventDirectorService.Status.WARNING
                         || snapshot.status() == EventDirectorService.Status.ACTIVE
                         || snapshot.status() == EventDirectorService.Status.PAUSED
                         || snapshot.status() == EventDirectorService.Status.RESOLUTION)
+                .filter(snapshot -> loaded == null
+                        || snapshot.plan().region().worldId().equals(loaded.getUID()))
                 .count();
 
         // The current source does not expose one complete world-scoped recovery index.
@@ -59,16 +61,14 @@ public final class BukkitWorldLifecycleSnapshotProvider
         boolean isProtected = protectedWorld.test(worldName);
         boolean backupIsVerified = verifiedBackup.test(worldName);
 
-        // Import source evidence is intentionally not inferred from the destination path.
-        boolean sourceWithinManagedRoot = true;
-        boolean sourceReadable = exists;
+        // Import source evidence is not the destination path and must be supplied by
+        // a future dedicated import-source resolver; do not infer it here.
+        boolean sourceWithinManagedRoot = operation != WorldLifecycleRules.Operation.IMPORT;
+        boolean sourceReadable = operation == WorldLifecycleRules.Operation.IMPORT
+                ? false : exists;
         return new WorldLifecycleRules.Snapshot(exists, loaded != null, onlinePlayers,
                 claims, activeEvents, unresolvedTransactions, isProtected, backupIsVerified,
                 sourceWithinManagedRoot, sourceReadable);
     }
 
-    private java.util.UUID worldIdFromLoadedWorldName(String worldName) {
-        World world = server.getWorld(worldName);
-        return world == null ? new java.util.UUID(0L, 0L) : world.getUID();
-    }
 }
