@@ -19,6 +19,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -324,6 +325,19 @@ public final class PlayerVitalityModule implements PlatinumModule {
                 if (enabled) reconcilePlayer(event.getPlayer());
                 else restorePersistedHealth(event.getPlayer());
             }, 1L);
+        }
+
+        @EventHandler(priority = EventPriority.LOWEST)
+        public void onQuit(PlayerQuitEvent event) {
+            UUID playerId = event.getPlayer().getUniqueId();
+            try {
+                if (profiles.profiles().get(playerId).isPresent()) profiles.profiles().save(playerId);
+            } catch (IOException | RuntimeException failure) {
+                context.plugin().getLogger().warning("[Vitality] Could not save final hunger state for "
+                        + playerId + ": " + failure.getMessage());
+            }
+            originalHealthBases.remove(playerId);
+            pendingFoodConsumption.remove(playerId);
         }
 
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
