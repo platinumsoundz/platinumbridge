@@ -50,7 +50,7 @@ public final class CommunityDiplomacyService {
     public record TreasuryHistoryEntry(String transactionId, GroupRef group, UUID actor,
                                        String action, BigDecimal amount, String status,
                                        long createdAt, boolean receiptLookupSupported,
-                                       boolean receiptFound) { }
+                                       boolean receiptLookupCompleted, boolean receiptFound) { }
     private static final int MAXIMUM_TREASURY_HISTORY = 500;
 
     private final Platinum plugin;
@@ -296,14 +296,17 @@ public final class CommunityDiplomacyService {
                 UUID recipient=UUID.fromString(yaml.getString(entryRoot+".recipient",""));
                 BigDecimal amount=new BigDecimal(yaml.getString(entryRoot+".amount",""));
                 boolean receipt=false;
-                if(supported)try{
+                boolean completed=false;
+                boolean lookupSupported=supported;
+                if(lookupSupported)try{
                     receipt=economy.hasProcessedTransfer(sender,recipient,amount,BigDecimal.ZERO,
                             null,transactionId);
-                }catch(RuntimeException ignored){supported=false;}
+                    completed=true;
+                }catch(RuntimeException ignored){completed=false;}
                 result.add(new TreasuryHistoryEntry(transactionRaw,group,actor,
                         yaml.getString(entryRoot+".action","UNKNOWN"),amount,
                         yaml.getString(entryRoot+".status","REVIEW_REQUIRED"),
-                        yaml.getLong(entryRoot+".created-at",0L),supported,receipt));
+                        yaml.getLong(entryRoot+".created-at",0L),lookupSupported,completed,receipt));
             }catch(RuntimeException corrupt){
                 plugin.getLogger().severe("Invalid settlement treasury history entry "+key+"; entry hidden.");
             }
