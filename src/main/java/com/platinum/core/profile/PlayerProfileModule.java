@@ -277,15 +277,20 @@ public final class PlayerProfileModule implements PlatinumModule {
         }
         try {
             YamlConfiguration state = loadTesterState(testerStatePath());
-            if (!state.getBoolean("profile-backup-ready", false)) {
-                return "The profile export is not verified as a tester restore point; no reset was made.";
+            if (!state.getBoolean("profile-backup-ready", false)
+                    || !ownerId.toString().equalsIgnoreCase(state.getString("owner-uuid", ""))
+                    || !state.contains("starting-balance")) {
+                return "The saved tester restore point or original balance is missing/invalid; no reset was made.";
             }
-            profiles.importProfile(ownerId, backup);
-            if (!ownerId.toString().equalsIgnoreCase(state.getString("owner-uuid", ""))) {
-                return "Tester balance baseline is missing or belongs to another UUID; profile restored, balance unchanged.";
+            BigDecimal baseline;
+            try {
+                baseline = new BigDecimal(state.getString("starting-balance", ""));
+                if (baseline.signum() < 0 || baseline.scale() > 2) throw new NumberFormatException();
+            } catch (RuntimeException invalidBaseline) {
+                return "The saved original balance is invalid; no reset was made.";
             }
-            BigDecimal baseline = new BigDecimal(state.getString("starting-balance", "0.00"));
             var economy = ((Platinum) plugin).getEconomyModule().service();
+            profiles.importProfile(ownerId, backup);
             BigDecimal current = economy.balance(ownerId);
             BigDecimal difference = baseline.subtract(current).setScale(2);
             BigDecimal chunkLimit = new BigDecimal("1000000000000.00");
