@@ -1,6 +1,7 @@
 package com.platinum.core.property;
 
 import com.platinum.Platinum;
+import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.spawn.SpawnVillageSafetyRules;
 import com.platinum.core.combat.CombatTagService;
 import org.bukkit.Bukkit;
@@ -578,13 +579,17 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
-    private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}
+    private void audit(Player player,String action,String target,String status,String detail){
+        if(player==null||plugin.getAuditModule()==null)return;
+        PostCommitAudit.record(
+                () -> plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail),
+                message -> plugin.getLogger().warning("[Property] "+message));
+    }
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             dataStore.save(y);
-            try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
-            catch(RuntimeException ignored){}
+            audit(actor,action,target,"SUCCESS","");
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Property save failed: "+failure.getMessage());return false;}
     }
