@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-14  
 **Branch:** `feature/standalone-core`  
-**Status:** Source implemented; tests authored but not run.
+**Status:** Service logic and player-facing Community Hub confirmation flow implemented; tests authored but not run; runtime acceptance outstanding.
 
 ## Objective
 
@@ -28,7 +28,10 @@ Allow the current guild owner to transfer ownership to an existing guild member 
 - No invitation, treasury, guild XP, challenge, chat or other guild state is changed.
 - No new configuration or data migration is required; the existing `guilds.<uuid>.owner` and `guilds.<uuid>.roles.<player>` fields remain authoritative.
 - The transfer is one synchronized CommunityService operation and one persisted YAML snapshot.
-- The Community Hub now exposes an owner-only transfer action and an online guild-member picker; only the persisted guild owner sees the control.
+- The Community Hub exposes an owner-only transfer action and online guild-member picker; only the persisted guild owner sees the control.
+- Selecting a member opens a dedicated confirmation screen showing the guild, selected new owner and rank outcome; the owner can confirm or cancel.
+- Confirmation rechecks that the initiator still owns the guild and that the selected target is still an online member before invoking the service. A failed recheck cancels without changing ownership.
+- On success, the previous owner and new owner receive clear messages; the previous owner becomes an officer and the selected member becomes owner through the existing atomic service path.
 
 ## Verification
 
@@ -39,7 +42,7 @@ Allow the current guild owner to transfer ownership to an existing guild member 
 ## Changed files
 
 - `src/main/java/com/platinum/core/community/CommunityService.java`
-- `src/main/java/com/platinum/menu/PlatinumMenu.java`
+- `src/main/java/com/platinum/menu/PlatinumMenu.java` — owner-only picker, confirmation/cancel screen and revalidated transfer handling.
 - `src/main/java/com/platinum/core/community/GuildRoleRules.java`
 - `src/test/java/com/platinum/core/community/GuildRoleRulesTest.java`
 - `docs/PLATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md`
