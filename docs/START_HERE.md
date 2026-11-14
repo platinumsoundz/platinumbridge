@@ -10,6 +10,10 @@ PlatinumBridge is one standalone Paper plugin JAR with modular internals, intend
 
 The Owner has reset the immediate priority to foundations-first stabilisation and a private playtest candidate. Read [Foundations-First Stabilisation and Playtest Plan](FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md) before selecting new work. Build the shared foundations, connect the existing systems, review what is already implemented, and prepare one small playable slice. Do not wait for all advanced V2 roadmap content. Current branch work remains source/unverified until the separate build, test and disposable Paper gates have passed.
 
+## Current gameplay priority — 2026-11-14
+
+Survival and RPG features are the immediate gameplay focus. Minigames and dungeon expansion are on hold without deleting existing work. The V1 sidebar uses visual thirst/stamina bars and leaves health/hunger to Minecraft's native HUD. See [Survival RPG Playable Priority](SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md).
+
 ## Current source of truth
 
 - [Foundations-First Stabilisation and Playtest Plan](FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md) — new immediate delivery strategy and first build/playtest gate.
