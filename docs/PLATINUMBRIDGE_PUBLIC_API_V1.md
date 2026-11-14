@@ -1,7 +1,7 @@
 # PlatinumBridge Public API v1
 
 **Status:** Source implementation complete; automated verification pending  
-**API version:** 1.0  
+**API version:** 1.1  
 **Plugin identity:** `Platinum`  
 **Compatibility policy:** API major version changes may break compatibility; minor versions add compatible methods/types.
 
@@ -56,7 +56,7 @@ Use the Bukkit server thread for integration calls that inspect player state, pe
 
 ## Future additions
 
-New read-only snapshots may be added in compatible minor releases. Mutating APIs, economy transactions, event contracts and extension registration require separate design, permission, lifecycle and compatibility review; they are not implied by v1.
+New read-only snapshots and additive Bukkit domain events may be added in compatible minor releases. Mutating APIs, economy transactions, event contracts and extension registration require separate design, permission, lifecycle and compatibility review; they are not implied by v1.
 
 
 ## Bukkit domain events (V2-04D)
