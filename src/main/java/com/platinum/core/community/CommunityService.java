@@ -371,7 +371,7 @@ public final class CommunityService implements Listener {
         catch (IllegalArgumentException invalid) { return null; }
     }
     public synchronized boolean requestFriend(Player actor,UUID target){
-        if(!interactionAllowed(actor.getUniqueId(),target)||friends(actor.getUniqueId()).contains(target))return false;
+        if(actor==null||!interactionAllowed(actor.getUniqueId(),target)||friends(actor.getUniqueId()).contains(target))return false;
         YamlConfiguration y=copy();String path="friend-requests."+target;
         List<String> requests=new ArrayList<>(y.getStringList(path));
         if(requests.contains(actor.getUniqueId().toString()))return false;
@@ -638,7 +638,7 @@ public final class CommunityService implements Listener {
     }
 
     public void beginMail(Player sender,UUID recipient){
-        if(sender==null||recipient==null||sender.getUniqueId().equals(recipient))return;
+        if(sender==null||!interactionAllowed(sender.getUniqueId(),recipient))return;
         pendingReports.remove(sender.getUniqueId());pendingMail.put(sender.getUniqueId(),recipient);
         sender.sendMessage("§eType your message in chat (maximum 300 characters), or type cancel.");
     }
