@@ -1718,6 +1718,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 legacy(NamedTextColor.GREEN, "")+"Claim Town Territory","Claim the current unclaimed chunk for your town.","Uses the existing protected property claim system."));
         if(nation!=null&&nation.leader())inventory.setItem(1,button(Material.FILLED_MAP,
                 legacy(NamedTextColor.LIGHT_PURPLE, "")+"Claim Nation Territory","Claim the current unclaimed chunk for your nation.","Uses the existing protected property claim system."));
+        if(plugin.getPropertyModule().service().canSiegeCurrentTerritory(player))
+            inventory.setItem(15,button(Material.IRON_SWORD,legacy(NamedTextColor.RED, "")+"Siege Enemy Territory",
+                    "Start a five-minute siege or complete it when the timer ends.",
+                    "Online defenders in the chunk contest the capture."));
         inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
                 legacy(NamedTextColor.AQUA, "") + (town == null
                         ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town"),
@@ -1801,6 +1805,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==1&&nation!=null&&nation.leader()){
             boolean claimed=plugin.getPropertyModule().service().claimSettlementTerritory(player,true);
             player.sendMessage(claimed?legacy(NamedTextColor.GREEN,"")+"Nation territory claimed.":legacy(NamedTextColor.RED,"")+"Could not claim this chunk. It may already be claimed, protected or over the territory limit.");openTownNationHub(player);return;
+        }
+        if(slot==15){
+            var result=plugin.getPropertyModule().service().siegeCurrentTerritory(player);
+            switch(result.status()){
+                case STARTED -> player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Siege started. Return to this chunk after five minutes to attempt capture.");
+                case IN_PROGRESS -> player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Siege in progress. Capture attempt available at "+java.time.Instant.ofEpochMilli(result.endsAt())+".");
+                case CONTESTED -> player.sendMessage(legacy(NamedTextColor.RED,"")+"Defenders are present. The five-minute siege timer has restarted.");
+                case CAPTURED -> player.sendMessage(legacy(NamedTextColor.GREEN,"")+"Territory captured for your group.");
+                case NOT_AT_WAR -> player.sendMessage(legacy(NamedTextColor.RED,"")+"Your group must be formally at war with this territory's group.");
+                case INVALID -> player.sendMessage(legacy(NamedTextColor.RED,"")+"This territory cannot be sieged right now.");
+            }
+            openTownNationHub(player);return;
         }
         if (town != null && town.mayor().equals(player.getUniqueId()) && (slot == 6 || slot == 8)) {
             var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
