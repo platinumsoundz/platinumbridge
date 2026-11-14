@@ -144,7 +144,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String kind = pendingSettlementName.remove(player.getUniqueId());
         if (kind == null) return;
         event.setCancelled(true);
-        String name = PlainTextComponentSerializer.plainText().serialize(event.message()) == null ? "" : PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
+        String name = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (name.equalsIgnoreCase("cancel")) {
