@@ -1,6 +1,7 @@
 package com.platinum.core.security;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +44,7 @@ class CapabilityPermissionCoverageTest {
                 assertTrue(mapped.contains(child),
                         "Moderator child permission has no named capability mapping: " + child);
             }
-        } catch (java.io.IOException failure) {
+        } catch (java.io.IOException | InvalidConfigurationException failure) {
             fail("Could not read plugin.yml permission catalogue", failure);
         }
     }
