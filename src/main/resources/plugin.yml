@@ -159,7 +159,7 @@ permissions:
 commands:
   platinum:
     description: Platinum Core player menu and command root; use /platinum admin for staff controls.
-    usage: /platinum [menu|admin|debug|population|companions|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|dragon|wither|moderate|skills|health|modules|diagnostics|platform|config|setup|onboarding|profile|dungeon-recovery|challenge]
+    usage: /platinum [menu|admin|debug|population|companions|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|dragon|wither|moderate|skills|health|modules|diagnostics|platform|config|setup|onboarding|profile|dungeon-recovery|challenge|tester]
   menu:
     description: Opens the Platinum Core main menu.
     usage: /menu
