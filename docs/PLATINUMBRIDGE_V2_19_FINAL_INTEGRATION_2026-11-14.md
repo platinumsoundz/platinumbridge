@@ -14,7 +14,7 @@
 - **Diplomacy:** one typed group reference covers guilds, factions, towns and nations. Alliance proposals, accepted alliances, wars and peace use one relation store.
 - **Permissions:** the existing owner/officer/member normalization and rank rules are reused for guild, faction and town membership. Nation actions are limited to the current nation leader or member-town mayor as appropriate.
 - **Economy:** town/nation taxes, upkeep, member contributions and leader-only withdrawals use the existing native EconomyService and durable transfer receipts. No second balance provider was added.
-- **War gameplay:** formal war relations now apply a bounded PvP damage multiplier between members of groups at war; safe zones remain authoritative.
+- **War gameplay:** formal war relations now apply a bounded PvP damage multiplier between members of groups at war; group-owned claims can be captured through a persisted five-minute siege, with online defenders contesting the final capture attempt. Safe zones remain authoritative.
 
 ## Persistence boundaries
 
@@ -32,7 +32,7 @@ V2-24 now includes adapter-neutral contracts for durable at-least-once state tra
 
 ## Remaining source/gameplay work
 
-- Add siege timers, contested-territory handling and explicit claim capture/recapture rules. War currently changes PvP damage only; it does not yet create a siege or capture objective.
+- Add continuous attacker-presence tracking and richer siege objectives/recapture rules. Current siege progress persists between interactions and checks defender presence at the final capture attempt; it does not yet prove uninterrupted attacker presence.
 - Add broader treasury governance, contribution history/receipts, spending categories and more detailed tax/upkeep policy controls.
 - Add service-level and Paper integration tests for faction/town/nation persistence, leadership changes, all territory access paths, war combat, treasury transfers and monthly settlement recovery.
 - Select the first proxy target and durable shared-state strategy; implement and verify concrete transport and transaction-authority adapters before enabling cross-server state.
