@@ -73,3 +73,7 @@ Managed instance listeners now also cancel fluid flow, block spread, piston exte
 - Quarantine requires an unloaded world, matching ownership marker, safe bounded folder tree, new recovery destination and atomic rename. The entire folder is preserved under plugin data; it is not deleted. The lease is cleared only after the original folder is absent and registry persistence succeeds.
 - The durable registry/provider now initialise in recovery-only mode even with dungeon gameplay disabled and no approved templates. Historical orphan leases are structurally validated independent of the current template allow-list; new allocation and non-orphan records still require approval. Gameplay switches remain disabled by default.
 - No build, tests, Paper runtime or user testing were run.
+
+## P3-05 first-party boundary expansion — 2026-11-14
+
+Managed worlds now also block common travel/claim/world-management command roots, entity portal travel, hanging entity placement/breakage, armour-stand manipulation and damage to unowned non-player entities. A staff bypass permission is declared. These guards reduce common player-command escape paths but do not sandbox arbitrary plugin APIs or unknown third-party aliases.
