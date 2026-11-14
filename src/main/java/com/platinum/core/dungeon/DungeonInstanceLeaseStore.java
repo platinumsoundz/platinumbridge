@@ -51,11 +51,11 @@ public final class DungeonInstanceLeaseStore {
         if (!primary && !fallback) return List.of();
         IOException failure = null;
         if (primary) {
-            try { return orphanUnreleased(decode(file, approvedTemplates)); }
+            try { return orphanUnreleased(decode(file, null)); }
             catch (IOException invalid) { failure = invalid; }
         }
         if (fallback) {
-            try { return orphanUnreleased(decode(backup, approvedTemplates)); }
+            try { return orphanUnreleased(decode(backup, null)); }
             catch (IOException invalidBackup) {
                 if (failure != null) failure.addSuppressed(invalidBackup);
                 else failure = invalidBackup;
@@ -73,8 +73,10 @@ public final class DungeonInstanceLeaseStore {
         Set<String> worlds = new LinkedHashSet<>();
         List<Map<String, Object>> rows = new ArrayList<>();
         for (DungeonInstanceLeaseRules.Lease lease : leases) {
-            List<String> blockers = DungeonInstanceLeaseRules.validate(lease, approvedTemplates, lease.createdAt());
-            if (!blockers.isEmpty() || !ids.add(lease.leaseId()) || !worlds.add(lease.worldName())) {
+            List<String> blockers = DungeonInstanceLeaseRules.validate(lease, null, lease.createdAt());
+            boolean templateApproved = approvedTemplates != null && approvedTemplates.contains(lease.templateId());
+            if (!blockers.isEmpty() || (lease.state() != DungeonInstanceLeaseRules.State.ORPHANED && !templateApproved)
+                    || !ids.add(lease.leaseId()) || !worlds.add(lease.worldName())) {
                 throw new IOException("Dungeon instance lease failed validation or duplicates another lease.");
             }
             Map<String, Object> row = new HashMap<>();
@@ -98,17 +100,17 @@ public final class DungeonInstanceLeaseStore {
         try {
             yaml.save(temporary.toFile());
             force(temporary);
-            decode(temporary, approvedTemplates);
+            decode(temporary, null);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(file)) throw new IOException("Existing dungeon instance registry is unsafe.");
-                decode(file, approvedTemplates);
+                decode(file, null);
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
                 force(backupTemporary);
-                decode(backupTemporary, approvedTemplates);
+                decode(backupTemporary, null);
                 atomicMove(backupTemporary, backup);
             } else if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(backup)) throw new IOException("Existing dungeon instance backup is unsafe.");
-                decode(backup, approvedTemplates);
+                decode(backup, null);
             }
             atomicMove(temporary, file);
             force(file);
@@ -160,7 +162,7 @@ public final class DungeonInstanceLeaseStore {
             var lease = new DungeonInstanceLeaseRules.Lease(id, run, template, world,
                     capacity, created, expires, state);
             if (!ids.add(id) || !worlds.add(world)
-                    || !DungeonInstanceLeaseRules.validate(lease, approvedTemplates, created).isEmpty()) {
+                    || !DungeonInstanceLeaseRules.validate(lease, null, created).isEmpty()) {
                 throw new IOException("Dungeon instance lease failed validation or duplicates another lease.");
             }
             leases.add(lease);
