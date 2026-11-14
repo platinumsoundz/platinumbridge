@@ -3,22 +3,28 @@ package com.platinum.core.community;
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.economy.EconomyTransferResult;
+import com.platinum.core.transaction.TransactionId;
+import org.bukkit.Bukkit;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Guild treasury backed by the native economy's atomic account-transfer journal. */
+/** Guild treasury backed by native atomic transfers and durable user-intent receipts. */
 public final class GuildBankService {
     private final Platinum plugin;
     private final EconomyService economy;
     private final CommunityService community;
+    private final GuildBankRequestJournal journal;
 
     public GuildBankService(Platinum plugin, EconomyService economy, CommunityService community) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.economy = Objects.requireNonNull(economy, "economy");
         this.community = Objects.requireNonNull(community, "community");
+        this.journal = new GuildBankRequestJournal(
+                plugin.getDataFolder().toPath().resolve("guild-bank").resolve("requests.yml"),
+                plugin.getLogger());
     }
 
     public static UUID accountId(UUID guildId) {
@@ -26,11 +32,8 @@ public final class GuildBankService {
                 .getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * Stable short-window transaction identity prevents a repeated menu click
-     * from charging or crediting the same member twice. A later intentional
-     * transaction receives a new key after the five-second window.
-     */
+    /** Legacy five-second identity retained for source compatibility; new menu flows use durable requests. */
+    @Deprecated
     public static String transactionId(UUID memberId, UUID guildId, String action,
                                        BigDecimal amount, long nowMillis) {
         Objects.requireNonNull(memberId, "memberId");
@@ -45,11 +48,151 @@ public final class GuildBankService {
         return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
+    public boolean journalAvailable() { return journal.available(); }
+
+    public GuildBankRequestJournal.Request currentRequest(UUID memberId, UUID guildId) {
+        requirePrimaryThread();
+        return journal.find(memberId, guildId);
+    }
+
+    /** Creates one durable user intent. The same receipt is shown after reconnect until explicitly cleared. */
+    public GuildBankRequestJournal.Request prepareRequest(UUID memberId, UUID guildId,
+                                                          String action, BigDecimal amount) {
+        requirePrimaryThread();
+        if (!journal.available() || memberId == null || guildId == null
+                || !guildId.equals(community.guildId(memberId))) return null;
+        CommunityService.GuildInfo guild = community.guildInfo(memberId);
+        if (guild == null || ("withdraw".equals(action) && !GuildRoleRules.canWithdraw(guild.role()))
+                || !("deposit".equals(action) || "withdraw".equals(action))) return null;
+        GuildBankRequestJournal.Request existing = journal.find(memberId, guildId);
+        if (existing != null) return existing;
+        if (!journal.begin(memberId, guildId, action, amount, System.currentTimeMillis())) return null;
+        return journal.find(memberId, guildId);
+    }
+
+    public boolean cancelRequest(UUID memberId, UUID guildId, TransactionId requestId) {
+        requirePrimaryThread();
+        GuildBankRequestJournal.Request request = journal.find(memberId, guildId);
+        return request != null && request.requestId().equals(requestId)
+                && request.status() == GuildBankRequestJournal.Status.PREPARED
+                && journal.markCancelled(memberId, guildId, System.currentTimeMillis());
+    }
+
+    /** A new transfer can only be prepared after the user explicitly clears a terminal receipt. */
+    public boolean clearTerminalRequest(UUID memberId, UUID guildId) {
+        requirePrimaryThread();
+        return journal.clearTerminal(memberId, guildId);
+    }
+
+    public EconomyTransferResult executeRequest(UUID memberId, UUID requestId) {
+        requirePrimaryThread();
+        GuildBankRequestJournal.Request request = journal.find(memberId,
+                community.guildId(memberId));
+        if (request == null || requestId == null || !request.requestId().equals(requestId)) {
+            return unavailable(requestId == null ? "" : requestId.toString(), BigDecimal.ZERO,
+                    "No matching prepared Guild Bank request exists.");
+        }
+        if (request.status() == GuildBankRequestJournal.Status.COMMITTED) {
+            return duplicate(request);
+        }
+        if (request.status() == GuildBankRequestJournal.Status.MANUAL_REVIEW) {
+            return unavailable(requestId.toString(), request.amount(),
+                    "This transfer needs staff reconciliation; it will not be retried automatically.");
+        }
+        if (request.status() == GuildBankRequestJournal.Status.FAILED
+                || request.status() == GuildBankRequestJournal.Status.CANCELLED) {
+            return unavailable(requestId.toString(), request.amount(),
+                    "This request is no longer active. Start a new transfer.");
+        }
+
+        UUID member = request.memberId();
+        UUID guild = request.guildId();
+        UUID bank = accountId(guild);
+        UUID sender = "deposit".equals(request.action()) ? member : bank;
+        UUID recipient = "deposit".equals(request.action()) ? bank : member;
+        if (request.status() == GuildBankRequestJournal.Status.PROCESSING) {
+            if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                    BigDecimal.ZERO, null, request.requestId())) {
+                if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
+                    plugin.getLogger().severe("[Guild Bank] Transfer receipt exists but journal completion could not be saved: "
+                            + request.requestId());
+                }
+                return duplicate(request);
+            }
+            if (!economy.supportsDurableTransferReceipts()) {
+                journal.markManualReview(member, guild, System.currentTimeMillis(),
+                        "provider-cannot-prove-transfer-receipt");
+                return unavailable(requestId.toString(), request.amount(),
+                        "The previous transfer outcome cannot be proven by this provider. Staff review is required.");
+            }
+        } else {
+            if (!economy.supportsDurableTransferReceipts()) {
+                journal.markFailed(member, guild, System.currentTimeMillis(),
+                        "provider-does-not-support-atomic-transfer-receipts");
+                return unavailable(requestId.toString(), request.amount(),
+                        "The active economy provider does not support safe durable Guild Bank transfers.");
+            }
+            if (!journal.markProcessing(member, guild, System.currentTimeMillis())) {
+                return unavailable(requestId.toString(), request.amount(),
+                        "The Guild Bank request could not be advanced safely.");
+            }
+        }
+
+        if (!guild.equals(community.guildId(member))) {
+            journal.markFailed(member, guild, System.currentTimeMillis(), "guild-membership-changed");
+            return unavailable(requestId.toString(), request.amount(),
+                    "Your guild membership changed before this transfer could be completed.");
+        }
+        CommunityService.GuildInfo guildInfo = community.guildInfo(member);
+        if (guildInfo == null || ("withdraw".equals(request.action())
+                && !GuildRoleRules.canWithdraw(guildInfo.role()))) {
+            journal.markFailed(member, guild, System.currentTimeMillis(), "guild-role-no-longer-authorized");
+            return unavailable(requestId.toString(), request.amount(),
+                    "Your current guild role does not permit this transfer.");
+        }
+
+        EconomyTransferResult result = economy.transfer(sender, recipient, request.amount(),
+                BigDecimal.ZERO, null, request.requestId(),
+                "Guild bank " + request.action() + " " + guild);
+        if (result.successful()) {
+            if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
+                plugin.getLogger().severe("[Guild Bank] Transfer committed but request receipt could not be saved: "
+                        + requestId);
+            }
+            return result;
+        }
+        if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                BigDecimal.ZERO, null, request.requestId())) {
+            if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
+                plugin.getLogger().severe("[Guild Bank] Exact transfer receipt exists but request completion could not be saved: "
+                        + requestId);
+            }
+            return duplicate(request);
+        }
+        switch (result.status()) {
+            case INVALID_AMOUNT, INVALID_ACCOUNT, INSUFFICIENT_FUNDS, NO_PROVIDER ->
+                    journal.markFailed(member, guild, System.currentTimeMillis(), result.status().name());
+            case PROVIDER_ERROR -> {
+                if (!economy.supportsDurableTransferReceipts()) {
+                    journal.markManualReview(member, guild, System.currentTimeMillis(), result.status().name());
+                }
+                // With durable provider receipts, keep PROCESSING and retry only with this same request ID.
+            }
+            case DUPLICATE_TRANSACTION ->
+                    journal.markManualReview(member, guild, System.currentTimeMillis(),
+                            "duplicate-id-without-matching-transfer-receipt");
+            case SUCCESS -> { }
+        }
+        return result;
+    }
+
     public BigDecimal balance(UUID memberId) {
         UUID guildId = community.guildId(memberId);
         return guildId == null ? null : economy.balance(accountId(guildId));
     }
 
+    /** Legacy direct API retained for compatibility. New player UI uses prepareRequest/executeRequest. */
+    @Deprecated
     public EconomyTransferResult deposit(UUID memberId, BigDecimal amount, String transactionId) {
         UUID guildId = community.guildId(memberId);
         if (guildId == null) return unavailable(transactionId, amount, "You must belong to a guild.");
@@ -57,6 +200,8 @@ public final class GuildBankService {
                 transactionId, "Guild bank deposit " + guildId);
     }
 
+    /** Legacy direct API retained for compatibility. New player UI uses prepareRequest/executeRequest. */
+    @Deprecated
     public EconomyTransferResult withdraw(UUID memberId, BigDecimal amount, String transactionId) {
         CommunityService.GuildInfo guild = community.guildInfo(memberId);
         if (guild == null) return unavailable(transactionId, amount, "You must belong to a guild.");
@@ -72,8 +217,21 @@ public final class GuildBankService {
         return balance != null && balance.signum() == 0;
     }
 
-    private EconomyTransferResult unavailable(String id, BigDecimal amount, String message) {
-        return new EconomyTransferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, "platinum",
-                amount, BigDecimal.ZERO, null, null, null, message);
+    private static EconomyTransferResult duplicate(GuildBankRequestJournal.Request request) {
+        return new EconomyTransferResult(EconomyTransferResult.Status.DUPLICATE_TRANSACTION,
+                request.requestId().toString(), "platinum", request.amount(), BigDecimal.ZERO,
+                null, null, null, "This exact Guild Bank request was already processed.");
+    }
+
+    private static EconomyTransferResult unavailable(String id, BigDecimal amount, String message) {
+        return new EconomyTransferResult(EconomyTransferResult.Status.PROVIDER_ERROR,
+                id == null ? "" : id, "platinum", amount == null ? BigDecimal.ZERO : amount,
+                BigDecimal.ZERO, null, null, null, message);
+    }
+
+    private static void requirePrimaryThread() {
+        if (!Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("Guild Bank requests must run on the server thread.");
+        }
     }
 }
