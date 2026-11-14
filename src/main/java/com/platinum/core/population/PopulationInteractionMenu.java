@@ -17,7 +17,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.Platinum;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,14 +27,14 @@ import java.util.UUID;
 
 /** Owner-bound inventory interface for registered, permission-checked NPC actions. */
 public final class PopulationInteractionMenu implements Listener {
-    private final JavaPlugin plugin;
+    private final Platinum plugin;
     private final PopulationModule module;
     private final PopulationNpcDirectory npcs;
     private final MannequinPopulationEntityAdapter entities;
     private final PopulationActionRegistry actions;
     private final NamespacedKey actionKey;
 
-    public PopulationInteractionMenu(JavaPlugin plugin, PopulationModule module,
+    public PopulationInteractionMenu(Platinum plugin, PopulationModule module,
                                      PopulationNpcDirectory npcs,
                                      MannequinPopulationEntityAdapter entities,
                                      PopulationActionRegistry actions) {
