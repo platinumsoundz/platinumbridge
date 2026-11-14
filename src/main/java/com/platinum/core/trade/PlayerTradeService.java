@@ -1,5 +1,7 @@
 package com.platinum.core.trade;
 
+import com.platinum.Platinum;
+import com.platinum.core.audit.PostCommitAudit;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -404,6 +406,12 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             return;
         }
 
+        recordTradeAudit(session.first, session.firstName, "trade.session.commit",
+                session.second.toString(), "SUCCESS",
+                "session=" + session.id + ", offers=" + session.offerIds.size());
+        recordTradeAudit(session.second, session.secondName, "trade.session.commit",
+                session.first.toString(), "SUCCESS",
+                "session=" + session.id + ", offers=" + session.offerIds.size());
         session.active = false;
         clearSession(session);
         clearSlots(session.inventory, FIRST_OFFER_SLOTS);
@@ -442,6 +450,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             }
             return;
         }
+        recordTradeAudit(session.first, session.firstName, "trade.session.cancel",
+                session.second.toString(), "CANCELLED", "session=" + session.id + ", reason=" + safeAuditReason(reason));
+        recordTradeAudit(session.second, session.secondName, "trade.session.cancel",
+                session.first.toString(), "CANCELLED", "session=" + session.id + ", reason=" + safeAuditReason(reason));
         session.active = false;
         Player first = departingPlayer != null && departingPlayer.getUniqueId().equals(session.first)
                 ? departingPlayer : Bukkit.getPlayer(session.first);
@@ -461,6 +473,20 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             if (second.isOnline()) recoverPending(second);
             second.sendMessage(LEGACY_RED + reason + " Any escrowed items are being returned.");
         }
+    }
+
+    private void recordTradeAudit(UUID actorId, String actorName, String action,
+                                   String target, String result, String details) {
+        if (!(plugin instanceof Platinum platinum) || platinum.getAuditModule() == null) return;
+        PostCommitAudit.record(
+                () -> platinum.getAuditModule().audit().record(actorName, actorId, action, target, result, details),
+                message -> plugin.getLogger().warning("[Trade] " + message));
+    }
+
+    private static String safeAuditReason(String reason) {
+        if (reason == null) return "";
+        String cleaned = reason.replaceAll("[\\p{Cntrl}]", " ").trim();
+        return cleaned.length() <= 160 ? cleaned : cleaned.substring(0, 160);
     }
 
     private void clearSession(TradeSession session) {
