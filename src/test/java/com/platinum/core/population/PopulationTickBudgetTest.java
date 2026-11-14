@@ -34,4 +34,24 @@ class PopulationTickBudgetTest {
         assertEquals(2, budget.remaining(10L));
     }
 
+
+    @Test
+    void adaptiveBudgetCanReduceAndRestoreAllowanceWithoutRefillingUsedOperations() {
+        PopulationTickBudget budget = new PopulationTickBudget(20);
+        assertTrue(budget.tryAcquire(50L));
+        budget.setMaximumOperations(10);
+        assertEquals(10, budget.maximumOperations());
+        assertEquals(10, budget.remaining(51L));
+        assertEquals(10, budget.remaining(50L));
+        budget.setMaximumOperations(20);
+        assertEquals(20, budget.maximumOperations());
+        assertEquals(20, budget.remaining(51L));
+    }
+
+    @Test
+    void adaptiveBudgetRejectsUnsafeValues() {
+        PopulationTickBudget budget = new PopulationTickBudget(20);
+        assertThrows(IllegalArgumentException.class, () -> budget.setMaximumOperations(0));
+        assertThrows(IllegalArgumentException.class, () -> budget.setMaximumOperations(1_001));
+    }
 }
