@@ -10,6 +10,8 @@ import com.platinum.core.dungeon.DungeonChallengeService;
 public final class QuestModule implements PlatinumModule {
     private QuestService service;
     private final DungeonRunCoordinator dungeonRuns = new DungeonRunCoordinator();
+    private DungeonRunStore dungeonRunStore;
+    private boolean dungeonRunStorageAvailable;
     private DungeonChallengeService dungeonService;
     private DragonEndgameService dragonEndgameService;
     private WitherEndgameService witherEndgameService;
@@ -27,6 +29,19 @@ public final class QuestModule implements PlatinumModule {
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
+        dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath());
+        try {
+            var recoveredRuns = dungeonRunStore.load();
+            if (!dungeonRuns.restoreInterrupted(recoveredRuns)) {
+                throw new java.io.IOException("Stored dungeon run history failed validation.");
+            }
+            dungeonRunStore.save(dungeonRuns.allRuns());
+            dungeonRunStorageAvailable = true;
+        } catch (java.io.IOException | RuntimeException failure) {
+            dungeonRunStorageAvailable = false;
+            plugin.getLogger().severe("[Dungeons] Durable run state is unavailable; dungeon activities will remain disabled: "
+                    + failure.getMessage());
+        }
         if (context.isFeatureEnabled("quests.core")) {
             context.registerListener(service);
         }
@@ -38,8 +53,8 @@ public final class QuestModule implements PlatinumModule {
             witherEndgameService = context.track(new WitherEndgameService(plugin));
             context.registerListener(witherEndgameService);
         }
-        if (context.isFeatureEnabled("dungeons.core")) {
-            dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service));
+        if (context.isFeatureEnabled("dungeons.core") && dungeonRunStorageAvailable) {
+            dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service, dungeonRunStore));
             context.registerListener(dungeonService);
             context.runTaskTimer(dungeonService::tick, 20L, 20L);
         }
