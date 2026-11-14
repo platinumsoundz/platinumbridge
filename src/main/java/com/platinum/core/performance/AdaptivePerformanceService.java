@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemDespawnEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.IOException;
@@ -190,6 +191,23 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                 player.sendMessage(notice);
             }
         }
+    }
+
+    private static final long ITEM_NOTICE_COOLDOWN_MILLIS = 60_000L;
+
+    private void notifyItemAffectedPlayer(Player player, String message) {
+        if (!notifyAffectedPlayers || player == null || !player.isOnline()) return;
+        long now = System.currentTimeMillis();
+        java.util.UUID playerId = player.getUniqueId();
+        long lastNotice = lastItemNoticeByPlayer.getOrDefault(playerId, 0L);
+        if (now - lastNotice < ITEM_NOTICE_COOLDOWN_MILLIS) return;
+        lastItemNoticeByPlayer.put(playerId, now);
+        player.sendMessage(Component.text("[Platinum] " + message));
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        lastItemNoticeByPlayer.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
