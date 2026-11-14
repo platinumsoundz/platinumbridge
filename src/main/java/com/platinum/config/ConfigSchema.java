@@ -125,6 +125,8 @@ public final class ConfigSchema {
             new Rule("core.modules.shop.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.skills.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.professions.enabled", Kind.BOOLEAN, 0, 1, true),
+            // Read on every hostile player-vs-player hit; no service snapshot or task restart is required.
+            new Rule("core.community.diplomacy.war-damage-multiplier", Kind.DECIMAL, 1.0, 2.0, 1.10D, ReloadPolicy.LIVE),
             new Rule("core.combat.tag-duration-ms", Kind.LONG, 1_000, 600_000, 15_000L),
             new Rule("core.combat.allow-plugin-teleports-while-tagged", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.combat.safe-zones.enabled", Kind.BOOLEAN, 0, 1, true),
