@@ -11,7 +11,8 @@ public final class VanillaStructureDiscoveryRules {
             "minecraft:nether/find_fortress", "nether_fortress",
             "minecraft:nether/loot_bastion", "bastion_remnant",
             "minecraft:end/elytra", "end_city",
-            "minecraft:end/enter_end_gateway", "end_gateway");
+            "minecraft:end/enter_end_gateway", "end_gateway",
+            "minecraft:story/follow_ender_eye", "stronghold");
 
     private VanillaStructureDiscoveryRules() {
     }
