@@ -70,6 +70,7 @@ public final class ForgeTransactionService {
 
     public record RecoveryEvidence(ForgeCompensationJournal.Entry entry,
                                    boolean receiptLookupSupported,
+                                   boolean receiptLookupCompleted,
                                    boolean debitReceiptFound,
                                    boolean refundReceiptFound) { }
 
@@ -82,11 +83,18 @@ public final class ForgeTransactionService {
         for (ForgeCompensationJournal.Entry entry : recoveryEntries()) {
             boolean debit = false;
             boolean refund = false;
+            boolean completed = false;
             if (supported) {
-                debit = economy.hasProcessedTransaction(entry.transactionId());
-                refund = economy.hasProcessedTransaction(entry.refundTransactionId());
+                try {
+                    debit = economy.hasProcessedTransaction(entry.transactionId());
+                    refund = economy.hasProcessedTransaction(entry.refundTransactionId());
+                    completed = true;
+                } catch (RuntimeException lookupFailure) {
+                    plugin.getLogger().warning("[Forge] Could not inspect economy receipts for "
+                            + entry.transactionId() + ": " + lookupFailure.getMessage());
+                }
             }
-            result.add(new RecoveryEvidence(entry, supported, debit, refund));
+            result.add(new RecoveryEvidence(entry, supported, completed, debit, refund));
         }
         return java.util.List.copyOf(result);
     }
