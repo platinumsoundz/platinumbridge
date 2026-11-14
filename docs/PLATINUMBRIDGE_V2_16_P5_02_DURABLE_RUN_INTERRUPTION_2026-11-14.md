@@ -1,0 +1,30 @@
+# V2-16 P5-02 — Durable dungeon run interruption
+
+**Date:** 2026-11-14  
+**Branch:** `feature/standalone-core`  
+**Status:** Source implemented; verification pending.
+
+## Delivered
+
+- Added a bounded YAML run-history store under `plugins/PlatinumBridge/dungeons/runs.yml`.
+- Added a validated backup and temporary-file rotation flow with forced writes and atomic replacement only.
+- Primary load falls back to a validated backup; invalid primary repair is allowed only when a valid backup exists.
+- The coordinator can restore validated snapshots, converting any previously active lobby/run to INTERRUPTED rather than resuming it.
+- Startup loads and normalizes run history before enabling dungeon activities. If storage is unsafe or invalid, dungeon activities remain disabled.
+- Lobby creation, join, start, cancellation, disconnect membership changes and wave transitions persist run state.
+- Storage failure interrupts all active runs, removes their tracked dungeon mobs and suppresses rewards.
+- Run completion is committed before the existing reward path, preventing a restart from replaying an already completed reward.
+
+## Recovery boundary
+
+- Restart recovery is safe interruption, not automatic resume. No mob, wave or reward is replayed after restart.
+- Objective progress and checkpoint markers remain in-memory; they are not restored because interrupted runs cannot resume.
+- Private invitations remain session-scoped and are not persisted.
+- Player death still fails the current run. A revival/continue mechanic and reconnect grace window are not implemented.
+- Non-leader disconnect removes that participant; leader disconnect cancels the lobby/run.
+
+## Tests and verification
+
+- Added coordinator tests for interrupted restoration and rejection of invalid snapshots.
+- Added store tests for save/load, validated backup fallback/repair and history bounds.
+- Tests authored but **not run**. No build, Paper runtime, Java/Bedrock acceptance, deployment, merge or release was performed.
