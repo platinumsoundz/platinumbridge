@@ -64,6 +64,9 @@ public final class ContentPackLoader {
                         throw new IOException("pack.yml is missing, unsafe or larger than 64 KiB.");
                     }
                     ContentPackManifest manifest = parseManifest(manifestFile);
+                    if (!packDirectory.getFileName().toString().equals(manifest.id())) {
+                        throw new IOException("Pack directory name must match the manifest namespace ID.");
+                    }
                     Path contentDirectory = packDirectory.resolve(manifest.contentDirectory()).normalize();
                     if (!packDirectory.equals(contentDirectory.getParent())
                             || Files.isSymbolicLink(contentDirectory)
