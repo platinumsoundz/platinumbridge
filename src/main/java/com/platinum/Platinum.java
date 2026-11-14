@@ -222,7 +222,7 @@ public class Platinum extends JavaPlugin implements Listener {
             try {
                 networkIdentityService = new NetworkIdentityService(
                         new LocalServerIdentityProvider(configuredServerId));
-            } catch (IllegalArgumentException invalidServerId) {
+            } catch (RuntimeException invalidServerId) {
                 networkIdentityService = new NetworkIdentityService(
                         new LocalServerIdentityProvider("standalone"));
                 getLogger().warning("Invalid core.network.server-id; using standalone identity until corrected.");
