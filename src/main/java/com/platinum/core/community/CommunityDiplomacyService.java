@@ -234,7 +234,13 @@ public final class CommunityDiplomacyService {
         try {
             result=economy.transfer(sender,recipient,amount,BigDecimal.ZERO,null,transactionId,
                     "Settlement treasury "+action.toLowerCase(java.util.Locale.ROOT)+" "+group.key());
-            status=TreasuryTransactionRules.classify(result).name();
+            TreasuryTransactionRules.Outcome outcome=TreasuryTransactionRules.classify(result);
+            if (result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
+                outcome=exactTransferReceipt(sender,recipient,amount,transactionId)
+                        ?TreasuryTransactionRules.Outcome.COMMITTED
+                        :TreasuryTransactionRules.Outcome.REVIEW_REQUIRED;
+            }
+            status=outcome.name();
         } catch(RuntimeException failure) {
             plugin.getLogger().severe("Settlement treasury transfer outcome is ambiguous for "
                     +transactionId+": "+failure.getMessage());
@@ -251,6 +257,46 @@ public final class CommunityDiplomacyService {
                     +transactionId+"; PREPARED intent remains for staff reconciliation.");
         trimTreasuryHistory(group);
         return result;
+    }
+
+    private boolean writeTreasuryIntent(GroupRef group, TransactionId id, UUID actor,
+                                         String action, BigDecimal amount, UUID sender, UUID recipient) {
+        String root = "treasury-history." + group.key() + "." + id.value();
+        YamlConfiguration yaml = copy();
+        if (yaml.contains(root)) return false;
+        yaml.set(root + ".transaction-id", id.toString());
+        yaml.set(root + ".group", group.key());
+        yaml.set(root + ".actor", actor == null ? "" : actor.toString());
+        yaml.set(root + ".action", action);
+        yaml.set(root + ".amount", amount.toPlainString());
+        yaml.set(root + ".sender", sender.toString());
+        yaml.set(root + ".recipient", recipient.toString());
+        yaml.set(root + ".status", "PREPARED");
+        yaml.set(root + ".created-at", System.currentTimeMillis());
+        return save(yaml, null, "community.treasury.intent", id.toString());
+    }
+
+    private void finishTreasuryIntent(GroupRef group, TransactionId id, String status) {
+        String root = "treasury-history." + group.key() + "." + id.value();
+        YamlConfiguration yaml = copy();
+        if (!yaml.contains(root)) return;
+        yaml.set(root + ".status", status);
+        yaml.set(root + ".updated-at", System.currentTimeMillis());
+        if (!save(yaml, null, "community.treasury.status", id.toString())) {
+            plugin.getLogger().severe("Settlement treasury history status could not be saved for "
+                    + id + "; PREPARED intent remains for reconciliation.");
+        }
+        trimTreasuryHistory(group);
+    }
+
+    private boolean exactTransferReceipt(UUID sender, UUID recipient, BigDecimal amount,
+                                          TransactionId id) {
+        try {
+            return economy.supportsDurableTransferReceipts()
+                    && economy.hasProcessedTransfer(sender, recipient, amount, BigDecimal.ZERO, null, id);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private void trimTreasuryHistory(GroupRef group) {
@@ -288,7 +334,8 @@ public final class CommunityDiplomacyService {
             try{
                 String transactionRaw=yaml.getString(entryRoot+".transaction-id","");
                 TransactionId transactionId=TransactionId.parse(transactionRaw);
-                UUID actor=UUID.fromString(yaml.getString(entryRoot+".actor",""));
+                String actorRaw=yaml.getString(entryRoot+".actor","");
+                UUID actor=actorRaw==null||actorRaw.isBlank()?null:UUID.fromString(actorRaw);
                 UUID sender=UUID.fromString(yaml.getString(entryRoot+".sender",""));
                 UUID recipient=UUID.fromString(yaml.getString(entryRoot+".recipient",""));
                 BigDecimal amount=new BigDecimal(yaml.getString(entryRoot+".amount",""));
@@ -491,16 +538,31 @@ public final class CommunityDiplomacyService {
             attempted++;
             TransactionId id = TransactionId.deterministic("settlement-tax",
                     group.key() + ":" + period + ":" + member);
+            if (!writeTreasuryIntent(group,id,member,"TAX",tax,member,treasury)) {
+                errors++;
+                continue;
+            }
+            String status;
             try {
                 EconomyTransferResult result = economy.transfer(member, treasury, tax,
                         BigDecimal.ZERO, null, id, "Monthly settlement tax " + group.key() + " " + period);
-                if (result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION) paid++;
-                else if (result.status() == EconomyTransferResult.Status.INSUFFICIENT_FUNDS) unpaid++;
+                TreasuryTransactionRules.Outcome outcome=TreasuryTransactionRules.classify(result);
+                if(result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION)
+                    outcome=exactTransferReceipt(member,treasury,tax,id)
+                            ?TreasuryTransactionRules.Outcome.COMMITTED
+                            :TreasuryTransactionRules.Outcome.REVIEW_REQUIRED;
+                status=outcome.name();
+                if(outcome==TreasuryTransactionRules.Outcome.COMMITTED)paid++;
+                else if(outcome==TreasuryTransactionRules.Outcome.FAILED
+                        &&result.status()==EconomyTransferResult.Status.INSUFFICIENT_FUNDS)unpaid++;
                 else errors++;
             } catch (RuntimeException failure) {
+                status="REVIEW_REQUIRED";
                 errors++;
-                plugin.getLogger().warning("Settlement tax transfer failed safely for " + group.key() + ": " + failure.getMessage());
+                plugin.getLogger().warning("Settlement tax transfer outcome is ambiguous for "
+                        + id + ": " + failure.getMessage());
             }
+            finishTreasuryIntent(group,id,status);
         }
         return new TaxCollection(attempted, paid, unpaid, errors, period);
     }
@@ -517,15 +579,27 @@ public final class CommunityDiplomacyService {
         }
         if (!economy.supportsDurableTransferReceipts()) return false;
         TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
+        UUID sender=treasuryAccountId(group);
+        if(!writeTreasuryIntent(group,id,null,"UPKEEP",amount,sender,UPKEEP_SINK))return false;
         boolean paid;
+        String transferStatus;
         try {
-            EconomyTransferResult result = economy.transfer(treasuryAccountId(group), UPKEEP_SINK,
+            EconomyTransferResult result = economy.transfer(sender, UPKEEP_SINK,
                     amount, BigDecimal.ZERO, null, id, "Monthly settlement upkeep " + group.key() + " " + period);
-            paid = result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION;
+            TreasuryTransactionRules.Outcome outcome=TreasuryTransactionRules.classify(result);
+            if(result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION)
+                outcome=exactTransferReceipt(sender,UPKEEP_SINK,amount,id)
+                        ?TreasuryTransactionRules.Outcome.COMMITTED
+                        :TreasuryTransactionRules.Outcome.REVIEW_REQUIRED;
+            transferStatus=outcome.name();
+            paid=outcome==TreasuryTransactionRules.Outcome.COMMITTED;
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Settlement upkeep transfer failed safely for " + group.key() + ": " + failure.getMessage());
-            paid = false;
+            plugin.getLogger().warning("Settlement upkeep transfer outcome is ambiguous for "
+                    + id + ": " + failure.getMessage());
+            transferStatus="REVIEW_REQUIRED";
+            paid=false;
         }
+        finishTreasuryIntent(group,id,transferStatus);
         YamlConfiguration yaml = copy();
         String statusPath = "economy." + group.key() + ".delinquent";
         String periodPath = "economy." + group.key() + ".last-upkeep-period";
