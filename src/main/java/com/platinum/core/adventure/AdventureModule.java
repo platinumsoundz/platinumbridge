@@ -360,6 +360,14 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 CompanionRescueEncounterService.Encounter::token);
     }
 
+    /** True only while this online owner's exact NPC/family rescue window is active. */
+    public boolean hasTrustedCompanionRescue(Player player, String encounterId, String catalogueId) {
+        return player != null && player.isOnline() && enabled("pets.enabled")
+                && companionRescueEncounters != null
+                && companionRescueEncounters.find(player.getUniqueId(), encounterId, catalogueId,
+                System.currentTimeMillis()).isPresent();
+    }
+
     /** Completes the matching owner-bound encounter without accepting a player-supplied token. */
     public CompanionAcquisitionService.Result completeTrustedCompanionRescue(
             Player player, String encounterId, String catalogueId) {
