@@ -34,6 +34,10 @@ class ModerationStoreTest {
         YamlConfiguration loaded = ModerationStore.load(primary);
 
         assertEquals("MUTE", loaded.getString("actions.0.action"));
+        try (var files = Files.list(directory)) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("moderation.yml.corrupt-")));
+        }
         assertEquals("MUTE", ModerationStore.load(primary).getString("actions.0.action"));
     }
 
