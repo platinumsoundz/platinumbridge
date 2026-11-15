@@ -417,7 +417,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
             } catch (RuntimeException failure) {
                 plugin.getLogger().warning("Destroyed vehicle could not be returned to its garage record: " + failure.getMessage());
             }
-        });
+        }, 0L);
     }
 
     @EventHandler(ignoreCancelled = true)
