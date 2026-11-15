@@ -567,12 +567,7 @@ public final class TombstoneService implements Listener {
                                 + "; the primary was missing or invalid and has been preserved.");
                     }
                     Tombstone record = readResult == null ? null : readResult.record();
-                    if (record != null) {
-                        records.put(record.id, record);
-                    } else {
-                        plugin.getLogger().severe("[Tombstones] No valid primary or backup; preserved for manual inspection: "
-                                + fileName);
-                    }
+                    if (record != null) records.put(record.id, record);
                 }
             }
         } catch (IOException | RuntimeException failure) {

@@ -240,4 +240,25 @@ class TombstoneRecordRecoveryTest {
     }
 
 
+
+    @Test
+    void loadsBackupWhenPrimaryIsMissingWithoutCreatingOrChangingFiles() throws Exception {
+        UUID id = UUID.fromString("f3000000-0000-4000-8000-000000000003");
+        Path primary = directory.resolve(id + ".yml");
+        Path backup = directory.resolve(id + ".yml.bak");
+        byte[] validBackup = record(id, false, null,
+                List.of(new ItemStack(Material.GOLD_INGOT, 6)), List.of()).saveToString()
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(backup, validBackup);
+
+        TombstoneService.TombstoneReadResult result =
+                TombstoneService.readPrimaryOrBackup(primary, backup, id + ".yml");
+
+        assertTrue(result.usedBackup());
+        assertEquals(6, result.record().items.get(0).getAmount());
+        assertFalse(Files.exists(primary));
+        assertArrayEquals(validBackup, Files.readAllBytes(backup));
+    }
+
+
 }
