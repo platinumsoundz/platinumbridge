@@ -43,7 +43,7 @@ class ProfileCompanionAcquisitionVerifierTest {
         profile.setLongStatistic("quests.event_participant.completed", 1L);
         assertTrue(verifier.verify(profile, wolf, event));
 
-        var rescue = evidence(CompanionAcquisitionSource.RESCUE, "rescue-9", "npc-9");
+        var rescue = evidence(CompanionAcquisitionSource.RESCUE, "rescue-9", "npc-9:wolf");
         assertFalse(verifier.verify(profile, wolf, rescue));
         assertTrue(authority.issue(profile, rescue));
         assertTrue(verifier.verify(profile, wolf, rescue));
