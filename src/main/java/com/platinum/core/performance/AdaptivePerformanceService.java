@@ -10,6 +10,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemDespawnEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -73,6 +74,9 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private boolean notifyAdmins;
     private boolean notifyAffectedPlayers;
     private boolean adaptiveBackgroundWork;
+    private boolean notifyItemDespawnPlayers;
+    private boolean notifyItemDespawnAdmins;
+    private long observedNaturalItemDespawns;
     private final Map<java.util.UUID, Long> lastItemNoticeByPlayer = new HashMap<>();
     private long lastAdminItemNoticeMillis;
 
@@ -89,6 +93,10 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         notifyAdmins = plugin.getConfig().getBoolean("core.performance.notify-admins", true);
         notifyAffectedPlayers = plugin.getConfig().getBoolean("core.performance.notify-affected-players", true);
         adaptiveBackgroundWork = plugin.getConfig().getBoolean("core.performance.adaptive-background-work", true);
+        notifyItemDespawnPlayers = plugin.getConfig().getBoolean(
+                "core.performance.notify-item-despawn-players", false);
+        notifyItemDespawnAdmins = plugin.getConfig().getBoolean(
+                "core.performance.notify-item-despawn-admins", false);
         long intervalSeconds = Math.max(10L, Math.min(3600L,
                 plugin.getConfig().getLong("core.performance.sample-interval-seconds", 60L)));
         long intervalTicks = intervalSeconds * 20L;
@@ -210,9 +218,13 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         lastItemNoticeByPlayer.remove(event.getPlayer().getUniqueId());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onItemDespawn(ItemDespawnEvent event) {
-        if (!notifyAffectedPlayers) return;
+        if (closed) return;
+        observedNaturalItemDespawns++;
+        // Natural Minecraft despawns are routine, not performance incidents.
+        // Keep them silent by default; optional notices are independently configurable.
+        if (!notifyItemDespawnPlayers && !notifyItemDespawnAdmins) return;
         Item item = event.getEntity();
         var ownerId = item.getOwner();
         var location = item.getLocation().clone();
@@ -221,20 +233,22 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             String message = "A dropped item despawned naturally near "
                     + location.getBlockX() + ", " + location.getBlockY() + ", "
                     + location.getBlockZ() + ". Platinum did not remove it.";
-            if (ownerId != null) {
-                Player owner = Bukkit.getPlayer(ownerId);
-                if (owner != null && owner.isOnline()) notifyItemAffectedPlayer(owner, message);
-            } else if (location.getWorld() != null) {
-                for (Player player : location.getWorld().getPlayers()) {
-                    if (player.getLocation().distanceSquared(location) <= 256.0) {
-                        notifyItemAffectedPlayer(player, message);
+            if (notifyItemDespawnPlayers) {
+                if (ownerId != null) {
+                    Player owner = Bukkit.getPlayer(ownerId);
+                    if (owner != null && owner.isOnline()) notifyItemAffectedPlayer(owner, message);
+                } else if (location.getWorld() != null) {
+                    for (Player player : location.getWorld().getPlayers()) {
+                        if (player.getLocation().distanceSquared(location) <= 256.0) {
+                            notifyItemAffectedPlayer(player, message);
+                        }
                     }
                 }
             }
             long now = System.currentTimeMillis();
-            if (now - lastAdminItemNoticeMillis >= 60_000L) {
+            if (notifyItemDespawnAdmins && now - lastAdminItemNoticeMillis >= 300_000L) {
                 lastAdminItemNoticeMillis = now;
-                notifyAdmins("One or more dropped items despawned naturally. Affected players were notified where identifiable; Platinum did not run item cleanup.");
+                notifyAdmins("Natural dropped-item despawns have been observed. See /performance for current dropped-item counts; Platinum did not run item cleanup.");
             }
         });
     }
@@ -276,6 +290,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                         snapshot.systemLoadAverage(), snapshot.processors()),
                 "Players: " + snapshot.onlinePlayers() + " | Loaded chunks: " + snapshot.loadedChunks(),
                 "Loaded entities: " + snapshot.loadedEntities() + " | Dropped items: " + snapshot.droppedItems(),
+                "Natural item despawns observed since startup: " + observedNaturalItemDespawns,
                 "Platinum background-work budget: " + snapshot.platinumWorkBudgetPercent() + "%"
         );
     }
