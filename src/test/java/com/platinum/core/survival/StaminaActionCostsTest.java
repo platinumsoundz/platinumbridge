@@ -38,4 +38,11 @@ class StaminaActionCostsTest {
         assertThrows(IllegalArgumentException.class,
                 () -> StaminaActionCosts.afterCost(10.0D, Double.POSITIVE_INFINITY));
     }
+    @Test
+    void supportsBuildExpandedCapacityWithoutChangingLegacyDefaults() {
+        assertEquals(145.0D, StaminaActionCosts.afterCost(150.0D, 5.0D, 200.0D));
+        assertTrue(StaminaActionCosts.hasEnough(150.0D, 120.0D, 200.0D));
+        assertFalse(StaminaActionCosts.hasEnough(150.0D, 160.0D, 200.0D));
+    }
+
 }
