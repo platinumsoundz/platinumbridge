@@ -1,3 +1,11 @@
+## V2-04G command authorization and V2-06C UI ownership reconciliation — 2026-11-15
+
+- Removed every direct Bukkit hasPermission(...) call from the central PlatinumCommand; the remaining performance, feedback-review suggestion and owner-tester checks now use named capability IDs. Added a capability mapping regression test and V2-04G report.
+- Rechecked the current HUD/UI implementation against the older V2-06A audit. The duplicate transient-channel registries described in that audit are no longer present: HudModule action-bar/boss-bar methods delegate to UIService, which owns priority, expiry and owner cleanup for transient action bars, titles and boss bars. The audit was corrected; persistent scoreboards remain separately owned by HudModule.
+- These are source-level findings and changes only. The full action-level authorization sweep, caller inventory, third-party scoreboard coexistence and GUI/client acceptance remain open. Tests were authored but not run. No build, compile, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed.
+
+---
+
 ## V2-04E2 service-owned configuration reload — 2026-11-15
 
 Implemented the service-owned reload lifecycle on `feature/standalone-core`. Added `ConfigReloadParticipant` with prepare/apply/rollback/verify stages; `ConfigurationEngine` now requires exactly one owner for each SERVICE_RELOAD path, prepares all owners before swapping active config, verifies after apply, and rolls back attempted participants in reverse order before restoring the prior in-memory config on failure. HUD refresh interval is the first registered service-owned setting; the replacement task is scheduled before the prior task is released. Added contract/policy tests and the V2-04E2 report.
