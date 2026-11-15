@@ -1,3 +1,5 @@
+> **Marketplace recovery hardening — 2026-11-15:** Storage paths are rechecked after directory creation and damaged primary preservation now uses atomic move. Existing archive test covers exact bytes. Commit `e1e04c3`. Verification pending.
+
 > **Community backup rotation — 2026-11-15:** Rotation now forces and validates a temporary copy before atomic promotion, with cleanup and regression coverage. Commits: `d01c93c`, `7746ba0`. Tests unexecuted.
 
 > **Tombstone record cap — 2026-11-15:** Record limits now count unique IDs across primary and backup files, including backup-only records. Added unit coverage. Commits: `fa35734`, `f9da3c7`, `e21e4ca`. Tests unexecuted.
