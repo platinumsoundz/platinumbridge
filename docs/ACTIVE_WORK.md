@@ -1961,3 +1961,11 @@ Refined the property save path so the cache is populated from the exact temporar
 Tests remain unexecuted; source-only boundary remains in force.
 
 ---
+
+## Property identity validation — 2026-11-15
+
+Added a shared strict canonical-UUID parser for persisted property claim ownership, trusted-member identities, optional group ownership and interrupted-siege attacker records. Malformed or shortened UUIDs continue to fail closed: affected property claims are treated as unavailable/protected, while invalid stale siege identities are ignored during cleanup. Added pure parser regression tests for canonical, uppercase, missing, shortened and malformed values.
+
+Tests remain unexecuted; no stored property records were migrated or rewritten.
+
+---

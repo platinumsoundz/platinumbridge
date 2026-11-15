@@ -110,7 +110,7 @@ public final class PropertyService implements Listener {
         try{
             String ownerRaw=data.getString(path+".owner");
             if(ownerRaw==null||ownerRaw.isBlank())return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            UUID owner=UUID.fromString(ownerRaw);
+            UUID owner=PropertyIdentity.parseCanonicalUuid(ownerRaw);
             String storedWorld=data.getString(path+".world");
             if(storedWorld==null||!storedWorld.equals(location.getWorld().getName())
                     ||data.getInt(path+".chunk-x",Integer.MIN_VALUE)!=chunkX
@@ -122,22 +122,22 @@ public final class PropertyService implements Listener {
             for(Object rawMember:rawMembers){
                 if(!(rawMember instanceof String value)||value.isBlank())
                     return unavailableClaim(claimKey,location,chunkX,chunkZ);
-                members.add(UUID.fromString(value));
+                members.add(PropertyIdentity.parseCanonicalUuid(value));
             }
             String guildRaw=data.getString(path+".guild-id");
             if(data.contains(path+".guild-id")&&guildRaw==null)
                 return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
+            UUID guildId=guildRaw==null?null:PropertyIdentity.parseCanonicalUuid(guildRaw);
             String factionRaw=data.getString(path+".faction-id");
             if(data.contains(path+".faction-id")&&factionRaw==null)
                 return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            UUID factionId=factionRaw==null?null:UUID.fromString(factionRaw);
+            UUID factionId=factionRaw==null?null:PropertyIdentity.parseCanonicalUuid(factionRaw);
             String townRaw=data.getString(path+".town-id");
             if(data.contains(path+".town-id")&&townRaw==null)return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            UUID townId=townRaw==null?null:UUID.fromString(townRaw);
+            UUID townId=townRaw==null?null:PropertyIdentity.parseCanonicalUuid(townRaw);
             String nationRaw=data.getString(path+".nation-id");
             if(data.contains(path+".nation-id")&&nationRaw==null)return unavailableClaim(claimKey,location,chunkX,chunkZ);
-            UUID nationId=nationRaw==null?null:UUID.fromString(nationRaw);
+            UUID nationId=nationRaw==null?null:PropertyIdentity.parseCanonicalUuid(nationRaw);
             int ownershipKinds=(guildId==null?0:1)+(factionId==null?0:1)+(townId==null?0:1)+(nationId==null?0:1);
             if(ownershipKinds>1)return unavailableClaim(claimKey,location,chunkX,chunkZ);
             return new Claim(claimKey,owner,guildId,factionId,townId,nationId,storedWorld,chunkX,chunkZ,List.copyOf(members),
@@ -286,7 +286,7 @@ public final class PropertyService implements Listener {
                 &&activeSiegesByAttacker.getOrDefault(actor.getUniqueId(),Set.of()).contains(claim.key());
         if(!sameSiege){
             if(!storedAttackerPlayer.isBlank()){
-                try{UUID old=UUID.fromString(storedAttackerPlayer);removeActiveSiege(old,claim.key());}
+                try{UUID old=PropertyIdentity.parseCanonicalUuid(storedAttackerPlayer);removeActiveSiege(old,claim.key());}
                 catch(IllegalArgumentException ignored){}
             }
             data.set(root+".attacker",attackerKey);
@@ -381,7 +381,7 @@ public final class PropertyService implements Listener {
             catch(IOException failure){plugin.getLogger().severe("Could not cancel interrupted siege "+claimKey+": "+failure.getMessage());}
         }
         if(!attackerRaw.isBlank()){
-            try{removeActiveSiege(UUID.fromString(attackerRaw),claimKey);}
+            try{removeActiveSiege(PropertyIdentity.parseCanonicalUuid(attackerRaw),claimKey);}
             catch(IllegalArgumentException ignored){}
         }
     }
