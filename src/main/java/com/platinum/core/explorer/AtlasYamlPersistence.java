@@ -88,7 +88,12 @@ final class AtlasYamlPersistence {
     }
 
     synchronized void save(YamlConfiguration yaml) throws IOException {
+        save(yaml, candidate -> { });
+    }
+
+    synchronized void save(YamlConfiguration yaml, Validator validator) throws IOException {
         Objects.requireNonNull(yaml, "yaml");
+        Objects.requireNonNull(validator, "validator");
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         Path backup = backupPath();
@@ -101,34 +106,63 @@ final class AtlasYamlPersistence {
         assertSafeWritePath(backup);
         assertSafeWritePath(restoreTemporary);
         Files.createDirectories(file.getParent());
-        if (!isSafeParentPath(file)) {
-            throw new IOException("[Atlas] " + label + " storage parent became unsafe during directory creation.");
+        if (!isSafeParentPath(file) || !isSafePath(file) || !isSafePath(backup)
+                || !isSafePath(temporary) || !isSafePath(backupTemporary)
+                || !isSafePath(restoreTemporary)) {
+            throw new IOException("[Atlas] " + label + " storage paths became unsafe during directory creation.");
         }
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
             throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
         }
         try {
+            validator.validate(yaml);
             if (yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maximumBytes) {
                 throw new IOException("[Atlas] " + label + " snapshot exceeds its " + maximumBytes + " byte safety limit.");
             }
             yaml.save(temporary.toFile());
             forceFile(temporary);
-            read(temporary); // Validate the complete snapshot before replacing durable data.
+            YamlConfiguration candidate = read(temporary);
+            validator.validate(candidate);
 
-            if (isSafeRegularFile(file) && recoveredFromBackup) {
-                if (damagedPrimary) {
+            if (recoveredFromBackup) {
+                if (!isSafeRegularFile(backup)) {
+                    throw new IOException("[Atlas] " + label + " recovery backup became unsafe before save.");
+                }
+                YamlConfiguration verifiedBackup = read(backup);
+                validator.validate(verifiedBackup);
+                if (damagedPrimary && isSafeRegularFile(file)) {
                     Path archive = file.resolveSibling(file.getFileName()
                             + ".corrupt-" + java.util.UUID.randomUUID());
                     assertSafeWritePath(archive);
                     move(file, archive);
                 }
-                // Do not rotate the damaged primary over the known-good backup.
+                // Keep the verified recovery copy; never rotate a damaged primary over it.
             } else if (isSafeRegularFile(file)) {
-                read(file); // Never rotate an externally damaged primary over a good backup.
-                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                forceFile(backupTemporary);
-                move(backupTemporary, backup);
+                boolean currentValid = false;
+                try {
+                    YamlConfiguration current = read(file);
+                    validator.validate(current);
+                    currentValid = true;
+                } catch (IOException | RuntimeException invalidCurrent) {
+                    if (!isSafeRegularFile(backup)) {
+                        throw new IOException("[Atlas] " + label
+                                + " primary became invalid and no validated backup is available.", invalidCurrent);
+                    }
+                    YamlConfiguration verifiedBackup = read(backup);
+                    validator.validate(verifiedBackup);
+                    Path archive = file.resolveSibling(file.getFileName()
+                            + ".corrupt-" + java.util.UUID.randomUUID());
+                    assertSafeWritePath(archive);
+                    move(file, archive);
+                }
+                if (currentValid) {
+                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemporary);
+                    YamlConfiguration backupCandidate = read(backupTemporary);
+                    validator.validate(backupCandidate);
+                    move(backupTemporary, backup);
+                }
             }
 
             move(temporary, file);
