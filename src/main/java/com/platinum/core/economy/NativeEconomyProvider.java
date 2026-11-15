@@ -455,6 +455,13 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             writeTransaction(entry);
             recoveredCount++;
         }
+        for (var checkpoint : journal.latestBalances().entrySet()) {
+            BigDecimal snapshotBalance = balance(checkpoint.getKey());
+            if (snapshotBalance.compareTo(checkpoint.getValue()) != 0) {
+                throw new IOException("Economy snapshot balance conflicts with the journal's final balance for account "
+                        + checkpoint.getKey() + "; refusing to guess a balance.");
+            }
+        }
         if (recoveredCount > 0) {
             try {
                 persist();
