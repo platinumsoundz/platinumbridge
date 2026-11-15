@@ -397,9 +397,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     }
 
     private void handlePerformanceDiagnostics(CommandSender sender) {
-        if (!sender.hasPermission("platinum.performance.notify")
-                && !sender.hasPermission("platinum.admin")
-                && !sender.hasPermission("platinum.developer")) {
+        if (!allows(sender, "performance.notify")
+                && !allows(sender, "admin.panel")
+                && !allows(sender, "developer.tools")) {
             sender.sendMessage(LEGACY_RED + "You do not have permission to view performance diagnostics.");
             return;
         }
@@ -529,7 +529,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         "population.debug", "population.spawn")) {
                     if (allows(sender, capability)) availableCapabilities.add(capability);
                 }
-                if (sender.hasPermission("platinum.performance.notify")) {
+                if (allows(sender, "performance.notify")) {
                     availableCapabilities.add("platinum.performance.notify");
                 }
                 List<String> candidates = CommandSuggestionRules.platinumRoots(availableCapabilities);
@@ -658,9 +658,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return matching(args[0], actions);
         }
         if ("feedback".equals(root) && args.length == 1) {
-            boolean canReview = sender.hasPermission("platinum.feedback.review")
-                    || sender.hasPermission("platinum.admin")
-                    || sender.hasPermission("platinum.developer");
+            boolean canReview = allows(sender, "feedback.review")
+                    || allows(sender, "admin.panel")
+                    || allows(sender, "developer.tools");
             return matching(args[0], CommandSuggestionRules.feedbackActions(canReview));
         }
         if (!"platinum".equals(root) && args.length > 0
@@ -3201,7 +3201,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
 
     private void handleOwnerTester(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin") && !sender.hasPermission("platinum.developer")) {
+        if (!allows(sender, "admin.panel") && !allows(sender, "developer.tools")) {
             sender.sendMessage(LEGACY_RED + "Permission denied.");
             return;
         }
