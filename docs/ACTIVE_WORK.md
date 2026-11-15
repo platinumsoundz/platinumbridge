@@ -1,3 +1,13 @@
+## Tombstone recovery validation follow-up — 2026-11-15
+
+Expanded `TombstoneRecordRecoveryTest` with explicit rejection cases for more than 45 source items, malformed pending-actor UUIDs, pending payloads over the 45-item limit, orphaned pending actor/payload fields when no claim is active, and unsupported schema versions. These complement the existing restart-decoding, interrupted-claim preservation, filename-identity, malformed-YAML and bounded-read coverage.
+
+Source/test commit: `e678a0351ce57133213230d17d3afc0a6cfc4a82`. Tests are authored, not executed. The tombstone feature gate remains disabled; interrupted claims remain manual-review only and are never replayed automatically.
+
+The current economy journal remains append-only. The checkpoint/compaction document is a safety design, not permission to rewrite live journal data. Build/test evidence remains UNVERIFIED until a real Java 25 Gradle workflow run completes. No JAR install, MineKeep/live-server change, deployment, merge, release or player-data migration is authorised.
+
+---
+
 > **Verification status — 2026-11-15:** The latest observed Platinum Core V1 workflow attempt (run [43693040904](https://github.com/platinumsoundz/platinumbridge/actions/runs/43693040904), commit `b3abebfc4e5450d78787611e51e9abe3e4bdb1f9`) failed before any job steps started: GitHub reported no assigned runner name and the job contained no steps. This is an infrastructure/runner-start failure, not evidence of a source compilation or test failure. The later persistence-hardening commits use `[skip ci]`; they have not been compiled or tested in CI yet. Do not mark them verified until a real build/test run succeeds.
 
 > **Moderation recovery candidate hardening — 2026-11-15:** ModerationStore now stages, forces and parses the backup restore candidate before archiving an existing damaged primary. This prevents the primary from being moved aside before a usable replacement is ready; the validated backup remains unchanged. Regression coverage asserts byte-for-byte equality between the restored primary and backup. Commits: source `16db1ca53d604170a48ec1e147c843944a296c79`; test `1aba040c25b047deda367a8db626ded8169cdcc7`. Tests authored; not executed.
