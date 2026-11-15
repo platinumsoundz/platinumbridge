@@ -1,5 +1,14 @@
 
 
+## 27. Reward ledger damaged-primary preservation (2026-11-15)
+
+When `RewardTransactionLedger` has a corrupt regular primary and a verified backup, the next successful persistence now atomically moves the damaged primary to a unique `.corrupt-UUID` archive before promoting the new snapshot. This avoids overwriting the only copy of the damaged primary and avoids making an unbounded duplicate of an oversized corrupt file. If atomic preservation is unavailable, persistence fails closed and the verified backup remains untouched.
+
+Extended the existing backup-recovery test to assert that the damaged primary archive is present after recovery.
+
+Commits: source `3ff8bb887cfa4653dd9edb72b25978cff4c8b89a`; test `e5367c762512f913314a806d68873bcdb67272e6`. Test authored only; not executed.
+
+
 ## 26. Moderation and reward ledger atomic persistence (2026-11-15)
 
 ### ModerationStore
