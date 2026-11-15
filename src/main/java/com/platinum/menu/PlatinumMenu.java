@@ -3901,7 +3901,9 @@ public final class PlatinumMenu implements Listener {
         String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
         inventory.setItem(10, button(Material.DIAMOND, legacy(NamedTextColor.GOLD, "") + "Mob Difficulty: " + preset.toUpperCase(),
                 "Click to cycle: relaxed → standard → challenging → brutal → adaptive.",
-                "Preset selection is saved; preset modifiers are not implemented yet."));
+                "Preset adjusts bounded Platinum mob health and damage scaling when a hostile mob is first profiled.",
+                "Existing mobs keep their saved scaling; newly profiled mobs use the selected preset.",
+                "This does not change Minecraft's vanilla world difficulty."));
         for (int i = 0; i < RPG_WORLD_PATHS.length; i++) {
             String path = RPG_WORLD_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
