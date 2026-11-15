@@ -131,7 +131,8 @@ public final class RewardTransactionLedger {
     private void load() {
         Path backup = backupPath();
         try {
-            if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+            if (!isSafeParentPath(file) || !isSafePath(backup)
+                    || !isSafePath(backupTemporaryPath()) || !isSafePath(temporaryPath())) {
                 throw new IOException("Reward ledger paths or parent directories are unsafe.");
             }
             boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -214,11 +215,14 @@ public final class RewardTransactionLedger {
     private boolean persist() {
         Path temporary = temporaryPath();
         Path backup = backupPath();
+        Path backupTemporary = backupTemporaryPath();
         try {
-            if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            if (!isSafeParentPath(file) || !isSafePath(backup)
+                    || !isSafePath(backupTemporary) || !isSafePath(temporary)) {
                 throw new IOException("Reward ledger paths or parent directories are unsafe.");
             }
             Files.createDirectories(file.getParent());
+            if (!isSafeParentPath(file)) throw new IOException("Reward ledger parent became unsafe.");
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && !isSafeRegularFile(backup)) {
                 throw new IOException("Reward ledger backup path is unsafe.");
@@ -240,19 +244,21 @@ public final class RewardTransactionLedger {
                 throw new IOException("Reward ledger exceeds its 16 MiB safety limit.");
             }
             Files.writeString(temporary, serialized, StandardCharsets.UTF_8);
+            forceFile(temporary);
+            readLedger(temporary);
             if (isSafeRegularFile(file)) {
                 if (isValidLedgerFile(file)) {
-                    Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemporary);
+                    if (!isValidLedgerFile(backupTemporary)) {
+                        throw new IOException("Reward ledger backup candidate failed validation.");
+                    }
+                    moveAtomically(backupTemporary, backup);
                 } else if (!isValidLedgerFile(backup)) {
                     throw new IOException("Refusing to replace an invalid reward ledger without a known-good backup.");
                 }
             }
-            try {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
+            moveAtomically(temporary, file);
             return true;
         } catch (IOException failure) {
             available = false;
@@ -260,6 +266,7 @@ public final class RewardTransactionLedger {
                     + failure.getMessage());
             try {
                 Files.deleteIfExists(temporary);
+                Files.deleteIfExists(backupTemporary);
             } catch (IOException cleanupFailure) {
                 logger.warning("Could not remove temporary reward ledger: "
                         + cleanupFailure.getMessage());
@@ -275,6 +282,27 @@ public final class RewardTransactionLedger {
 
     private Path temporaryPath() {
         return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private Path backupTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".bak.tmp");
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path,
+                java.nio.file.StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
+    private static void moveAtomically(Path source, Path destination) throws IOException {
+        try {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic reward ledger replacement is unavailable; refusing a non-atomic save.",
+                    unsupported);
+        }
     }
 
     private static boolean isSafeParentPath(Path path) {
