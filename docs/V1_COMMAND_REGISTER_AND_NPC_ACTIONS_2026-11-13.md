@@ -138,3 +138,18 @@ NPC support is not part of the current tombstone implementation unless separatel
 - Not yet audited: every handler's complete argument grammar, capability mapping, all other module command entry points, and target-server command collisions.
 - No standalone aliases or NPC interactions have been implemented by this document.
 - No build, tests, CI, server installation, deployment or live-server changes were performed.
+
+
+## Command discovery and completion — 2026-11-15
+
+The active /platinum command now supports /platinum help. The output separates player commands from staff and developer commands and only displays privileged groups when the sender has the corresponding capability.
+
+The shared PlatinumCommand executor is also registered as the tab completer for its declared roots. Completion currently covers:
+- /platinum first-level routes, filtered by capabilities for staff/developer-only groups;
+- common subcommands for balance, trade, guild bank, companions, onboarding, profile, skills, moderation, config and population;
+- online player names for player payment and authorised balance inspection;
+- /grave and /tombstones actions, with recovery-queue IDs only for the tombstone review capability;
+- /population actions, filtered by the existing population capabilities;
+- /feedback review only for senders with platinum.feedback.review.
+
+Completion is a convenience, not an authorization boundary. Every command handler retains its own service/capability checks. Unknown or incomplete routes return no suggestions rather than advertising unregistered root aliases. The eight currently declared roots are /platinum, /menu, /population, /grave, /tombstones, /atlas, /feedback and /vitals. This does not create the larger proposed standalone command catalogue; those aliases remain unimplemented until their handlers and collision policy are reviewed.
