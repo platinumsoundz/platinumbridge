@@ -152,9 +152,14 @@ The design documents why the existing journal must not be truncated or rotated: 
 
 Added `docs/V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md`, commit `614374a9079f3efac66542b12a1d52d8ce8c29ce`.
 
-The focused crosswalk records the dependency declarations for 14 inspected modules and confirms context-owned scheduled work in Profiles, Survival, Community, Adventure, Population, Mob Profiles, Shop, Marketplace and Vehicles. It identified one direct scheduler bypass in Trade's bounded escrow-cancellation retry. `PlayerTradeService` now receives its owning `ModuleContext` and routes the retry through `runTaskLater`.
+The completed declaration crosswalk records required-module dependencies for all 38 modules registered in `Platinum.java` and confirms context-owned scheduled work in Profiles, Survival, Community, Adventure, Population, Mob Profiles, Shop, Marketplace and Vehicles. It identified one direct scheduler bypass in Trade's bounded escrow-cancellation retry. `PlayerTradeService` now receives its owning `ModuleContext` and routes the retry through `runTaskLater`.
 
 - Source commits: `e0f6bf466da52b814d96e44182c9cec06ba24715`, `01b63f11403b46392693df529ec6269d17118290`.
 - Trade remains default-off and blocked behind its existing acceptance gate.
-- The review is focused, not a complete inventory of every registered module.
+- The declared dependency inventory is complete for all registered modules; runtime service-access cross-checking and a repository-wide scheduler scan remain open.
 - No build/test execution or runtime verification was performed.
+
+
+### Dependency inventory completion note
+
+The module review was expanded to cover all 38 modules registered by the current bootstrap. Updated audit commit: `f975b203dd7249040a0ec0af454295d0dad84de0`. This completes the declared dependency table, but does not yet prove that every direct service lookup is declared correctly or that no other scheduler bypass exists.
