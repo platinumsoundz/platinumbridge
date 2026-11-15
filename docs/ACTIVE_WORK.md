@@ -1434,3 +1434,12 @@ Continued the V1 reliability and player-facing readiness work directly on featur
 **Verification:** tests have been authored but not executed. The latest GitHub Actions build and index jobs terminate before any steps are exposed and provide no job logs; no Gradle result can be inferred. The Owner has reopened permission to attempt the clean Java 25 Gradle clean test build when runner allocation becomes available. No JAR was installed, no MineKeep files/configuration/world/player data were changed, and no deployment/release occurred.
 
 **Next source queue:** finish full TombstoneService startup/loadAll and claim-transfer failure-injection tests (record-decoder restart coverage is now present); complete the remaining persistence writer and cross-system transaction audit; reconcile menu page destinations with feature/config gates; complete command argument/permission/help checks; then rerun the build and test workflow and review actual reports before any disposable Paper acceptance.
+
+
+## Shared persistence hardening continuation — 2026-11-15
+
+Introduced SafeFileIO and migrated primary/backup file operations across configuration, community/moderation, marketplace, property, shop, Atlas, spawn blueprints, population extraction/NPC repositories, dungeon lease/return/run stores, Guild Bank and Forge journals, reward transaction ledger, and setup approval/audit/backup readers. Audit log append/rollback/repair channels now open without following symlinks. The profile store received separate bounded no-follow read/copy hardening.
+
+SafeFileIO regression tests cover bounded read/write/copy behaviour, symlink rejection, size limits and same-file/hard-link alias rejection. Per-store tests already cover backup recovery and unsafe path cases. All new tests remain authored but unexecuted.
+
+GitHub Actions run 43701093622 for the current source/test head again failed before exposing any job steps or logs. No Gradle compile/test result is available. The Owner's approval to attempt clean Java 25 Gradle verification remains active, but runner allocation is currently the blocker.
