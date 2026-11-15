@@ -45,7 +45,7 @@ class PopulationBehaviourRepositoryTest {
         UUID firstNpc = UUID.randomUUID(), secondNpc = UUID.randomUUID();
         PopulationSchedule firstSchedule = new PopulationSchedule(PopulationSchedule.Action.REST,
                 List.of(new PopulationSchedule.Window(0, 6_000, PopulationSchedule.Action.PATROL, 1)));
-        PopulationSchedule secondSchedule = new PopulationSchedule(PopulationSchedule.Action.WORK, List.of());
+        PopulationSchedule secondSchedule = new PopulationSchedule(PopulationSchedule.Action.GATHER, List.of());
         var first = new PopulationBehaviourRepository.Snapshot(Map.of(firstNpc, firstSchedule), Map.of());
         var second = new PopulationBehaviourRepository.Snapshot(
                 Map.of(firstNpc, firstSchedule, secondNpc, secondSchedule), Map.of());
@@ -72,7 +72,7 @@ class PopulationBehaviourRepositoryTest {
                 directory, Logger.getLogger("population-behaviour-test"));
         UUID firstNpc = UUID.randomUUID(), secondNpc = UUID.randomUUID();
         PopulationSchedule firstSchedule = new PopulationSchedule(PopulationSchedule.Action.REST, List.of());
-        PopulationSchedule secondSchedule = new PopulationSchedule(PopulationSchedule.Action.WORK, List.of());
+        PopulationSchedule secondSchedule = new PopulationSchedule(PopulationSchedule.Action.GATHER, List.of());
         var first = new PopulationBehaviourRepository.Snapshot(Map.of(firstNpc, firstSchedule), Map.of());
         var second = new PopulationBehaviourRepository.Snapshot(
                 Map.of(firstNpc, firstSchedule, secondNpc, secondSchedule), Map.of());
