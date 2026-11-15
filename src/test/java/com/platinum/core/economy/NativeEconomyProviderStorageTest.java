@@ -318,7 +318,7 @@ class NativeEconomyProviderStorageTest {
         Files.createDirectories(directory);
         Path primary = directory.resolve("balances.yml");
         byte[] malformed = new byte[] {
-                'b', 'a', 'l', 'a', 'n', 'c', 'e', 's', ':', ' ', '{', '}', '\\n', (byte) 0xC3
+                'b', 'a', 'l', 'a', 'n', 'c', 'e', 's', ':', ' ', '{', '}', (byte) 0x0A, (byte) 0xC3
         };
         Files.write(primary, malformed);
 
@@ -330,7 +330,7 @@ class NativeEconomyProviderStorageTest {
     void rejectsHardLinkedEconomyStoragePathsBeforeAnyWriteCanTruncateThem() throws Exception {
         Path primary = temporaryDirectory.resolve("balances.yml");
         Path temporary = temporaryDirectory.resolve("balances.yml.tmp");
-        byte[] original = "balances: {}\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] original = "balances: {}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Files.write(primary, original);
         try {
             Files.createLink(temporary, primary);
