@@ -1719,6 +1719,38 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 : "Wildlife Survey: " + activeActivityTarget.toLowerCase(Locale.ROOT);
     }
 
+    /** Player-facing status for the current rotating wildlife survey. */
+    public List<String> activitySummary(Player player) {
+        if (!enabled("activities.enabled")) return List.of("Wildlife activities are disabled.");
+        long now = System.currentTimeMillis();
+        if (activeActivityTarget == null || now >= activeActivityEndsAt) {
+            long waitSeconds = Math.max(0L, (nextActivityAt - now) / 1_000L);
+            return List.of("No wildlife survey is active right now.",
+                    "Next survey in approximately " + (waitSeconds / 60L) + " minutes.");
+        }
+        long progress = 0L;
+        boolean completed = false;
+        if (player != null) {
+            try {
+                String prefix = "adventure.activity." + activeActivityToken + ".";
+                PlayerProfile profile = profile(player);
+                progress = Math.max(0L, profile.longStatistic(prefix + "progress"));
+                completed = profile.longStatistic(prefix + "completed") == 1L;
+            } catch (RuntimeException unavailable) {
+                return List.of("Wildlife Survey: " + activeActivityTarget.toLowerCase(Locale.ROOT),
+                        "Your saved progress is temporarily unavailable.",
+                        "Please try again shortly.");
+            }
+        }
+        long target = activityTarget();
+        long remainingSeconds = Math.max(0L, (activeActivityEndsAt - now) / 1_000L);
+        return List.of("Wildlife Survey: " + activeActivityTarget.toLowerCase(Locale.ROOT),
+                "Your progress: " + Math.min(progress, target) + "/" + target,
+                completed ? "Status: completed" : "Status: in progress",
+                "Time remaining: " + (remainingSeconds / 60L) + "m " + (remainingSeconds % 60L) + "s",
+                "Defeat the target creature to advance your survey.");
+    }
+
     private boolean enabled(String feature) {
         if (moduleContext == null) return false;
         return switch (feature) {
