@@ -1,5 +1,12 @@
 
 
+## 36. Tombstone missing-primary recovery correction (2026-11-15)
+
+The tombstone save path now distinguishes a missing primary from a corrupt existing primary when a verified backup is available. A corrupt existing primary is atomically archived before replacement; a missing primary is recreated directly from the validated backup-backed record without attempting to move a nonexistent path.
+
+Source commit: `ef349b3d5e4a33d3f9257b01fced47d88a644163`. No new test was added in this follow-up.
+
+
 ## 35. Spawn Village blueprint metadata validation (2026-11-15)
 
 The validated blueprint loader now rejects a non-integer `latest-version` and rejects non-empty version history when no valid latest-version index exists. This prevents malformed metadata from being interpreted as version zero/empty data and then saved over the original file. Added tests for both invalid cases; each asserts the primary remains present after fail-closed loading.
