@@ -408,7 +408,10 @@ public final class PlatinumMenu implements Listener {
             case EXPLORATION -> { if (slot == 49) openAdventure(player); }
             case ACTIVITIES -> { if (slot == 49) openAdventure(player); }
             case VEHICLE_RACING -> { if (slot == 49) openAdventure(player); }
-            case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
+            case COMPANIONS -> {
+                if (slot == 49) openAdventure(player);
+                else openCompanions(player, holder.pageIndex);
+            }
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openWorldCategory(player); }
