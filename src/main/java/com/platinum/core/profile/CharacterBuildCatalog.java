@@ -64,7 +64,19 @@ public final class CharacterBuildCatalog {
                     ConfigurationSection definition = nodeSection.getConfigurationSection(rawId);
                     if (definition == null) throw new IllegalArgumentException("Build node must be a section: " + id);
                     NodeDefinition previous = nodes.get(id);
+                    rejectUnknownKeys(definition, Set.of("cost", "prerequisite", "attributes"),
+                            "build node " + id);
+                    Object rawCost = definition.get("cost");
+                    if (rawCost != null && (!(rawCost instanceof Number number)
+                            || !Double.isFinite(number.doubleValue())
+                            || number.doubleValue() != Math.rint(number.doubleValue()))) {
+                        throw new IllegalArgumentException("Build node cost must be an integer: " + id);
+                    }
                     int cost = definition.getInt("cost", previous == null ? 1 : previous.cost());
+                    Object rawPrerequisite = definition.get("prerequisite");
+                    if (rawPrerequisite != null && !(rawPrerequisite instanceof String)) {
+                        throw new IllegalArgumentException("Build node prerequisite must be a string: " + id);
+                    }
                     String prerequisite = definition.getString("prerequisite",
                             previous == null || previous.prerequisite() == null ? "" : previous.prerequisite());
                     Map<String, Double> attributes = previous == null
@@ -91,6 +103,7 @@ public final class CharacterBuildCatalog {
                     ConfigurationSection definition = specSection.getConfigurationSection(rawId);
                     if (definition == null) throw new IllegalArgumentException("Specialisation must be a section: " + id);
                     SpecialisationDefinition previous = specialisations.get(id);
+                    rejectUnknownKeys(definition, Set.of("attributes"), "specialisation " + id);
                     int code = previous == null ? stableCode(id) : previous.storageCode();
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
@@ -165,6 +178,14 @@ public final class CharacterBuildCatalog {
         if (prerequisite != null) visit(prerequisite, nodes, visiting, visited);
         visiting.remove(id);
         visited.add(id);
+    }
+
+    private static void rejectUnknownKeys(ConfigurationSection section, Set<String> allowed, String owner) {
+        for (String key : section.getKeys(false)) {
+            if (!allowed.contains(key)) {
+                throw new IllegalArgumentException("Unknown setting '" + key + "' in " + owner + ".");
+            }
+        }
     }
 
     private static Map<String, Double> immutableAttributes(Map<String, Double> attributes) {
