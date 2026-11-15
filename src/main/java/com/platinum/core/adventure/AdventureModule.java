@@ -341,7 +341,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
                         && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
             }
         }
-        return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        return previouslyClaimed ? CompanionAcquisitionService.Result.ALREADY_GRANTED
+                : CompanionAcquisitionService.Result.INVALID_EVIDENCE;
     }
 
     /**
