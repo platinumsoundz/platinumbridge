@@ -64,6 +64,15 @@ public final class EconomyService {
         return nativeProvider.journalSummary();
     }
 
+    /** Safely compacts duplicate journal records while preserving every unique transaction. */
+    public EconomyJournal.CompactionResult compactJournal() throws java.io.IOException {
+        requirePrimaryThread();
+        if (!(activeProvider instanceof NativeEconomyProvider nativeProvider)) {
+            throw new IllegalStateException("The active economy provider does not expose native journal compaction.");
+        }
+        return nativeProvider.compactJournal();
+    }
+
     public String activeProviderId() {
         requirePrimaryThread();
         return activeProvider == null ? null : normalizeId(activeProvider.id());
