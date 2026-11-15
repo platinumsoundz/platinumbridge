@@ -1,3 +1,5 @@
+> **Tombstone record cap — 2026-11-15:** Record limits now count unique IDs across primary and backup files, including backup-only records. Added unit coverage. Commits: `fa35734`, `f9da3c7`, `e21e4ca`. Tests unexecuted.
+
 > **Configuration backup source-race protection — 2026-11-15:** Backup capture now uses NOFOLLOW_LINKS and verifies source metadata/identity did not change during reading. Commit `16af6ac`. Verification pending.
 
 > **No-follow force channels — 2026-11-15:** Added NOFOLLOW_LINKS to force/durability FileChannel opens across economy, profile, moderation, reward, Spawn Village, dungeon run/lease/return and Event Director stores. Commits: `f92ec45`, `a608655`, `cfd69f0`, `843f6a5`, `e884843`, `4dc98e0`, `d0bf1e1`, `65eeeb5`, `5fd6dff`. Not run.
