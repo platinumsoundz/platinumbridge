@@ -128,6 +128,10 @@ class NativeEconomyProviderStorageTest {
         NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
 
         assertEquals(new BigDecimal("12.00"), recovered.balance(account));
+        try (var files = Files.list(directory)) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("balances.yml.corrupt-")));
+        }
         assertTrue(recovered.hasProcessedTransaction("backup-first"));
         assertTrue(recovered.hasProcessedTransaction("backup-second"));
         assertTrue(Files.isRegularFile(primary));
