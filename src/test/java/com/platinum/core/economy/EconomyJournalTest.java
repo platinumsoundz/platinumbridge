@@ -279,4 +279,34 @@ class EconomyJournalTest {
         assertEquals(journalBytes, Files.readString(file, StandardCharsets.UTF_8));
     }
 
+
+    @Test
+    void rejectsNonContiguousAppendBeforeWritingJournalBytes() throws Exception {
+        Path file = temporaryDirectory.resolve("non-contiguous-append.log");
+        EconomyJournal journal = new EconomyJournal(file);
+        assertTrue(journal.append(deposit("first", BigDecimal.ZERO, new BigDecimal("1.00"))));
+        String original = Files.readString(file, StandardCharsets.UTF_8);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> journal.append(deposit("second", BigDecimal.ZERO, new BigDecimal("1.00"))));
+
+        assertEquals(original, Files.readString(file, StandardCharsets.UTF_8));
+        assertEquals(1, journal.entries().size());
+    }
+
+    @Test
+    void rejectsPersistedNonContiguousAccountHistoryOnRecovery() throws Exception {
+        Path firstFile = temporaryDirectory.resolve("chain-first.log");
+        Path secondFile = temporaryDirectory.resolve("chain-second.log");
+        new EconomyJournal(firstFile).append(deposit("first", BigDecimal.ZERO, new BigDecimal("1.00")));
+        new EconomyJournal(secondFile).append(deposit("second", BigDecimal.ZERO, new BigDecimal("1.00")));
+        Path combined = temporaryDirectory.resolve("chain-combined.log");
+        String contents = Files.readString(firstFile, StandardCharsets.UTF_8)
+                + Files.readString(secondFile, StandardCharsets.UTF_8);
+        Files.writeString(combined, contents, StandardCharsets.UTF_8);
+
+        assertThrows(IOException.class, () -> new EconomyJournal(combined));
+        assertEquals(contents, Files.readString(combined, StandardCharsets.UTF_8));
+    }
+
 }
