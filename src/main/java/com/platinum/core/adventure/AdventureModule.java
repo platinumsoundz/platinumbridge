@@ -267,6 +267,62 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
     }
 
+
+    /**
+     * Claims the first profile-verified achievement, quest or event companion route.
+     * The player supplies only the catalogue choice; evidence is rebuilt from
+     * durable Platinum-owned completion flags and revalidated by the grant service.
+     */
+    public CompanionAcquisitionService.Result claimAvailableCompanion(Player player, String catalogueId) {
+        if (player == null || !player.isOnline() || !enabled("pets.enabled")
+                || companionAcquisitionService == null || catalogueId == null) {
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        }
+        CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
+        if (entry == null) return CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE;
+        PlayerProfile owner;
+        try {
+            owner = profile(player);
+        } catch (RuntimeException failure) {
+            return CompanionAcquisitionService.Result.SAVE_FAILED;
+        }
+
+        if (entry.acquisitionSources().contains(CompanionAcquisitionSource.ACHIEVEMENT)) {
+            for (String id : java.util.List.of("first_quest", "first_friend", "party_founder",
+                    "guild_founder", "property_owner", "decorator", "challenge_first")) {
+                if (owner.longStatistic("achievements." + id) == 1L) {
+                    var result = acquireCompanion(player, catalogueId,
+                            new CompanionAcquisitionEvidence(CompanionAcquisitionSource.ACHIEVEMENT,
+                                    id, id, System.currentTimeMillis()));
+                    if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                            && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
+                }
+            }
+        }
+        if (entry.acquisitionSources().contains(CompanionAcquisitionSource.QUEST)) {
+            for (String id : java.util.List.of("gather_wood", "monster_hunter", "angler", "mine_ore",
+                    "craft_item", "explore_biome", "complete_dungeon", "boss_hunter",
+                    "event_participant", "interact_npc", "survive_night", "archaeology",
+                    "treasure_hunter", "deliver_item")) {
+                if (owner.longStatistic("quests." + id + ".completed") == 1L) {
+                    var result = acquireCompanion(player, catalogueId,
+                            new CompanionAcquisitionEvidence(CompanionAcquisitionSource.QUEST,
+                                    id, id, System.currentTimeMillis()));
+                    if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                            && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
+                }
+            }
+        }
+        if (entry.acquisitionSources().contains(CompanionAcquisitionSource.EVENT)
+                && (owner.longStatistic("quests.event_participant.completed") == 1L
+                || owner.longStatistic("challenges.weekly_event.completed") == 1L)) {
+            return acquireCompanion(player, catalogueId, new CompanionAcquisitionEvidence(
+                    CompanionAcquisitionSource.EVENT, "event_participant", "event_participant",
+                    System.currentTimeMillis()));
+        }
+        return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+    }
+
     /**
      * Opens a short-lived rescue opportunity after a trusted server-side encounter
      * has been completed. Never call this from player-supplied command arguments.
