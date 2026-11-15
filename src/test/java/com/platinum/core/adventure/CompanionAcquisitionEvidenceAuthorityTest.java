@@ -40,6 +40,20 @@ class CompanionAcquisitionEvidenceAuthorityTest {
     }
 
     @Test
+    void recruitmentProofCannotBeReplayedAcrossFamilies() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        CompanionAcquisitionEvidenceAuthority authority =
+                new CompanionAcquisitionEvidenceAuthority(ignored -> { });
+        var evidence = new CompanionAcquisitionEvidence(
+                CompanionAcquisitionSource.RECRUITMENT,
+                "npc-recruit:guide-4:wolf", "guide-4", 1_800_000_000_000L);
+
+        assertTrue(authority.issue(profile, evidence));
+        assertTrue(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
+        assertFalse(authority.verify(profile, CompanionCatalogue.find("cat").orElseThrow(), evidence));
+    }
+
+    @Test
     void refusesNonRecruitmentAndNonRescueSources() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         CompanionAcquisitionEvidenceAuthority authority =
