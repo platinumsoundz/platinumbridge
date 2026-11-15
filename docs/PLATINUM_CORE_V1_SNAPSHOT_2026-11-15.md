@@ -2,7 +2,7 @@
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
 
-Latest source checkpoint: `84a8e9fd1cd99a6e7ae6fb515f763887a2ff6d8a` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
+Latest source checkpoint: `48e71fab3dcaba1c4da621bdc5e99b269a497bd8` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
 
 Continue source-only through the remaining player progression/reward, command/menu, persistence and module-readiness work. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
 
@@ -944,3 +944,15 @@ Source commits:
 - `84a8e9fd1cd99a6e7ae6fb515f763887a2ff6d8a` — PlayerProfileStore malformed-byte preservation test.
 
 The source change does not alter YAML schemas or existing profile/journal formats. No player data, live files, or server state was accessed or modified.
+
+
+
+## Strict UTF-8 persistence coverage extended across remaining stores — 2026-11-15
+
+Extended the shared strict UTF-8 decoder to the remaining SafeFileIO-backed durable readers: CommunityStore, ModerationStore, DungeonInstanceLeaseStore, DungeonInstanceReturnStore, DungeonRunStore, MarketplaceLedger, PopulationNpcInventoryRepository, PopulationNpcLifeRepository, PopulationNpcRepository, PropertyDataStore, SpawnVillageBlueprintStorage and RewardTransactionLedger. Reward transaction keys decoded from Base64 now also reject malformed UTF-8. This complements the previous migration of PlayerProfileStore, PopulationExtractionJournal, AtlasYamlPersistence and ShopLedgerPersistence.
+
+Source commits:
+- `c9c347d1ed2e85ac9dd5f95f190155122b5e14ee` — Community, Dungeon and Marketplace readers.
+- `48e71fab3dcaba1c4da621bdc5e99b269a497bd8` — Population, Property, Spawn Village and reward readers.
+
+The shared strict decoder and representative malformed-byte preservation tests remain unexecuted. No Gradle, test, CI, packaging or runtime verification has been performed.

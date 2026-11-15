@@ -1732,3 +1732,15 @@ Source commits:
 - `84a8e9fd1cd99a6e7ae6fb515f763887a2ff6d8a` — PlayerProfileStore malformed-byte preservation test.
 
 The source change does not alter YAML schemas or existing profile/journal formats. No player data, live files, or server state was accessed or modified.
+
+
+
+## Strict UTF-8 persistence coverage extended across remaining stores — 2026-11-15
+
+Extended the shared strict UTF-8 decoder to the remaining SafeFileIO-backed durable readers: CommunityStore, ModerationStore, DungeonInstanceLeaseStore, DungeonInstanceReturnStore, DungeonRunStore, MarketplaceLedger, PopulationNpcInventoryRepository, PopulationNpcLifeRepository, PopulationNpcRepository, PropertyDataStore, SpawnVillageBlueprintStorage and RewardTransactionLedger. Reward transaction keys decoded from Base64 now also reject malformed UTF-8. This complements the previous migration of PlayerProfileStore, PopulationExtractionJournal, AtlasYamlPersistence and ShopLedgerPersistence.
+
+Source commits:
+- `c9c347d1ed2e85ac9dd5f95f190155122b5e14ee` — Community, Dungeon and Marketplace readers.
+- `48e71fab3dcaba1c4da621bdc5e99b269a497bd8` — Population, Property, Spawn Village and reward readers.
+
+The shared strict decoder and representative malformed-byte preservation tests remain unexecuted. No Gradle, test, CI, packaging or runtime verification has been performed.

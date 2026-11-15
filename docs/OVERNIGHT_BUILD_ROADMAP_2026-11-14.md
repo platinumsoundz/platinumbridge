@@ -200,7 +200,7 @@ Update this table as work proceeds. Use evidence labels exactly; do not use a pe
 |---|---|---|
 | 0.1–0.3 | Documented | This roadmap, 2026-11-14 |
 | 1.1 | Implemented (unverified); source audit complete | [Source audit](V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md); audit commit `b3fc06260f57884eae02c583696f0bfc7f77cfc0` |\n| 1.2 | Source work in progress | Primary/backup selection, backup-only recovery, byte preservation and claim-stage ordering now have focused tests authored; full service-level death/claim/restart and runtime failure injection remain open |
-| 1.3–1.5 | Source review in progress | Survival integration, Player Vitality food-event ordering, QoL lifecycle, Feedback Centre storage, EventDirectorStore and CompanionPurchaseJournal persistence hardening; build/runtime acceptance deferred |
+| 1.3–1.5 | Source review in progress | Survival integration, Player Vitality food-event ordering, QoL lifecycle, Feedback Centre storage, EventDirectorStore/CompanionPurchaseJournal hardening and strict UTF-8 coverage across first-party stores; build/runtime acceptance deferred |
 | 2.1–2.5 | Existing source; integration review pending | Record exact source evidence per batch |
 | 3.1–3.5 | Existing source; playable-loop selection pending | Record exact source evidence per batch |
 | 4.1–4.6 | Partially covered by existing audits; integrated review pending | Record exact source evidence per batch |
