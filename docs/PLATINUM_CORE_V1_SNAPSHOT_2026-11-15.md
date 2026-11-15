@@ -1,5 +1,14 @@
 
 
+## 41. Moderation recovery candidate verification (2026-11-15)
+
+`ModerationStore` now copies the known-good backup to the restore temp, forces the copy, and parses it before archiving an existing damaged primary. The archive operation is now part of the restore helper and only occurs after candidate verification. The candidate is then atomically promoted; the verified backup is left unchanged and the temporary file is removed on every exit path.
+
+Regression coverage asserts that the restored primary and backup remain byte-for-byte identical after recovery.
+
+Commits: source `16db1ca53d604170a48ec1e147c843944a296c79`; test `1aba040c25b047deda367a8db626ded8169cdcc7`. Tests authored only; execution pending.
+
+
 ## 40. Dungeon return-point recovery candidate verification (2026-11-15)
 
 `DungeonInstanceReturnStore` now stages a backup recovery into its dedicated temporary file, forces the copied candidate, and decodes/validates it before archiving an existing damaged primary. Only after successful validation does it atomically promote the candidate and force the resulting primary. The verified backup remains unchanged, and the temporary candidate is cleaned on every exit path.
