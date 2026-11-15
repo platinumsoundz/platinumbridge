@@ -658,6 +658,8 @@ core:
       aquatic-hunter-cooldown-ms: 6000
       aquatic-hunter-force: 0.30
     scaling:
+      # These switches independently control the matching context multiplier or level source.
+      # Distance/depth also gate their contribution to first-time mob level calculation.
       by-world: false
       by-biome: false
       by-depth: false
