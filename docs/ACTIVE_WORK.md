@@ -1947,3 +1947,9 @@ PropertyDataStore now rechecks the primary, backup and temporary paths after cre
 Added source regression tests for nested-directory saves and caller-object mutation after save. Tests remain unexecuted; property claim rules and existing backup-recovery behaviour are unchanged.
 
 ---
+
+## Fixed-arity command argument hardening — 2026-11-15
+
+Added exact argument-count checks for the read-only health, platform, plugin inventory and performance diagnostics commands, covering both direct shortcut roots and `/platinum` routes. `/vitals` now rejects extra arguments as well. Existing permission checks and command capabilities are unchanged. Source-only; runtime acceptance remains outstanding.
+
+---

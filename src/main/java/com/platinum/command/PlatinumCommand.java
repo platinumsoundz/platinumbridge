@@ -85,7 +85,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return true;
         }
         if ("vitals".equalsIgnoreCase(command.getName())) {
-            if (!(sender instanceof Player player)) {
+            if (args.length != 0) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /vitals");
+            } else if (!(sender instanceof Player player)) {
                 sender.sendMessage("Use /vitals in-game to view your survival status.");
             } else if (plugin.getPlayerQualityOfLife() == null) {
                 player.sendMessage(LEGACY_RED + "Player status is temporarily unavailable.");
@@ -137,7 +139,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return true;
         }
         if (args.length > 0 && "plugins".equalsIgnoreCase(args[0])) {
-            handlePluginInventory(sender);
+            if (requireExactArguments(sender, args, 1, "/platinum plugins")) handlePluginInventory(sender);
             return true;
         }
         if (args.length > 0 && "balance".equalsIgnoreCase(args[0])) {
@@ -201,15 +203,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return true;
         }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
-            handleHealthDiagnostics(sender);
+            if (requireExactArguments(sender, args, 1, "/platinum health")) handleHealthDiagnostics(sender);
             return true;
         }
         if (args.length > 0 && "performance".equalsIgnoreCase(args[0])) {
-            handlePerformanceDiagnostics(sender);
+            if (requireExactArguments(sender, args, 1, "/platinum performance")) handlePerformanceDiagnostics(sender);
             return true;
         }
         if (args.length > 0 && "platform".equalsIgnoreCase(args[0])) {
-            handlePlatformDiagnostics(sender);
+            if (requireExactArguments(sender, args, 1, "/platinum platform")) handlePlatformDiagnostics(sender);
             return true;
         }
         if (args.length > 0 && "modules".equalsIgnoreCase(args[0])) {
@@ -335,6 +337,13 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         return routed;
     }
 
+    private boolean requireExactArguments(CommandSender sender, String[] args, int expected,
+                                          String usage) {
+        if (args.length == expected) return true;
+        sender.sendMessage(LEGACY_YELLOW + "Usage: " + usage);
+        return false;
+    }
+
     private boolean dispatchShortcut(CommandSender sender, String commandName, String[] args) {
         String root = commandName.toLowerCase(java.util.Locale.ROOT);
         String[] routed = prependCommand(root, args);
@@ -364,17 +373,17 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 }
             }
             case "diagnostics" -> handleDiagnostics(sender, routed);
-            case "health" -> handleHealthDiagnostics(sender);
+            case "health" -> { if (requireExactArguments(sender, args, 0, "/health")) handleHealthDiagnostics(sender); }
             case "modules" -> handleModuleDiagnostics(sender, routed);
-            case "platform" -> handlePlatformDiagnostics(sender);
+            case "platform" -> { if (requireExactArguments(sender, args, 0, "/platform")) handlePlatformDiagnostics(sender); }
             case "config" -> handleConfigCommand(sender, routed);
             case "setup" -> handleSetupCommand(sender, routed);
             case "rewards" -> handleRewardDiagnostics(sender, routed);
             case "money" -> handleMoney(sender, routed);
             case "economy" -> handleEconomyReconciliation(sender, routed);
-            case "plugins" -> handlePluginInventory(sender);
+            case "plugins" -> { if (requireExactArguments(sender, args, 0, "/plugins")) handlePluginInventory(sender); }
             case "debug" -> handleDebug(sender, routed);
-            case "performance" -> handlePerformanceDiagnostics(sender);
+            case "performance" -> { if (requireExactArguments(sender, args, 0, "/performance")) handlePerformanceDiagnostics(sender); }
             case "onboarding" -> handleOnboarding(sender, routed);
             case "profile" -> handleProfileTransfer(sender, routed);
             case "challenge" -> handlePlayerChallengeGovernance(sender, routed);

@@ -105,3 +105,9 @@ This is source-level argument and failure-boundary hardening. It does not replac
 The static argument review found two more concrete issues in the shared command handler. `/skills` previously ignored extra tokens when they did not begin the `give` action; it now rejects excess arguments rather than silently displaying the sender profile. Marketplace staff `analytics` and `reconcile` actions now require exactly the documented action token, and `/platinum market` tab completion includes the supported player actions plus staff-only analytics/reconcile suggestions for senders with the management capability.
 
 This is targeted source hardening, not completion of the full command matrix. All command paths still require runtime permission and console acceptance.
+
+## Fixed-arity command argument checks — 2026-11-15
+
+The fixed-arity read-only diagnostics routes now reject unexpected arguments instead of silently ignoring them: `/health`, `/platform`, `/plugins`, `/performance`, and their `/platinum <route>` equivalents. The player-only `/vitals` command also rejects extra tokens and prints its usage. The checks are applied to both shortcut roots and the central command route, before the underlying handler runs.
+
+This is targeted argument validation. It does not claim the full 43-root command audit is complete; each remaining handler still needs its own exact-arity, permission and console-support review.
