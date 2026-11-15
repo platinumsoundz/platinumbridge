@@ -122,6 +122,8 @@ public final class PopulationInteractionMenu implements Listener {
                         || entry.getKey().startsWith("companion.rescue."))
                         || (plugin.getConfig().getBoolean("core.adventure.enabled", false)
                         && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)))
+                .filter(entry -> !entry.getKey().startsWith("companion.rescue.")
+                        || rescueActionVisible(player, identity, entry.getKey()))
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
         if (available.isEmpty()) {
@@ -146,6 +148,30 @@ public final class PopulationInteractionMenu implements Listener {
             inventory.setItem(index, item);
         }
         player.openInventory(inventory);
+    }
+
+    private boolean rescueActionVisible(Player player, PopulationNpcIdentity identity, String actionId) {
+        if (player == null || identity == null || plugin.getAdventureModule() == null
+                || !plugin.getConfig().getBoolean("core.quests.enabled", true)) return false;
+        try {
+            boolean protectorComplete = plugin.getQuestModule().service().states(player).stream()
+                    .anyMatch(state -> state.quest().id().equals("monster_hunter") && state.completed());
+            if (!protectorComplete) return false;
+            String beginPrefix = "companion.rescue.begin.";
+            String claimPrefix = "companion.rescue.claim.";
+            boolean begin = actionId.startsWith(beginPrefix);
+            if (!begin && !actionId.startsWith(claimPrefix)) return false;
+            String family = actionId.substring((begin ? beginPrefix : claimPrefix).length());
+            boolean alreadyOwned = plugin.getAdventureModule().companionRoster(player).stream()
+                    .anyMatch(companion -> companion.catalogueId().equals(family));
+            if (alreadyOwned) return false;
+            String encounterId = PopulationBuiltInActions.rescueEncounterId(identity.npcId(), family);
+            boolean active = plugin.getAdventureModule().hasTrustedCompanionRescue(
+                    player, encounterId, family);
+            return begin ? !active : active;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private PopulationNpcIdentity registeredIdentity(Mannequin mannequin) {
