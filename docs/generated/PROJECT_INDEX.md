@@ -3,7 +3,7 @@
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
 - Main Java files: **450**
-- Test Java files: **270**
+- Test Java files: **271**
 - Markdown documents: **324**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -539,6 +539,7 @@
 | com.platinum.core.death | TombstoneInventoryCapacityTest | [src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java) |
 | com.platinum.core.death | TombstoneItemDecodingTest | [src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java](../../src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java) |
 | com.platinum.core.death | TombstoneRecordAccountingTest | [src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java) |
+| com.platinum.core.death | TombstoneRecordRecoveryTest | [src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java) |
 | com.platinum.core.death | TombstoneStoragePathsTest | [src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java](../../src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunnerTest | [src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java](../../src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java) |
 | com.platinum.core.diagnostics | DiagnosticServiceTest | [src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java](../../src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java) |
