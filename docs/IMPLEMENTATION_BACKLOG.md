@@ -1,3 +1,5 @@
+> **Journal chain enforcement — 2026-11-15:** Journal append now rejects non-contiguous account before-balances before disk write; recovery validates full history before tail repair. Tests cover no-write rejection and persisted chain corruption. Commits: `e6bbe55`, `d72e6fc`. Tests authored, not executed due runner startup blocker.
+
 > **Economy journal integrity update — 2026-11-15:** Startup now validates per-account transition continuity across the complete journal before replay; concurrent-deposit integration coverage verifies serialised writes and restart recovery. Commits: `d8234b9`, `50a4eab`, `bec7acb`, `965e93c`, `e26aa21`. Tests authored, not executed due GitHub runner allocation blocker.
 
 > **Native economy provider recovery coverage — 2026-11-15:** Added integration tests for replaying journal entries into a missing snapshot, fail-closed snapshot/journal balance conflicts, and backup restore plus journal-tail replay. Source/test commits: `3beb30b`, `df3739e`. Tests are authored but unexecuted because GitHub Actions runner allocation is failing before job steps.
