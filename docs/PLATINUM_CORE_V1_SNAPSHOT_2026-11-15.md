@@ -1,5 +1,14 @@
 
 
+## 42. Marketplace ledger recovery archive hardening (2026-11-15)
+
+Marketplace ledger startup now rechecks the primary, backup, normal temp, backup temp and restore temp paths after creating the storage directory. Backup recovery now atomically moves a damaged regular primary to a unique `.corrupt-UUID` archive before restoring the validated backup. The backup itself remains untouched, and recovery fails closed if atomic archival is unavailable. This replaces a plain copy that could leave an incomplete forensic archive.
+
+The existing recovery regression test already checks that the archived damaged bytes match the original primary exactly.
+
+Source commit: `e1e04c3219102f8bcacdbee172ec77a79d5a6792`. Tests not run.
+
+
 ## 41. Community store backup rotation hardening (2026-11-15)
 
 `CommunityStore.rotateBackup` no longer writes directly over the recovery backup with `Files.copy`. It validates the current primary, copies it to a dedicated `.bak.tmp` file, forces the candidate, parses it back as YAML, and atomically promotes it to `.bak`. The temporary candidate is deleted in a finally block. The storage parent is rechecked after directory creation.
