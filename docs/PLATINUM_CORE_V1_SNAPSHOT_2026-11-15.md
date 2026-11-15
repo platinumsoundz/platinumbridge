@@ -1,24 +1,13 @@
-## Owner-approved uninterrupted source-only continuation — 2026-11-15
+## Owner-approved source-only continuation — 2026-11-15
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
 
-Latest source checkpoint: `191cbe1dfc6099b260bdb32300acb0d7844157c6` on `feature/standalone-core`. This pass added strict UTF-8 rejection for tombstone records and native economy snapshots, shared no-follow economy snapshot writes/copies, and same-file/hard-link alias checks for known economy storage paths. Focused regression tests were authored; they have not been run.
+Latest source checkpoint: `72de625d291e518d5204f96e8a5548bb8bc82267` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
 
-The next source-only continuation is the survival/QoL integration and feedback-store hardening, followed by the selected progression/reward/player-journey review and remaining V1 reliability audits. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
-
----
-
-## Session handoff checkpoint — 2026-11-15
-
-The latest V1 handoff is recorded in `docs/ACTIVE_WORK.md` under **V1 continuation checkpoint — 2026-11-15 (session handoff)**. The authoritative working branch remains `feature/standalone-core`.
-
-The continuation includes shared no-follow/bounded persistence hardening, additional tombstone recovery validation, same-file/hard-link copy protection, a corrected durable claim-receipt boundary, and category-menu feature-gate alignment. These source and test changes are authored/committed but **not build- or test-verified**. The latest recorded Actions attempt (`43701201298`, attempt 2) failed before job steps/logs were available; no compile/test result can be inferred.
-
-**Next priority is verification infrastructure, not another feature batch:** resolve the Java 25 Gradle runner/job-start blocker and obtain a real `clean test build` result. Then close TombstoneService failure-injection/service-level tests, finish the remaining persistence and transaction audit, complete command/menu readiness checks, regenerate indexes, and run disposable-Paper acceptance. Only then produce the V1 acceptance report.
-
-Economy journal compaction remains design-only; journal history remains append-only with its 64 MiB guard. Tombstones remain disabled until acceptance; interrupted claims stay manual-review only. No JAR install, MineKeep/live-server change, player-data migration, deployment, merge or release is authorised by this checkpoint.
+Continue source-only through the remaining player progression/reward, command/menu, persistence and module-readiness work. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
 
 ---
+
 ## Final V1 source continuation checkpoint — 2026-11-15
 
 After the previous checkpoint, the active branch received two additional correctness fixes:

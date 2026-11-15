@@ -65,20 +65,28 @@ public final class FeedbackCentre implements Listener {
         if (!awaitingMessage.remove(playerId, Boolean.TRUE)) return;
         event.setCancelled(true);
         String raw = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            Player player = Bukkit.getPlayer(playerId);
-            if (player == null || !player.isOnline()) return;
-            if (raw.equalsIgnoreCase("cancel")) {
-                player.sendMessage("§7Feedback submission cancelled.");
+        try {
+            if (!plugin.isEnabled()) {
+                awaitingMessage.remove(playerId);
                 return;
             }
-            String[] parsed = parse(raw);
-            if (parsed == null) {
-                player.sendMessage("§cPlease start with 'good:' or 'bad:' followed by your review. You can try again with /feedback.");
-                return;
-            }
-            submit(player, parsed[0], parsed[1]);
-        });
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                Player player = Bukkit.getPlayer(playerId);
+                if (!plugin.isEnabled() || player == null || !player.isOnline()) return;
+                if (raw.equalsIgnoreCase("cancel")) {
+                    player.sendMessage("§7Feedback submission cancelled.");
+                    return;
+                }
+                String[] parsed = parse(raw);
+                if (parsed == null) {
+                    player.sendMessage("§cPlease start with 'good:' or 'bad:' followed by your review. You can try again with /feedback.");
+                    return;
+                }
+                submit(player, parsed[0], parsed[1]);
+            });
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            awaitingMessage.remove(playerId);
+        }
     }
 
     @EventHandler
@@ -181,8 +189,7 @@ public final class FeedbackCentre implements Listener {
         if (existing.length > 0 && existing[existing.length - 1] != '\n') {
             throw new IOException("Feedback log has an incomplete final record; refusing to append.");
         }
-        long count = 0L;
-        for (byte value : existing) if (value == '\n') count++;
+        long count = countCompleteRecords(existing);
         if (count >= MAX_DAILY_ENTRIES) throw new IOException("Daily feedback entry limit reached.");
 
         String encoded = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
@@ -232,6 +239,16 @@ public final class FeedbackCentre implements Listener {
         }
     }
 
+    static long countCompleteRecords(byte[] existing) throws IOException {
+        if (existing == null || existing.length == 0) return 0L;
+        if (existing[existing.length - 1] != '\n') {
+            throw new IOException("Feedback log has an incomplete final record.");
+        }
+        long count = 0L;
+        for (byte value : existing) if (value == '\n') count++;
+        return count;
+    }
+
     private static String decodeUtf8Strict(byte[] bytes) throws IOException {
         try {
             return StandardCharsets.UTF_8.newDecoder()
@@ -249,7 +266,9 @@ public final class FeedbackCentre implements Listener {
             sender.sendMessage("§7No feedback has been received yet.");
             return;
         }
-        try (var files = Files.list(directory)) {
+        try {
+            requireSafeDirectoryPath(directory);
+            try (var files = Files.list(directory)) {
             List<Path> logs = files.filter(path -> path.getFileName().toString().matches("feedback-[0-9]{4}-[0-9]{2}-[0-9]{2}\\.log"))
                     .sorted(java.util.Comparator.reverseOrder()).limit(7).toList();
             List<String> recent = new ArrayList<>();
@@ -273,6 +292,7 @@ public final class FeedbackCentre implements Listener {
                 catch (IllegalArgumentException | IOException invalid) { message = "[unreadable feedback entry]"; }
                 sender.sendMessage(("bad".equals(parts[1]) ? "§c[ISSUE] " : "§a[PRAISE] ")
                         + "§f" + parts[3] + " §8• §7" + parts[0] + " §8— §f" + message);
+            }
             }
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().warning("[Feedback] Could not read recent submissions: " + failure.getMessage());
