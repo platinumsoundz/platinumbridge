@@ -37,7 +37,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
-import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.CharacterCodingException;
@@ -45,7 +44,6 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -747,13 +745,7 @@ public final class TombstoneService implements Listener {
         if (serialized.length > MAX_FILE_BYTES) {
             throw new IOException("Tombstone record exceeds size limit.");
         }
-        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
-                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            ByteBuffer buffer = ByteBuffer.wrap(serialized);
-            while (buffer.hasRemaining()) channel.write(buffer);
-            channel.force(true);
-        }
+        TombstoneStoragePaths.writeForcedFileNoFollow(temp, serialized);
         if (TombstoneStoragePaths.sizeRegularFileNoFollow(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
         try (var files = Files.list(directory)) {
             List<Path> existing = files.filter(path -> {

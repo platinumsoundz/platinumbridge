@@ -1,3 +1,11 @@
+## Tombstone temporary-file hard-link safety — 2026-11-15
+
+Hardened the tombstone persistence helpers against an existing regular temporary path that is a hard link to an unrelated durable file. Forced snapshot writes now unlink an existing safe destination and recreate it with `CREATE_NEW` plus `NOFOLLOW_LINKS`; backup-copy writes follow the same unlink-and-create-new pattern. This avoids truncating another filename through a hard-link alias while retaining atomic promotion and forced-write behaviour.
+
+Added helper-level regression coverage for both write and copy paths, plus a service-level save/restart test using a hard-linked `.yml.tmp` path. The unrelated file must remain byte-for-byte unchanged. Tests are authored only and remain unexecuted. No build, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed.
+
+---
+
 ## Consolidated source-only V1 checkpoint — 2026-11-15
 
 Current branch head before this checkpoint: `57ceb007e82d118a3a77a25c499cbfd238543fe7` on `feature/standalone-core`.

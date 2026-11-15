@@ -210,4 +210,48 @@ class TombstoneStoragePathsTest {
         assertArrayEquals(original, Files.readAllBytes(alias));
     }
 
+    @Test
+    void replacingHardLinkedCopyDestinationDoesNotMutateItsOtherName() throws Exception {
+        Path source = temporaryDirectory.resolve("copy-source.yml");
+        Path external = temporaryDirectory.resolve("unrelated-durable-file.bin");
+        Path destination = temporaryDirectory.resolve("copy-destination.yml");
+        byte[] replacement = "new validated snapshot".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] original = "unrelated original bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(source, replacement);
+        Files.write(external, original);
+        try {
+            Files.createLink(destination, external);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        TombstoneStoragePaths.copyRegularFileNoFollow(source, destination, 128L);
+
+        assertArrayEquals(replacement, Files.readAllBytes(destination));
+        assertArrayEquals(original, Files.readAllBytes(external));
+        assertFalse(Files.isSameFile(destination, external));
+    }
+
+    @Test
+    void forcedWriteUnlinksHardLinkedTemporaryDestinationBeforeWriting() throws Exception {
+        Path external = temporaryDirectory.resolve("unrelated-write-target.bin");
+        Path destination = temporaryDirectory.resolve("snapshot.tmp");
+        byte[] replacement = "new forced snapshot".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] original = "must remain untouched".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(external, original);
+        try {
+            Files.createLink(destination, external);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        TombstoneStoragePaths.writeForcedFileNoFollow(destination, replacement);
+
+        assertArrayEquals(replacement, Files.readAllBytes(destination));
+        assertArrayEquals(original, Files.readAllBytes(external));
+        assertFalse(Files.isSameFile(destination, external));
+    }
+
 }

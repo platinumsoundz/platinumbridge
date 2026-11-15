@@ -157,6 +157,33 @@ class TombstoneServiceLoadSaveTest {
     }
 
     @Test
+    void saveUnlinksHardLinkedTemporaryPathWithoutChangingItsOtherName() throws Exception {
+        UUID id = UUID.fromString("d0000000-0000-4000-8000-00000000000d");
+        Path external = directory.resolve("unrelated-durable-file.bin");
+        Path temporarySnapshot = directory.resolve(id + ".yml.tmp");
+        byte[] original = "preserve unrelated durable bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(external, original);
+        try {
+            Files.createLink(temporarySnapshot, external);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Hard links are not supported in this test environment.");
+            return;
+        }
+        TombstoneService.Tombstone tombstone = new TombstoneService.Tombstone(
+                id, OWNER, "Owner", 1_800_000_000_000L, "Test", WORLD, "world",
+                10, 64, -5, List.of(new ItemStack(Material.DIAMOND, 2)));
+
+        newService().saveRecord(tombstone);
+
+        assertArrayEquals(original, Files.readAllBytes(external));
+        assertTrue(Files.exists(directory.resolve(id + ".yml")));
+        assertFalse(Files.exists(temporarySnapshot));
+        assertEquals(1, newService().ownedCount(OWNER));
+    }
+
+
+    @Test
     void pendingClaimRemainsInRecoveryQueueAndIsNeverPublicAfterRestart() throws Exception {
         UUID id = UUID.fromString("c0000000-0000-4000-8000-00000000000c");
         TombstoneService.Tombstone pending = new TombstoneService.Tombstone(

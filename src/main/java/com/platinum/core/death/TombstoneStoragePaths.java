@@ -87,6 +87,26 @@ final class TombstoneStoragePaths {
     }
 
     /**
+     * Replaces a temporary snapshot with a newly created, forced file.
+     * An existing regular destination is unlinked before CREATE_NEW so a
+     * stale hard-link alias cannot cause writes to mutate another filename.
+     */
+    static void writeForcedFileNoFollow(Path destination, byte[] content) throws IOException {
+        Objects.requireNonNull(content, "content");
+        requireSafeFile(destination);
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            Files.delete(destination);
+        }
+        requireSafeFile(destination);
+        try (FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(content);
+            while (buffer.hasRemaining()) output.write(buffer);
+            output.force(true);
+        }
+    }
+
+    /**
      * Copies a bounded regular file without following either final path component.
      * The destination is forced before this method returns.
      */
@@ -104,11 +124,16 @@ final class TombstoneStoragePaths {
         if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Tombstone copy source is not a regular file.");
         }
+        // Unlink an existing destination rather than truncating it in place:
+        // the destination may be a hard link to an unrelated durable file.
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            Files.delete(destination);
+        }
+        requireSafeFile(destination);
         try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
                      LinkOption.NOFOLLOW_LINKS);
-             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
-                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
-                     LinkOption.NOFOLLOW_LINKS)) {
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                     StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             long initialSize = input.size();
             if (initialSize > maxBytes) {
                 throw new IOException("Tombstone copy source exceeds the storage size limit.");
