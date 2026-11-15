@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Atomic, bounded persistence for dungeon run audit and restart-interruption state. */
+/** Atomic, bounded persistence; backup-only or corrupt history must be loaded before replacement. */
 public final class DungeonRunStore {
     private static final int SCHEMA = 1;
     private static final int MAXIMUM_RECORDS = DungeonRunCoordinator.MAXIMUM_ACTIVE_RUNS * 4;
