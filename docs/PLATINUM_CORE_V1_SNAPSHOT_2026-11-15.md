@@ -137,3 +137,12 @@ The journal previously used Java's default UTF-8 string constructor for Base64-d
 - Test constructs a checksum-valid record containing malformed UTF-8, expects recovery to fail closed, and confirms the file remains byte-for-byte unchanged.
 - Tests were authored only; no build or test execution was performed.
 - This hardening does not alter journal format, transaction semantics, replay rules or compaction. Safe checkpoint/compaction remains a separate design task.
+
+
+## 12. Safe economy journal checkpoint/compaction design
+
+Added [V1 Economy Journal Checkpoint and Compaction Design](V1_ECONOMY_JOURNAL_CHECKPOINT_COMPACTION_DESIGN_2026-11-15.md), commit `7c832671d7bd4ba27ec2cba0e5273c14608325ee`.
+
+The design documents why the existing journal must not be truncated or rotated: it is the recovery source, duplicate-transaction guard and receipt history. It proposes a future generation/sequence format, checkpoint manifest with digests, preserved idempotency index, crash-safe publication order, recovery matrix and required copy-only tests.
+
+**No compaction implementation was added.** The current 64 MiB fail-closed guard remains in force. No balances, live data, journal files or production configuration were touched.
