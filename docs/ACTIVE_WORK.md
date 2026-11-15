@@ -1611,3 +1611,6 @@ The Character Build screen now uses the dedicated `character-build.gameplay` fea
 
 
 Companion claim UI follow-up: the catalogue action now describes all supported profile-earned sources (achievements, quests, events and biome discoveries), and distinguishes a previously claimed reward from an unavailable proof. Source commits: result handling `6c623ae625cd8257262674fb15f490ad323911b5`; claim wording `f6251db899b76d9aa38cc887968bf3cc1670ab0b`. No tests or builds were run.
+
+
+Companion claim idempotency follow-up: claim attempts now continue checking other valid profile proofs after encountering an already-consumed proof, and return a distinct already-claimed result only when no other eligible proof grants the family. This preserves one-time reward semantics without prematurely ignoring another eligible source. Source commits: first implementation `66c3d61f66133dbb33479f6ff9aebb92d3fe1e3a`; corrected fail-closed handling `d0d344eccc1a6711db9132f373fd1f735c736585`; final prior-claim result `6cafbe5a6516dd4bdc92208dc269240674a681e5`. Not tested or built.
