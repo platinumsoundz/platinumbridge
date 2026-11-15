@@ -1641,3 +1641,5 @@ Aligned the existing staff controls with actual mob level calculation. The `core
 Added a player-facing Checkpoint Racing entry to Adventure & Vehicles when the vehicle/racing gates are enabled. It opens a dedicated page showing saved completed-race count, personal best, marker order and the owned-minecart requirement. It does not place course markers, alter terrain, deploy vehicles, or change race rewards.
 
 The Wildlife Survey header now also checks its expiry timestamp, so an expired target is not shown as active while the next scheduler tick is pending.
+
+The companion catalogue's Rescue route label was updated to reflect the connected Friendly Living Population NPC path: complete Village Protector, then use a friendly inhabitant's Begin Rescue / Claim Rescue actions. The interaction grants a 15-minute claim window rather than spawning a physical rescue scene.
