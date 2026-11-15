@@ -36,6 +36,8 @@ public final class PopulationNpcRepository {
 
     private final Path directory;
     private final Logger logger;
+    private boolean recoveredFromBackup;
+    private boolean damagedPrimary;
 
     public PopulationNpcRepository(JavaPlugin plugin) {
         this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
@@ -64,12 +66,19 @@ public final class PopulationNpcRepository {
 
         boolean primaryExists = exists(primary);
         boolean backupExists = exists(backup);
-        if (!primaryExists && !backupExists) return Map.of();
+        if (!primaryExists && !backupExists) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+            return Map.of();
+        }
 
         IOException primaryFailure = null;
         if (primaryExists) {
             try {
-                return read(primary);
+                Map<UUID, PopulationNpcIdentity> loaded = read(primary);
+                recoveredFromBackup = false;
+                damagedPrimary = false;
+                return loaded;
             } catch (IOException failure) {
                 primaryFailure = failure;
                 logger.warning("Living Population primary index is invalid; checking its backup: "
@@ -80,6 +89,8 @@ public final class PopulationNpcRepository {
         if (backupExists) {
             try {
                 Map<UUID, PopulationNpcIdentity> restored = read(backup);
+                recoveredFromBackup = true;
+                damagedPrimary = primaryExists;
                 logger.warning("Loaded the last known-good Living Population identity backup.");
                 return restored;
             } catch (IOException backupFailure) {
@@ -131,39 +142,92 @@ public final class PopulationNpcRepository {
         Path target = file();
         Path temp = temporary();
         Path backup = backup();
+        Path backupTemp = target.resolveSibling(target.getFileName() + ".bak.tmp");
         requireSafePath(target);
         requireSafePath(temp);
         requireSafePath(backup);
-        if (exists(target) && !isSafeRegularFile(target) && !isSafeRegularFile(backup)) {
-            throw new IOException("Refusing to replace an unsafe Living Population index without a safe backup.");
+        requireSafePath(backupTemp);
+        if (!exists(target) && exists(backup) && !recoveredFromBackup) {
+            throw new IOException("Living Population primary is missing while a backup exists; load recovery before saving.");
         }
-
         try {
             try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                    LinkOption.NOFOLLOW_LINKS)) {
                 ByteBuffer buffer = ByteBuffer.wrap(bytes);
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
+            if (!read(temp).equals(unique)) {
+                throw new IOException("Temporary Living Population identity index failed semantic validation.");
+            }
             if (exists(backup) && !isSafeRegularFile(backup)) {
                 throw new IOException("Refusing to replace an unsafe Living Population backup.");
             }
-            if (isSafeRegularFile(target)) {
+            if (recoveredFromBackup) {
+                if (!isSafeRegularFile(backup) || !read(backup).equals(read(temp)) && !isValidIndex(backup)) {
+                    throw new IOException("Living Population recovery backup became invalid before save.");
+                }
+                if (damagedPrimary && exists(target)) {
+                    Path archive = target.resolveSibling(target.getFileName()
+                            + ".corrupt-" + java.util.UUID.randomUUID());
+                    if (!isSafePath(archive)) throw new IOException("Living Population corrupt archive path is unsafe.");
+                    try {
+                        Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
+                    } catch (AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic preservation of damaged Living Population data is unavailable.", unsupported);
+                    }
+                }
+            } else if (isSafeRegularFile(target)) {
                 if (isValidIndex(target)) {
-                    Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-                } else if (!isValidIndex(backup)) {
+                    Files.copy(target, backupTemp, StandardCopyOption.REPLACE_EXISTING);
+                    try (FileChannel channel = FileChannel.open(backupTemp, StandardOpenOption.WRITE,
+                            LinkOption.NOFOLLOW_LINKS)) {
+                        channel.force(true);
+                    }
+                    if (!read(backupTemp).equals(read(target))) {
+                        throw new IOException("Living Population backup candidate failed semantic validation.");
+                    }
+                    try {
+                        Files.move(backupTemp, backup, StandardCopyOption.REPLACE_EXISTING,
+                                StandardCopyOption.ATOMIC_MOVE);
+                    } catch (AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic Living Population backup rotation is unavailable.", unsupported);
+                    }
+                } else if (isValidIndex(backup)) {
+                    Path archive = target.resolveSibling(target.getFileName()
+                            + ".corrupt-" + java.util.UUID.randomUUID());
+                    if (!isSafePath(archive)) throw new IOException("Living Population corrupt archive path is unsafe.");
+                    try {
+                        Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
+                    } catch (AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic preservation of damaged Living Population data is unavailable.", unsupported);
+                    }
+                } else {
                     throw new IOException("Refusing to replace an invalid Living Population index without a valid backup.");
+                }
+            } else if (exists(target)) {
+                if (!isSafeRegularFile(backup)) {
+                    throw new IOException("Living Population primary is unsafe and no validated backup is available.");
+                }
+                Path archive = target.resolveSibling(target.getFileName()
+                        + ".corrupt-" + java.util.UUID.randomUUID());
+                try {
+                    Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic preservation of unsafe Living Population primary is unavailable.", unsupported);
                 }
             }
             try {
-                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException unsupported) {
                 throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
             }
-        } catch (IOException failure) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+        } finally {
             Files.deleteIfExists(temp);
-            throw failure;
+            Files.deleteIfExists(backupTemp);
         }
     }
 
