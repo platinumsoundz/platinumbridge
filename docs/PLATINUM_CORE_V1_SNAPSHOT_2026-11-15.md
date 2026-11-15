@@ -788,3 +788,16 @@ The completed declaration crosswalk records required-module dependencies for all
 ### Dependency inventory completion note
 
 The module review was expanded to cover all 38 modules registered by the current bootstrap. Updated audit commit: `f975b203dd7249040a0ec0af454295d0dad84de0`. This completes the declared dependency table, but does not yet prove that every direct service lookup is declared correctly or that no other scheduler bypass exists.
+
+
+## 13. Reward transaction ledger no-follow temp-write hardening — 2026-11-15
+
+A focused persistence audit found that RewardTransactionLedger checked its temporary path for symlinks before writing, but then used `Files.writeString`, which could follow a symlink substituted between the check and the write. The snapshot temp is now opened with `FileChannel` and `NOFOLLOW_LINKS`; serialized bytes are fully written and forced before the existing semantic read-back and atomic promotion steps.
+
+- Source commit: `dd3859f4eb53d6718c919e3de913d9fdbc5ff2e7`.
+- Regression test commit: `b710b25459ef974c08a47735cd0bbff831982a6d`.
+- Test verifies that a symlinked primary temp is rejected and the external target remains unchanged.
+- Tests authored only; no build/test execution has been confirmed.
+- No live economy data, player data, MineKeep state, deployment or release was touched.
+
+Next: continue the remaining persistence-path audit and economy provider failure/restart coverage. Keep journal compaction design-only until its generation/checkpoint protocol has dedicated copy-only recovery tests.
