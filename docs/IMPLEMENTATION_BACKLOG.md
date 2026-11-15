@@ -1,3 +1,5 @@
+> **Shop ledger semantic recovery — 2026-11-15:** Persistence now validates ledger schema on primary, backup and replacement snapshots; semantic corruption can recover only from a semantically valid backup. Atomic temp/backup promotion and corrupt-primary archival are enforced. Shop sale data now validates transaction, amount, unique slots and root structure. Regression tests added. See active work/snapshot for commit SHAs. Tests unexecuted.
+
 > **Atlas discovery validation — 2026-11-15:** Non-section discovery entries now fail closed rather than being silently dropped. Added preservation regression test. Commits: `c63f86f`, `61b9bfb`. Tests unexecuted.
 
 > **Atlas waypoint overflow — 2026-11-15:** Oversized waypoint histories now fail closed rather than truncating and risking data loss. Added a 100,001-record regression test. Commits: `f64c59d`, `40e464f`. Tests unexecuted.
