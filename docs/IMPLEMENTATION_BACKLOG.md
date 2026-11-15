@@ -1,3 +1,5 @@
+> **Economy journal path safety — 2026-11-15:** Added post-directory-creation path recheck and NOFOLLOW_LINKS file channels; tests cover symlinked parents and journal files. Commits: `acf4fad`, `cfb5e40`. Not run.
+
 > **Spawn Village backup-temp path test — 2026-11-15:** Added rejection coverage for symlinked backup temp files before primary creation. Test commit `865fa50`. Not run.
 
 > **Economy path-preflight test — 2026-11-15:** Added coverage that a symlinked backup-temp path blocks recovery before primary archival or external-target changes. Test commit `26eb573`. Not run.
