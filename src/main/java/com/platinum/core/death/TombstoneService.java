@@ -610,9 +610,8 @@ public final class TombstoneService implements Listener {
             if (yaml.contains("pending-items")) {
                 r.pendingItems.addAll(decodeItems(yaml.getList("pending-items")));
             }
-            if (r.pendingItems.size() > MAX_ITEMS) return null;
-            if (r.claimPending && (r.pendingActor == null || r.pendingItems.isEmpty())) return null;
-            if (!r.claimPending && (r.pendingActor != null || !r.pendingItems.isEmpty())) return null;
+            if (!TombstoneClaimState.isValid(r.claimPending, r.pendingActor,
+                    r.pendingItems, MAX_ITEMS)) return null;
             return r;
         } catch (RuntimeException invalid) {
             return null;
