@@ -22,17 +22,30 @@ public final class AtomicConfigStore {
         Path parent = targetPath.getParent();
         Path backup = backupPath(targetPath);
         Path temporary = temporaryPath(targetPath);
-        if (!isSafePath(targetPath) || !isSafePath(backup) || !isSafePath(temporary)) {
+        Path backupTemporary = backupTemporaryPath(targetPath);
+        if (!isSafePath(targetPath) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary)) {
             throw new IOException("Config storage paths are unsafe.");
         }
         if (parent != null) Files.createDirectories(parent);
-        if (Files.exists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            loadStrict(targetPath);
-            Files.copy(targetPath, backup, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(backup);
-            loadStrict(backup);
+        if (!isSafePath(targetPath) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary)) {
+            throw new IOException("Config storage paths became unsafe after directory creation.");
         }
         try {
+            if (Files.exists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                loadStrict(targetPath);
+                Files.copy(targetPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                forceFile(backupTemporary);
+                loadStrict(backupTemporary);
+                try {
+                    Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic config backup rotation is unavailable; previous backup was preserved.",
+                            unsupported);
+                }
+            }
             if (configuration.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
                     > MAXIMUM_FILE_BYTES) {
                 throw new IOException("Config exceeds the 8 MiB safety limit.");
@@ -51,6 +64,7 @@ public final class AtomicConfigStore {
             }
         } finally {
             Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
         }
     }
 
@@ -99,5 +113,9 @@ public final class AtomicConfigStore {
 
     private static Path backupPath(Path target) {
         return target.resolveSibling(target.getFileName() + ".bak");
+    }
+
+    private static Path backupTemporaryPath(Path target) {
+        return target.resolveSibling(target.getFileName() + ".bak.tmp");
     }
 }
