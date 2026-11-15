@@ -1,5 +1,12 @@
 
 
+## 29. Tombstone damaged-primary archival (2026-11-15)
+
+Tombstone save now validates the existing primary using the full record decoder and filename/ID identity check before rotating it. If the primary is invalid but the backup is valid, the primary is moved atomically to a unique `.corrupt-UUID` archive before the new primary is promoted. The verified backup is not overwritten in this recovery path. If atomic archival is unavailable, the save fails closed and leaves the backup untouched.
+
+Source commit: `a84b4dde56ba4cf1fe5bb8d58e090a9e66205cbb`. No new test was added in this step; the source remains unverified until CI can start.
+
+
 ## 28. Tombstone backup rotation durability (2026-11-15)
 
 Tombstone save previously copied a valid primary directly over the backup file. It now copies the primary to a dedicated `.yml.bak.tmp`, forces the candidate, validates its decoded tombstone identity/content, and atomically promotes it to `.yml.bak`. The backup temporary path is checked for symlinks/non-regular files and included in aggregate storage accounting. When the primary is corrupt, replacement now requires the backup to decode and match the record filename; a merely regular but corrupt backup is not accepted.
