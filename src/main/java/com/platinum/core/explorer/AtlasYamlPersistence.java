@@ -115,6 +115,12 @@ final class AtlasYamlPersistence {
                 && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
             throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
         }
+        if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !recoveredFromBackup) {
+            throw new IOException("[Atlas] " + label
+                    + " primary is missing while a backup exists; load and validate recovery before saving.");
+        }
         try {
             validator.validate(yaml);
             if (yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maximumBytes) {
