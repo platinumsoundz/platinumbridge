@@ -241,14 +241,20 @@ public final class CompanionCatalogueMenu implements Listener {
         lore.add(Component.text("Family: " + entry.family().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY));
         lore.add(Component.text("Acquisition routes:", NamedTextColor.YELLOW));
         entry.acquisitionSources().stream().sorted().forEach(source -> {
-            boolean available = switch (source) {
-                case RECRUITMENT -> true;
-                case MARKETPLACE -> entry.marketplaceEnabled();
-                case RESCUE, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> false;
+            String status = switch (source) {
+                case RECRUITMENT -> "available";
+                case MARKETPLACE -> entry.marketplaceEnabled() ? "available" : "disabled until configured";
+                case RESCUE -> "trusted encounter route not connected yet";
+                case ACHIEVEMENT, QUEST, EXPLORATION, EVENT ->
+                        "claimable when your saved profile proves completion";
+            };
+            NamedTextColor colour = switch (source) {
+                case RECRUITMENT, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> NamedTextColor.GREEN;
+                case MARKETPLACE -> entry.marketplaceEnabled() ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY;
+                case RESCUE -> NamedTextColor.DARK_GRAY;
             };
             lore.add(Component.text("• " + source.name().toLowerCase(java.util.Locale.ROOT)
-                    + (available ? " — available" : " — planned"),
-                    available ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY));
+                    + " — " + status, colour));
         });
         lore.add(Component.text(entry.marketplaceEnabled()
                 ? "Marketplace price: " + entry.marketplacePrice() + " Platinum currency"
