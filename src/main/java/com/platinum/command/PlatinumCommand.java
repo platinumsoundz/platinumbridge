@@ -557,7 +557,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                             ? matching(args[1], List.of("help", "warn", "mute", "unmute", "kick", "tempban", "unban"))
                             : List.of();
                     case "economy" -> allows(sender, "admin.economy.reconcile")
-                            ? matching(args[1], List.of("analytics", "reconcile", "compact"))
+                            ? matching(args[1], List.of("analytics", "reconcile"))
                             : List.of();
                     case "config" -> allows(sender, "admin.config")
                             ? matching(args[1], List.of("validate", "preview", "reload"))
@@ -1948,29 +1948,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.economy.reconcile")) return;
-        if (args.length == 2 && "compact".equalsIgnoreCase(args[1])) {
-            try {
-                var result = plugin.getEconomyModule().service().compactJournal();
-                sender.sendMessage(LEGACY_GOLD + "Platinum Economy • Journal Compaction");
-                sender.sendMessage(LEGACY_GREEN + "Preserved unique transactions: " + result.transactionCount());
-                sender.sendMessage(LEGACY_WHITE + "Journal bytes: " + result.bytesBefore()
-                        + " → " + result.bytesAfter() + " • saved " + result.bytesSaved() + " bytes");
-                sender.sendMessage(LEGACY_GRAY + "All unique transaction receipts were retained.");
-                if (plugin.getAuditModule() != null) {
-                    plugin.getAuditModule().audit().record(sender.getName(),
-                            sender instanceof Player actor ? actor.getUniqueId() : null,
-                            "economy.journal.compact", "native-journal", "SUCCESS",
-                            "transactions=" + result.transactionCount() + ", bytes-saved=" + result.bytesSaved());
-                }
-            } catch (java.io.IOException | RuntimeException failure) {
-                sender.sendMessage(LEGACY_RED + "Economy journal compaction failed safely. The original journal was retained.");
-                plugin.getLogger().warning("[Economy] Journal compaction failed: " + failure.getMessage());
-            }
-            return;
-        }
         if (args.length != 2 || !("reconcile".equalsIgnoreCase(args[1])
                 || "analytics".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /economy reconcile|analytics|compact");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /economy reconcile|analytics");
             return;
         }
         try {
