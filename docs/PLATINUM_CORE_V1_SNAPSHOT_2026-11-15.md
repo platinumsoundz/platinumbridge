@@ -1,5 +1,18 @@
 
 
+## 15. Module one-shot task cleanup lifecycle (2026-11-15)
+
+A source review found that `ModuleContext.runTaskLater` added every delayed task's cancellation handle to the module resource deque, but never removed it after the task completed. A long-lived module scheduling frequent one-shot work could therefore retain completed Bukkit task handles until shutdown.
+
+The method now registers a cleanup handle, removes it in a `finally` path after execution (including task failure or a shutdown-suppressed callback), and rechecks completion after handle registration to cover a zero-delay scheduling race. Pending tasks remain tracked and are cancelled during context shutdown.
+
+Added MockBukkit tests for successful execution, exception execution and pending-task cancellation during shutdown.
+
+- Source commit: `fd62db8ab66b9931ecdc8bc546754b995829543d`.
+- Test commits: `044dfff37e0b8991da94d569211bb40f6d518a70`, `4e9d7bcdd868a03231691806f7c53233d4871fe6`.
+- Tests authored only; not executed. No build or runtime test was performed.
+
+
 ## 14. Reliability batch — tombstone capacity and economy reconciliation (2026-11-15)
 
 ### Tombstone inventory-fit simulation
