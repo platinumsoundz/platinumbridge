@@ -165,17 +165,37 @@ public final class ModuleContext implements AutoCloseable {
             throw new IllegalArgumentException("Task delay must be >= 0.");
         }
         Objects.requireNonNull(task, "task");
+        AtomicReference<AutoCloseable> cleanupReference = new AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean completed = new java.util.concurrent.atomic.AtomicBoolean();
         Runnable guardedTask = () -> {
-            if (!acceptingTasks.get()) return;
             try {
-                task.run();
-            } catch (Exception | LinkageError failure) {
-                recordTaskFailure("One-shot task failed: " + safeFailureMessage(failure), failure);
+                if (!acceptingTasks.get()) return;
+                try {
+                    task.run();
+                } catch (Exception | LinkageError failure) {
+                    recordTaskFailure("One-shot task failed: " + safeFailureMessage(failure), failure);
+                }
+            } finally {
+                completed.set(true);
+                releaseCompletedTask(cleanupReference.get());
             }
         };
         BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, guardedTask, delayTicks);
-        track(scheduled::cancel);
+        AutoCloseable cleanup = scheduled::cancel;
+        cleanupReference.set(cleanup);
+        track(cleanup);
+        // A zero-delay task may run before its cleanup handle is registered if
+        // the caller scheduled from another thread. Recheck after registration.
+        if (completed.get()) releaseCompletedTask(cleanup);
         return scheduled;
+    }
+
+    private synchronized void releaseCompletedTask(AutoCloseable cleanup) {
+        if (cleanup != null) resources.remove(cleanup);
+    }
+
+    synchronized int trackedResourceCount() {
+        return resources.size();
     }
 
     /** Marks a module as intentionally unavailable without treating its safety gate as a startup error. */
