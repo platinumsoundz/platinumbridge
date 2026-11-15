@@ -1,3 +1,11 @@
+## Tombstone committed-receipt boundary fix — 2026-11-15
+
+Separated the durable final claim receipt from post-commit marker cleanup and player messaging. Previously, a marker-cleanup exception after the final receipt had already been saved could enter the same catch path as a persistence failure and incorrectly restore an in-memory pending claim. The claim is now treated as committed once its final record save succeeds; marker cleanup failures are logged separately and cannot reclassify the completed transfer as pending. Interrupted/ambiguous transfers remain manual-review only.
+
+Source commit: `7f8a1fafa0b249ef088aa64dbcb8a5d16cff0c04`. This is source-reviewed but untested; a focused injectable failure test and full service/Paper acceptance remain outstanding. No live tombstone/player data was changed.
+
+---
+
 ## Tombstone persistence alias-safety fix — 2026-11-15
 
 The tombstone bounded copy helper now rejects source/destination aliases before opening the destination with truncation. It checks normalized path identity and existing filesystem identity, including hard links. This closes a destructive edge case where copying a record onto itself (or a hard-link alias) could truncate the source before copying. Added regression tests proving both the original path and hard-link alias remain byte-for-byte unchanged.
