@@ -3,6 +3,8 @@ package com.platinum.core.trade;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.platinum.test.MockBukkitExtension;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,6 +27,7 @@ class PlayerTradeConfigTest {
 }
 
 
+@ExtendWith(MockBukkitExtension.class)
 class TradeEscrowLedgerTest {
     @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory;
     private static final java.util.UUID FIRST = java.util.UUID.fromString("00000000-0000-0000-0000-000000000001");
