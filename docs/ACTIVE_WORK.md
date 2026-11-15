@@ -1598,3 +1598,8 @@ Character-build combat policy was subsequently extracted into a pure bounded rul
 Connected the Companions catalogue to server-verified profile claims. Players can now use the catalogue's claim action to attempt eligible achievements, completed quests, completed event participation, and (for catalogue families that permit it) recorded biome discoveries. The player chooses only the companion family; the server rebuilds the evidence from Platinum-owned profile completion flags and the existing acquisition verifier checks it again before granting a stabled roster entry. The catalogue now distinguishes profile-verified claim routes from the still-unconnected trusted rescue encounter route. Recruitment and transactional marketplace paths remain separate.
 
 Source commits: claim service `8bcc33e40fd13673ba8fdec0019e48d176a3938d`; catalogue claim action `872d7ebbacae3563423b78c0df4a126fcec8baf0`; biome discovery `2bb7f3dd3f50daf556f7d921502c9979b52fa6ca`; route labels `b690acc4714ed35e18790f384e2c75e5719012ec`. These changes are source-only and unverified. Companion gameplay remains disabled by default; no tests/builds or server actions were run.
+
+
+## Nether Star adventure menu copy correction — 2026-11-15
+
+Updated the Adventure hub descriptions so Bestiary and Exploration correctly open their detailed journal pages rather than claiming those pages are future work. The World Activities description now identifies its live activity/progress view. This is a copy/readiness correction only; existing feature gates and destinations are unchanged.
