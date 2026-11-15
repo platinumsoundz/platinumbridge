@@ -135,6 +135,7 @@ core:
       respawning: false
       gathering: false
       interactions: false
+      # Friendly NPC companion recruitment/rescue; also requires core.adventure.enabled and core.adventure.pets.enabled.
       companions: false
   vehicles:
     # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
