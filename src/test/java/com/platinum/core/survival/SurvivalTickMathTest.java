@@ -57,4 +57,14 @@ class SurvivalTickMathTest {
         assertThrows(IllegalArgumentException.class,
                 () -> SurvivalTickMath.crossedInterval(3.0D, 2.0D, 1.0D));
     }
+    @Test
+    void staminaTickHonoursExpandedCharacterCapacity() {
+        assertEquals(160.0D, SurvivalTickMath.staminaAfter(
+                150.0D, false, 1.0D, 2.0D, 5.0D, 200.0D));
+        assertEquals(0.0D, SurvivalTickMath.staminaAfter(
+                3.0D, true, 5.0D, 2.0D, 1.0D, 200.0D));
+        assertEquals(200.0D, SurvivalTickMath.staminaAfter(
+                199.0D, false, 1.0D, 5.0D, 5.0D, 200.0D));
+    }
+
 }
