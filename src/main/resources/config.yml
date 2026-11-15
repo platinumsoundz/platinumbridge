@@ -778,6 +778,9 @@ core:
     base-xp-per-level: 100
     increment-per-level: 50
     maximum-level: 1000000
+    # Character build combat bonuses are bounded PvE-only and remain off until staging acceptance.
+    character-build-gameplay:
+      enabled: false
     # Optional level-gated Platinum ability IDs. Example:
     # ability-unlocks:
     #   air_dash: 5
