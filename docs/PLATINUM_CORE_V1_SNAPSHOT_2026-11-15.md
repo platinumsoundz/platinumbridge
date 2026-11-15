@@ -1,5 +1,16 @@
 
 
+## 47. Atlas semantic persistence recovery (2026-11-15)
+
+`AtlasYamlPersistence` now accepts a domain validator and uses it when loading primary/backup snapshots and before promoting replacement or backup candidates. This closes the gap where syntactically valid YAML containing malformed domain records could be returned as a successful load and block fallback to a valid backup.
+
+`AtlasWaypointStore` now validates the entire waypoint map (including section shape, maximum count, coordinates, identity and duplicate waypoint keys) before accepting a primary or backup. `DiscoveryStore` similarly validates section shape, configured count, player UUIDs, timestamps and duplicate record keys before accepting a snapshot. Both stores validate their outgoing domain snapshots before persistence. A semantically corrupt primary can recover only from a semantically valid backup; the damaged primary is archived atomically on the next save, while the known-good backup remains intact.
+
+Added integration tests for semantic corruption in both stores, backup recovery, subsequent save and exact damaged-byte archive preservation.
+
+Commits: persistence `20f8167f48fd8962289af896e27fee93a31965a5`; waypoint `345237bfdb48f529197c380d2ef1634c90618ba2`, `f758251fc122391d00b0ae2fcb2a811522658bc4`; discovery `702dd744bc5f6e64981b3dc65d0500fb51a4bf16`, `ec10af50c3cd3a4425db7e1e0e860ffd06039b60`; tests `5050889a5d2824e1cc6ba738c63cd96a0c6c6e27`, `57360b4c59f84dda7518b262b96ffd6ed3aac847`. Tests not run.
+
+
 ## 46. Shop semantic recovery integration tests (2026-11-15)
 
 Added end-to-end purchase and sale ledger tests that first create and advance a valid transaction, then replace the primary with syntactically valid YAML containing an invalid owner UUID. The ledgers must reject the primary semantically, recover the earlier valid backup, allow a valid follow-up state transition, and atomically archive the exact damaged primary bytes. This exercises the schema-validator callback through the real ledger constructors and persistence transitions, not only the generic persistence helper.
