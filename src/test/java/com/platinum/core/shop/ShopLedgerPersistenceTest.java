@@ -103,6 +103,54 @@ class ShopLedgerPersistenceTest {
         }
     }
 
+
+    @Test
+    void semanticPrimaryCorruptionRecoversOnlyFromSemanticallyValidBackup() throws Exception {
+        Path primary = temporaryDirectory.resolve("semantic.yml");
+        Path backup = temporaryDirectory.resolve("semantic.yml.bak");
+        String damaged = "state: invalid-schema\\n";
+        Files.writeString(primary, damaged);
+        Files.writeString(backup, yaml("known-good").saveToString());
+        ShopLedgerPersistence persistence = store("semantic");
+        ShopLedgerPersistence.Validator validator = candidate -> {
+            if (!"known-good".equals(candidate.getString("state"))
+                    && !"updated".equals(candidate.getString("state"))) {
+                throw new java.io.IOException("semantic schema invalid");
+            }
+        };
+
+        assertEquals("known-good", persistence.load(validator).getString("state"));
+        persistence.save(yaml("updated"), validator);
+
+        assertEquals("updated", YamlConfiguration.loadConfiguration(primary.toFile()).getString("state"));
+        assertEquals("known-good", YamlConfiguration.loadConfiguration(backup.toFile()).getString("state"));
+        try (var files = Files.list(temporaryDirectory)) {
+            Path archive = files.filter(path -> path.getFileName().toString()
+                    .startsWith("semantic.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, Files.readString(archive));
+        }
+    }
+
+    @Test
+    void rejectsSemanticallyInvalidReplacementWithoutChangingPrimaryOrBackup() throws Exception {
+        Path primary = temporaryDirectory.resolve("guarded.yml");
+        Path backup = temporaryDirectory.resolve("guarded.yml.bak");
+        Files.writeString(primary, yaml("known-good").saveToString());
+        Files.writeString(backup, yaml("older-good").saveToString());
+        String originalPrimary = Files.readString(primary);
+        String originalBackup = Files.readString(backup);
+        ShopLedgerPersistence persistence = store("guarded");
+        ShopLedgerPersistence.Validator validator = candidate -> {
+            if (!"known-good".equals(candidate.getString("state"))) {
+                throw new java.io.IOException("semantic schema invalid");
+            }
+        };
+
+        assertThrows(java.io.IOException.class, () -> persistence.save(yaml("invalid"), validator));
+        assertEquals(originalPrimary, Files.readString(primary));
+        assertEquals(originalBackup, Files.readString(backup));
+    }
+
     @Test
     void malformedPrimaryWithoutBackupFailsClosed() throws Exception {
         Path primary = temporaryDirectory.resolve("orders.yml");
