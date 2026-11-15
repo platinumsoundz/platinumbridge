@@ -1,5 +1,16 @@
 
 
+## 59. Dungeon instance backup-only save guard (2026-11-15)
+
+DungeonInstanceLeaseStore now records whether load() recovered the registry from a validated backup. If the primary is missing while a backup exists, save() fails closed until that recovery has happened. After recovery, saving preserves the validated backup and writes the current orphaned-lease state as the new primary. This prevents a fresh store from replacing recoverable lease history with an incomplete list.
+
+Dungeon instance temporary snapshots are written through a forced NOFOLLOW_LINKS FileChannel, and paths are rechecked after parent-directory creation.
+
+Added regression coverage for backup-only save refusal, successful validated recovery, ORPHANED lease preservation, and backup retention.
+
+Commits: source `7cae07c44ee9e4ae7acb049e6a4d1a238359473f`; test `dedcdecfa12738b7727cf9456c04177ce8d97d46`. Tests not run.
+
+
 ## 58. Dungeon run backup-only save guard (2026-11-15)
 
 DungeonRunStore now tracks whether load() successfully recovered a validated backup. If the primary is missing but a backup exists, save() fails closed until that load has occurred, preventing a newly constructed store with incomplete in-memory state from replacing recoverable run history. Successful recovery permits save while preserving the verified backup.
