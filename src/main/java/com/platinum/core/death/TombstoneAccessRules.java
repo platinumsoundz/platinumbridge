@@ -19,7 +19,9 @@ public final class TombstoneAccessRules {
         if (createdAtMillis <= 0L || nowMillis < createdAtMillis) {
             return true;
         }
-        return nowMillis - createdAtMillis < OWNER_PROTECTION_MILLIS;
+        long protectionEndsAt = createdAtMillis > Long.MAX_VALUE - OWNER_PROTECTION_MILLIS
+                ? Long.MAX_VALUE : createdAtMillis + OWNER_PROTECTION_MILLIS;
+        return nowMillis < protectionEndsAt;
     }
 
     public static boolean mayAccess(UUID ownerId, UUID actorId,
@@ -42,7 +44,8 @@ public final class TombstoneAccessRules {
         if (createdAtMillis <= 0L || nowMillis < createdAtMillis) {
             return OWNER_PROTECTION_MILLIS;
         }
-        long elapsed = nowMillis - createdAtMillis;
-        return Math.max(0L, OWNER_PROTECTION_MILLIS - elapsed);
+        long protectionEndsAt = createdAtMillis > Long.MAX_VALUE - OWNER_PROTECTION_MILLIS
+                ? Long.MAX_VALUE : createdAtMillis + OWNER_PROTECTION_MILLIS;
+        return Math.max(0L, protectionEndsAt - nowMillis);
     }
 }
