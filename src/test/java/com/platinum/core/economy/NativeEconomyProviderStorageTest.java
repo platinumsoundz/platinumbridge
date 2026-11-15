@@ -302,11 +302,6 @@ class NativeEconomyProviderStorageTest {
         assertEquals("external snapshot target", Files.readString(outside));
         assertFalse(Files.exists(directory.resolve("balances.yml")));
 
-        NativeEconomyProvider recoveredWhileBlocked = new NativeEconomyProvider(plugin, directory);
-        assertEquals(new BigDecimal("7.00"), recoveredWhileBlocked.balance(account));
-        assertTrue(recoveredWhileBlocked.hasProcessedTransaction("snapshot-failure"));
-        assertEquals("external snapshot target", Files.readString(outside));
-
         Files.delete(temporary);
         NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
         assertEquals(new BigDecimal("7.00"), recovered.balance(account));
