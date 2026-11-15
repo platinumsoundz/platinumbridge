@@ -1,3 +1,17 @@
+## Latest continuation — 2026-11-15
+
+The V1 continuation added five negative tombstone-record recovery tests (source-item cap, malformed pending actor UUID, oversized pending payload, orphaned pending state and unsupported schema version), hardened tombstone record copies against normalized-path and hard-link aliases, and corrected the claim completion boundary so post-commit marker cleanup cannot roll a committed claim back into pending state.
+
+Commits:
+- Record validation tests: `e678a0351ce57133213230d17d3afc0a6cfc4a82`
+- Copy alias guard: `b0c0317cac32e106680e746583cc275381cbce44`
+- Copy alias tests: `439d8a8827edce1c5fb6eb5eec38c8fc025960bd`
+- Claim receipt boundary: `7f8a1fafa0b249ef088aa64dbcb8a5d16cff0c04`
+
+Tests are authored only; none of these commits has a verified execution result. The economy journal remains append-only; checkpoint/compaction is design-only and the existing 64 MiB guard remains. Tombstones remain disabled until build and disposable-Paper acceptance. No JAR install, MineKeep/live-server change, deployment, merge, release or player-data migration occurred.
+
+---
+
 
 
 ## 42. Verification status and CI runner availability (2026-11-15)
