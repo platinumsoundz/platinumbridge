@@ -1,5 +1,14 @@
 
 
+## 43. Atlas waypoint overflow safety (2026-11-15)
+
+`AtlasWaypointStore.load` previously logged a warning and stopped after the first 100,000 records. A later save could then overwrite the original file with only the loaded subset, silently dropping the remaining waypoints. Loading now checks the section size up front and fails closed if it exceeds the configured limit. The source file is left untouched and the in-memory waypoint map is not partially populated.
+
+Added a regression test using 100,001 entries that checks the exception, byte-for-byte source preservation, and absence of partial in-memory records.
+
+Commits: source `f64c59d6e1a40dea04fabccc2a4da8ea386ae99c`; test `40e464f6e07b4474d3eb6f02bcbde1e8924dbd59`. Tests not run.
+
+
 ## 42. Marketplace ledger recovery archive hardening (2026-11-15)
 
 Marketplace ledger startup now rechecks the primary, backup, normal temp, backup temp and restore temp paths after creating the storage directory. Backup recovery now atomically moves a damaged regular primary to a unique `.corrupt-UUID` archive before restoring the validated backup. The backup itself remains untouched, and recovery fails closed if atomic archival is unavailable. This replaces a plain copy that could leave an incomplete forensic archive.
