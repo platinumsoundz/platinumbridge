@@ -1,5 +1,14 @@
 
 
+## 48. Atlas backup-only save guard (2026-11-15)
+
+The shared Atlas persistence layer now refuses to save if the primary is missing while a backup exists and the caller has not first loaded and validated that backup. This prevents a newly constructed store that skipped its required load step from writing an empty or partial primary over a recoverable backup-only history. The guard is cleared only by a successful validated recovery load.
+
+Added a regression test that creates a primary/backup pair, removes the primary, attempts to add through an uninitialised store, and verifies the backup remains byte-for-byte unchanged with no new primary created.
+
+Commits: guard `3dedfbe7a72da4bf16ea75f75ab256d0b2a43a75`; test `31805d54edc2ff93d0126bf8ef80f77a7ad36d65`. Tests not run.
+
+
 ## 47. Atlas semantic persistence recovery (2026-11-15)
 
 `AtlasYamlPersistence` now accepts a domain validator and uses it when loading primary/backup snapshots and before promoting replacement or backup candidates. This closes the gap where syntactically valid YAML containing malformed domain records could be returned as a successful load and block fallback to a valid backup.
