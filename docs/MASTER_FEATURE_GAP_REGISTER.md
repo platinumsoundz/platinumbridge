@@ -412,3 +412,6 @@ The following source-level increments supersede earlier gap notes where they con
 
 
 - **Mob level source controls:** the staff Distance and Depth toggles now gate the corresponding distance/depth contributions to first-time mob level calculation; disabled sources no longer affect level. Level-scaling remains independently gated and bounded.
+
+
+- **Vehicle checkpoint racing:** Adventure & Vehicles now exposes a gated player page with saved completed-race count, personal best, course marker order and owned-minecart instructions. Course setup and race mechanics remain operator-configured and unchanged.
