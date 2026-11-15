@@ -174,7 +174,7 @@ public final class SpawnVillageService implements Listener {
             }catch(RuntimeException|LinkageError failure){finish(false,failure);}
         }
         private void finish(boolean success,Throwable failure){
-            if(task!=null)task.cancel();applyJobs.remove(actor.getUniqueId());
+            if(task!=null){moduleContext.cancelTask(task);task=null;}applyJobs.remove(actor.getUniqueId());
             if(!success){int reverted=rollback(applied);audit(actor,"spawn_village.blueprint.apply","version:"+version,"FAILED",
                     "applied:"+applied.size()+"; reverted:"+reverted+"; cause:"+(failure==null?"unknown":failure.getClass().getSimpleName()));
                 actor.sendMessage("§cVillage apply failed. Reverted "+reverted+" of "+applied.size()+" block changes; inspect diagnostics if any block could not be restored.");
