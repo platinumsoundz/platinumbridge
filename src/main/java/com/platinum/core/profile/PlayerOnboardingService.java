@@ -24,6 +24,40 @@ public final class PlayerOnboardingService {
 
     public record Progress(Step step, boolean complete, long completedAtMillis) { }
 
+    /** Read-only command guide; it never changes a player's profile or inventory. */
+    public record HelpTopic(String id, String title, String description, String command) {
+        public HelpTopic {
+            id = Objects.requireNonNull(id, "id");
+            title = Objects.requireNonNull(title, "title");
+            description = Objects.requireNonNull(description, "description");
+            command = Objects.requireNonNull(command, "command");
+            if (!id.matches("[a-z0-9][a-z0-9._-]{0,63}") || title.isBlank()
+                    || description.isBlank() || command.isBlank()) {
+                throw new IllegalArgumentException("Invalid onboarding help topic.");
+            }
+        }
+    }
+
+    private static final List<HelpTopic> HELP_TOPICS = List.of(
+            new HelpTopic("main-menu", "Main menu", "Open Platinum's main menu and browse available features.", "/platinum"),
+            new HelpTopic("progression", "Progression", "View your level, experience, skills and unlocked abilities.", "/platinum progress"),
+            new HelpTopic("companions", "Companions", "View and manage companions when the feature is available.", "/platinum companions"),
+            new HelpTopic("world-atlas", "World Atlas", "Review discovered landmarks and exploration records.", "/platinum atlas"),
+            new HelpTopic("recovery", "Death recovery", "Review eligible tombstones and recovery options.", "/platinum grave list"),
+            new HelpTopic("feedback", "Feedback", "Send a suggestion or report a problem to server staff.", "/platinum feedback <good|bad> <message>"),
+            new HelpTopic("quick-start", "Quick start", "Review, resume or skip this optional player-led guide.", "/platinum onboarding")
+    );
+
+    public List<HelpTopic> helpTopics() {
+        return HELP_TOPICS;
+    }
+
+    public Optional<HelpTopic> findHelpTopic(String topicId) {
+        if (topicId == null) return Optional.empty();
+        return HELP_TOPICS.stream().filter(topic -> topic.id().equals(
+                topicId.trim().toLowerCase(java.util.Locale.ROOT))).findFirst();
+    }
+
     private static final List<Step> STEPS = List.of(
             new Step("profile.review", "onboarding.profile.title", "onboarding.profile.description"),
             new Step("controls.review", "onboarding.controls.title", "onboarding.controls.description"),
