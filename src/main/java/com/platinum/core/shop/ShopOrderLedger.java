@@ -23,8 +23,9 @@ final class ShopOrderLedger {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         this.persistence = new ShopLedgerPersistence(this.file, "shop purchase ledger");
         try {
-            data.loadFromString(persistence.load().saveToString());
-            validate();
+            YamlConfiguration loaded = persistence.load(ShopOrderLedger::validate);
+            data.loadFromString(loaded.saveToString());
+            validate(data);
         } catch (org.bukkit.configuration.InvalidConfigurationException | RuntimeException invalid) {
             throw new IOException("Shop purchase ledger is invalid; refusing to discard orders.", invalid);
         }
@@ -87,7 +88,7 @@ final class ShopOrderLedger {
         return List.copyOf(result);
     }
 
-    private void validate() throws IOException {
+    private static void validate(YamlConfiguration data) throws IOException {
         ConfigurationSection section = data.getConfigurationSection("orders");
         if (section == null) {
             if (!data.getKeys(false).isEmpty()) throw new IOException("Shop purchase ledger has an unexpected structure.");
@@ -124,7 +125,7 @@ final class ShopOrderLedger {
         };
     }
 
-    private String path(String id) {
+    private static String path(String id) {
         if (id == null || !id.matches("[a-fA-F0-9-]{36}")) {
             throw new IllegalArgumentException("Invalid shop order ID.");
         }
@@ -151,7 +152,7 @@ final class ShopOrderLedger {
     }
 
     private void persist() throws IOException {
-        persistence.save(data);
+        persistence.save(data, ShopOrderLedger::validate);
     }
 
     enum State { PREPARED, PAID, DELIVERED, CANCELLED }
