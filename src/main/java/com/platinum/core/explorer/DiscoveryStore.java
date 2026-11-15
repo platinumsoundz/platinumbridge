@@ -40,7 +40,10 @@ public final class DiscoveryStore {
                 throw new IOException("Atlas discovery file exceeds the configured record limit; original file was preserved.");
             }
             ConfigurationSection entry = section.getConfigurationSection(key);
-            if (entry == null) continue;
+            if (entry == null) {
+                throw new IOException("Atlas discovery record '" + key
+                        + "' is not a section; original file was preserved.");
+            }
             try {
                 loaded.add(new DiscoveryRecord(
                         entry.getString("world"),
