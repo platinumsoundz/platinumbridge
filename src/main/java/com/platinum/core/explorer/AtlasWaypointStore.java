@@ -138,6 +138,6 @@ public final class AtlasWaypointStore {
             yaml.set(root + ".pitch", item.pitch());
             yaml.set(root + ".created-at", item.createdAt().toString());
         }
-        persistence.save(yaml);
+        persistence.save(yaml, this::validateYaml);
     }
 }
