@@ -1,3 +1,12 @@
+## V2-07B22 onboarding rollback and V2-08 P2-04 configurable build catalogue — 2026-11-15
+
+- Player-led onboarding changes now snapshot onboarding-only state before save and restore it if profile persistence fails, preventing a later autosave from committing a change reported as unsuccessful. Added source tests.
+- Character builds now load a validated additive catalogue from core.progression.build. Existing six node IDs and three numeric specialisation codes are preserved; configured definitions can override shipped bonuses/prerequisites and add up to six additional nodes and three additional specialisations within current menu capacity. The menu renders sorted catalogue-driven node and specialisation choices. Added validation and service tests.
+- Tests are authored but NOT EXECUTED. No build, compile, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. Character derived stats remain read-only; combat/survival/profession consumers are not enabled by this work.
+- Reports: PLATINUMBRIDGE_V2_07B22_TRANSACTION_SAFE_ONBOARDING_2026-11-15.md and PLATINUMBRIDGE_V2_08_P2_04_CONFIGURABLE_CHARACTER_BUILD_CATALOGUE_2026-11-15.md.
+
+---
+
 ## V2-04G command authorization and V2-06C UI ownership reconciliation — 2026-11-15
 
 - Removed every direct Bukkit hasPermission(...) call from the central PlatinumCommand; the remaining performance, feedback-review suggestion and owner-tester checks now use named capability IDs. Added a capability mapping regression test and V2-04G report.
