@@ -13,7 +13,7 @@ class ConfigReloadParticipantContractTest {
     void prepareIsSideEffectFreeAndPreparedChangeCanApplyVerifyAndRollback() throws Exception {
         AtomicInteger activeInterval = new AtomicInteger(20);
         ConfigReloadParticipant participant = new ConfigReloadParticipant() {
-            @Override public String id() { return "hud-refresh"; }
+            @Override public String participantId() { return "hud-refresh"; }
             @Override public boolean owns(String path) {
                 return "core.hud.update-interval-ticks".equals(path);
             }
@@ -48,7 +48,7 @@ class ConfigReloadParticipantContractTest {
     @Test
     void serviceParticipantMustDeclareItsOwnedPath() {
         ConfigReloadParticipant participant = new ConfigReloadParticipant() {
-            @Override public String id() { return "hud-refresh"; }
+            @Override public String participantId() { return "hud-refresh"; }
             @Override public boolean owns(String path) {
                 return "core.hud.update-interval-ticks".equals(path);
             }
