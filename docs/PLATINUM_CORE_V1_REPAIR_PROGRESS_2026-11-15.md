@@ -27,6 +27,8 @@ The original `feature/standalone-core` branch is untouched.
   temporary-file writes, and fail-closed atomic replacement.
 - Community, Adventure, Mob Profile, Vehicle, and Player Profile follow-up tasks now use
   their owning ModuleContext so module shutdown can cancel them.
+- Mob nameplate refreshes are coalesced per entity to avoid scheduling a separate one-tick
+  task for every damage event.
 - Diagnostic report writes now use symlink checks, a forced temporary file, and atomic
   replacement only.
 - Runtime diagnostics are refreshed to disk every five minutes rather than only at
