@@ -28,7 +28,7 @@ class ModuleContextTaskLifecycleTest {
         BukkitTask task = context.runTaskLater(executions::incrementAndGet, 1L);
         assertEquals(1, context.trackedResourceCount());
 
-        server.getScheduler().performTicks(1L);
+        server.getScheduler().performTicks(1);
 
         assertEquals(1, executions.get());
         assertNotNull(task);
@@ -61,7 +61,7 @@ class ModuleContextTaskLifecycleTest {
         context.close();
 
         assertTrue(task.isCancelled());
-        server.getScheduler().performTicks(5L);
+        server.getScheduler().performTicks(5);
         assertEquals(0, executions.get());
         assertEquals(0, context.trackedResourceCount());
     }
