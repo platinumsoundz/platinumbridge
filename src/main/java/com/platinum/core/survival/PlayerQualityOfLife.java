@@ -8,6 +8,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -33,6 +34,7 @@ public final class PlayerQualityOfLife implements Listener {
     private final Map<UUID, Boolean> safeZoneState = new ConcurrentHashMap<>();
     private final Map<UUID, FoodSnapshot> pendingFood = new ConcurrentHashMap<>();
     private BukkitTask task;
+    private boolean enabled;
 
     private record FoodSnapshot(int food, float saturation, double virtualHunger, double virtualSaturation) { }
 
@@ -41,13 +43,21 @@ public final class PlayerQualityOfLife implements Listener {
     }
 
     public void enable() {
+        if (enabled) return;
+        enabled = true;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (Player player : Bukkit.getOnlinePlayers()) initialisePlayer(player);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 100L, 100L);
     }
 
     public void disable() {
-        if (task != null) task.cancel();
+        if (!enabled && task == null) return;
+        enabled = false;
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
+        org.bukkit.event.HandlerList.unregisterAll(this);
         warningTimes.clear();
         observedLevels.clear();
         safeZoneState.clear();
@@ -56,7 +66,11 @@ public final class PlayerQualityOfLife implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTaskLater(plugin, () -> initialisePlayer(event.getPlayer()), 1L);
+        if (!enabled) return;
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (enabled && player.isOnline()) initialisePlayer(player);
+        }, 1L);
     }
 
     @EventHandler
@@ -68,8 +82,9 @@ public final class PlayerQualityOfLife implements Listener {
         pendingFood.remove(id);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFoodConsume(PlayerItemConsumeEvent event) {
+        if (!enabled) return;
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
         PlayerProfile beforeProfile = profile(player);
@@ -78,7 +93,7 @@ public final class PlayerQualityOfLife implements Listener {
                 beforeProfile == null ? -1.0D : beforeProfile.statistic("vitality.saturation")));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             FoodSnapshot before = pendingFood.remove(id);
-            if (before == null || !player.isOnline()) return;
+            if (!enabled || before == null || !player.isOnline()) return;
             PlayerProfile afterProfile = profile(player);
             if (before.virtualHunger() >= 0.0D && afterProfile != null
                     && afterProfile.statistic("vitality.hunger.initialised") >= 1.0D) {
@@ -141,7 +156,7 @@ public final class PlayerQualityOfLife implements Listener {
     }
 
     private void tick() {
-        long now = System.currentTimeMillis();
+        if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             PlayerProfile profile = profile(player);
@@ -195,6 +210,7 @@ public final class PlayerQualityOfLife implements Listener {
     }
 
     private boolean inSafeZone(Location location) {
+        if (!enabled) return false;
         var registry = plugin.getModuleRegistry();
         if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
                 || (registry != null && !registry.isFeatureEnabled("combat.safe-zones"))

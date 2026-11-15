@@ -1,3 +1,13 @@
+## Owner-approved uninterrupted source-only continuation — 2026-11-15
+
+The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
+
+Latest source checkpoint: `191cbe1dfc6099b260bdb32300acb0d7844157c6` on `feature/standalone-core`. This pass added strict UTF-8 rejection for tombstone records and native economy snapshots, shared no-follow economy snapshot writes/copies, and same-file/hard-link alias checks for known economy storage paths. Focused regression tests were authored; they have not been run.
+
+The next source-only continuation is the survival/QoL integration and feedback-store hardening, followed by the selected progression/reward/player-journey review and remaining V1 reliability audits. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
+
+---
+
 > **V1 session handoff checkpoint — 2026-11-15:** The current continuation handoff is recorded in `docs/ACTIVE_WORK.md` and `docs/PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md`. Next priority: resolve Java 25 Gradle runner/job-start failure and obtain a real clean test build; then finish TombstoneService failure-injection tests, remaining persistence/transaction audit, menu/command readiness, index regeneration and disposable-Paper acceptance. Recent source/test additions remain unverified. Tombstones stay disabled; interrupted claims remain manual-review only. Economy journal remains append-only; compaction is design-only. No JAR install, MineKeep/live-server change, deployment, merge or release.
 
 > **Category-menu feature-gate alignment — 2026-11-15:** Tombstone Recovery, Kingdom Hub and Player Marketplace icons now reflect the same feature/module/config requirements enforced by their destination click handlers. This avoids showing disabled destinations as active. Source commit `7ad1ee0494ee838fcd08c9909ffec7887f092e08`; existing availability tests cover the related module/config rules but have not been executed.

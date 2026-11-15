@@ -1,3 +1,13 @@
+## Owner-approved uninterrupted source-only continuation — 2026-11-15
+
+The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
+
+Latest source checkpoint: `191cbe1dfc6099b260bdb32300acb0d7844157c6` on `feature/standalone-core`. This pass added strict UTF-8 rejection for tombstone records and native economy snapshots, shared no-follow economy snapshot writes/copies, and same-file/hard-link alias checks for known economy storage paths. Focused regression tests were authored; they have not been run.
+
+The next source-only continuation is the survival/QoL integration and feedback-store hardening, followed by the selected progression/reward/player-journey review and remaining V1 reliability audits. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
+
+---
+
 ## V1 continuation checkpoint — 2026-11-15 (session handoff)
 
 This checkpoint consolidates the latest V1 continuation work and establishes the next execution order. The authoritative repository remains `platinumsoundz/PlatinumBridge`, branch `feature/standalone-core`. Do not move work to `master`, start V2 feature batches, or make live-server changes as part of this V1 closeout.

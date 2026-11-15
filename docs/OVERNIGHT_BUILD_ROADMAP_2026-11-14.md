@@ -199,8 +199,8 @@ Update this table as work proceeds. Use evidence labels exactly; do not use a pe
 | Batch | Status | Evidence / commit |
 |---|---|---|
 | 0.1–0.3 | Documented | This roadmap, 2026-11-14 |
-| 1.1 | Implemented (unverified); source audit complete | [Source audit](V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md); audit commit `b3fc06260f57884eae02c583696f0bfc7f77cfc0` |\n| 1.2 | Next approved source work | Tombstone service tests, failure/restart coverage and recovery-safety closeout |
-| 1.3–1.5 | Source implemented in part; review batch pending | Survival systems, Player Vitality and QoL/Feedback Centre specs |
+| 1.1 | Implemented (unverified); source audit complete | [Source audit](V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md); audit commit `b3fc06260f57884eae02c583696f0bfc7f77cfc0` |\n| 1.2 | Source work in progress | Strict UTF-8 record decoding and malformed-byte preservation regression authored; service-level failure/restart coverage still open |
+| 1.3–1.5 | Source review in progress | Survival integration, Player Vitality food-event ordering, QoL lifecycle and Feedback Centre storage hardening; build/runtime acceptance deferred |
 | 2.1–2.5 | Existing source; integration review pending | Record exact source evidence per batch |
 | 3.1–3.5 | Existing source; playable-loop selection pending | Record exact source evidence per batch |
 | 4.1–4.6 | Partially covered by existing audits; integrated review pending | Record exact source evidence per batch |

@@ -1,6 +1,7 @@
 package com.platinum.core.feedback;
 
 import com.platinum.Platinum;
+import com.platinum.core.persistence.SafeFileIO;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -12,6 +13,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -33,6 +38,8 @@ public final class FeedbackCentre implements Listener {
     private static final int MAX_MESSAGE_LENGTH = 500;
     private static final int MAX_DAILY_ENTRIES = 2_000;
     private static final long MAX_DAILY_FILE_BYTES = 2_000_000L;
+    private static final int MAX_ACTIVE_COOLDOWNS = 10_000;
+    private static final long SUBMISSION_COOLDOWN_MILLIS = 30_000L;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ISO_LOCAL_DATE;
     private final Platinum plugin;
     private final Map<UUID, Boolean> awaitingMessage = new ConcurrentHashMap<>();
@@ -127,7 +134,7 @@ public final class FeedbackCentre implements Listener {
 
     private void submit(Player player, String type, String message) {
         String safe = message == null ? "" : message.strip()
-                .replace("§", "").replace("\\n", " ").replace("\\r", " ");
+                .replace("§", "").replace('\n', ' ').replace('\r', ' ');
         if (safe.isBlank()) {
             player.sendMessage("§cYour feedback cannot be empty.");
             return;
@@ -137,9 +144,15 @@ public final class FeedbackCentre implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long previous = lastSubmissionAt.getOrDefault(player.getUniqueId(), 0L);
-        if (now - previous < 30_000L) {
+        lastSubmissionAt.entrySet().removeIf(entry -> now >= entry.getValue()
+                && now - entry.getValue() >= SUBMISSION_COOLDOWN_MILLIS);
+        Long previous = lastSubmissionAt.get(player.getUniqueId());
+        if (previous != null && (now < previous || now - previous < SUBMISSION_COOLDOWN_MILLIS)) {
             player.sendMessage("§ePlease wait a little before sending another feedback message.");
+            return;
+        }
+        if (previous == null && lastSubmissionAt.size() >= MAX_ACTIVE_COOLDOWNS) {
+            player.sendMessage("§eFeedback is busy right now. Please try again shortly.");
             return;
         }
         try {
@@ -153,34 +166,81 @@ public final class FeedbackCentre implements Listener {
     }
 
     private synchronized void append(UUID playerId, String playerName, String type, String message) throws IOException {
-        Path directory = plugin.getDataFolder().toPath().resolve("feedback").normalize();
-        if (!directory.startsWith(plugin.getDataFolder().toPath().normalize())) throw new IOException("Invalid feedback path.");
-        if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)
-                && (Files.isSymbolicLink(directory) || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS))) {
-            throw new IOException("Feedback storage path is not a normal directory.");
-        }
+        Path dataFolder = plugin.getDataFolder().toPath().toAbsolutePath().normalize();
+        Path directory = dataFolder.resolve("feedback").normalize();
+        if (!directory.startsWith(dataFolder)) throw new IOException("Invalid feedback path.");
+        requireSafeDirectoryPath(dataFolder);
         Files.createDirectories(directory);
+        requireSafeDirectoryPath(directory);
         String day = LocalDate.now(ZoneOffset.UTC).format(DAY);
         Path file = directory.resolve("feedback-" + day + ".log");
-        if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)
-                && (Files.isSymbolicLink(file) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))) {
-            throw new IOException("Feedback file is not a regular file.");
+        requireSafeFilePath(file);
+
+        byte[] existing = Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                ? SafeFileIO.readRegularFileNoFollow(file, MAX_DAILY_FILE_BYTES) : new byte[0];
+        if (existing.length > 0 && existing[existing.length - 1] != '\n') {
+            throw new IOException("Feedback log has an incomplete final record; refusing to append.");
         }
-        long bytes = Files.exists(file) ? Files.size(file) : 0L;
-        if (bytes >= MAX_DAILY_FILE_BYTES) throw new IOException("Daily feedback storage limit reached.");
         long count = 0L;
-        if (Files.exists(file)) {
-            try (var lines = Files.lines(file, StandardCharsets.UTF_8)) {
-                count = lines.limit(MAX_DAILY_ENTRIES).count();
-            }
-        }
+        for (byte value : existing) if (value == '\n') count++;
         if (count >= MAX_DAILY_ENTRIES) throw new IOException("Daily feedback entry limit reached.");
+
         String encoded = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
-        String line = Instant.now().toString() + "|" + type + "|" + playerId + "|"
-                + playerName.replace("|", "_") + "|" + encoded + System.lineSeparator();
+        String safeName = playerName == null ? "Unknown" : playerName.replace("|", "_")
+                .replace('\n', '_').replace('\r', '_');
+        String safeType = "bad".equals(type) ? "bad" : "good";
+        String line = Instant.now().toString() + "|" + safeType + "|" + playerId + "|"
+                + safeName + "|" + encoded + System.lineSeparator();
         byte[] data = line.getBytes(StandardCharsets.UTF_8);
-        if (bytes + data.length > MAX_DAILY_FILE_BYTES) throw new IOException("Daily feedback storage limit reached.");
-        Files.write(file, data, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND);
+        if (existing.length + data.length > MAX_DAILY_FILE_BYTES) {
+            throw new IOException("Daily feedback storage limit reached.");
+        }
+
+        requireSafeFilePath(file);
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
+                StandardOpenOption.WRITE, StandardOpenOption.APPEND, LinkOption.NOFOLLOW_LINKS)) {
+            long currentSize = channel.size();
+            if (currentSize + data.length > MAX_DAILY_FILE_BYTES) {
+                throw new IOException("Daily feedback storage limit reached.");
+            }
+            ByteBuffer buffer = ByteBuffer.wrap(data);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
+    private static void requireSafeDirectoryPath(Path directory) throws IOException {
+        Path current = directory.toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) {
+                throw new IOException("Feedback directory contains a symbolic link.");
+            }
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Feedback directory contains a non-directory component.");
+            }
+            current = current.getParent();
+        }
+    }
+
+    private static void requireSafeFilePath(Path file) throws IOException {
+        requireSafeDirectoryPath(file.toAbsolutePath().normalize().getParent());
+        if (Files.isSymbolicLink(file)
+                || (Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                && !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException("Feedback log path is not a safe regular file.");
+        }
+    }
+
+    private static String decodeUtf8Strict(byte[] bytes) throws IOException {
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Feedback log is not valid UTF-8.", malformed);
+        }
     }
 
     private void reviewRecent(CommandSender sender) {
@@ -195,7 +255,8 @@ public final class FeedbackCentre implements Listener {
             List<String> recent = new ArrayList<>();
             for (Path log : logs) {
                 if (Files.isSymbolicLink(log) || !Files.isRegularFile(log, LinkOption.NOFOLLOW_LINKS)) continue;
-                List<String> lines = Files.readAllLines(log, StandardCharsets.UTF_8);
+                String decoded = decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(log, MAX_DAILY_FILE_BYTES));
+                List<String> lines = decoded.lines().toList();
                 for (int i = lines.size() - 1; i >= 0 && recent.size() < 10; i--) recent.add(lines.get(i));
                 if (recent.size() >= 10) break;
             }
@@ -208,8 +269,8 @@ public final class FeedbackCentre implements Listener {
                 String[] parts = line.split("\\|", 5);
                 if (parts.length != 5) continue;
                 String message;
-                try { message = new String(Base64.getDecoder().decode(parts[4]), StandardCharsets.UTF_8); }
-                catch (IllegalArgumentException invalid) { message = "[unreadable feedback entry]"; }
+                try { message = decodeUtf8Strict(Base64.getDecoder().decode(parts[4])); }
+                catch (IllegalArgumentException | IOException invalid) { message = "[unreadable feedback entry]"; }
                 sender.sendMessage(("bad".equals(parts[1]) ? "§c[ISSUE] " : "§a[PRAISE] ")
                         + "§f" + parts[3] + " §8• §7" + parts[0] + " §8— §f" + message);
             }

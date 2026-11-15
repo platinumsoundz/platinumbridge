@@ -78,6 +78,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
             for (Player player : Bukkit.getOnlinePlayers()) restoreHealthAttribute(player);
         }
         originalHealthBases.clear();
+        pendingFoodConsumption.clear();
         enabled = false;
         context = null;
     }
@@ -373,19 +374,37 @@ public final class PlayerVitalityModule implements PlatinumModule {
             }
         }
 
-        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-        public void onConsume(PlayerItemConsumeEvent event) {
-            if (!enabled) return;
+        @EventHandler(priority = EventPriority.LOWEST)
+        public void onConsumeStart(PlayerItemConsumeEvent event) {
+            if (!enabled || event.isCancelled()) return;
             Player player = event.getPlayer();
             if (player.getGameMode() == GameMode.CREATIVE
-                    || player.getGameMode() == GameMode.SPECTATOR) return;
-            Material material = event.getItem().getType();
-            if (!material.isEdible()) return;
+                    || player.getGameMode() == GameMode.SPECTATOR
+                    || !event.getItem().getType().isEdible()) return;
             pendingFoodConsumption.add(player.getUniqueId());
-            context.runTaskLater(() -> {
-                pendingFoodConsumption.remove(player.getUniqueId());
-                if (player.isOnline()) applyFood(player, material);
-            }, 1L);
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void onConsumeFinish(PlayerItemConsumeEvent event) {
+            Player player = event.getPlayer();
+            UUID playerId = player.getUniqueId();
+            if (!enabled || event.isCancelled()) {
+                pendingFoodConsumption.remove(playerId);
+                return;
+            }
+            Material material = event.getItem().getType();
+            if (!material.isEdible() || !pendingFoodConsumption.contains(playerId)) {
+                pendingFoodConsumption.remove(playerId);
+                return;
+            }
+            try {
+                context.runTaskLater(() -> {
+                    pendingFoodConsumption.remove(playerId);
+                    if (enabled && player.isOnline()) applyFood(player, material);
+                }, 1L);
+            } catch (RuntimeException shuttingDown) {
+                pendingFoodConsumption.remove(playerId);
+            }
         }
     }
 
