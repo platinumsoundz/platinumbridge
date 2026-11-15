@@ -5,6 +5,7 @@ import com.platinum.core.encounter.EncounterDirector;
 import com.platinum.core.quest.QuestService;
 import com.platinum.core.quest.ProfileRewardTransaction;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.module.ModuleContext;
 import java.io.IOException;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
