@@ -663,4 +663,13 @@ class PlayerProfileStoreTest {
         assertFalse(Files.exists(temporaryDirectory.resolve("profiles").resolve(playerId + ".yml")));
     }
 
+
+    @Test
+    void acceptsLegacyProfileSnapshotsWithoutAnEmbeddedPlayerUuid() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path legacy = temporaryDirectory.resolve("legacy-profile.yml");
+        Files.writeString(legacy, "schema-version: 0\nprogression:\n  experience: 12\n");
+        assertTrue(PlayerProfileStore.isValidProfileFile(legacy, playerId));
+    }
+
 }
