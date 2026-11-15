@@ -2040,3 +2040,22 @@ No build, compilation, tests, CI, JAR packaging, Paper/MineKeep operation, deplo
 The latest local build now passes compileJava, processResources, classes and jar; compilation then stops in compileTestJava on two test-source issues. Added the missing java.util.Map import to ShopTransactionRecoveryTest and changed the Bukkit YAML test save call to pass file.toFile() in AtlasWaypointStoreTest. These are test-only compile fixes; no production behaviour changed.
 
 Source commits: e5dc3e0716cb2b9f31afa6caf56f5584aecccda6 and 37fe363671b23efa8a82b29d59f64884d026dfd1. Tests/build remain unexecuted by this pass. Please rerun the local clean test build. The two Bukkit deprecation warnings remain non-fatal and are separate cleanup work.
+
+
+## Termux test-failure diagnosis and first correction pass — 2026-11-15
+
+The latest user-run Gradle pass compiled production and test sources and executed 1,374 tests, with 88 failures and 8 skips. The XML failure details exposed several shared causes. This pass applies the first confirmed, narrowly scoped corrections:
+
+- Disabled global JUnit extension auto-detection. MockBukkitExtension remains explicitly available to tests annotated with @ExtendWith; global auto-detection was starting a shared MockBukkit server before tests that manage MockBukkit themselves, causing repeated `Already mocking` setup failures.
+- Raised the validated character-build attribute ceiling to 100 so the shipped Scout specialisation's stamina bonus of 15 is accepted; the old ceiling rejected the catalogue's own built-in default.
+- Synchronized NativeEconomyProvider balance reads, processed-transaction checks and single-account transactions on the same provider monitor. This prevents concurrent transactions from reading the same before-balance and then appending conflicting journal transitions.
+- Added a final journal-account checkpoint comparison during economy recovery, so a snapshot whose live balance conflicts with the journal's final recorded balance is rejected rather than silently accepted.
+- Moved tombstone copy-source size validation ahead of destination creation, preventing an oversized-copy rejection from leaving an empty destination file behind.
+
+Source commits: `95dbec39431cc69256289825b2c6305626811de9`, `47c28bf861f4fdd122a7f4dba58e1334b418ae0f`, `a12bda6a1a77e05506e07d2ab0e065fd2352dc75` (initial declaration edit, immediately corrected by `79c673621583ee15d0d4fc8e073c6508d6d4aafa`), `dbb5abb23e8bd07b85554c6730b24eaed2431a48`, `de75e60b3de0389a320fe5886fa6c352f3576c10`, and `2b6938e1a82f55aef4103c8b4dea27c62916614f`.
+
+Not yet resolved from the supplied failure details: ConfigSchema/ModuleConfiguration defaults, companion roster/rescue assertions, tombstone access clock edge cases, symlink-recovery expectations in Atlas/Marketplace/Profile/Property/Spawn stores, TombstoneRepository item-payload fixture validity, TombstoneDirectory persistence, and native player-trading default. The user output also identified other storage and lifecycle failures whose full messages still need inspection. Do not weaken no-follow or backup-preservation rules to make symlink tests pass; preserve safe recovery behaviour and adjust the specific path handling or test expectations instead.
+
+Verification boundary: these changes are source-only. No Gradle/test execution, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. The branch must be rerun locally before any of these corrections can be described as passing.
+
+Report: `docs/PLATINUMBRIDGE_TEST_FAILURE_DIAGNOSIS_2026-11-15.md`.
