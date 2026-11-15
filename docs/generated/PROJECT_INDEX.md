@@ -2,12 +2,12 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **436**
-- Test Java files: **256**
-- Markdown documents: **310**
-- Main resources: **4**
+- Main Java files: **449**
+- Test Java files: **268**
+- Markdown documents: **324**
+- Main resources: **5**
 - GitHub workflows: **5**
-- Configuration entries: **1355**
+- Configuration entries: **1459**
 - Reference JARs (not build dependencies): **52**
 
 ## Main source map
@@ -24,6 +24,7 @@
 | com.platinum.api.internal | DefaultPlatinumApi | [src/main/java/com/platinum/api/internal/DefaultPlatinumApi.java](../../src/main/java/com/platinum/api/internal/DefaultPlatinumApi.java) |
 | com.platinum.api | PlatinumApi | [src/main/java/com/platinum/api/PlatinumApi.java](../../src/main/java/com/platinum/api/PlatinumApi.java) |
 | com.platinum.api | RewardProvider | [src/main/java/com/platinum/api/RewardProvider.java](../../src/main/java/com/platinum/api/RewardProvider.java) |
+| com.platinum.command | CommandSuggestionRules | [src/main/java/com/platinum/command/CommandSuggestionRules.java](../../src/main/java/com/platinum/command/CommandSuggestionRules.java) |
 | com.platinum.command | PlatinumCommand | [src/main/java/com/platinum/command/PlatinumCommand.java](../../src/main/java/com/platinum/command/PlatinumCommand.java) |
 | com.platinum.commands | CommandHandler | [src/main/java/com/platinum/commands/CommandHandler.java](../../src/main/java/com/platinum/commands/CommandHandler.java) |
 | com.platinum.config | AtomicConfigStore | [src/main/java/com/platinum/config/AtomicConfigStore.java](../../src/main/java/com/platinum/config/AtomicConfigStore.java) |
@@ -122,7 +123,9 @@
 | com.platinum.core.content | ContentRegistry | [src/main/java/com/platinum/core/content/ContentRegistry.java](../../src/main/java/com/platinum/core/content/ContentRegistry.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistry | [src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java](../../src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java) |
 | com.platinum.core.death | TombstoneAccessRules | [src/main/java/com/platinum/core/death/TombstoneAccessRules.java](../../src/main/java/com/platinum/core/death/TombstoneAccessRules.java) |
+| com.platinum.core.death | TombstoneInventoryCapacity | [src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java](../../src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java) |
 | com.platinum.core.death | TombstoneService | [src/main/java/com/platinum/core/death/TombstoneService.java](../../src/main/java/com/platinum/core/death/TombstoneService.java) |
+| com.platinum.core.death | TombstoneStoragePaths | [src/main/java/com/platinum/core/death/TombstoneStoragePaths.java](../../src/main/java/com/platinum/core/death/TombstoneStoragePaths.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunner | [src/main/java/com/platinum/core/diagnostics/BootstrapStageRunner.java](../../src/main/java/com/platinum/core/diagnostics/BootstrapStageRunner.java) |
 | com.platinum.core.diagnostics | DiagnosticEntry | [src/main/java/com/platinum/core/diagnostics/DiagnosticEntry.java](../../src/main/java/com/platinum/core/diagnostics/DiagnosticEntry.java) |
 | com.platinum.core.diagnostics | DiagnosticPhase | [src/main/java/com/platinum/core/diagnostics/DiagnosticPhase.java](../../src/main/java/com/platinum/core/diagnostics/DiagnosticPhase.java) |
@@ -143,6 +146,7 @@
 | com.platinum.core.dungeon | DungeonRunCoordinator | [src/main/java/com/platinum/core/dungeon/DungeonRunCoordinator.java](../../src/main/java/com/platinum/core/dungeon/DungeonRunCoordinator.java) |
 | com.platinum.core.dungeon | DungeonRunStore | [src/main/java/com/platinum/core/dungeon/DungeonRunStore.java](../../src/main/java/com/platinum/core/dungeon/DungeonRunStore.java) |
 | com.platinum.core.economy | EconomyJournal | [src/main/java/com/platinum/core/economy/EconomyJournal.java](../../src/main/java/com/platinum/core/economy/EconomyJournal.java) |
+| com.platinum.core.economy | EconomyJournalReconciliation | [src/main/java/com/platinum/core/economy/EconomyJournalReconciliation.java](../../src/main/java/com/platinum/core/economy/EconomyJournalReconciliation.java) |
 | com.platinum.core.economy | EconomyModule | [src/main/java/com/platinum/core/economy/EconomyModule.java](../../src/main/java/com/platinum/core/economy/EconomyModule.java) |
 | com.platinum.core.economy | EconomyProvider | [src/main/java/com/platinum/core/economy/EconomyProvider.java](../../src/main/java/com/platinum/core/economy/EconomyProvider.java) |
 | com.platinum.core.economy | EconomyReceipt | [src/main/java/com/platinum/core/economy/EconomyReceipt.java](../../src/main/java/com/platinum/core/economy/EconomyReceipt.java) |
@@ -179,6 +183,7 @@
 | com.platinum.core.explorer | ExplorerScopeService | [src/main/java/com/platinum/core/explorer/ExplorerScopeService.java](../../src/main/java/com/platinum/core/explorer/ExplorerScopeService.java) |
 | com.platinum.core.explorer | LoadedChunkSource | [src/main/java/com/platinum/core/explorer/LoadedChunkSource.java](../../src/main/java/com/platinum/core/explorer/LoadedChunkSource.java) |
 | com.platinum.core.explorer | ScopeObservation | [src/main/java/com/platinum/core/explorer/ScopeObservation.java](../../src/main/java/com/platinum/core/explorer/ScopeObservation.java) |
+| com.platinum.core.feedback | FeedbackCentre | [src/main/java/com/platinum/core/feedback/FeedbackCentre.java](../../src/main/java/com/platinum/core/feedback/FeedbackCentre.java) |
 | com.platinum.core.forge | ForgeCompensationJournal | [src/main/java/com/platinum/core/forge/ForgeCompensationJournal.java](../../src/main/java/com/platinum/core/forge/ForgeCompensationJournal.java) |
 | com.platinum.core.forge | ForgeEquipmentIdentityService | [src/main/java/com/platinum/core/forge/ForgeEquipmentIdentityService.java](../../src/main/java/com/platinum/core/forge/ForgeEquipmentIdentityService.java) |
 | com.platinum.core.forge | ForgeModule | [src/main/java/com/platinum/core/forge/ForgeModule.java](../../src/main/java/com/platinum/core/forge/ForgeModule.java) |
@@ -231,6 +236,7 @@
 | com.platinum.core.pack | PackJson | [src/main/java/com/platinum/core/pack/PackJson.java](../../src/main/java/com/platinum/core/pack/PackJson.java) |
 | com.platinum.core.pack | PackVersion | [src/main/java/com/platinum/core/pack/PackVersion.java](../../src/main/java/com/platinum/core/pack/PackVersion.java) |
 | com.platinum.core.pack | ResourcePackArchiveBuilder | [src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java](../../src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java) |
+| com.platinum.core.performance | AdaptivePerformanceService | [src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java](../../src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java) |
 | com.platinum.core.persistence | PersistentDataKeys | [src/main/java/com/platinum/core/persistence/PersistentDataKeys.java](../../src/main/java/com/platinum/core/persistence/PersistentDataKeys.java) |
 | com.platinum.core.persistence | SchemaMigration | [src/main/java/com/platinum/core/persistence/SchemaMigration.java](../../src/main/java/com/platinum/core/persistence/SchemaMigration.java) |
 | com.platinum.core.persistence | YamlSchemaMigrationChain | [src/main/java/com/platinum/core/persistence/YamlSchemaMigrationChain.java](../../src/main/java/com/platinum/core/persistence/YamlSchemaMigrationChain.java) |
@@ -297,6 +303,7 @@
 | com.platinum.core.profile | CharacterStatProvider | [src/main/java/com/platinum/core/profile/CharacterStatProvider.java](../../src/main/java/com/platinum/core/profile/CharacterStatProvider.java) |
 | com.platinum.core.profile | InterfaceProfile | [src/main/java/com/platinum/core/profile/InterfaceProfile.java](../../src/main/java/com/platinum/core/profile/InterfaceProfile.java) |
 | com.platinum.core.profile | LeaderboardService | [src/main/java/com/platinum/core/profile/LeaderboardService.java](../../src/main/java/com/platinum/core/profile/LeaderboardService.java) |
+| com.platinum.core.profile | OwnerIdentityService | [src/main/java/com/platinum/core/profile/OwnerIdentityService.java](../../src/main/java/com/platinum/core/profile/OwnerIdentityService.java) |
 | com.platinum.core.profile | PlayerOnboardingService | [src/main/java/com/platinum/core/profile/PlayerOnboardingService.java](../../src/main/java/com/platinum/core/profile/PlayerOnboardingService.java) |
 | com.platinum.core.profile | PlayerProfile | [src/main/java/com/platinum/core/profile/PlayerProfile.java](../../src/main/java/com/platinum/core/profile/PlayerProfile.java) |
 | com.platinum.core.profile | PlayerProfileModule | [src/main/java/com/platinum/core/profile/PlayerProfileModule.java](../../src/main/java/com/platinum/core/profile/PlayerProfileModule.java) |
@@ -375,6 +382,7 @@
 | com.platinum.core.shop | ShopOrderLedger | [src/main/java/com/platinum/core/shop/ShopOrderLedger.java](../../src/main/java/com/platinum/core/shop/ShopOrderLedger.java) |
 | com.platinum.core.shop | ShopSaleLedger | [src/main/java/com/platinum/core/shop/ShopSaleLedger.java](../../src/main/java/com/platinum/core/shop/ShopSaleLedger.java) |
 | com.platinum.core.shop | ShopService | [src/main/java/com/platinum/core/shop/ShopService.java](../../src/main/java/com/platinum/core/shop/ShopService.java) |
+| com.platinum.core.sleep | MajoritySleepModule | [src/main/java/com/platinum/core/sleep/MajoritySleepModule.java](../../src/main/java/com/platinum/core/sleep/MajoritySleepModule.java) |
 | com.platinum.core.sleeve | SleeveDefinition | [src/main/java/com/platinum/core/sleeve/SleeveDefinition.java](../../src/main/java/com/platinum/core/sleeve/SleeveDefinition.java) |
 | com.platinum.core.sleeve | SleeveIds | [src/main/java/com/platinum/core/sleeve/SleeveIds.java](../../src/main/java/com/platinum/core/sleeve/SleeveIds.java) |
 | com.platinum.core.sleeve | SleeveItemFactory | [src/main/java/com/platinum/core/sleeve/SleeveItemFactory.java](../../src/main/java/com/platinum/core/sleeve/SleeveItemFactory.java) |
@@ -385,13 +393,18 @@
 | com.platinum.core.sleeve | SleeveRegistry | [src/main/java/com/platinum/core/sleeve/SleeveRegistry.java](../../src/main/java/com/platinum/core/sleeve/SleeveRegistry.java) |
 | com.platinum.core.spawn | SpawnMode | [src/main/java/com/platinum/core/spawn/SpawnMode.java](../../src/main/java/com/platinum/core/spawn/SpawnMode.java) |
 | com.platinum.core.spawn | SpawnRespawnMode | [src/main/java/com/platinum/core/spawn/SpawnRespawnMode.java](../../src/main/java/com/platinum/core/spawn/SpawnRespawnMode.java) |
+| com.platinum.core.spawn | SpawnVillageBlueprintStorage | [src/main/java/com/platinum/core/spawn/SpawnVillageBlueprintStorage.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageBlueprintStorage.java) |
 | com.platinum.core.spawn | SpawnVillageModule | [src/main/java/com/platinum/core/spawn/SpawnVillageModule.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageModule.java) |
 | com.platinum.core.spawn | SpawnVillageRegionRules | [src/main/java/com/platinum/core/spawn/SpawnVillageRegionRules.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageRegionRules.java) |
 | com.platinum.core.spawn | SpawnVillageSafetyRules | [src/main/java/com/platinum/core/spawn/SpawnVillageSafetyRules.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageSafetyRules.java) |
 | com.platinum.core.spawn | SpawnVillageService | [src/main/java/com/platinum/core/spawn/SpawnVillageService.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageService.java) |
+| com.platinum.core.starterkit | StarterKitModule | [src/main/java/com/platinum/core/starterkit/StarterKitModule.java](../../src/main/java/com/platinum/core/starterkit/StarterKitModule.java) |
 | com.platinum.core.survival | EventDirectorService | [src/main/java/com/platinum/core/survival/EventDirectorService.java](../../src/main/java/com/platinum/core/survival/EventDirectorService.java) |
 | com.platinum.core.survival | EventDirectorStore | [src/main/java/com/platinum/core/survival/EventDirectorStore.java](../../src/main/java/com/platinum/core/survival/EventDirectorStore.java) |
 | com.platinum.core.survival | MedicalItemFactory | [src/main/java/com/platinum/core/survival/MedicalItemFactory.java](../../src/main/java/com/platinum/core/survival/MedicalItemFactory.java) |
+| com.platinum.core.survival | PlayerQualityOfLife | [src/main/java/com/platinum/core/survival/PlayerQualityOfLife.java](../../src/main/java/com/platinum/core/survival/PlayerQualityOfLife.java) |
+| com.platinum.core.survival | PlayerVitalityMath | [src/main/java/com/platinum/core/survival/PlayerVitalityMath.java](../../src/main/java/com/platinum/core/survival/PlayerVitalityMath.java) |
+| com.platinum.core.survival | PlayerVitalityModule | [src/main/java/com/platinum/core/survival/PlayerVitalityModule.java](../../src/main/java/com/platinum/core/survival/PlayerVitalityModule.java) |
 | com.platinum.core.survival | ShelterQuality | [src/main/java/com/platinum/core/survival/ShelterQuality.java](../../src/main/java/com/platinum/core/survival/ShelterQuality.java) |
 | com.platinum.core.survival | StaminaActionCosts | [src/main/java/com/platinum/core/survival/StaminaActionCosts.java](../../src/main/java/com/platinum/core/survival/StaminaActionCosts.java) |
 | com.platinum.core.survival | SurvivalModule | [src/main/java/com/platinum/core/survival/SurvivalModule.java](../../src/main/java/com/platinum/core/survival/SurvivalModule.java) |
@@ -458,6 +471,7 @@
 | com.platinum.api.event | PlatinumBossDefeatedEventTest | [src/test/java/com/platinum/api/event/PlatinumBossDefeatedEventTest.java](../../src/test/java/com/platinum/api/event/PlatinumBossDefeatedEventTest.java) |
 | com.platinum.api.event | PlatinumDomainEventTest | [src/test/java/com/platinum/api/event/PlatinumDomainEventTest.java](../../src/test/java/com/platinum/api/event/PlatinumDomainEventTest.java) |
 | com.platinum.api | PlatinumApiContractTest | [src/test/java/com/platinum/api/PlatinumApiContractTest.java](../../src/test/java/com/platinum/api/PlatinumApiContractTest.java) |
+| com.platinum.command | CommandSuggestionRulesTest | [src/test/java/com/platinum/command/CommandSuggestionRulesTest.java](../../src/test/java/com/platinum/command/CommandSuggestionRulesTest.java) |
 | com.platinum.config | AtomicConfigStoreTest | [src/test/java/com/platinum/config/AtomicConfigStoreTest.java](../../src/test/java/com/platinum/config/AtomicConfigStoreTest.java) |
 | com.platinum.config | ConfigReloadPolicyRulesTest | [src/test/java/com/platinum/config/ConfigReloadPolicyRulesTest.java](../../src/test/java/com/platinum/config/ConfigReloadPolicyRulesTest.java) |
 | com.platinum.config | ConfigSaveTransactionTest | [src/test/java/com/platinum/config/ConfigSaveTransactionTest.java](../../src/test/java/com/platinum/config/ConfigSaveTransactionTest.java) |
@@ -520,6 +534,9 @@
 | com.platinum.core.content | ContentRegistryTest | [src/test/java/com/platinum/core/content/ContentRegistryTest.java](../../src/test/java/com/platinum/core/content/ContentRegistryTest.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistryTest | [src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java](../../src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java) |
 | com.platinum.core.death | TombstoneAccessRulesTest | [src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java](../../src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java) |
+| com.platinum.core.death | TombstoneInventoryCapacityTest | [src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java) |
+| com.platinum.core.death | TombstoneRecordAccountingTest | [src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java) |
+| com.platinum.core.death | TombstoneStoragePathsTest | [src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java](../../src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunnerTest | [src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java](../../src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java) |
 | com.platinum.core.diagnostics | DiagnosticServiceTest | [src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java](../../src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java) |
 | com.platinum.core.diagnostics | GuardedEventRegistrarTest | [src/test/java/com/platinum/core/diagnostics/GuardedEventRegistrarTest.java](../../src/test/java/com/platinum/core/diagnostics/GuardedEventRegistrarTest.java) |
@@ -533,11 +550,14 @@
 | com.platinum.core.dungeon | DungeonRevivalRulesTest | [src/test/java/com/platinum/core/dungeon/DungeonRevivalRulesTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRevivalRulesTest.java) |
 | com.platinum.core.dungeon | DungeonRunCoordinatorTest | [src/test/java/com/platinum/core/dungeon/DungeonRunCoordinatorTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRunCoordinatorTest.java) |
 | com.platinum.core.dungeon | DungeonRunStoreTest | [src/test/java/com/platinum/core/dungeon/DungeonRunStoreTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRunStoreTest.java) |
+| com.platinum.core.economy | EconomyJournalReconciliationTest | [src/test/java/com/platinum/core/economy/EconomyJournalReconciliationTest.java](../../src/test/java/com/platinum/core/economy/EconomyJournalReconciliationTest.java) |
 | com.platinum.core.economy | EconomyJournalTest | [src/test/java/com/platinum/core/economy/EconomyJournalTest.java](../../src/test/java/com/platinum/core/economy/EconomyJournalTest.java) |
 | com.platinum.core.economy | EconomyReceiptHistoryTest | [src/test/java/com/platinum/core/economy/EconomyReceiptHistoryTest.java](../../src/test/java/com/platinum/core/economy/EconomyReceiptHistoryTest.java) |
 | com.platinum.core.economy | EconomyReconciliationSummaryTest | [src/test/java/com/platinum/core/economy/EconomyReconciliationSummaryTest.java](../../src/test/java/com/platinum/core/economy/EconomyReconciliationSummaryTest.java) |
 | com.platinum.core.economy | EconomyResultTest | [src/test/java/com/platinum/core/economy/EconomyResultTest.java](../../src/test/java/com/platinum/core/economy/EconomyResultTest.java) |
 | com.platinum.core.economy | EconomyRiskMonitorTest | [src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java](../../src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java) |
+| com.platinum.core.economy | NativeEconomyProviderConcurrencyContractTest | [src/test/java/com/platinum/core/economy/NativeEconomyProviderConcurrencyContractTest.java](../../src/test/java/com/platinum/core/economy/NativeEconomyProviderConcurrencyContractTest.java) |
+| com.platinum.core.economy | NativeEconomyProviderStorageTest | [src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java](../../src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java) |
 | com.platinum.core.encounter | EncounterLedgerPathSafetyTest | [src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java](../../src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java) |
 | com.platinum.core.encounter | EncounterRulesTest | [src/test/java/com/platinum/core/encounter/EncounterRulesTest.java](../../src/test/java/com/platinum/core/encounter/EncounterRulesTest.java) |
 | com.platinum.core.explorer | AtlasLandmarkCatalogTest | [src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java](../../src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java) |
@@ -570,6 +590,7 @@
 | com.platinum.core.mob | MobRankChanceRulesTest | [src/test/java/com/platinum/core/mob/MobRankChanceRulesTest.java](../../src/test/java/com/platinum/core/mob/MobRankChanceRulesTest.java) |
 | com.platinum.core.mob | MobSpawnBudgetTest | [src/test/java/com/platinum/core/mob/MobSpawnBudgetTest.java](../../src/test/java/com/platinum/core/mob/MobSpawnBudgetTest.java) |
 | com.platinum.core.module | FeatureRegistryTest | [src/test/java/com/platinum/core/module/FeatureRegistryTest.java](../../src/test/java/com/platinum/core/module/FeatureRegistryTest.java) |
+| com.platinum.core.module | ModuleContextTaskLifecycleTest | [src/test/java/com/platinum/core/module/ModuleContextTaskLifecycleTest.java](../../src/test/java/com/platinum/core/module/ModuleContextTaskLifecycleTest.java) |
 | com.platinum.core.module | ModuleRegistryDependencyTest | [src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java](../../src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java) |
 | com.platinum.core.module | ResourceCleanupTest | [src/test/java/com/platinum/core/module/ResourceCleanupTest.java](../../src/test/java/com/platinum/core/module/ResourceCleanupTest.java) |
 | com.platinum.core.module | TaskFailureGateTest | [src/test/java/com/platinum/core/module/TaskFailureGateTest.java](../../src/test/java/com/platinum/core/module/TaskFailureGateTest.java) |
@@ -579,6 +600,7 @@
 | com.platinum.core.pack | JavaPackMetadataWriterTest | [src/test/java/com/platinum/core/pack/JavaPackMetadataWriterTest.java](../../src/test/java/com/platinum/core/pack/JavaPackMetadataWriterTest.java) |
 | com.platinum.core.pack | PackVersionTest | [src/test/java/com/platinum/core/pack/PackVersionTest.java](../../src/test/java/com/platinum/core/pack/PackVersionTest.java) |
 | com.platinum.core.pack | ResourcePackArchiveBuilderTest | [src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java](../../src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java) |
+| com.platinum.core.performance | AdaptivePerformanceServiceTest | [src/test/java/com/platinum/core/performance/AdaptivePerformanceServiceTest.java](../../src/test/java/com/platinum/core/performance/AdaptivePerformanceServiceTest.java) |
 | com.platinum.core.persistence | PersistentDataKeysTest | [src/test/java/com/platinum/core/persistence/PersistentDataKeysTest.java](../../src/test/java/com/platinum/core/persistence/PersistentDataKeysTest.java) |
 | com.platinum.core.persistence | YamlSchemaMigrationChainTest | [src/test/java/com/platinum/core/persistence/YamlSchemaMigrationChainTest.java](../../src/test/java/com/platinum/core/persistence/YamlSchemaMigrationChainTest.java) |
 | com.platinum.core.platform | ClientPlatformServiceTest | [src/test/java/com/platinum/core/platform/ClientPlatformServiceTest.java](../../src/test/java/com/platinum/core/platform/ClientPlatformServiceTest.java) |
@@ -617,6 +639,7 @@
 | com.platinum.core.profile | CharacterBuildServiceTest | [src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java) |
 | com.platinum.core.profile | CharacterStatProviderTest | [src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java](../../src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java) |
 | com.platinum.core.profile | LeaderboardServiceTest | [src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java](../../src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java) |
+| com.platinum.core.profile | OwnerIdentityServiceTest | [src/test/java/com/platinum/core/profile/OwnerIdentityServiceTest.java](../../src/test/java/com/platinum/core/profile/OwnerIdentityServiceTest.java) |
 | com.platinum.core.profile | PlayerOnboardingServiceTest | [src/test/java/com/platinum/core/profile/PlayerOnboardingServiceTest.java](../../src/test/java/com/platinum/core/profile/PlayerOnboardingServiceTest.java) |
 | com.platinum.core.profile | PlayerProfileStoreTest | [src/test/java/com/platinum/core/profile/PlayerProfileStoreTest.java](../../src/test/java/com/platinum/core/profile/PlayerProfileStoreTest.java) |
 | com.platinum.core.profile | PlayerProfileTest | [src/test/java/com/platinum/core/profile/PlayerProfileTest.java](../../src/test/java/com/platinum/core/profile/PlayerProfileTest.java) |
@@ -675,10 +698,12 @@
 | com.platinum.core.sleeve | SleeveRegistryTest | [src/test/java/com/platinum/core/sleeve/SleeveRegistryTest.java](../../src/test/java/com/platinum/core/sleeve/SleeveRegistryTest.java) |
 | com.platinum.core.spawn | SpawnModeTest | [src/test/java/com/platinum/core/spawn/SpawnModeTest.java](../../src/test/java/com/platinum/core/spawn/SpawnModeTest.java) |
 | com.platinum.core.spawn | SpawnRespawnModeTest | [src/test/java/com/platinum/core/spawn/SpawnRespawnModeTest.java](../../src/test/java/com/platinum/core/spawn/SpawnRespawnModeTest.java) |
+| com.platinum.core.spawn | SpawnVillageBlueprintStorageTest | [src/test/java/com/platinum/core/spawn/SpawnVillageBlueprintStorageTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageBlueprintStorageTest.java) |
 | com.platinum.core.spawn | SpawnVillageRegionRulesTest | [src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java) |
 | com.platinum.core.spawn | SpawnVillageSafetyRulesTest | [src/test/java/com/platinum/core/spawn/SpawnVillageSafetyRulesTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageSafetyRulesTest.java) |
 | com.platinum.core.survival | EventDirectorServiceTest | [src/test/java/com/platinum/core/survival/EventDirectorServiceTest.java](../../src/test/java/com/platinum/core/survival/EventDirectorServiceTest.java) |
 | com.platinum.core.survival | EventDirectorStoreTest | [src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java](../../src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java) |
+| com.platinum.core.survival | PlayerVitalityMathTest | [src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java](../../src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java) |
 | com.platinum.core.survival | ShelterQualityTest | [src/test/java/com/platinum/core/survival/ShelterQualityTest.java](../../src/test/java/com/platinum/core/survival/ShelterQualityTest.java) |
 | com.platinum.core.survival | StaminaActionCostsTest | [src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java](../../src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java) |
 | com.platinum.core.survival | SupplyDropRulesTest | [src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java](../../src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java) |
@@ -746,8 +771,11 @@
 | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
 | QuestModule | [src/main/java/com/platinum/core/quest/QuestModule.java](../../src/main/java/com/platinum/core/quest/QuestModule.java) |
 | ShopModule | [src/main/java/com/platinum/core/shop/ShopModule.java](../../src/main/java/com/platinum/core/shop/ShopModule.java) |
+| MajoritySleepModule | [src/main/java/com/platinum/core/sleep/MajoritySleepModule.java](../../src/main/java/com/platinum/core/sleep/MajoritySleepModule.java) |
 | SleeveModule | [src/main/java/com/platinum/core/sleeve/SleeveModule.java](../../src/main/java/com/platinum/core/sleeve/SleeveModule.java) |
 | SpawnVillageModule | [src/main/java/com/platinum/core/spawn/SpawnVillageModule.java](../../src/main/java/com/platinum/core/spawn/SpawnVillageModule.java) |
+| StarterKitModule | [src/main/java/com/platinum/core/starterkit/StarterKitModule.java](../../src/main/java/com/platinum/core/starterkit/StarterKitModule.java) |
+| PlayerVitalityModule | [src/main/java/com/platinum/core/survival/PlayerVitalityModule.java](../../src/main/java/com/platinum/core/survival/PlayerVitalityModule.java) |
 | SurvivalModule | [src/main/java/com/platinum/core/survival/SurvivalModule.java](../../src/main/java/com/platinum/core/survival/SurvivalModule.java) |
 | PlaceholderModule | [src/main/java/com/platinum/core/text/PlaceholderModule.java](../../src/main/java/com/platinum/core/text/PlaceholderModule.java) |
 | TradeModule | [src/main/java/com/platinum/core/trade/TradeModule.java](../../src/main/java/com/platinum/core/trade/TradeModule.java) |
@@ -811,6 +839,7 @@
 | MarketplaceService | [src/main/java/com/platinum/core/marketplace/MarketplaceService.java](../../src/main/java/com/platinum/core/marketplace/MarketplaceService.java) |
 | FeatureRegistry | [src/main/java/com/platinum/core/module/FeatureRegistry.java](../../src/main/java/com/platinum/core/module/FeatureRegistry.java) |
 | ModuleRegistry | [src/main/java/com/platinum/core/module/ModuleRegistry.java](../../src/main/java/com/platinum/core/module/ModuleRegistry.java) |
+| AdaptivePerformanceService | [src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java](../../src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java) |
 | ClientPlatformService | [src/main/java/com/platinum/core/platform/ClientPlatformService.java](../../src/main/java/com/platinum/core/platform/ClientPlatformService.java) |
 | PlatformIdentityProvider | [src/main/java/com/platinum/core/platform/PlatformIdentityProvider.java](../../src/main/java/com/platinum/core/platform/PlatformIdentityProvider.java) |
 | PopulationActionRegistry | [src/main/java/com/platinum/core/population/PopulationActionRegistry.java](../../src/main/java/com/platinum/core/population/PopulationActionRegistry.java) |
@@ -825,6 +854,7 @@
 | CharacterBuildService | [src/main/java/com/platinum/core/profile/CharacterBuildService.java](../../src/main/java/com/platinum/core/profile/CharacterBuildService.java) |
 | CharacterStatProvider | [src/main/java/com/platinum/core/profile/CharacterStatProvider.java](../../src/main/java/com/platinum/core/profile/CharacterStatProvider.java) |
 | LeaderboardService | [src/main/java/com/platinum/core/profile/LeaderboardService.java](../../src/main/java/com/platinum/core/profile/LeaderboardService.java) |
+| OwnerIdentityService | [src/main/java/com/platinum/core/profile/OwnerIdentityService.java](../../src/main/java/com/platinum/core/profile/OwnerIdentityService.java) |
 | PlayerOnboardingService | [src/main/java/com/platinum/core/profile/PlayerOnboardingService.java](../../src/main/java/com/platinum/core/profile/PlayerOnboardingService.java) |
 | PlayerProfileService | [src/main/java/com/platinum/core/profile/PlayerProfileService.java](../../src/main/java/com/platinum/core/profile/PlayerProfileService.java) |
 | PlayerProfileStore | [src/main/java/com/platinum/core/profile/PlayerProfileStore.java](../../src/main/java/com/platinum/core/profile/PlayerProfileStore.java) |
@@ -867,7 +897,33 @@
 | File | Key | Default / configured value |
 |---|---|---|
 | src/main/resources/config.yml | core.network.server-id | standalone |
+| src/main/resources/config.yml | core.vitality.enabled | false |
+| src/main/resources/config.yml | core.vitality.start-level | 1 |
+| src/main/resources/config.yml | core.vitality.cap-level | 100 |
+| src/main/resources/config.yml | core.vitality.health.start | 100.0 |
+| src/main/resources/config.yml | core.vitality.health.maximum | 200.0 |
+| src/main/resources/config.yml | core.vitality.hunger.start | 100.0 |
+| src/main/resources/config.yml | core.vitality.hunger.maximum | 200.0 |
+| src/main/resources/config.yml | core.vitality.hunger.base-depletion-multiplier | 1.0 |
+| src/main/resources/config.yml | core.vitality.hunger.maximum-level-depletion-multiplier | 0.5 |
+| src/main/resources/config.yml | core.performance.enabled | true |
+| src/main/resources/config.yml | core.performance.sample-interval-seconds | 60 |
+| src/main/resources/config.yml | core.performance.notify-admins | true |
+| src/main/resources/config.yml | core.performance.notify-affected-players | true |
+| src/main/resources/config.yml | core.performance.notify-item-despawn-players | false |
+| src/main/resources/config.yml | core.performance.notify-item-despawn-admins | false |
+| src/main/resources/config.yml | core.performance.adaptive-background-work | true |
 | src/main/resources/config.yml | core.setup.owner-uuid | "" |
+| src/main/resources/config.yml | core.majority-sleep.enabled | true |
+| src/main/resources/config.yml | core.majority-sleep.percentage | 40 |
+| src/main/resources/config.yml | core.starter-kit.enabled | true |
+| src/main/resources/config.yml | core.starter-kit.items.map.enabled | true |
+| src/main/resources/config.yml | core.starter-kit.items.map.material | MAP |
+| src/main/resources/config.yml | core.starter-kit.items.spyglass.enabled | true |
+| src/main/resources/config.yml | core.starter-kit.items.spyglass.material | SPYGLASS |
+| src/main/resources/config.yml | core.starter-kit.items.water-bottle.enabled | true |
+| src/main/resources/config.yml | core.starter-kit.items.water-bottle.material | POTION |
+| src/main/resources/config.yml | core.tester.enabled | true |
 | src/main/resources/config.yml | core.death-recovery.enabled | false |
 | src/main/resources/config.yml | core.death-recovery.emergency-respawn.enabled | false |
 | src/main/resources/config.yml | core.death-recovery.tombstones.enabled | false |
@@ -2114,8 +2170,12 @@
 | src/main/resources/plugin.yml | permissions.platinum.vip.default | false |
 | src/main/resources/plugin.yml | permissions.platinum.admin.description | Access Platinum administration tools. |
 | src/main/resources/plugin.yml | permissions.platinum.admin.default | op |
+| src/main/resources/plugin.yml | permissions.platinum.feedback.review.description | Review recent player feedback submissions. |
+| src/main/resources/plugin.yml | permissions.platinum.feedback.review.default | op |
 | src/main/resources/plugin.yml | permissions.platinum.developer.description | Access validated Platinum developer tools. |
 | src/main/resources/plugin.yml | permissions.platinum.developer.default | op |
+| src/main/resources/plugin.yml | permissions.platinum.performance.notify.description | Receive Platinum adaptive performance and server-wide adjustment notices. |
+| src/main/resources/plugin.yml | permissions.platinum.performance.notify.default | op |
 | src/main/resources/plugin.yml | permissions.platinum.population.view.description | View registered Living Population NPC information. |
 | src/main/resources/plugin.yml | permissions.platinum.population.view.default | op |
 | src/main/resources/plugin.yml | permissions.platinum.tombstone.admin.description | Review interrupted permanent tombstone claims without replaying them. |
@@ -2210,7 +2270,7 @@
 | src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.description | Apply and remove time-limited player bans. |
 | src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.default | false |
 | src/main/resources/plugin.yml | commands.platinum.description | Platinum Core player menu and command root; use /platinum admin for staff controls. |
-| src/main/resources/plugin.yml | commands.platinum.usage | /platinum [menu|admin|debug|population|companions|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|dragon|wither|moderate|skills|health|modules|diagnostics|platform|config|setup|onboarding|profile|dungeon-recovery|challenge] |
+| src/main/resources/plugin.yml | commands.platinum.usage | /platinum help | /balance | /pay | /skills | /market | /trade | /admin |
 | src/main/resources/plugin.yml | commands.menu.description | Opens the Platinum Core main menu. |
 | src/main/resources/plugin.yml | commands.menu.usage | /menu |
 | src/main/resources/plugin.yml | commands.population.description | Manages Living Population NPCs and read-only diagnostics. |
@@ -2221,324 +2281,413 @@
 | src/main/resources/plugin.yml | commands.tombstones.usage | /tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
 | src/main/resources/plugin.yml | commands.atlas.description | Opens your World Atlas and manages personal waypoints. |
 | src/main/resources/plugin.yml | commands.atlas.usage | /atlas [list|waypoint] |
+| src/main/resources/plugin.yml | commands.feedback.description | Submit positive or negative feedback to the Platinum team. |
+| src/main/resources/plugin.yml | commands.feedback.usage | /feedback [good|bad <message>|review] |
+| src/main/resources/plugin.yml | commands.vitals.description | View your current Platinum survival status. |
+| src/main/resources/plugin.yml | commands.vitals.usage | /vitals |
+| src/main/resources/plugin.yml | commands.balance.description | "View your Platinum account balance and transaction history." |
+| src/main/resources/plugin.yml | commands.balance.usage | "/balance [player] | history [1-50]" |
+| src/main/resources/plugin.yml | commands.pay.description | "Send Platinum currency to another online player." |
+| src/main/resources/plugin.yml | commands.pay.usage | "/pay <player> <amount>" |
+| src/main/resources/plugin.yml | commands.market.description | "Browse and manage the player marketplace." |
+| src/main/resources/plugin.yml | commands.market.usage | "/market [help|...]" |
+| src/main/resources/plugin.yml | commands.guildbank.description | "Manage your guild treasury." |
+| src/main/resources/plugin.yml | commands.guildbank.usage | "/guildbank balance|deposit|withdraw|status|new" |
+| src/main/resources/plugin.yml | commands.trade.description | "Request and manage player trades." |
+| src/main/resources/plugin.yml | commands.trade.usage | "/trade <player>|accept|deny|cancel" |
+| src/main/resources/plugin.yml | commands.companions.description | "Manage your companion roster." |
+| src/main/resources/plugin.yml | commands.companions.usage | "/companions [roster|inspect|summon|stable]" |
+| src/main/resources/plugin.yml | commands.progress.description | "View Platinum progression." |
+| src/main/resources/plugin.yml | commands.progress.usage | "/progress" |
+| src/main/resources/plugin.yml | commands.xp.description | "View or administer Platinum experience." |
+| src/main/resources/plugin.yml | commands.xp.usage | "/xp" |
+| src/main/resources/plugin.yml | commands.level.description | "View Platinum level." |
+| src/main/resources/plugin.yml | commands.level.usage | "/level" |
+| src/main/resources/plugin.yml | commands.skills.description | "View skills or administer skill XP." |
+| src/main/resources/plugin.yml | commands.skills.usage | "/skills [give|...]" |
+| src/main/resources/plugin.yml | commands.abilities.description | "View unlocked abilities." |
+| src/main/resources/plugin.yml | commands.abilities.usage | "/abilities" |
+| src/main/resources/plugin.yml | commands.ability.description | "Use or inspect an ability." |
+| src/main/resources/plugin.yml | commands.ability.usage | "/ability <...>" |
+| src/main/resources/plugin.yml | commands.survival.description | "View and manage survival systems." |
+| src/main/resources/plugin.yml | commands.survival.usage | "/survival [status|...]" |
+| src/main/resources/plugin.yml | commands.event.description | "View or manage Platinum events." |
+| src/main/resources/plugin.yml | commands.event.usage | "/event [status|...]" |
+| src/main/resources/plugin.yml | commands.moderate.description | "Use permission-gated moderation tools." |
+| src/main/resources/plugin.yml | commands.moderate.usage | "/moderate [reports|warn|mute|kick|tempban]" |
+| src/main/resources/plugin.yml | commands.admin.description | "Open the Platinum staff control panel." |
+| src/main/resources/plugin.yml | commands.admin.usage | "/admin" |
+| src/main/resources/plugin.yml | commands.diagnostics.description | "View Platinum diagnostic reports." |
+| src/main/resources/plugin.yml | commands.diagnostics.usage | "/diagnostics [search|...]" |
+| src/main/resources/plugin.yml | commands.health.description | "View Platinum health diagnostics." |
+| src/main/resources/plugin.yml | commands.health.usage | "/health" |
+| src/main/resources/plugin.yml | commands.modules.description | "View Platinum module readiness." |
+| src/main/resources/plugin.yml | commands.modules.usage | "/modules" |
+| src/main/resources/plugin.yml | commands.platform.description | "View platform diagnostics." |
+| src/main/resources/plugin.yml | commands.platform.usage | "/platform" |
+| src/main/resources/plugin.yml | commands.config.description | "Preview and manage Platinum configuration." |
+| src/main/resources/plugin.yml | commands.config.usage | "/config [preview|...]" |
+| src/main/resources/plugin.yml | commands.setup.description | "Preview and manage server setup." |
+| src/main/resources/plugin.yml | commands.setup.usage | "/setup [preview|wizard|...]" |
+| src/main/resources/plugin.yml | commands.rewards.description | "View reward diagnostics." |
+| src/main/resources/plugin.yml | commands.rewards.usage | "/rewards" |
+| src/main/resources/plugin.yml | commands.money.description | "Administer Platinum balances." |
+| src/main/resources/plugin.yml | commands.money.usage | "/money <player> <add|take> <amount>" |
+| src/main/resources/plugin.yml | commands.economy.description | "Inspect and reconcile the Platinum economy." |
+| src/main/resources/plugin.yml | commands.economy.usage | "/economy [status|reconcile|...]" |
+| src/main/resources/plugin.yml | commands.plugins.description | "Inspect the plugin inventory." |
+| src/main/resources/plugin.yml | commands.plugins.usage | "/plugins" |
+| src/main/resources/plugin.yml | commands.debug.description | "Open Platinum developer diagnostics." |
+| src/main/resources/plugin.yml | commands.debug.usage | "/debug" |
+| src/main/resources/plugin.yml | commands.performance.description | "View adaptive performance diagnostics." |
+| src/main/resources/plugin.yml | commands.performance.usage | "/performance" |
+| src/main/resources/plugin.yml | commands.onboarding.description | "Review or resume optional player onboarding." |
+| src/main/resources/plugin.yml | commands.onboarding.usage | "/onboarding [status|complete|skip|resume]" |
+| src/main/resources/plugin.yml | commands.profile.description | "Export or import a same-UUID player profile." |
+| src/main/resources/plugin.yml | commands.profile.usage | "/profile export|import <uuid>" |
+| src/main/resources/plugin.yml | commands.challenge.description | "Submit or moderate player challenges." |
+| src/main/resources/plugin.yml | commands.challenge.usage | "/challenge [help|...]" |
+| src/main/resources/plugin.yml | commands.recovery.description | "Inspect or reconcile recovery records." |
+| src/main/resources/plugin.yml | commands.recovery.usage | "/recovery [help|...]" |
+| src/main/resources/plugin.yml | commands.dungeon-recovery.description | "Review managed dungeon recovery state." |
+| src/main/resources/plugin.yml | commands.dungeon-recovery.usage | "/dungeon-recovery [help|...]" |
+| src/main/resources/plugin.yml | commands.world.description | "Preview managed world lifecycle state." |
+| src/main/resources/plugin.yml | commands.world.usage | "/world [help|...]" |
+| src/main/resources/plugin.yml | commands.tester.description | "Reset the owner tester profile and balance." |
+| src/main/resources/plugin.yml | commands.tester.usage | "/tester reset" |
 
 ## Documentation
 
-- [ACTIVE_WORK.md](../CTIVE_WORK.md)
-- [BATCH_10_COMPLETION.md](../ATCH_10_COMPLETION.md)
-- [BATCH_10_PROGRESS.md](../ATCH_10_PROGRESS.md)
-- [BATCH_11_COMPLETION.md](../ATCH_11_COMPLETION.md)
-- [BATCH_12_COMPLETION.md](../ATCH_12_COMPLETION.md)
-- [BATCH_12_PROGRESS.md](../ATCH_12_PROGRESS.md)
-- [BATCH_13_COMPLETION.md](../ATCH_13_COMPLETION.md)
-- [BATCH_13_PROGRESS.md](../ATCH_13_PROGRESS.md)
-- [BATCH_14_COMPLETION.md](../ATCH_14_COMPLETION.md)
-- [BATCH_14_PROGRESS.md](../ATCH_14_PROGRESS.md)
-- [BATCH_14_SOURCE_AUDIT.md](../ATCH_14_SOURCE_AUDIT.md)
-- [BATCH_15_COMPLETION.md](../ATCH_15_COMPLETION.md)
-- [BATCH_15_PROGRESS.md](../ATCH_15_PROGRESS.md)
-- [BATCH_16_PROGRESS.md](../ATCH_16_PROGRESS.md)
-- [BATCH_17_PROGRESS.md](../ATCH_17_PROGRESS.md)
-- [BATCH_18_PROGRESS.md](../ATCH_18_PROGRESS.md)
-- [BATCH_18_SOURCE_AUDIT.md](../ATCH_18_SOURCE_AUDIT.md)
-- [BATCH_19_PROGRESS.md](../ATCH_19_PROGRESS.md)
-- [BATCH_19_SOURCE_AUDIT.md](../ATCH_19_SOURCE_AUDIT.md)
-- [BATCH_6_COMPLETION.md](../ATCH_6_COMPLETION.md)
-- [BATCH_7_WORLD_ADVENTURE.md](../ATCH_7_WORLD_ADVENTURE.md)
-- [BATCH_8_COMPLETION.md](../ATCH_8_COMPLETION.md)
-- [BATCH_9_COMPLETION.md](../ATCH_9_COMPLETION.md)
-- [BRANCH_AND_PR_AUDIT_2026-11-12.md](../RANCH_AND_PR_AUDIT_2026-11-12.md)
-- [BUILD_AND_FRESH_SERVER_PLAN.md](../UILD_AND_FRESH_SERVER_PLAN.md)
-- [CHECKPOINT_SNAPSHOT_2026-11-10.md](../HECKPOINT_SNAPSHOT_2026-11-10.md)
-- [CONFIG_AND_FEATURE_MAP.md](../ONFIG_AND_FEATURE_MAP.md)
-- [CONTENT_DEFINITION_SCHEMA.md](../ONTENT_DEFINITION_SCHEMA.md)
-- [CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md](../ORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md)
-- [CORE_05_TO_12_SOURCE_CLOSEOUT_2026-11-13.md](../ORE_05_TO_12_SOURCE_CLOSEOUT_2026-11-13.md)
-- [CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md](../ORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md)
-- [CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md](../ORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md)
-- [CORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md](../ORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md)
-- [CORE_09_SERVER_SETUP_PREVIEW_AND_APPROVAL_2026-11-13.md](../ORE_09_SERVER_SETUP_PREVIEW_AND_APPROVAL_2026-11-13.md)
-- [CORE_10_ONBOARDING_PROFILE_TRANSFER_RECOVERY_2026-11-13.md](../ORE_10_ONBOARDING_PROFILE_TRANSFER_RECOVERY_2026-11-13.md)
-- [CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md](../ORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md)
-- [CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md](../ORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md)
-- [CORE_FOUNDATION_IMPLEMENTATION.md](../ORE_FOUNDATION_IMPLEMENTATION.md)
-- [CREATURE_AND_TRANSPORTATION_ROADMAP.md](../REATURE_AND_TRANSPORTATION_ROADMAP.md)
-- [CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md](../ROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)
-- [CURRENT_BOOTSTRAP_AND_LIFECYCLE.md](../URRENT_BOOTSTRAP_AND_LIFECYCLE.md)
-- [DECISION_REGISTER.md](../ECISION_REGISTER.md)
-- [DEPENDENCY_AND_SOURCE_REGISTER.md](../EPENDENCY_AND_SOURCE_REGISTER.md)
-- [DEVELOPMENT_OPERATING_SYSTEM.md](../EVELOPMENT_OPERATING_SYSTEM.md)
-- [DIAGNOSTICS_AND_RECOVERY.md](../IAGNOSTICS_AND_RECOVERY.md)
-- [ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md](../COSYSTEM_ALIGNMENT_AND_ROADMAP.md)
-- [EQUIPMENT_MASTERY_AND_GATHERING.md](../QUIPMENT_MASTERY_AND_GATHERING.md)
-- [EXTENSION_DEVELOPER_GUIDE.md](../XTENSION_DEVELOPER_GUIDE.md)
-- [FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md](../OUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md)
-- [GAMEPLAY_FEATURE_AND_MODULE_MAP.md](../AMEPLAY_FEATURE_AND_MODULE_MAP.md)
-- [GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md](../AMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md)
-- [PROJECT_INDEX.md](../enerated/PROJECT_INDEX.md)
-- [IMPLEMENTATION_BACKLOG.md](../MPLEMENTATION_BACKLOG.md)
-- [INTEGRATION_CAPABILITY_MATRIX.md](../NTEGRATION_CAPABILITY_MATRIX.md)
-- [INTELLIJ_SETUP.md](../NTELLIJ_SETUP.md)
-- [LEGACY_PLUGIN_FEATURE_PARITY_AUDIT.md](../EGACY_PLUGIN_FEATURE_PARITY_AUDIT.md)
-- [MASTER_FEATURE_GAP_REGISTER.md](../ASTER_FEATURE_GAP_REGISTER.md)
-- [MENU_ACTION_MATRIX.md](../ENU_ACTION_MATRIX.md)
-- [MINEKEEP_PAPER_26_1_2_COMPATIBILITY.md](../INEKEEP_PAPER_26_1_2_COMPATIBILITY.md)
-- [MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md](../OB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md)
-- [MODULE_DEPENDENCY_AND_STARTUP_MAP.md](../ODULE_DEPENDENCY_AND_STARTUP_MAP.md)
-- [MOVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md](../OVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md)
-- [MINEKEEP-TERMALIN-ACCESS.md](../perations/MINEKEEP-TERMALIN-ACCESS.md)
-- [P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md](../0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md)
-- [P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md](../0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md)
-- [P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md](../0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md)
-- [P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md](../0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md)
-- [P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md](../0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md)
-- [P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md](../0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md)
-- [PHASE_0_AUDIT_REPORT.md](../HASE_0_AUDIT_REPORT.md)
-- [PHASED_BUILD_ROADMAP.md](../HASED_BUILD_ROADMAP.md)
-- [PLATINUM_FORGE_SYSTEM.md](../LATINUM_FORGE_SYSTEM.md)
-- [PLATINUM_SURVIVAL_SYSTEM.md](../LATINUM_SURVIVAL_SYSTEM.md)
-- [PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md](../LATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md)
-- [PLATINUMBRIDGE_BLUEPRINT.md](../LATINUMBRIDGE_BLUEPRINT.md)
-- [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](../LATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)
-- [PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md](../LATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md)
-- [PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md](../LATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_PUBLIC_API_V1.md](../LATINUMBRIDGE_PUBLIC_API_V1.md)
-- [PLATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md](../LATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md](../LATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md](../LATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md](../LATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md](../LATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_01C_CAPABILITY_DESCRIPTOR_CONSISTENCY_2026-11-14.md](../LATINUMBRIDGE_V2_01C_CAPABILITY_DESCRIPTOR_CONSISTENCY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01D_NPC_ACTION_AUTHORIZATION_CROSSWALK_2026-11-14.md](../LATINUMBRIDGE_V2_01D_NPC_ACTION_AUTHORIZATION_CROSSWALK_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01E_COMMAND_SECURITY_AUDIT_SLICE_1_2026-11-14.md](../LATINUMBRIDGE_V2_01E_COMMAND_SECURITY_AUDIT_SLICE_1_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01F_ADMIN_MENU_CONFIGURATION_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01F_ADMIN_MENU_CONFIGURATION_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01G_POST_COMMIT_ADMIN_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01G_POST_COMMIT_ADMIN_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01H_MARKETPLACE_MUTATION_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01H_MARKETPLACE_MUTATION_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01I_ECONOMY_POST_COMMIT_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01I_ECONOMY_POST_COMMIT_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01J_SHOP_POST_COMMIT_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01J_SHOP_POST_COMMIT_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01K_PROPERTY_POST_COMMIT_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01K_PROPERTY_POST_COMMIT_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01L_TRADE_POST_COMMIT_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01L_TRADE_POST_COMMIT_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01M_COMPANION_MARKETPLACE_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01M_COMPANION_MARKETPLACE_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01N_QUEST_REWARD_POST_COMMIT_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_01N_QUEST_REWARD_POST_COMMIT_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_01O_UNIQUE_ACTIVITY_PROGRESS_CONSISTENCY_2026-11-14.md](../LATINUMBRIDGE_V2_01O_UNIQUE_ACTIVITY_PROGRESS_CONSISTENCY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md](../LATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md](../LATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md](../LATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md](../LATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_03_TRANSACTION_IDEMPOTENCY_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_03_TRANSACTION_IDEMPOTENCY_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_05_RECOVERY_TESTS_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_05_RECOVERY_TESTS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md](../LATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_03_BATCH_D_STORE_RECOVERY_ACCEPTANCE_2026-11-13.md](../LATINUMBRIDGE_V2_03_BATCH_D_STORE_RECOVERY_ACCEPTANCE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_03E_FORGE_COMPENSATION_JOURNAL_2026-11-14.md](../LATINUMBRIDGE_V2_03E_FORGE_COMPENSATION_JOURNAL_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_03F_GUILD_BANK_DURABLE_REQUEST_RECEIPTS_2026-11-14.md](../LATINUMBRIDGE_V2_03F_GUILD_BANK_DURABLE_REQUEST_RECEIPTS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_03G_READ_ONLY_RECOVERY_INSPECTION_2026-11-14.md](../LATINUMBRIDGE_V2_03G_READ_ONLY_RECOVERY_INSPECTION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_03H_READ_ONLY_ECONOMY_RECEIPT_EVIDENCE_2026-11-14.md](../LATINUMBRIDGE_V2_03H_READ_ONLY_ECONOMY_RECEIPT_EVIDENCE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_D_PROFILE_PRIVACY_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_D_PROFILE_PRIVACY_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md](../LATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md](../LATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md](../LATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md](../LATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md](../LATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B13_TIME_BOUNDED_APPROVALS_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B13_TIME_BOUNDED_APPROVALS_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B14_CONFIGURED_OWNER_IDENTITY_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B14_CONFIGURED_OWNER_IDENTITY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B15_ATOMIC_APPROVAL_STORE_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B15_ATOMIC_APPROVAL_STORE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B16_CONFIG_BACKUP_FOUNDATION_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B16_CONFIG_BACKUP_FOUNDATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B6_READ_ONLY_CONFIG_ADAPTER_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B6_READ_ONLY_CONFIG_ADAPTER_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md](../LATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md](../LATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md](../LATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_12_BATCH_P4_02_STABLE_PROFESSION_IDENTITY_2026-11-13.md](../LATINUMBRIDGE_V2_12_BATCH_P4_02_STABLE_PROFESSION_IDENTITY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md](../LATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md](../LATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md](../LATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_01_BOUNDED_INSTANCE_LEASE_POLICY_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_01_BOUNDED_INSTANCE_LEASE_POLICY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_03_PAPER_DUNGEON_WORLD_PROVIDER_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_03_PAPER_DUNGEON_WORLD_PROVIDER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_04_DUNGEON_RUN_INSTANCE_ROUTING_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_04_DUNGEON_RUN_INSTANCE_ROUTING_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_05_MANAGED_INSTANCE_WORLD_PROTECTIONS_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_05_MANAGED_INSTANCE_WORLD_PROTECTIONS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_06_DURABLE_INSTANCE_RETURN_POINTS_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_06_DURABLE_INSTANCE_RETURN_POINTS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_07_STAFF_REVIEWED_ORPHAN_RECOVERY_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_07_STAFF_REVIEWED_ORPHAN_RECOVERY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P3_INSTANCE_BOUNDARY_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_16_P3_INSTANCE_BOUNDARY_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P4_OBJECTIVES_BOSS_CHECKPOINTS_2026-11-14.md](../LATINUMBRIDGE_V2_16_P4_OBJECTIVES_BOSS_CHECKPOINTS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P5_02_DURABLE_RUN_INTERRUPTION_2026-11-14.md](../LATINUMBRIDGE_V2_16_P5_02_DURABLE_RUN_INTERRUPTION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P5_03_CHECKPOINT_REVIVAL_2026-11-14.md](../LATINUMBRIDGE_V2_16_P5_03_CHECKPOINT_REVIVAL_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P5_04_RECONNECT_GRACE_2026-11-14.md](../LATINUMBRIDGE_V2_16_P5_04_RECONNECT_GRACE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P6_01_ARCHERY_FISHING_CHALLENGES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P6_01_ARCHERY_FISHING_CHALLENGES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md](../LATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md](../LATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P7_01_MARKED_RACE_CHALLENGE_2026-11-14.md](../LATINUMBRIDGE_V2_16_P7_01_MARKED_RACE_CHALLENGE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P7_02_WEEKLY_DUNGEON_CHALLENGE_2026-11-14.md](../LATINUMBRIDGE_V2_16_P7_02_WEEKLY_DUNGEON_CHALLENGE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_P8_01_TOURNAMENT_BRACKET_RULES_2026-11-14.md](../LATINUMBRIDGE_V2_16_P8_01_TOURNAMENT_BRACKET_RULES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_16_PROGRESS_SNAPSHOT_2026-11-14.md](../LATINUMBRIDGE_V2_16_PROGRESS_SNAPSHOT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P1_BOSS_DEFEAT_EVENT_2026-11-14.md](../LATINUMBRIDGE_V2_17_P1_BOSS_DEFEAT_EVENT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P2_DRAGON_STEWARDSHIP_2026-11-14.md](../LATINUMBRIDGE_V2_17_P2_DRAGON_STEWARDSHIP_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P3_DRAGON_LEDGER_ATOMICITY_2026-11-14.md](../LATINUMBRIDGE_V2_17_P3_DRAGON_LEDGER_ATOMICITY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P4_WITHER_STEWARDSHIP_2026-11-14.md](../LATINUMBRIDGE_V2_17_P4_WITHER_STEWARDSHIP_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P5_VANILLA_LANDMARK_DISCOVERY_2026-11-14.md](../LATINUMBRIDGE_V2_17_P5_VANILLA_LANDMARK_DISCOVERY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_17_P6_BOSS_CONTRACTS_AND_WEEKLY_HUNT_2026-11-14.md](../LATINUMBRIDGE_V2_17_P6_BOSS_CONTRACTS_AND_WEEKLY_HUNT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md](../LATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md](../LATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md](../LATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md](../LATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../LATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md](../LATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md](../LATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md](../LATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md](../LATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md](../LATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md](../LATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md](../LATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md](../LATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md](../LATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md](../LATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P5_PARTY_INVITE_EXPIRY_2026-11-14.md](../LATINUMBRIDGE_V2_19_P5_PARTY_INVITE_EXPIRY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P6_GUILD_INVITE_EXPIRY_2026-11-14.md](../LATINUMBRIDGE_V2_19_P6_GUILD_INVITE_EXPIRY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md](../LATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P8_GUILD_PROGRESSION_MILESTONES_2026-11-14.md](../LATINUMBRIDGE_V2_19_P8_GUILD_PROGRESSION_MILESTONES_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P9_GUILD_STORAGE_2026-11-14.md](../LATINUMBRIDGE_V2_19_P9_GUILD_STORAGE_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_20_P1_PROPERTY_BACKUP_ATOMICITY_2026-11-14.md](../LATINUMBRIDGE_V2_20_P1_PROPERTY_BACKUP_ATOMICITY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_21_P1_SOCIAL_BLOCKS_2026-11-14.md](../LATINUMBRIDGE_V2_21_P1_SOCIAL_BLOCKS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_21_P2_PRIVATE_CHAT_BLOCK_ENFORCEMENT_2026-11-14.md](../LATINUMBRIDGE_V2_21_P2_PRIVATE_CHAT_BLOCK_ENFORCEMENT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_21_P3_PRIVATE_BLOCK_HISTORY_2026-11-14.md](../LATINUMBRIDGE_V2_21_P3_PRIVATE_BLOCK_HISTORY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_22_P1_EVENT_DIRECTOR_BACKUP_ATOMICITY_2026-11-14.md](../LATINUMBRIDGE_V2_22_P1_EVENT_DIRECTOR_BACKUP_ATOMICITY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P1_WORLD_LIFECYCLE_SOURCE_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_23_P1_WORLD_LIFECYCLE_SOURCE_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P2_WORLD_LIFECYCLE_PREFLIGHT_2026-11-14.md](../LATINUMBRIDGE_V2_23_P2_WORLD_LIFECYCLE_PREFLIGHT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P3_MANAGED_ROOT_PREFLIGHT_2026-11-14.md](../LATINUMBRIDGE_V2_23_P3_MANAGED_ROOT_PREFLIGHT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P4_MANAGED_WORLD_PATH_RESOLVER_2026-11-14.md](../LATINUMBRIDGE_V2_23_P4_MANAGED_WORLD_PATH_RESOLVER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P5_COMPOSED_READ_ONLY_WORLD_PREVIEW_2026-11-14.md](../LATINUMBRIDGE_V2_23_P5_COMPOSED_READ_ONLY_WORLD_PREVIEW_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P6_PAPER_READ_ONLY_WORLD_PREVIEW_COMMAND_2026-11-14.md](../LATINUMBRIDGE_V2_23_P6_PAPER_READ_ONLY_WORLD_PREVIEW_COMMAND_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P7_COMPLETE_RUNTIME_SAFETY_SNAPSHOT_2026-11-14.md](../LATINUMBRIDGE_V2_23_P7_COMPLETE_RUNTIME_SAFETY_SNAPSHOT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md](../LATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md](../LATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_24_P2_SERVER_IDENTITY_CONTEXT_2026-11-14.md](../LATINUMBRIDGE_V2_24_P2_SERVER_IDENTITY_CONTEXT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md](../LATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_24_P4_NETWORK_READINESS_DIAGNOSTICS_2026-11-14.md](../LATINUMBRIDGE_V2_24_P4_NETWORK_READINESS_DIAGNOSTICS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_25_P1_READ_ONLY_STAFF_RECOVERY_2026-11-14.md](../LATINUMBRIDGE_V2_25_P1_READ_ONLY_STAFF_RECOVERY_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_26_P1_PUBLIC_API_1_1_BOSS_EVENT_2026-11-14.md](../LATINUMBRIDGE_V2_26_P1_PUBLIC_API_1_1_BOSS_EVENT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_26_P2_NAMESPACED_CONTENT_PACKS_2026-11-14.md](../LATINUMBRIDGE_V2_26_P2_NAMESPACED_CONTENT_PACKS_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_27_P1_RELEASE_COMPATIBILITY_SNAPSHOT_2026-11-14.md](../LATINUMBRIDGE_V2_27_P1_RELEASE_COMPATIBILITY_SNAPSHOT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md](../LATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md](../LATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_FEATURE_REGISTER.md](../LATINUMBRIDGE_V2_FEATURE_REGISTER.md)
-- [PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md](../LATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md)
-- [PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md](../LATINUMBRIDGE_V2_PHASES_AND_BATCHES.md)
-- [PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md](../LATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md](../LATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md](../LATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md)
-- [PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md](../LATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md)
-- [PLAYER_DATA_AND_UI_AUDIT.md](../LAYER_DATA_AND_UI_AUDIT.md)
-- [PLAYER_TRADING_SYSTEM.md](../LAYER_TRADING_SYSTEM.md)
-- [PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md](../RE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md)
-- [PRIVATE_TEST_SERVER_CHECKLIST.md](../RIVATE_TEST_SERVER_CHECKLIST.md)
-- [PROGRESS_SNAPSHOT_2026-11-10.md](../ROGRESS_SNAPSHOT_2026-11-10.md)
-- [RELEASE_READINESS.md](../ELEASE_READINESS.md)
-- [REPOSITORY_HYGIENE_AUDIT.md](../EPOSITORY_HYGIENE_AUDIT.md)
-- [ROADMAP_REBASELINE_2026-11-10.md](../OADMAP_REBASELINE_2026-11-10.md)
-- [S23_BEDROCK_TEST_PLAN.md](../23_BEDROCK_TEST_PLAN.md)
-- [SERVER_TREE_AUDIT.md](../ERVER_TREE_AUDIT.md)
-- [SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md](../HOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md)
-- [SLEEVE_DEVELOPMENT_SANDBOX.md](../LEEVE_DEVELOPMENT_SANDBOX.md)
-- [STANDALONE_ARCHITECTURE.md](../TANDALONE_ARCHITECTURE.md)
-- [STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md](../TANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md)
-- [START_HERE.md](../TART_HERE.md)
-- [SURVIVAL_CORE_BATCH_1.md](../URVIVAL_CORE_BATCH_1.md)
-- [SURVIVAL_CORE_BATCH_2.md](../URVIVAL_CORE_BATCH_2.md)
-- [SURVIVAL_CORE_BATCH_3.md](../URVIVAL_CORE_BATCH_3.md)
-- [SURVIVAL_CORE_BATCH_4.md](../URVIVAL_CORE_BATCH_4.md)
-- [SURVIVAL_CORE_BATCH_5.md](../URVIVAL_CORE_BATCH_5.md)
-- [SURVIVAL_CORE_BATCH_6.md](../URVIVAL_CORE_BATCH_6.md)
-- [SURVIVAL_CORE_BATCH_7.md](../URVIVAL_CORE_BATCH_7.md)
-- [SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md](../URVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md)
-- [TEST_BUILD_READINESS_CHECKPOINT_2026-11-14.md](../EST_BUILD_READINESS_CHECKPOINT_2026-11-14.md)
-- [THIRD_PARTY_DOCUMENTATION_REVIEW.md](../HIRD_PARTY_DOCUMENTATION_REVIEW.md)
-- [TITAN_ECONOMY_MARKETPLACE_REBUILD.md](../ITAN_ECONOMY_MARKETPLACE_REBUILD.md)
-- [UI_INTEGRATION_AND_PRESERVATION.md](../I_INTEGRATION_AND_PRESERVATION.md)
-- [UNIFIED_HUD_AND_NAMEPLATE_SPEC.md](../NIFIED_HUD_AND_NAMEPLATE_SPEC.md)
-- [V1_2_CONSOLIDATION_STATUS.md](../1_2_CONSOLIDATION_STATUS.md)
-- [V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md](../1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md)
-- [V1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md](../1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md)
-- [V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md](../1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md)
-- [V1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md](../1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md)
-- [V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md](../1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md)
-- [V1_LIVING_POPULATION_PROGRESS_2026-11-13.md](../1_LIVING_POPULATION_PROGRESS_2026-11-13.md)
-- [V2_08_PROGRESS.md](../2_08_PROGRESS.md)
+- [ACTIVE_WORK.md](../ACTIVE_WORK.md)
+- [BATCH_10_COMPLETION.md](../BATCH_10_COMPLETION.md)
+- [BATCH_10_PROGRESS.md](../BATCH_10_PROGRESS.md)
+- [BATCH_11_COMPLETION.md](../BATCH_11_COMPLETION.md)
+- [BATCH_12_COMPLETION.md](../BATCH_12_COMPLETION.md)
+- [BATCH_12_PROGRESS.md](../BATCH_12_PROGRESS.md)
+- [BATCH_13_COMPLETION.md](../BATCH_13_COMPLETION.md)
+- [BATCH_13_PROGRESS.md](../BATCH_13_PROGRESS.md)
+- [BATCH_14_COMPLETION.md](../BATCH_14_COMPLETION.md)
+- [BATCH_14_PROGRESS.md](../BATCH_14_PROGRESS.md)
+- [BATCH_14_SOURCE_AUDIT.md](../BATCH_14_SOURCE_AUDIT.md)
+- [BATCH_15_COMPLETION.md](../BATCH_15_COMPLETION.md)
+- [BATCH_15_PROGRESS.md](../BATCH_15_PROGRESS.md)
+- [BATCH_16_PROGRESS.md](../BATCH_16_PROGRESS.md)
+- [BATCH_17_PROGRESS.md](../BATCH_17_PROGRESS.md)
+- [BATCH_18_PROGRESS.md](../BATCH_18_PROGRESS.md)
+- [BATCH_18_SOURCE_AUDIT.md](../BATCH_18_SOURCE_AUDIT.md)
+- [BATCH_19_PROGRESS.md](../BATCH_19_PROGRESS.md)
+- [BATCH_19_SOURCE_AUDIT.md](../BATCH_19_SOURCE_AUDIT.md)
+- [BATCH_6_COMPLETION.md](../BATCH_6_COMPLETION.md)
+- [BATCH_7_WORLD_ADVENTURE.md](../BATCH_7_WORLD_ADVENTURE.md)
+- [BATCH_8_COMPLETION.md](../BATCH_8_COMPLETION.md)
+- [BATCH_9_COMPLETION.md](../BATCH_9_COMPLETION.md)
+- [BRANCH_AND_PR_AUDIT_2026-11-12.md](../BRANCH_AND_PR_AUDIT_2026-11-12.md)
+- [BUILD_AND_FRESH_SERVER_PLAN.md](../BUILD_AND_FRESH_SERVER_PLAN.md)
+- [CHECKPOINT_SNAPSHOT_2026-11-10.md](../CHECKPOINT_SNAPSHOT_2026-11-10.md)
+- [CONFIG_AND_FEATURE_MAP.md](../CONFIG_AND_FEATURE_MAP.md)
+- [CONTENT_DEFINITION_SCHEMA.md](../CONTENT_DEFINITION_SCHEMA.md)
+- [CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md](../CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md)
+- [CORE_05_TO_12_SOURCE_CLOSEOUT_2026-11-13.md](../CORE_05_TO_12_SOURCE_CLOSEOUT_2026-11-13.md)
+- [CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md](../CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md)
+- [CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md](../CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md)
+- [CORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md](../CORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md)
+- [CORE_09_SERVER_SETUP_PREVIEW_AND_APPROVAL_2026-11-13.md](../CORE_09_SERVER_SETUP_PREVIEW_AND_APPROVAL_2026-11-13.md)
+- [CORE_10_ONBOARDING_PROFILE_TRANSFER_RECOVERY_2026-11-13.md](../CORE_10_ONBOARDING_PROFILE_TRANSFER_RECOVERY_2026-11-13.md)
+- [CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md](../CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md)
+- [CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md](../CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md)
+- [CORE_FOUNDATION_IMPLEMENTATION.md](../CORE_FOUNDATION_IMPLEMENTATION.md)
+- [CREATURE_AND_TRANSPORTATION_ROADMAP.md](../CREATURE_AND_TRANSPORTATION_ROADMAP.md)
+- [CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md](../CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)
+- [CURRENT_BOOTSTRAP_AND_LIFECYCLE.md](../CURRENT_BOOTSTRAP_AND_LIFECYCLE.md)
+- [DECISION_REGISTER.md](../DECISION_REGISTER.md)
+- [DEPENDENCY_AND_SOURCE_REGISTER.md](../DEPENDENCY_AND_SOURCE_REGISTER.md)
+- [DEVELOPMENT_OPERATING_SYSTEM.md](../DEVELOPMENT_OPERATING_SYSTEM.md)
+- [DIAGNOSTICS_AND_RECOVERY.md](../DIAGNOSTICS_AND_RECOVERY.md)
+- [ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md](../ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md)
+- [ENVIRONMENT_CONTROLLER_V1_ROADMAP_2026-11-14.md](../ENVIRONMENT_CONTROLLER_V1_ROADMAP_2026-11-14.md)
+- [EQUIPMENT_MASTERY_AND_GATHERING.md](../EQUIPMENT_MASTERY_AND_GATHERING.md)
+- [EXTENSION_DEVELOPER_GUIDE.md](../EXTENSION_DEVELOPER_GUIDE.md)
+- [FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md](../FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md)
+- [GAMEPLAY_FEATURE_AND_MODULE_MAP.md](../GAMEPLAY_FEATURE_AND_MODULE_MAP.md)
+- [GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md](../GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md)
+- [PROJECT_INDEX.md](../generated/PROJECT_INDEX.md)
+- [IMPLEMENTATION_BACKLOG.md](../IMPLEMENTATION_BACKLOG.md)
+- [INTEGRATION_CAPABILITY_MATRIX.md](../INTEGRATION_CAPABILITY_MATRIX.md)
+- [INTELLIJ_SETUP.md](../INTELLIJ_SETUP.md)
+- [KINGDOM_HUB_MENU_TRAVEL_AND_SAFE_ZONE_2026-11-14.md](../KINGDOM_HUB_MENU_TRAVEL_AND_SAFE_ZONE_2026-11-14.md)
+- [LEGACY_PLUGIN_FEATURE_PARITY_AUDIT.md](../LEGACY_PLUGIN_FEATURE_PARITY_AUDIT.md)
+- [MAJORITY_SLEEP.md](../MAJORITY_SLEEP.md)
+- [MASTER_FEATURE_GAP_REGISTER.md](../MASTER_FEATURE_GAP_REGISTER.md)
+- [MENU_ACTION_MATRIX.md](../MENU_ACTION_MATRIX.md)
+- [MINEKEEP_PAPER_26_1_2_COMPATIBILITY.md](../MINEKEEP_PAPER_26_1_2_COMPATIBILITY.md)
+- [MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md](../MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md)
+- [MODULE_DEPENDENCY_AND_STARTUP_MAP.md](../MODULE_DEPENDENCY_AND_STARTUP_MAP.md)
+- [MOVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md](../MOVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md)
+- [OPEN_JOBS_PROFESSIONS_GUILD_EMPLOYMENT_V1_ROADMAP_2026-11-14.md](../OPEN_JOBS_PROFESSIONS_GUILD_EMPLOYMENT_V1_ROADMAP_2026-11-14.md)
+- [MINEKEEP-TERMALIN-ACCESS.md](../operations/MINEKEEP-TERMALIN-ACCESS.md)
+- [OVERNIGHT_BUILD_ROADMAP_2026-11-14.md](../OVERNIGHT_BUILD_ROADMAP_2026-11-14.md)
+- [P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md](../P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md)
+- [P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md](../P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md)
+- [P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md](../P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md)
+- [P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md](../P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md)
+- [P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md](../P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md)
+- [P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md](../P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md)
+- [PHASE_0_AUDIT_REPORT.md](../PHASE_0_AUDIT_REPORT.md)
+- [PHASED_BUILD_ROADMAP.md](../PHASED_BUILD_ROADMAP.md)
+- [PHONE_SESSION_PROGRESS_REPORT_2026-11-14.md](../PHONE_SESSION_PROGRESS_REPORT_2026-11-14.md)
+- [PLATINUM_CORE_V1_REPAIR_PROGRESS_2026-11-15.md](../PLATINUM_CORE_V1_REPAIR_PROGRESS_2026-11-15.md)
+- [PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md](../PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md)
+- [PLATINUM_FORGE_SYSTEM.md](../PLATINUM_FORGE_SYSTEM.md)
+- [PLATINUM_SURVIVAL_SYSTEM.md](../PLATINUM_SURVIVAL_SYSTEM.md)
+- [PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md](../PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md)
+- [PLATINUMBRIDGE_BLUEPRINT.md](../PLATINUMBRIDGE_BLUEPRINT.md)
+- [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](../PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)
+- [PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md](../PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md)
+- [PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_PUBLIC_API_V1.md](../PLATINUMBRIDGE_PUBLIC_API_V1.md)
+- [PLATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md](../PLATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md](../PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md](../PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md](../PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md](../PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_01C_CAPABILITY_DESCRIPTOR_CONSISTENCY_2026-11-14.md](../PLATINUMBRIDGE_V2_01C_CAPABILITY_DESCRIPTOR_CONSISTENCY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01D_NPC_ACTION_AUTHORIZATION_CROSSWALK_2026-11-14.md](../PLATINUMBRIDGE_V2_01D_NPC_ACTION_AUTHORIZATION_CROSSWALK_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01E_COMMAND_SECURITY_AUDIT_SLICE_1_2026-11-14.md](../PLATINUMBRIDGE_V2_01E_COMMAND_SECURITY_AUDIT_SLICE_1_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01F_ADMIN_MENU_CONFIGURATION_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01F_ADMIN_MENU_CONFIGURATION_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01G_POST_COMMIT_ADMIN_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01G_POST_COMMIT_ADMIN_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01H_MARKETPLACE_MUTATION_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01H_MARKETPLACE_MUTATION_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01I_ECONOMY_POST_COMMIT_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01I_ECONOMY_POST_COMMIT_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01J_SHOP_POST_COMMIT_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01J_SHOP_POST_COMMIT_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01K_PROPERTY_POST_COMMIT_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01K_PROPERTY_POST_COMMIT_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01L_TRADE_POST_COMMIT_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01L_TRADE_POST_COMMIT_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01M_COMPANION_MARKETPLACE_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01M_COMPANION_MARKETPLACE_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01N_QUEST_REWARD_POST_COMMIT_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_01N_QUEST_REWARD_POST_COMMIT_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_01O_UNIQUE_ACTIVITY_PROGRESS_CONSISTENCY_2026-11-14.md](../PLATINUMBRIDGE_V2_01O_UNIQUE_ACTIVITY_PROGRESS_CONSISTENCY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md](../PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_03_TRANSACTION_IDEMPOTENCY_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_03_TRANSACTION_IDEMPOTENCY_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_05_RECOVERY_TESTS_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_05_RECOVERY_TESTS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_03_BATCH_D_STORE_RECOVERY_ACCEPTANCE_2026-11-13.md](../PLATINUMBRIDGE_V2_03_BATCH_D_STORE_RECOVERY_ACCEPTANCE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_03E_FORGE_COMPENSATION_JOURNAL_2026-11-14.md](../PLATINUMBRIDGE_V2_03E_FORGE_COMPENSATION_JOURNAL_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_03F_GUILD_BANK_DURABLE_REQUEST_RECEIPTS_2026-11-14.md](../PLATINUMBRIDGE_V2_03F_GUILD_BANK_DURABLE_REQUEST_RECEIPTS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_03G_READ_ONLY_RECOVERY_INSPECTION_2026-11-14.md](../PLATINUMBRIDGE_V2_03G_READ_ONLY_RECOVERY_INSPECTION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_03H_READ_ONLY_ECONOMY_RECEIPT_EVIDENCE_2026-11-14.md](../PLATINUMBRIDGE_V2_03H_READ_ONLY_ECONOMY_RECEIPT_EVIDENCE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_D_PROFILE_PRIVACY_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_D_PROFILE_PRIVACY_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B13_TIME_BOUNDED_APPROVALS_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B13_TIME_BOUNDED_APPROVALS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B14_CONFIGURED_OWNER_IDENTITY_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B14_CONFIGURED_OWNER_IDENTITY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B15_ATOMIC_APPROVAL_STORE_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B15_ATOMIC_APPROVAL_STORE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B16_CONFIG_BACKUP_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B16_CONFIG_BACKUP_FOUNDATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B6_READ_ONLY_CONFIG_ADAPTER_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B6_READ_ONLY_CONFIG_ADAPTER_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md](../PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_12_BATCH_P4_02_STABLE_PROFESSION_IDENTITY_2026-11-13.md](../PLATINUMBRIDGE_V2_12_BATCH_P4_02_STABLE_PROFESSION_IDENTITY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_01_BOUNDED_INSTANCE_LEASE_POLICY_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_01_BOUNDED_INSTANCE_LEASE_POLICY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_02_DURABLE_INSTANCE_LEASE_REGISTRY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_03_PAPER_DUNGEON_WORLD_PROVIDER_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_03_PAPER_DUNGEON_WORLD_PROVIDER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_04_DUNGEON_RUN_INSTANCE_ROUTING_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_04_DUNGEON_RUN_INSTANCE_ROUTING_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_05_MANAGED_INSTANCE_WORLD_PROTECTIONS_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_05_MANAGED_INSTANCE_WORLD_PROTECTIONS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_06_DURABLE_INSTANCE_RETURN_POINTS_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_06_DURABLE_INSTANCE_RETURN_POINTS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_07_STAFF_REVIEWED_ORPHAN_RECOVERY_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_07_STAFF_REVIEWED_ORPHAN_RECOVERY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P3_INSTANCE_BOUNDARY_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P3_INSTANCE_BOUNDARY_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P4_OBJECTIVES_BOSS_CHECKPOINTS_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P4_OBJECTIVES_BOSS_CHECKPOINTS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P5_02_DURABLE_RUN_INTERRUPTION_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P5_02_DURABLE_RUN_INTERRUPTION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P5_03_CHECKPOINT_REVIVAL_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P5_03_CHECKPOINT_REVIVAL_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P5_04_RECONNECT_GRACE_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P5_04_RECONNECT_GRACE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P6_01_ARCHERY_FISHING_CHALLENGES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P6_01_ARCHERY_FISHING_CHALLENGES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P6_02_WEEKLY_TARGET_PRACTICE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P7_01_MARKED_RACE_CHALLENGE_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P7_01_MARKED_RACE_CHALLENGE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P7_02_WEEKLY_DUNGEON_CHALLENGE_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P7_02_WEEKLY_DUNGEON_CHALLENGE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_P8_01_TOURNAMENT_BRACKET_RULES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P8_01_TOURNAMENT_BRACKET_RULES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_16_PROGRESS_SNAPSHOT_2026-11-14.md](../PLATINUMBRIDGE_V2_16_PROGRESS_SNAPSHOT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P1_BOSS_DEFEAT_EVENT_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P1_BOSS_DEFEAT_EVENT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P2_DRAGON_STEWARDSHIP_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P2_DRAGON_STEWARDSHIP_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P3_DRAGON_LEDGER_ATOMICITY_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P3_DRAGON_LEDGER_ATOMICITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P4_WITHER_STEWARDSHIP_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P4_WITHER_STEWARDSHIP_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P5_VANILLA_LANDMARK_DISCOVERY_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P5_VANILLA_LANDMARK_DISCOVERY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_17_P6_BOSS_CONTRACTS_AND_WEEKLY_HUNT_2026-11-14.md](../PLATINUMBRIDGE_V2_17_P6_BOSS_CONTRACTS_AND_WEEKLY_HUNT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md](../PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P5_PARTY_INVITE_EXPIRY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P5_PARTY_INVITE_EXPIRY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P6_GUILD_INVITE_EXPIRY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P6_GUILD_INVITE_EXPIRY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P7_GUILD_LEADERSHIP_TRANSFER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P8_GUILD_PROGRESSION_MILESTONES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P8_GUILD_PROGRESSION_MILESTONES_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P9_GUILD_STORAGE_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P9_GUILD_STORAGE_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_20_P1_PROPERTY_BACKUP_ATOMICITY_2026-11-14.md](../PLATINUMBRIDGE_V2_20_P1_PROPERTY_BACKUP_ATOMICITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_21_P1_SOCIAL_BLOCKS_2026-11-14.md](../PLATINUMBRIDGE_V2_21_P1_SOCIAL_BLOCKS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_21_P2_PRIVATE_CHAT_BLOCK_ENFORCEMENT_2026-11-14.md](../PLATINUMBRIDGE_V2_21_P2_PRIVATE_CHAT_BLOCK_ENFORCEMENT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_21_P3_PRIVATE_BLOCK_HISTORY_2026-11-14.md](../PLATINUMBRIDGE_V2_21_P3_PRIVATE_BLOCK_HISTORY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_22_P1_EVENT_DIRECTOR_BACKUP_ATOMICITY_2026-11-14.md](../PLATINUMBRIDGE_V2_22_P1_EVENT_DIRECTOR_BACKUP_ATOMICITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P1_WORLD_LIFECYCLE_SOURCE_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P1_WORLD_LIFECYCLE_SOURCE_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P2_WORLD_LIFECYCLE_PREFLIGHT_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P2_WORLD_LIFECYCLE_PREFLIGHT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P3_MANAGED_ROOT_PREFLIGHT_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P3_MANAGED_ROOT_PREFLIGHT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P4_MANAGED_WORLD_PATH_RESOLVER_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P4_MANAGED_WORLD_PATH_RESOLVER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P5_COMPOSED_READ_ONLY_WORLD_PREVIEW_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P5_COMPOSED_READ_ONLY_WORLD_PREVIEW_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P6_PAPER_READ_ONLY_WORLD_PREVIEW_COMMAND_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P6_PAPER_READ_ONLY_WORLD_PREVIEW_COMMAND_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P7_COMPLETE_RUNTIME_SAFETY_SNAPSHOT_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P7_COMPLETE_RUNTIME_SAFETY_SNAPSHOT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md](../PLATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md](../PLATINUMBRIDGE_V2_24_P1_PROXY_BOUNDARY_SOURCE_AUDIT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_24_P2_SERVER_IDENTITY_CONTEXT_2026-11-14.md](../PLATINUMBRIDGE_V2_24_P2_SERVER_IDENTITY_CONTEXT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md](../PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_24_P4_NETWORK_READINESS_DIAGNOSTICS_2026-11-14.md](../PLATINUMBRIDGE_V2_24_P4_NETWORK_READINESS_DIAGNOSTICS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_25_P1_READ_ONLY_STAFF_RECOVERY_2026-11-14.md](../PLATINUMBRIDGE_V2_25_P1_READ_ONLY_STAFF_RECOVERY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_26_P1_PUBLIC_API_1_1_BOSS_EVENT_2026-11-14.md](../PLATINUMBRIDGE_V2_26_P1_PUBLIC_API_1_1_BOSS_EVENT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_26_P2_NAMESPACED_CONTENT_PACKS_2026-11-14.md](../PLATINUMBRIDGE_V2_26_P2_NAMESPACED_CONTENT_PACKS_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_27_P1_RELEASE_COMPATIBILITY_SNAPSHOT_2026-11-14.md](../PLATINUMBRIDGE_V2_27_P1_RELEASE_COMPATIBILITY_SNAPSHOT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md](../PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_FEATURE_REGISTER.md](../PLATINUMBRIDGE_V2_FEATURE_REGISTER.md)
+- [PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md](../PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md)
+- [PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md](../PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md)
+- [PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md](../PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md](../PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md](../PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md)
+- [PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md](../PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md)
+- [PLAYER_DATA_AND_UI_AUDIT.md](../PLAYER_DATA_AND_UI_AUDIT.md)
+- [PLAYER_TRADING_SYSTEM.md](../PLAYER_TRADING_SYSTEM.md)
+- [PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md](../PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md)
+- [PRIVATE_TEST_SERVER_CHECKLIST.md](../PRIVATE_TEST_SERVER_CHECKLIST.md)
+- [PROGRESS_SNAPSHOT_2026-11-10.md](../PROGRESS_SNAPSHOT_2026-11-10.md)
+- [RELEASE_READINESS.md](../RELEASE_READINESS.md)
+- [REPOSITORY_HYGIENE_AUDIT.md](../REPOSITORY_HYGIENE_AUDIT.md)
+- [ROADMAP_REBASELINE_2026-11-10.md](../ROADMAP_REBASELINE_2026-11-10.md)
+- [S23_BEDROCK_TEST_PLAN.md](../S23_BEDROCK_TEST_PLAN.md)
+- [SERVER_TREE_AUDIT.md](../SERVER_TREE_AUDIT.md)
+- [SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md](../SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md)
+- [SLEEVE_DEVELOPMENT_SANDBOX.md](../SLEEVE_DEVELOPMENT_SANDBOX.md)
+- [STANDALONE_ARCHITECTURE.md](../STANDALONE_ARCHITECTURE.md)
+- [STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md](../STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md)
+- [START_HERE.md](../START_HERE.md)
+- [STARTER_KIT.md](../STARTER_KIT.md)
+- [SURVIVAL_CORE_BATCH_1.md](../SURVIVAL_CORE_BATCH_1.md)
+- [SURVIVAL_CORE_BATCH_2.md](../SURVIVAL_CORE_BATCH_2.md)
+- [SURVIVAL_CORE_BATCH_3.md](../SURVIVAL_CORE_BATCH_3.md)
+- [SURVIVAL_CORE_BATCH_4.md](../SURVIVAL_CORE_BATCH_4.md)
+- [SURVIVAL_CORE_BATCH_5.md](../SURVIVAL_CORE_BATCH_5.md)
+- [SURVIVAL_CORE_BATCH_6.md](../SURVIVAL_CORE_BATCH_6.md)
+- [SURVIVAL_CORE_BATCH_7.md](../SURVIVAL_CORE_BATCH_7.md)
+- [SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md](../SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md)
+- [TEST_BUILD_READINESS_CHECKPOINT_2026-11-14.md](../TEST_BUILD_READINESS_CHECKPOINT_2026-11-14.md)
+- [THIRD_PARTY_DOCUMENTATION_REVIEW.md](../THIRD_PARTY_DOCUMENTATION_REVIEW.md)
+- [TITAN_ECONOMY_MARKETPLACE_REBUILD.md](../TITAN_ECONOMY_MARKETPLACE_REBUILD.md)
+- [UI_INTEGRATION_AND_PRESERVATION.md](../UI_INTEGRATION_AND_PRESERVATION.md)
+- [UNIFIED_HUD_AND_NAMEPLATE_SPEC.md](../UNIFIED_HUD_AND_NAMEPLATE_SPEC.md)
+- [V1_2_CONSOLIDATION_STATUS.md](../V1_2_CONSOLIDATION_STATUS.md)
+- [V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md](../V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md)
+- [V1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md](../V1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md)
+- [V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md](../V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md)
+- [V1_ECONOMY_JOURNAL_CHECKPOINT_COMPACTION_DESIGN_2026-11-15.md](../V1_ECONOMY_JOURNAL_CHECKPOINT_COMPACTION_DESIGN_2026-11-15.md)
+- [V1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md](../V1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md)
+- [V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md](../V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md)
+- [V1_LIVING_POPULATION_PROGRESS_2026-11-13.md](../V1_LIVING_POPULATION_PROGRESS_2026-11-13.md)
+- [V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md](../V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md)
+- [V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md](../V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md)
+- [V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md](../V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md)
+- [V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md](../V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md)
+- [V2_08_PROGRESS.md](../V2_08_PROGRESS.md)
 
 ## Resources and workflows
 
 ### Main resources
 - src/main/resources/config.yml
+- src/main/resources/messages
 - src/main/resources/messages/en_us.yml
 - src/main/resources/pack.mcmeta
 - src/main/resources/plugin.yml
