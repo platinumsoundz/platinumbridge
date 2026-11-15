@@ -3,6 +3,7 @@ package com.platinum.core.profile;
 import com.platinum.core.content.ContentId;
 import com.platinum.core.content.ContentInstance;
 import com.platinum.core.sleeve.SleeveIds;
+import com.platinum.core.persistence.SafeFileIO;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -221,11 +222,11 @@ public final class PlayerProfileStore {
         if (onboarding != null) {
             for (String encodedStepId : onboarding.getKeys(false)) {
                 try {
-                    String stepId = new String(Base64.getUrlDecoder().decode(encodedStepId), StandardCharsets.UTF_8);
+                    String stepId = SafeFileIO.decodeUtf8Strict(Base64.getUrlDecoder().decode(encodedStepId));
                     long timestamp = onboarding.getLong(encodedStepId, -1L);
                     if (timestamp >= 0L) completedSteps.put(stepId, timestamp);
                     else logger.warning("Ignoring invalid onboarding completion timestamp for " + playerId);
-                } catch (IllegalArgumentException invalidKey) {
+                } catch (IllegalArgumentException | IOException invalidKey) {
                     logger.warning("Ignoring invalid encoded onboarding step ID in profile " + playerId);
                 }
             }
@@ -667,8 +668,8 @@ public final class PlayerProfileStore {
                 || expectedPlayerId == null) return false;
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(bytes, StandardCharsets.UTF_8));
-        } catch (InvalidConfigurationException | RuntimeException invalid) {
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(bytes));
+        } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
             return false;
         }
         String storedId = yaml.getString("player-uuid");

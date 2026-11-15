@@ -128,4 +128,15 @@ class SafeFileIOTest {
                 directory, "not-a-directory-file".getBytes(java.nio.charset.StandardCharsets.UTF_8), 64L));
     }
 
+
+    @Test
+    void strictUtf8DecoderRejectsMalformedAndUnmappableByteSequences() throws Exception {
+        assertEquals("Platinum profile", SafeFileIO.decodeUtf8Strict(
+                "Platinum profile".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertThrows(IOException.class, () -> SafeFileIO.decodeUtf8Strict(
+                new byte[] { 'p', 'r', 'o', 'f', 'i', 'l', 'e', (byte) 0xC3 }));
+        assertThrows(IOException.class, () -> SafeFileIO.decodeUtf8Strict(null));
+    }
+
+
 }
