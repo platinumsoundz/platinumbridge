@@ -1665,3 +1665,5 @@ Connected the derived Character Build stamina stat to the existing profile-backe
 Pure regression tests were added for capacity bounds, percentage-preserving reconciliation, action costs and tick recovery. They remain unexecuted under the current instruction; no tests, Gradle build, Actions or JAR were run.
 
 The default config comment for `core.progression.character-build-gameplay.enabled` now names both current consumers: bounded PvE combat bonuses and Survival stamina capacity. The switch remains off by default.
+
+The companion catalogue now also styles the connected NPC Rescue source as available rather than leaving its former planned-route grey status.
