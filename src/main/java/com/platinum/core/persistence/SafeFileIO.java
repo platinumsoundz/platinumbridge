@@ -44,8 +44,10 @@ public final class SafeFileIO {
 
     public static void copyRegularFileNoFollow(Path source, Path destination, long maximumBytes)
             throws IOException {
-        if (maximumBytes < 0L || !isSafeRegularFile(source) || !isSafeWritableFile(destination)) {
-            throw new IOException("Storage copy paths are unsafe.");
+        if (maximumBytes < 0L || !isSafeRegularFile(source) || !isSafeWritableFile(destination)
+                || source.toAbsolutePath().normalize().equals(destination.toAbsolutePath().normalize())
+                || (Files.exists(destination, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(source, destination))) {
+            throw new IOException("Storage copy paths are unsafe or refer to the same file.");
         }
         try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
              FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
