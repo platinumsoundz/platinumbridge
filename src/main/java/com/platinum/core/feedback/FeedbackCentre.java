@@ -249,7 +249,7 @@ public final class FeedbackCentre implements Listener {
         return count;
     }
 
-    private static String decodeUtf8Strict(byte[] bytes) throws IOException {
+    static String decodeUtf8Strict(byte[] bytes) throws IOException {
         try {
             return StandardCharsets.UTF_8.newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)

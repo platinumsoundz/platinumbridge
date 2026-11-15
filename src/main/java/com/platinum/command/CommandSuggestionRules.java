@@ -35,6 +35,12 @@ final class CommandSuggestionRules {
         return candidates.stream().distinct().toList();
     }
 
+    static List<String> feedbackActions(boolean canReview) {
+        List<String> actions = new ArrayList<>(List.of("good", "bad"));
+        if (canReview) actions.add("review");
+        return List.copyOf(actions);
+    }
+
     static List<String> filter(String prefix, List<String> candidates) {
         String normalized = prefix == null ? "" : prefix.toLowerCase(java.util.Locale.ROOT);
         return candidates.stream().filter(value ->

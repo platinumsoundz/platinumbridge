@@ -606,9 +606,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return matching(args[0], actions);
         }
         if ("feedback".equals(root) && args.length == 1) {
-            List<String> actions = new ArrayList<>(List.of("good", "bad"));
-            if (sender.hasPermission("platinum.feedback.review")) actions.add("review");
-            return matching(args[0], actions);
+            boolean canReview = sender.hasPermission("platinum.feedback.review")
+                    || sender.hasPermission("platinum.admin")
+                    || sender.hasPermission("platinum.developer");
+            return matching(args[0], CommandSuggestionRules.feedbackActions(canReview));
         }
         if (!"platinum".equals(root) && args.length > 0
                 && plugin.getCommand("platinum") != null
@@ -750,6 +751,11 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             player.sendMessage(LEGACY_YELLOW + "Permanent tombstones are currently disabled.");
             return;
         }
+        var tombstoneService = plugin.getTombstoneService();
+        if (tombstoneService == null) {
+            player.sendMessage(LEGACY_RED + "Tombstone recovery is temporarily unavailable.");
+            return;
+        }
         String action = args.length == 0 ? "list" : args[0].toLowerCase(java.util.Locale.ROOT);
         if ("open".equals(action)) {
             if (args.length < 2) {
@@ -757,7 +763,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 return;
             }
             try {
-                plugin.getTombstoneService().open(player, java.util.UUID.fromString(args[1]));
+                tombstoneService.open(player, java.util.UUID.fromString(args[1]));
             } catch (IllegalArgumentException invalid) {
                 player.sendMessage(LEGACY_RED + "That tombstone ID is invalid.");
             }
@@ -792,7 +798,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             if (args.length > 1) {
                 try {
                     java.util.UUID id = java.util.UUID.fromString(args[1]);
-                    var details = plugin.getTombstoneService().recoveryDetails(id);
+                    var details = tombstoneService.recoveryDetails(id);
                     if (details.isEmpty()) {
                         player.sendMessage(LEGACY_GRAY + "No pending recovery payload exists for that tombstone.");
                     } else {
@@ -805,7 +811,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 }
                 return;
             }
-            var pending = plugin.getTombstoneService().recoveryQueue();
+            var pending = tombstoneService.recoveryQueue();
             player.sendMessage(LEGACY_GOLD + "Tombstone recovery review queue: " + pending.size());
             for (var entry : pending) {
                 player.sendMessage(LEGACY_YELLOW + entry.id() + LEGACY_GRAY

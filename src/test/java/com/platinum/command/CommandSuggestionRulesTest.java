@@ -70,4 +70,14 @@ class CommandSuggestionRulesTest {
                 CommandSuggestionRules.filter("BA", List.of("balance", "menu", "backpack", "debug")));
         assertEquals(List.of(), CommandSuggestionRules.filter("xyz", List.of("balance", "menu")));
     }
+
+    @Test
+    void feedbackReviewSuggestionIsShownToAnyAuthorisedReviewer() {
+        assertEquals(List.of("good", "bad"),
+                CommandSuggestionRules.feedbackActions(false));
+        assertEquals(List.of("good", "bad", "review"),
+                CommandSuggestionRules.feedbackActions(true));
+    }
+
+
 }
