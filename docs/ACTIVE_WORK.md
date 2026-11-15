@@ -1652,3 +1652,5 @@ The default config now documents the independent gate required for Friendly NPC 
 The racing record page now reads the operator-configured start, checkpoint and finish marker materials rather than hard-coding the default Gold/Emerald/Diamond blocks.
 
 The racing record page also includes the player's current race stage and elapsed time when a race is underway.
+
+The RPG World Settings help text now distinguishes implemented mob scaling sources from the still-reserved flight weather toggles, instead of describing all scaling/weather controls as unfinished.
