@@ -1541,3 +1541,26 @@ Companions remain unavailable on the default profile because `core.adventure.ena
 9. Reconcile all remaining partial rows against concrete source handlers; update the master feature register to distinguish source-complete, partial, planned, disabled-by-config and awaiting acceptance.
 
 Verification is deliberately postponed per the user's instruction: do not run Gradle tests/builds or create a JAR until asked. Keep all source changes on `feature/standalone-core`; no live server, player-data, deployment, merge or release changes.
+
+### Companion first-use route — source implementation
+
+The companion feature had a major player-facing gap: the catalogue advertised recruitment as an acquisition source, but players had no usable recruitment command or handler for an already-tamed animal. Wild taming intentionally remains vanilla until the owner explicitly recruits the animal.
+
+Implemented a first recruitment route:
+- `/platinum companions recruit` checks for the nearest supported, already-tamed wolf, cat, horse or parrot within six blocks.
+- The Bukkit tame owner must match the requesting player. The command does not accept entity UUIDs or trust player-supplied ownership claims.
+- Recruitment checks the active limit, total owned cap, existing entity identity and one-per-family rule.
+- The existing vanilla animal is retained; no replacement entity is spawned.
+- A durable roster record is saved before Platinum ownership markers are written to the entity.
+- On save failure, the new roster record and active count are rolled back and the animal remains an ordinary vanilla pet.
+- The companion catalogue now explains this first-use route.
+- The Nether Star Companion entry now opens the full catalogue/management menu rather than the older summary-only roster.
+
+Source commits:
+- `41ea173012fd812f66b85493b57e33568d6d6a50` — durable recruitment roster record.
+- `858f47c01ca25bc4c954ca45c7570effa0a4ac85` — owner-checked nearby recruitment service.
+- `befd7d059ff453f7ac5adf4b7c926a516cfcf969` — player command and help.
+- `95431807c5af53061538dc85eed0f270e86aaf6a` — catalogue first-use instructions.
+- `027fcb4664adbb3982c0f76afa71ab2a093036cc` — Nether Star route to full companion manager.
+
+All changes are source-only and unverified. The Adventure and pet gameplay gates remain disabled in the shipped default config, so this code is not live or player-usable until those gates are enabled through an approved, verified server profile and a verified JAR is installed. No tests/builds were run.
