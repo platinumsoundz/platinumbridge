@@ -227,4 +227,32 @@ class NativeEconomyProviderStorageTest {
         }
     }
 
+
+    @Test
+    void rejectsUnsafeBackupTemporaryPathBeforeArchivingCorruptPrimary() throws Exception {
+        Path directory = temporaryDirectory.resolve("unsafe-backup-temp");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve("balances.yml");
+        Path backup = directory.resolve("balances.yml.bak");
+        Path backupTemporary = directory.resolve("balances.yml.bak.tmp");
+        Path outside = directory.resolve("outside-target");
+        String primaryBytes = "balances: [corrupt-primary";
+        Files.writeString(primary, primaryBytes);
+        Files.writeString(backup, "balances: {}\n");
+        Files.writeString(outside, "external target remains untouched");
+        try {
+            Files.createSymbolicLink(backupTemporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
+        assertEquals(primaryBytes, Files.readString(primary));
+        assertEquals("external target remains untouched", Files.readString(outside));
+        try (var files = Files.list(directory)) {
+            assertFalse(files.anyMatch(path -> path.getFileName().toString().contains(".corrupt-")));
+        }
+    }
+
 }
