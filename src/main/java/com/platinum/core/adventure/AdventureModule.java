@@ -1716,7 +1716,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     public String activeActivity() {
-        return activeActivityTarget == null ? "No active activity"
+        return activeActivityTarget == null || System.currentTimeMillis() >= activeActivityEndsAt
+                ? "No active activity"
                 : "Wildlife Survey: " + activeActivityTarget.toLowerCase(Locale.ROOT);
     }
 
