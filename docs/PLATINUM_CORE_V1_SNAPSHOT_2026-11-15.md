@@ -1,3 +1,26 @@
+
+
+## 14. Reliability batch — tombstone capacity and economy reconciliation (2026-11-15)
+
+### Tombstone inventory-fit simulation
+
+Extracted the pre-claim inventory capacity calculation from `TombstoneService` into package-private `TombstoneInventoryCapacity`. The service delegates to the helper using only player storage contents. Tests cover partial stack filling, use of empty slots, unlike items, multiple incoming stacks considered together, insufficient space, invalid entries and the guarantee that simulation does not mutate existing inventory or incoming stacks.
+
+Commits: `10bdea1fb3cda7c64c6377347c5dd231e6e016cb`, `19738899a85818606906c4dfa8a6f19e51a17b61`, `b59098836e9cd8e15b15719131759ff109ce0018`, `00fd21fafb2b63a2fb8afc24c9c997618c083437`.
+
+### Native economy serialization
+
+Made `balance`, `hasProcessedTransaction` and `transact` synchronized on the provider instance, matching the existing synchronization boundary used by transfers. This prevents concurrent single-account transactions from reading the same before-balance and appending conflicting sequential journal transitions. Added a reflection contract test to prevent accidental removal of the synchronization modifiers.
+
+Commits: `cb76d107fda9129b91a7a7f80aaebdd00a23b582`, `abafcb4bef5f4475cb75e5d238a348bb13398241`.
+
+### Final snapshot/journal balance verification
+
+Added `EconomyJournalReconciliation` to derive the last journaled balance for each touched account and compare it with the persisted snapshot after journal replay. Startup now fails closed if transaction metadata is present but the actual stored balance is stale or inconsistent. Added tests for repeated account transitions, multi-account transfers, missing/stale balances and empty journals.
+
+Commits: `9ed12aece0bae45807a97ad12d677bfca4f44cd5`, `599d05f2973e7f2d47a91c719f3048dd631acbe3`, `773b4221a0aaedccd0665e2fb04b67b804da504b`.
+
+All tests are authored but unexecuted. No build, live economy data, MineKeep operation or deployment was performed. Provider-level restart/failure-injection tests and full tombstone service integration remain outstanding.
 # PlatinumBridge — Consolidated V1 Reliability and Overnight Handover Snapshot
 
 **Snapshot date:** 2026-11-15  
