@@ -1,5 +1,12 @@
 
 
+## 46. Shop semantic recovery integration tests (2026-11-15)
+
+Added end-to-end purchase and sale ledger tests that first create and advance a valid transaction, then replace the primary with syntactically valid YAML containing an invalid owner UUID. The ledgers must reject the primary semantically, recover the earlier valid backup, allow a valid follow-up state transition, and atomically archive the exact damaged primary bytes. This exercises the schema-validator callback through the real ledger constructors and persistence transitions, not only the generic persistence helper.
+
+Test commit: `45bcdee149b219fd6f02371a5a33cebd9752ccc5`. Tests not run.
+
+
 ## 45. Shop order/sale ledger semantic recovery (2026-11-15)
 
 `ShopLedgerPersistence` now accepts a schema validator and applies it to the primary, backup, temporary replacement, backup candidate and recovery backup immediately before commit. This closes the gap where syntactically valid YAML with an invalid ledger schema could be accepted as the primary or rotated over a known-good backup. If the primary is semantically invalid, recovery requires a semantically valid backup; otherwise the operation fails closed and both files remain untouched.
