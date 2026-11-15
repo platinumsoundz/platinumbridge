@@ -1,3 +1,10 @@
+## Tombstone service claim/restart harness — 2026-11-15
+
+Added an injectable inventory-adder seam at the real TombstoneService claim boundary and service-level tests that execute durable intent, source removal, Bukkit inventory delivery and receipt persistence. The success case checks actual MockBukkit inventory contents and the persisted post-claim record after constructing a fresh service. The partial-delivery case inserts one stack, reports the other as leftover, then verifies the pending claim remains locked after restart, is absent from the public list, refuses another open and is never automatically replayed.
+
+The production constructor still delegates directly to PlayerInventory.addItem; injection exists only to make uncertain insertion outcomes reproducible in tests. Tests are authored but NOT EXECUTED. This does not exercise the actual Paper death event, physical marker placement, disconnect timing or third-party protection plugins. Tombstone Recovery remains disabled pending build and disposable-Paper acceptance.
+
+---
 ## Consolidated V1 development batches 1–3 — 2026-11-15
 
 Completed the next three source-development batches on `feature/standalone-core`:
