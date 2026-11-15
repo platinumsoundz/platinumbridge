@@ -35,6 +35,7 @@ import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -55,7 +56,7 @@ import java.util.Map;
  * First usable in-game entry point for Platinum's Admin and Developer control
  * surfaces. Actions are permission-gated and only expose registered services.
  */
-public final class PlatinumCommand implements CommandExecutor, Listener {
+public final class PlatinumCommand implements CommandExecutor, TabCompleter, Listener {
 
     private static final String LEGACY_RED = "§c";
     private static final String LEGACY_GREEN = "§a";
@@ -106,6 +107,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             populationArgs[0] = "population";
             System.arraycopy(args, 0, populationArgs, 1, args.length);
             handlePopulation(sender, populationArgs);
+            return true;
+        }
+        if (args.length > 0 && "help".equalsIgnoreCase(args[0])) {
+            sendCommandHelp(sender);
             return true;
         }
         if (args.length > 0 && "tester".equalsIgnoreCase(args[0])) {
@@ -329,6 +334,189 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
 
+
+
+    private boolean allows(CommandSender sender, String capability) {
+        return plugin.getCapabilityService() != null
+                && plugin.getCapabilityService().allows(sender, capability);
+    }
+
+    private List<String> matching(String prefix, List<String> candidates) {
+        String normalized = prefix == null ? "" : prefix.toLowerCase(java.util.Locale.ROOT);
+        return candidates.stream().filter(value ->
+                value.toLowerCase(java.util.Locale.ROOT).startsWith(normalized)).toList();
+    }
+
+    private List<String> onlinePlayerNames(String prefix) {
+        return matching(prefix, Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
+    }
+
+    private void sendCommandHelp(CommandSender sender) {
+        sender.sendMessage(LEGACY_GOLD + "Platinum Core • Commands");
+        sender.sendMessage(LEGACY_YELLOW + "/menu" + LEGACY_GRAY + " — Open the player menu");
+        sender.sendMessage(LEGACY_YELLOW + "/platinum balance [player] | history [1-50]"
+                + LEGACY_GRAY + " — View account balance and receipts");
+        sender.sendMessage(LEGACY_YELLOW + "/platinum pay <player> <amount>"
+                + LEGACY_GRAY + " — Send a player payment");
+        sender.sendMessage(LEGACY_YELLOW + "/platinum progress | skills | abilities | ability"
+                + LEGACY_GRAY + " — View progression and abilities");
+        sender.sendMessage(LEGACY_YELLOW + "/platinum companions [roster|help]"
+                + LEGACY_GRAY + " — Manage your companions");
+        sender.sendMessage(LEGACY_YELLOW + "/platinum onboarding"
+                + LEGACY_GRAY + " — Review or resume optional onboarding");
+        sender.sendMessage(LEGACY_YELLOW + "/grave [list|public|open <uuid>]"
+                + LEGACY_GRAY + " — Recover permanent tombstones");
+        sender.sendMessage(LEGACY_YELLOW + "/atlas" + LEGACY_GRAY + " — Open your World Atlas");
+        sender.sendMessage(LEGACY_YELLOW + "/vitals" + LEGACY_GRAY + " — View survival status");
+        sender.sendMessage(LEGACY_YELLOW + "/feedback <good|bad> <message>"
+                + LEGACY_GRAY + " — Send player feedback");
+        if (allows(sender, "admin.panel")) {
+            sender.sendMessage(LEGACY_GOLD + "Staff");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum admin | moderate | reports"
+                    + LEGACY_GRAY + " — Staff and moderation tools");
+        }
+        if (allows(sender, "admin.config")) {
+            sender.sendMessage(LEGACY_YELLOW + "/platinum config | setup"
+                    + LEGACY_GRAY + " — Preview and manage server configuration");
+        }
+        if (allows(sender, "admin.modules")) {
+            sender.sendMessage(LEGACY_YELLOW + "/platinum modules | health | platform"
+                    + LEGACY_GRAY + " — Server and module status");
+        }
+        if (allows(sender, "developer.tools") || allows(sender, "developer.diagnostics")) {
+            sender.sendMessage(LEGACY_GOLD + "Developer");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug | diagnostics | plugins | performance"
+                    + LEGACY_GRAY + " — Read-only diagnostics and inventory");
+        }
+        if (allows(sender, "admin.economy.manage") || allows(sender, "admin.economy.inspect")) {
+            sender.sendMessage(LEGACY_YELLOW + "/platinum money | economy"
+                    + LEGACY_GRAY + " — Economy administration and reconciliation");
+        }
+        if (allows(sender, "admin.tombstones.review")) {
+            sender.sendMessage(LEGACY_YELLOW + "/grave review [uuid]"
+                    + LEGACY_GRAY + " — Read-only interrupted-claim review");
+        }
+        sender.sendMessage(LEGACY_GRAY + "Use /platinum <command> help for feature-specific usage where available.");
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        String root = command.getName().toLowerCase(java.util.Locale.ROOT);
+        if ("platinum".equals(root)) {
+            if (args.length == 1) {
+                List<String> candidates = new ArrayList<>(List.of(
+                        "help", "menu", "balance", "pay", "progress", "xp", "level",
+                        "skills", "abilities", "ability", "companions", "onboarding",
+                        "profile", "market", "guildbank", "trade", "survival"));
+                if (allows(sender, "admin.panel")) candidates.addAll(List.of(
+                        "admin", "moderate", "event", "config", "setup", "health", "modules",
+                        "platform", "economy", "money", "shop", "rewards", "challenge",
+                        "recovery", "dungeon-recovery", "world"));
+                if (allows(sender, "developer.tools")) candidates.addAll(List.of(
+                        "debug", "plugins", "setting", "confirm", "cancel", "tester"));
+                if (allows(sender, "developer.diagnostics")) candidates.addAll(List.of(
+                        "diagnostics", "performance"));
+                if (allows(sender, "admin.tombstones.review")) candidates.add("grave");
+                if (allows(sender, "population.debug")) candidates.add("population");
+                return matching(args[0], candidates.stream().distinct().toList());
+            }
+            if (args.length == 2) {
+                String action = args[0].toLowerCase(java.util.Locale.ROOT);
+                return switch (action) {
+                    case "balance" -> {
+                        List<String> options = new ArrayList<>(List.of("history"));
+                        if (allows(sender, "admin.economy.inspect")) {
+                            options.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
+                        }
+                        yield matching(args[1], options);
+                    }
+                    case "trade" -> matching(args[1], new ArrayList<String>() {{
+                        addAll(List.of("accept", "deny", "cancel", "help"));
+                        addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
+                    }});
+                    case "guildbank" -> matching(args[1], List.of(
+                            "help", "balance", "deposit", "withdraw", "confirm", "cancel", "status", "new"));
+                    case "companions" -> matching(args[1], List.of(
+                            "help", "catalogue", "roster", "inspect", "summon", "stable"));
+                    case "onboarding" -> matching(args[1], List.of(
+                            "status", "complete", "skip", "resume", "review"));
+                    case "profile" -> {
+                        List<String> options = new ArrayList<>(List.of("export"));
+                        if (allows(sender, "admin.panel")) options.add("import");
+                        yield matching(args[1], options);
+                    }
+                    case "skills" -> allows(sender, "admin.skills.manage")
+                            ? matching(args[1], List.of("give", "help"))
+                            : matching(args[1], List.of("help"));
+                    case "grave", "tombstones" -> {
+                        List<String> options = new ArrayList<>(List.of("list", "public", "open"));
+                        if (allows(sender, "admin.tombstones.review")) options.add("review");
+                        yield matching(args[1], options);
+                    }
+                    case "population" -> {
+                        List<String> options = new ArrayList<>();
+                        if (allows(sender, "population.debug")) options.add("status");
+                        if (allows(sender, "population.spawn")) options.addAll(List.of("create", "spawn"));
+                        yield matching(args[1], options);
+                    }
+                    case "moderate" -> allows(sender, "moderator.reports")
+                            ? matching(args[1], List.of("help", "reports", "warn", "mute", "kick", "tempban"))
+                            : List.of();
+                    case "config" -> allows(sender, "admin.config")
+                            ? matching(args[1], List.of("preview", "status", "apply", "rollback"))
+                            : List.of();
+                    default -> List.of();
+                };
+            }
+            if (args.length == 3 && "pay".equalsIgnoreCase(args[0])) {
+                return onlinePlayerNames(args[2]);
+            }
+            if (args.length == 3 && "trade".equalsIgnoreCase(args[0])
+                    && !List.of("accept", "deny", "cancel", "help").contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
+                return List.of();
+            }
+            if (args.length == 3 && "balance".equalsIgnoreCase(args[0])
+                    && "history".equalsIgnoreCase(args[1])) {
+                return matching(args[2], List.of("10", "20", "50"));
+            }
+            return List.of();
+        }
+        if ("grave".equals(root) || "tombstones".equals(root)) {
+            if (args.length == 1) {
+                List<String> actions = new ArrayList<>(List.of("list", "public", "open"));
+                if (allows(sender, "admin.tombstones.review")) actions.add("review");
+                return matching(args[0], actions);
+            }
+            if (args.length == 2 && "review".equalsIgnoreCase(args[0])
+                    && allows(sender, "admin.tombstones.review")
+                    && plugin.getTombstoneService() != null) {
+                return matching(args[1], plugin.getTombstoneService().recoveryQueue().stream()
+                        .map(item -> item.id().toString()).toList());
+            }
+            if (args.length == 2 && "open".equalsIgnoreCase(args[0])
+                    && sender instanceof Player player && plugin.getTombstoneService() != null) {
+                List<String> ids = new ArrayList<>();
+                plugin.getTombstoneService().list(player.getUniqueId(), false)
+                        .forEach(item -> ids.add(item.id().toString()));
+                plugin.getTombstoneService().publicList()
+                        .forEach(item -> ids.add(item.id().toString()));
+                return matching(args[1], ids.stream().distinct().toList());
+            }
+            return List.of();
+        }
+        if ("population".equals(root) && args.length == 1) {
+            List<String> actions = new ArrayList<>();
+            if (allows(sender, "population.debug")) actions.add("status");
+            if (allows(sender, "population.spawn")) actions.addAll(List.of("create", "spawn"));
+            return matching(args[0], actions);
+        }
+        if ("feedback".equals(root) && args.length == 1) {
+            List<String> actions = new ArrayList<>(List.of("good", "bad"));
+            if (sender.hasPermission("platinum.feedback.review")) actions.add("review");
+            return matching(args[0], actions);
+        }
+        return List.of();
+    }
 
     private void handleCompanions(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
