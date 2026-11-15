@@ -1,3 +1,5 @@
+> **Economy recovery fail-closed tests — 2026-11-15:** Added tests for corrupt primary with no backup and for both snapshots invalid; both original files must remain byte-for-byte unchanged. Commits: `0ca1c54`, `f8ef929`. Tests unexecuted.
+
 > **Profile candidate validation — 2026-11-15:** Normal save and import temp profiles are now read back and validated against the expected player UUID before atomic promotion. Source commit `8f20532`.
 
 > **Tombstone candidate validation — 2026-11-15:** New record temp files are now forced and fully decoded/identity-checked before any backup rotation or primary replacement. Source commit `0eba756`.
