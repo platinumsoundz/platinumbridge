@@ -1,5 +1,7 @@
 package com.platinum.core.dungeon;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -132,8 +134,7 @@ public final class DungeonInstanceLeaseStore {
                 try { decode(file, null); }
                 catch (IOException invalidPrimary) { primaryValid = false; }
                 if (primaryValid) {
-                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    force(backupTemporary);
+                    SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, MAXIMUM_FILE_BYTES);
                     decode(backupTemporary, null);
                     atomicMove(backupTemporary, backup);
                 } else {
@@ -182,7 +183,8 @@ public final class DungeonInstanceLeaseStore {
             throw new IOException("Dungeon instance registry file is unsafe or oversized.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        try { yaml.load(source.toFile()); }
+        try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
+                java.nio.charset.StandardCharsets.UTF_8)); }
         catch (InvalidConfigurationException invalid) {
             throw new IOException("Dungeon instance registry YAML is invalid.", invalid);
         }
