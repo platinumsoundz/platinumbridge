@@ -4349,7 +4349,7 @@ public final class PlatinumMenu implements Listener {
                 legacy(NamedTextColor.GRAY, "") + "Specialisation: " + (service.specialisation(profile).isEmpty()
                         ? "Unselected" : service.specialisation(profile)),
                 legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige")));
-        int[] slots = {10, 11, 12, 13, 14, 15};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
         int index = 0;
         for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
                 com.platinum.core.profile.CharacterBuildService.Node::id)).toList()) {
@@ -4366,19 +4366,25 @@ public final class PlatinumMenu implements Listener {
                     : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
                     legacy(NamedTextColor.GOLD, "") + node.id().replace('_', ' '), lore.toArray(String[]::new)));
         }
-        inventory.setItem(19, button(Material.SHIELD, legacy(NamedTextColor.GREEN, "") + "Vanguard",
-                "Health +4", "Defence +0.03", service.specialisation(profile).equals("vanguard")
-                        ? "Currently selected" : "Click to select"));
-        inventory.setItem(20, button(Material.FEATHER, legacy(NamedTextColor.AQUA, "") + "Scout",
-                "Stamina +15", "Damage +0.02", service.specialisation(profile).equals("scout")
-                        ? "Currently selected" : "Click to select"));
-        inventory.setItem(21, button(Material.ANVIL, legacy(NamedTextColor.GOLD, "") + "Artisan",
-                "Gathering yield +0.05", "Mining speed +0.03",
-                service.specialisation(profile).equals("artisan") ? "Currently selected" : "Click to select"));
+        int[] specialisationSlots = {28, 29, 30, 31, 32, 33};
+        Material[] specialisationIcons = {Material.SHIELD, Material.FEATHER, Material.ANVIL,
+                Material.NETHER_STAR, Material.DIAMOND, Material.EMERALD};
+        List<String> specialisationIds = service.specialisations().keySet().stream().sorted().toList();
+        for (int i = 0; i < specialisationIds.size(); i++) {
+            String id = specialisationIds.get(i);
+            List<String> lore = new ArrayList<>();
+            service.specialisationBonuses().getOrDefault(id, Map.of()).forEach((key, value) ->
+                    lore.add(legacy(NamedTextColor.GRAY, "") + key.replace('_', ' ') + ": +" + value));
+            lore.add(service.specialisation(profile).equals(id)
+                    ? legacy(NamedTextColor.GREEN, "") + "Currently selected"
+                    : legacy(NamedTextColor.YELLOW, "") + "Click to select");
+            inventory.setItem(specialisationSlots[i], button(specialisationIcons[i],
+                    legacy(NamedTextColor.GOLD, "") + id.replace('_', ' '), lore.toArray(String[]::new)));
+        }
         boolean buildGameplayEnabled = plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
         var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, buildGameplayEnabled);
-        inventory.setItem(23, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
+        inventory.setItem(24, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
                 "Health: " + attributes.valueOrBase("health"), "Stamina: " + attributes.valueOrBase("stamina"),
                 "Mining speed: " + attributes.valueOrBase("mining_speed"),
                 "Gathering yield: " + attributes.valueOrBase("gathering_yield"),
@@ -4399,10 +4405,10 @@ public final class PlatinumMenu implements Listener {
             return;
         }
         var service = plugin.getCharacterBuildModule().service();
-        if (slot >= 10 && slot <= 15) {
+        if (List.of(10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22).contains(slot)) {
             var nodes = service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
                     com.platinum.core.profile.CharacterBuildService.Node::id)).toList();
-            int[] slots = {10, 11, 12, 13, 14, 15};
+            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
             int index = -1;
             for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
             if (index >= 0 && index < nodes.size()) {
@@ -4413,8 +4419,11 @@ public final class PlatinumMenu implements Listener {
                         : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
                 saveBuildProfile(player, profile, before);
             }
-        } else if (slot >= 19 && slot <= 21) {
-            String id = slot == 19 ? "vanguard" : slot == 20 ? "scout" : "artisan";
+        } else if (slot >= 28 && slot <= 33) {
+            List<String> ids = service.specialisations().keySet().stream().sorted().toList();
+            int index = slot - 28;
+            if (index >= ids.size()) return;
+            String id = ids.get(index);
             var before = service.snapshot(profile);
             if (service.selectSpecialisation(profile, id)) {
                 player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Specialisation selected: " + id + ".");
