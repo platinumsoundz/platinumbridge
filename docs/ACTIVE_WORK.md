@@ -1915,3 +1915,11 @@ Purchase and marketplace-sale ledgers now require canonical UUID identifiers ins
 Tests remain unexecuted under the source-only restriction. No transaction behaviour, pricing, feature gates or live services were changed.
 
 ---
+
+## Marketplace ledger identity and settlement validation — 2026-11-15
+
+Marketplace ledger loading now requires canonical UUIDs for listing, offer, receipt, parcel, seller, buyer, sender and recipient identities. Parcel IDs are restricted to the existing `sale-` and `return-` namespaces. Settlement transaction IDs must exactly match the listing's deterministic `marketplace:settle:<listing-uuid>` key, and unknown root sections are rejected rather than silently retained.
+
+Added source tests for malformed persisted listing IDs, unexpected root sections and a settlement transaction ID that does not match its listing. Tests remain unexecuted; no settlement logic, economy state, feature gates or live services were changed.
+
+---

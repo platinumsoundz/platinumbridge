@@ -546,12 +546,33 @@ final class MarketplaceLedger {
         return listingPath(listingId) + ".offers." + offerId;
     }
     private String parcelPath(String id) {
-        if (id == null || !id.matches("[a-z]+-[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid parcel ID.");
+        if (id == null || !(id.startsWith("sale-") || id.startsWith("return-"))
+                || !isCanonicalUuid(id.substring(id.indexOf('-') + 1))) {
+            throw new IllegalArgumentException("Invalid parcel ID.");
+        }
         return "parcels." + id;
     }
-    private static boolean validId(String id) { return id != null && id.matches("[a-fA-F0-9-]{36}"); }
+    private static boolean validId(String id) { return isCanonicalUuid(id); }
+
+    private static boolean isCanonicalUuid(String value) {
+        if (value == null) return false;
+        try {
+            return UUID.fromString(value).toString().equalsIgnoreCase(value);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    private static UUID requiredUuid(String value, String field) throws IOException {
+        if (!isCanonicalUuid(value)) throw new IOException("Marketplace " + field + " is not a canonical UUID.");
+        return UUID.fromString(value);
+    }
 
     private void validate() throws IOException {
+        if (data.getKeys(false).stream().anyMatch(key ->
+                !key.equals("listings") && !key.equals("parcels") && !key.equals("receipts"))) {
+            throw new IOException("Marketplace ledger contains an unexpected root section.");
+        }
         ConfigurationSection listings = data.getConfigurationSection("listings");
         if (listings != null && listings.getKeys(false).size() > MAX_LISTINGS) {
             throw new IOException("Marketplace listing count exceeds its safety limit.");
@@ -566,8 +587,9 @@ final class MarketplaceLedger {
         }
         int totalOffers = 0;
         if (listings != null) for (String id : listings.getKeys(false)) {
+            if (!validId(id)) throw new IOException("Invalid marketplace listing ID: " + id);
             String path = listingPath(id);
-            UUID seller = UUID.fromString(data.getString(path + ".seller"));
+            UUID seller = requiredUuid(data.getString(path + ".seller"), "listing seller");
             String sellerName = data.getString(path + ".seller_name");
             BigDecimal price = new BigDecimal(data.getString(path + ".price"));
             long created = data.getLong(path + ".created_at", -1L);
@@ -584,13 +606,13 @@ final class MarketplaceLedger {
             }
             if (state == ListingState.SETTLING || state == ListingState.SOLD) {
                 String settlement = path + ".settlement.";
-                UUID buyer = UUID.fromString(data.getString(settlement + "buyer"));
+                UUID buyer = requiredUuid(data.getString(settlement + "buyer"), "settlement buyer");
                 BigDecimal amount = new BigDecimal(data.getString(settlement + "amount"));
                 BigDecimal fee = new BigDecimal(data.getString(settlement + "fee"));
                 String transaction = data.getString(settlement + "transaction");
                 if (buyer.equals(seller) || amount.signum() <= 0 || amount.scale() > 2
                         || fee.signum() < 0 || fee.compareTo(amount) >= 0 || fee.scale() > 2
-                        || transaction == null || transaction.isBlank()) {
+                        || !("marketplace:settle:" + id).equals(transaction)) {
                     throw new IOException("Marketplace settlement metadata is invalid: " + id);
                 }
             }
@@ -601,7 +623,7 @@ final class MarketplaceLedger {
                 for (String offerId : offers.getKeys(false)) {
                     if (!validId(offerId)) throw new IOException("Invalid marketplace offer ID.");
                     String offer = offerPath(id, offerId);
-                    UUID buyer = UUID.fromString(data.getString(offer + ".buyer"));
+                    UUID buyer = requiredUuid(data.getString(offer + ".buyer"), "offer buyer");
                     BigDecimal amount = new BigDecimal(data.getString(offer + ".amount"));
                     long offerCreated = data.getLong(offer + ".created_at", -1L);
                     long offerExpires = data.getLong(offer + ".expires_at", -1L);
@@ -616,8 +638,8 @@ final class MarketplaceLedger {
         if (totalOffers > MAX_OFFERS) throw new IOException("Marketplace offer count exceeds its safety limit.");
         if (parcels != null) for (String id : parcels.getKeys(false)) {
             String path = parcelPath(id);
-            UUID.fromString(data.getString(path + ".recipient"));
-            UUID.fromString(data.getString(path + ".sender"));
+            requiredUuid(data.getString(path + ".recipient"), "parcel recipient");
+            requiredUuid(data.getString(path + ".sender"), "parcel sender");
             ParcelState.valueOf(data.getString(path + ".state"));
             ItemStack item = data.getItemStack(path + ".item");
             if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
@@ -627,8 +649,8 @@ final class MarketplaceLedger {
         if (receipts != null) for (String id : receipts.getKeys(false)) {
             String path = "receipts." + id;
             if (!validId(id)) throw new IOException("Invalid marketplace receipt ID.");
-            UUID.fromString(data.getString(path + ".seller"));
-            UUID.fromString(data.getString(path + ".buyer"));
+            requiredUuid(data.getString(path + ".seller"), "receipt seller");
+            requiredUuid(data.getString(path + ".buyer"), "receipt buyer");
             BigDecimal gross = new BigDecimal(data.getString(path + ".gross"));
             BigDecimal fee = new BigDecimal(data.getString(path + ".fee"));
             BigDecimal net = new BigDecimal(data.getString(path + ".net"));

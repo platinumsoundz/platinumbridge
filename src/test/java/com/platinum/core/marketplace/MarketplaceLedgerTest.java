@@ -277,6 +277,42 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void rejectsNonCanonicalLedgerIdentifiersAndUnexpectedRootSections() throws Exception {
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        org.bukkit.configuration.file.YamlConfiguration invalid =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        invalid.set("listings.------------------------------------.state", "ACTIVE");
+        invalid.save(file.toFile());
+        assertThrows(java.io.IOException.class, () -> new MarketplaceLedger(file));
+
+        invalid = new org.bukkit.configuration.file.YamlConfiguration();
+        invalid.set("unexpected", true);
+        invalid.save(file.toFile());
+        assertThrows(java.io.IOException.class, () -> new MarketplaceLedger(file));
+    }
+
+    @Test
+    void rejectsSettlementTransactionThatDoesNotMatchItsListing() throws Exception {
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.GOLD_INGOT));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                "marketplace:settle:" + id, null);
+        Files.deleteIfExists(file.resolveSibling("marketplace.yml.bak"));
+        org.bukkit.configuration.file.YamlConfiguration invalid =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file.toFile());
+        invalid.set("listings." + id + ".settlement.transaction",
+                "marketplace:settle:" + UUID.randomUUID());
+        invalid.save(file.toFile());
+
+        assertThrows(java.io.IOException.class, () -> new MarketplaceLedger(file));
+    }
+
+    @Test
     void refusesInvalidListingPriceAndMalformedIds() throws Exception {
         MarketplaceLedger ledger = open();
         assertThrows(IllegalArgumentException.class, () -> ledger.createListing("bad", UUID.randomUUID(),
