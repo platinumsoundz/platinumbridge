@@ -27,7 +27,11 @@ public final class DiscoveryStore {
 
     public List<DiscoveryRecord> load(int maximumRecords) throws IOException {
         if (maximumRecords < 1) throw new IllegalArgumentException("maximumRecords must be positive.");
-        YamlConfiguration yaml = persistence.load();
+        YamlConfiguration yaml = persistence.load(candidate -> parse(candidate, maximumRecords));
+        return parse(yaml, maximumRecords);
+    }
+
+    private List<DiscoveryRecord> parse(YamlConfiguration yaml, int maximumRecords) throws IOException {
         ConfigurationSection section = yaml.getConfigurationSection(ROOT);
         if (section == null) {
             if (yaml.getKeys(false).isEmpty()) return List.of();
@@ -35,6 +39,7 @@ public final class DiscoveryStore {
         }
 
         List<DiscoveryRecord> loaded = new ArrayList<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
         for (String key : section.getKeys(false)) {
             if (loaded.size() >= maximumRecords) {
                 throw new IOException("Atlas discovery file exceeds the configured record limit; original file was preserved.");
@@ -45,12 +50,16 @@ public final class DiscoveryStore {
                         + "' is not a section; original file was preserved.");
             }
             try {
-                loaded.add(new DiscoveryRecord(
+                DiscoveryRecord record = new DiscoveryRecord(
                         entry.getString("world"),
                         entry.getString("profile"),
                         entry.getString("discovery-id"),
                         UUID.fromString(entry.getString("discovered-by", "")),
-                        Instant.parse(entry.getString("discovered-at", ""))));
+                        Instant.parse(entry.getString("discovered-at", "")));
+                if (!keys.add(record.key())) {
+                    throw new IllegalArgumentException("duplicate discovery record key");
+                }
+                loaded.add(record);
             } catch (RuntimeException invalid) {
                 throw new IOException("Atlas discovery file contains an invalid record '" + key
                         + "'; original file was preserved.", invalid);
