@@ -77,4 +77,14 @@ class TombstoneStoragePathsTest {
 
         assertThrows(IOException.class, () -> TombstoneStoragePaths.requireSafeFile(linked));
     }
+
+    @Test
+    void rejectsNonDirectoryAncestor() throws Exception {
+        Path fileAncestor = temporaryDirectory.resolve("not-a-directory");
+        Files.writeString(fileAncestor, "not a directory");
+
+        assertThrows(IOException.class, () ->
+                TombstoneStoragePaths.requireSafeDirectory(fileAncestor.resolve("tombstones")));
+    }
+
 }
