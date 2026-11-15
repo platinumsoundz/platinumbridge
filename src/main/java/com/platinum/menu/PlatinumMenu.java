@@ -1211,14 +1211,14 @@ public final class PlatinumMenu implements Listener {
         inventory.setItem(10, featureStatusButton(bestiaryReady, Material.WRITABLE_BOOK,
                 bestiaryReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Bestiary • " + adventure.bestiaryDiscoveries(player)
                         : legacy(NamedTextColor.GRAY, "") + "Bestiary • Disabled",
-                appendLore(bestiaryLore, "Read-only status card; detailed journal UI is a later slice.")));
+                appendLore(bestiaryLore, "Open the detailed creature discovery journal and saved encounter notes.")));
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
         boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
         inventory.setItem(12, featureStatusButton(explorationReady, Material.FILLED_MAP,
                 explorationReady ? legacy(NamedTextColor.AQUA, "") + "Exploration • " + adventure.biomeDiscoveries(player)
                         : legacy(NamedTextColor.GRAY, "") + "Exploration • Disabled",
-                appendLore(biomeLore, "Read-only status card; detailed map UI is a later slice.")));
+                appendLore(biomeLore, "Open the detailed biome discovery journal and saved exploration records.")));
         boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
         inventory.setItem(14, featureStatusButton(petsReady, Material.BONE,
                 petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions" : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
@@ -1231,7 +1231,7 @@ public final class PlatinumMenu implements Listener {
         inventory.setItem(16, featureStatusButton(activitiesReady, Material.CLOCK,
                 activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
                 activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
-                "Read-only status card; activity progress comes from normal gameplay."));
+                "View your active rotating activity and its current progress."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
