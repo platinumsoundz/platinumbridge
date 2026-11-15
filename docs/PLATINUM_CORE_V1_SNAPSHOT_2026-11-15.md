@@ -1,5 +1,12 @@
 
 
+## 37. Tombstone corrupt-archive storage accounting (2026-11-15)
+
+Tombstone storage enumeration now includes unique `.yml.corrupt-UUID` archives in total byte and file-count limits. Repeated recovery archives can no longer bypass the configured storage ceiling. The file-count allowance now accounts for primary, backup, temp, backup-temp and archived files per record.
+
+Source commit: `b3089c77aac1b952f5a564d6bf67eb99c2db516e`. No new test added in this step.
+
+
 ## 36. Tombstone missing-primary recovery correction (2026-11-15)
 
 The tombstone save path now distinguishes a missing primary from a corrupt existing primary when a verified backup is available. A corrupt existing primary is atomically archived before replacement; a missing primary is recreated directly from the validated backup-backed record without attempting to move a nonexistent path.
