@@ -874,17 +874,18 @@ public final class PlatinumMenu implements Listener {
             return;
         }
         final com.platinum.core.death.TombstoneService service;
+        final List<com.platinum.core.death.TombstoneService.Summary> entries;
+        final int total;
+        int safePage = Math.max(0, page);
         try {
             service = plugin.getTombstoneService();
-        } catch (IllegalStateException unavailableService) {
-            unavailable(player, "Tombstone recovery did not initialise; no recovery action was taken.");
+            entries = publicList ? service.publicList(safePage)
+                    : service.list(player.getUniqueId(), false, safePage);
+            total = publicList ? service.publicCount() : service.ownedCount(player.getUniqueId());
+        } catch (RuntimeException unavailableService) {
+            unavailable(player, "Tombstone recovery is unavailable; no recovery action was taken.");
             return;
         }
-        int safePage = Math.max(0, page);
-        List<com.platinum.core.death.TombstoneService.Summary> entries = publicList
-                ? service.publicList(safePage)
-                : service.list(player.getUniqueId(), false, safePage);
-        int total = publicList ? service.publicCount() : service.ownedCount(player.getUniqueId());
         int pages = Math.max(1, (total + 19) / 20);
         Inventory inventory = createInventory(MenuPage.TOMBSTONES, safePage,
                 legacy(NamedTextColor.DARK_RED, "") + "Tombstone Recovery • "
@@ -936,15 +937,15 @@ public final class PlatinumMenu implements Listener {
 
     private void handleTombstonesClick(Player player, int page, String payload, int slot) {
         boolean publicList = "public".equalsIgnoreCase(payload);
+        if (slot == 48) {
+            openPlayerCategory(player);
+            return;
+        }
         final com.platinum.core.death.TombstoneService service;
         try {
             service = plugin.getTombstoneService();
-        } catch (IllegalStateException unavailableService) {
+        } catch (RuntimeException unavailableService) {
             unavailable(player, "Tombstone recovery is unavailable; no recovery action was taken.");
-            return;
-        }
-        if (slot == 48) {
-            openPlayerCategory(player);
             return;
         }
         if (slot == 49) {
