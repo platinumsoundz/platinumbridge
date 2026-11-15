@@ -32,10 +32,11 @@ Historical documents are evidence, not automatically current instructions. Flag 
 
 ## 3. Branch and approval safety
 
-- Active development branch: `feature/standalone-core`.
+- The only active development branch is `feature/standalone-core`; commit all approved work directly to it.
+- Do not create temporary, feature, repair, batch or overnight working branches. Do not open PRs merely to merge work back into the same active line.
 - Never commit directly to `master`.
 - Do not merge branches or pull requests, create public releases, deploy, install on MineKeep, change production settings, modify live data, remove existing plugins or perform migrations without explicit Owner approval.
-- Do not force-push, rewrite history or delete branches.
+- Do not force-push, rewrite history or delete branches. Do not create replacement branches to work around a blocked commit; stop and report the blocker.
 - Do not make paid services, external accounts or new infrastructure a prerequisite without explicit approval.
 - GitHub is the source of truth. Do not require the Owner to clone the repository, use SSH or install development tools.
 
