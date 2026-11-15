@@ -391,6 +391,7 @@ public final class PlatinumMenu implements Listener {
             case BESTIARY -> { if (slot == 49) openAdventure(player); }
             case EXPLORATION -> { if (slot == 49) openAdventure(player); }
             case ACTIVITIES -> { if (slot == 49) openAdventure(player); }
+            case VEHICLE_RACING -> { if (slot == 49) openAdventure(player); }
             case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
@@ -1233,6 +1234,14 @@ public final class PlatinumMenu implements Listener {
                 activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
                 activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
                 "View your active rotating activity and its current progress."));
+        boolean racingReady = moduleEnabled("vehicles")
+                && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                && plugin.getConfig().getBoolean("core.vehicles.racing.enabled", false);
+        inventory.setItem(20, featureStatusButton(racingReady, Material.RAIL,
+                racingReady ? legacy(NamedTextColor.GOLD, "") + "Checkpoint Racing"
+                        : legacy(NamedTextColor.GRAY, "") + "Checkpoint Racing • Disabled",
+                racingReady ? "View your saved race record and course instructions."
+                        : "Operator-configured checkpoint racing is independently configurable."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
@@ -1307,6 +1316,28 @@ public final class PlatinumMenu implements Listener {
                         legacy(NamedTextColor.GREEN, "") + entries.get(index),
                         "Discovered biome"));
             }
+        }
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void openVehicleRacing(Player player) {
+        var vehicles = plugin.getVehicleModule();
+        if (vehicles == null || !moduleEnabled("vehicles")
+                || !plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                || !plugin.getConfig().getBoolean("core.vehicles.racing.enabled", false)) {
+            unavailable(player, "Checkpoint racing is disabled on this server profile.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.VEHICLE_RACING, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Checkpoint Racing", 54);
+        List<String> summary = vehicles.racingSummary(player);
+        inventory.setItem(4, button(Material.RAIL,
+                legacy(NamedTextColor.GOLD, "") + "Your Race Record",
+                "Your saved Platinum checkpoint-racing statistics."));
+        for (int index = 0; index < Math.min(5, summary.size()); index++) {
+            inventory.setItem(20 + index, button(index == 0 ? Material.GOLD_INGOT : Material.PAPER,
+                    legacy(NamedTextColor.AQUA, "") + summary.get(index)));
         }
         inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
@@ -1393,6 +1424,16 @@ public final class PlatinumMenu implements Listener {
             } else {
                 openActivities(player);
             }
+            return;
+        }
+        if (slot == 20) {
+            if (!moduleEnabled("vehicles")
+                    || !plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                    || !plugin.getConfig().getBoolean("core.vehicles.racing.enabled", false)) {
+                unavailable(player, "Checkpoint racing is not enabled on this server profile.");
+                return;
+            }
+            openVehicleRacing(player);
             return;
         }
         if (slot == 24) {
@@ -5953,7 +5994,7 @@ public final class PlatinumMenu implements Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
