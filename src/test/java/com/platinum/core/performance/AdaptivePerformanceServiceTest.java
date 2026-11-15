@@ -26,4 +26,26 @@ class AdaptivePerformanceServiceTest {
 
         assertEquals(0.0, snapshot.memoryUsePercent(), 0.0001);
     }
+
+    @Test
+    void naturalItemDespawnNoticesAreSilentByDefault() {
+        var policy = new AdaptivePerformanceService.ItemDespawnNoticePolicy(false, false);
+        assertEquals(false, policy.enabled());
+        assertEquals(false, policy.players());
+        assertEquals(false, policy.admins());
+    }
+
+    @Test
+    void playerAndAdminDespawnNoticesCanBeEnabledIndependently() {
+        var playerOnly = new AdaptivePerformanceService.ItemDespawnNoticePolicy(true, false);
+        var adminOnly = new AdaptivePerformanceService.ItemDespawnNoticePolicy(false, true);
+
+        assertEquals(true, playerOnly.enabled());
+        assertEquals(true, playerOnly.players());
+        assertEquals(false, playerOnly.admins());
+        assertEquals(true, adminOnly.enabled());
+        assertEquals(false, adminOnly.players());
+        assertEquals(true, adminOnly.admins());
+    }
+
 }
