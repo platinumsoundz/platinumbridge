@@ -328,6 +328,95 @@ public final class AdventureModule implements PlatinumModule, Listener {
         return result;
     }
 
+    /**
+     * Recruits the nearest supported vanilla-tamed animal already owned by the
+     * requesting player. Ownership is checked against Bukkit's tame owner; no
+     * player-supplied entity UUID or acquisition proof is accepted.
+     */
+    public boolean recruitNearestOwnedCompanion(Player player) {
+        if (player == null || !player.isOnline() || !enabled("pets.enabled")) return false;
+        PlayerProfile ownerProfile;
+        try {
+            ownerProfile = profile(player);
+        } catch (RuntimeException unavailable) {
+            player.sendMessage(Component.text("Your companion profile is not available right now.", NamedTextColor.RED));
+            return false;
+        }
+
+        Tameable candidate = player.getNearbyEntities(6.0D, 4.0D, 6.0D).stream()
+                .filter(Tameable.class::isInstance)
+                .map(Tameable.class::cast)
+                .filter(entity -> entity.isValid() && entity.isTamed() && entity.getOwner() != null
+                        && player.getUniqueId().equals(entity.getOwner().getUniqueId()))
+                .filter(entity -> !isRegisteredCompanion(entity))
+                .filter(entity -> CompanionCatalogue.entries().stream().anyMatch(entry ->
+                        entry.entityType().equalsIgnoreCase(entity.getType().name())
+                                && entry.acquisitionSources().contains(CompanionAcquisitionSource.RECRUITMENT)))
+                .min(java.util.Comparator.comparingDouble(entity ->
+                        entity.getLocation().distanceSquared(player.getLocation())))
+                .orElse(null);
+        if (candidate == null) {
+            player.sendMessage(Component.text(
+                    "Bring a tamed wolf, cat, horse or parrot close to you, then use /platinum companions recruit.",
+                    NamedTextColor.YELLOW));
+            return false;
+        }
+
+        CompanionCatalogueEntry entry = CompanionCatalogue.entries().stream()
+                .filter(value -> value.entityType().equalsIgnoreCase(candidate.getType().name()))
+                .findFirst().orElse(null);
+        if (entry == null) return false;
+        if (CompanionRoster.findByEntityId(ownerProfile, candidate.getUniqueId()).isPresent()) {
+            player.sendMessage(Component.text("That animal is already in your companion roster.", NamedTextColor.YELLOW));
+            return false;
+        }
+        if (CompanionRoster.findByCatalogueId(ownerProfile, entry.catalogueId()).isPresent()) {
+            player.sendMessage(Component.text("You already have a registered " + entry.displayName() + ".", NamedTextColor.YELLOW));
+            return false;
+        }
+        long owned = ownerProfile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion).count();
+        if (owned >= CompanionRosterRules.MAX_OWNED) {
+            player.sendMessage(Component.text("Your saved companion collection is full.", NamedTextColor.YELLOW));
+            return false;
+        }
+
+        long previousActive = ownerProfile.longStatistic("adventure.pets.active");
+        com.platinum.core.content.ContentInstance recruited;
+        try {
+            int activeLimit = CompanionRosterRules.clampLimit(
+                    plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 1));
+            recruited = CompanionRoster.registerRecruitment(
+                    ownerProfile, candidate.getUniqueId(), entry, activeLimit);
+            ownerProfile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(ownerProfile));
+            save(ownerProfile);
+        } catch (RuntimeException failure) {
+            if (ownerProfile != null) {
+                // Registration mutates only the in-memory profile until save succeeds.
+                CompanionRoster.findByEntityId(ownerProfile, candidate.getUniqueId())
+                        .ifPresent(record -> CompanionRoster.remove(ownerProfile, record.instanceId()));
+                ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
+            }
+            player.sendMessage(Component.text("Your companion could not be registered safely. Nothing was changed.", NamedTextColor.RED));
+            plugin.getLogger().warning("Companion recruitment save failed: " + failure.getMessage());
+            return false;
+        }
+
+        var data = candidate.getPersistentDataContainer();
+        data.set(petKey, PersistentDataType.BYTE, (byte) 1);
+        data.set(petOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+        data.set(petInstanceKey, PersistentDataType.STRING, recruited.instanceId().toString());
+        var maxHealth = candidate.getAttribute(Attribute.MAX_HEALTH);
+        double maximum = maxHealth == null ? 0.0D : maxHealth.getValue();
+        double fraction = maximum > 0.0D ? candidate.getHealth() / maximum : 1.0D;
+        data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,
+                Math.max(0.05D, Math.min(1.0D, fraction)));
+        applyCompanionName(candidate, recruited);
+        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
+                NamedTextColor.GREEN));
+        return true;
+    }
+
     public void openCompanionCatalogue(Player player) {
         if (player == null) return;
         if (!enabled("pets.enabled") || companionCatalogueMenu == null) {
