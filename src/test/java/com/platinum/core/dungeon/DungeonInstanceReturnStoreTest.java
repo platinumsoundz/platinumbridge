@@ -84,6 +84,29 @@ class DungeonInstanceReturnStoreTest {
                 "the verified backup should repair the primary store for subsequent boots");
     }
 
+
+    @Test
+    void refusesBackupOnlySaveUntilLoadRepairsPrimary() throws Exception {
+        UUID firstPlayer = UUID.randomUUID();
+        UUID secondPlayer = UUID.randomUUID();
+        var writer = new DungeonInstanceReturnStore(temporary);
+        writer.put(point(firstPlayer));
+        writer.put(point(UUID.randomUUID()));
+        Path primary = temporary.resolve("dungeons/return-points.yml");
+        Path backup = temporary.resolve("dungeons/return-points.yml.bak");
+        String originalBackup = Files.readString(backup);
+        Files.delete(primary);
+
+        var recovery = new DungeonInstanceReturnStore(temporary);
+        assertThrows(IOException.class, () -> recovery.put(point(secondPlayer)));
+        assertEquals(originalBackup, Files.readString(backup));
+        assertFalse(Files.exists(primary));
+
+        assertEquals(1, recovery.load().size());
+        recovery.put(point(secondPlayer));
+        assertEquals(2, new DungeonInstanceReturnStore(temporary).load().size());
+    }
+
     @Test
     void refusesRecordsBeyondBoundedCapacity() throws IOException {
         var store = new DungeonInstanceReturnStore(temporary);
