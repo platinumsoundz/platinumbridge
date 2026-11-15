@@ -186,7 +186,11 @@ final class MarketplaceLedger {
         }
         try {
             SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAX_FILE_BYTES);
-            loadAndValidate(temporary);
+            try {
+                loadAndValidate(temporary);
+            } catch (InvalidConfigurationException invalid) {
+                throw new IOException("Marketplace backup restore candidate contains invalid YAML.", invalid);
+            }
 
             // Preserve a damaged primary only after the replacement candidate
             // is independently readable and valid.
