@@ -1675,3 +1675,18 @@ The companion catalogue now checks the live Population interaction/companion and
 The rescue service's class-level documentation now calls these owner-bound, expiring claim windows rather than implying a physical encounter is spawned.
 
 The RPG World Settings help now also states that Distance/Depth source switches require the separate mob Level Scaling feature to affect mob levels.
+
+
+## Companion rescue integration completion and evidence binding — 2026-11-15
+
+Completed the Friendly Living Population companion-rescue connection and recorded the final security correction. Friendly NPCs expose Begin Rescue only after the Village Protector quest is complete, hide it while the exact NPC/family rescue window is active, and expose Claim only while that owner's 15-minute window remains valid. Already-owned companion families are hidden. Both actions revalidate eligibility and the live registered NPC at click time; the claim path retrieves the server-held encounter token and never accepts a player-supplied token. The rescue grants a stabled companion and does not spawn a physical encounter.
+
+The companion acquisition evidence verifier now binds proof to the exact catalogue family for both formats: recruitment identifies the family in its evidence ID, while rescue uses an opaque encounter token and therefore identifies the family in its trusted reference ID. It also checks that the catalogue entry permits the evidence source. This preserves real rescue token handling while preventing cross-family proof replay.
+
+Source commits:
+- `7f05a25d559213ef60495b46f0cf837975abc519` — initial family/source binding hardening.
+- `30812feaad17d23b9f29be06925c926849f6daac` — corrected rescue binding to use its trusted family-bearing reference ID.
+- `72e570cc4dfb616e610cb9b0f2da0c12d956c276` — added family-bound evidence regression coverage.
+- `17dcd25745b5f49f9c8bc262c4d5e6e3cf74cd5e` — corrected and finalized the test assertions.
+
+Tests were added/updated but deliberately not executed. No Gradle build, GitHub Actions run, JAR creation, deployment, feature-gate activation, MineKeep/server operation, or changes to `master` were performed. Companion gameplay and Population interactions remain disabled by default pending the existing staging/acceptance process.
