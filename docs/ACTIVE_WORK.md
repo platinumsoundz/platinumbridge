@@ -1,3 +1,12 @@
+## Fail-closed configuration and trade defaults — 2026-11-15
+
+- Corrected invalid-value fallbacks for optional Adventure, dungeon/arena, event-director/flood and trade-verification switches so malformed values resolve to disabled rather than enabling unfinished or unverified gameplay.
+- Changed the shipped player-trading module and escrow-verification defaults to disabled, matching the release-verification gate. Existing installations are not rewritten; these are shipped defaults and in-memory validation fallbacks.
+- Source commits: `eb568c22c3465439c5cc5586ddb35f1573e48b02` and `0b6c3eaafcd1775eccd3753e14734a624fc0a557`.
+- No build, tests, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. The user must rerun the local clean test build to verify.
+
+---
+
 ## Marketplace restore compile correction — 2026-11-15
 
 - The next local Termux compile reduced the reported errors to one checked-exception mismatch in `MarketplaceLedger.restoreBackup`: `loadAndValidate(temporary)` can throw `InvalidConfigurationException`, while the restore method exposes `IOException` to its callers.
