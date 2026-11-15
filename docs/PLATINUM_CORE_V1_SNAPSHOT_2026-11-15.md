@@ -1,5 +1,12 @@
 
 
+## 43. Event Director archive path guard (2026-11-15)
+
+Corrupt-primary archival now accepts only an existing regular file or symbolic link. Directories and other non-regular objects are rejected; a symlink itself may be moved to the archive without following or modifying its target.
+
+Source commit: `454e7f6ba6f6c0a74451658642f963820817e5ab`. No new test added.
+
+
 ## 42. Economy journal legacy opening-balance compatibility test (2026-11-15)
 
 Added a regression test confirming that the first observed journal transition for an account may have a non-zero opening balance, because an earlier snapshot may predate the append-only journal. Subsequent transitions must still be contiguous. This protects upgrade compatibility without weakening gap detection within the journal history.
