@@ -116,6 +116,7 @@ public final class DungeonRunStore {
                         if (!safeRegularFile(backup)) throw new IOException(
                                 "Existing dungeon state is invalid and no valid backup is available.");
                         decode(backup);
+                        preserveInvalidPrimary();
                     }
                 } else {
                     if (!safeRegularFile(backup)) throw new IOException(
@@ -228,6 +229,12 @@ public final class DungeonRunStore {
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
             channel.force(true);
         }
+    }
+
+    private void preserveInvalidPrimary() throws IOException {
+        Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+        if (!safePath(archive)) throw new IOException("Dungeon run corrupt archive path is unsafe.");
+        atomicMove(file, archive);
     }
 
     private static void atomicMove(Path source, Path target) throws IOException {
