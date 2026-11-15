@@ -1,5 +1,14 @@
 
 
+## 51. NPC inventory persistence hardening (2026-11-15)
+
+PopulationNpcInventoryRepository now tracks validated backup recovery and damaged-primary state. Save operations force and validate the new inventory snapshot, rotate backups through a forced/validated .bak.tmp candidate and atomic promotion, and atomically archive damaged primaries before recovered writes. The recovery backup is revalidated immediately before save and is never overwritten by the damaged primary.
+
+A missing primary with an existing backup now requires loadAll() recovery before saving, preventing a fresh store instance from overwriting backup-only inventory history. Added tests for exact corrupt-primary archive preservation and backup-only save refusal.
+
+Commits: source `7d7f284dbd716ce7a134fe948017e0f68c1a1424`; tests `57a6306c73219af5a8150f5fe954f9b9ad0654da`. Tests not run.
+
+
 ## 50. NPC life-state persistence hardening (2026-11-15)
 
 PopulationNpcLifeRepository now tracks successful backup recovery and whether the primary was damaged. Save operations force and validate the new snapshot, rotate a validated primary through a forced/validated .bak.tmp candidate and atomic backup promotion, and atomically archive damaged primaries before promoting recovered state. The verified recovery backup is revalidated before save and is not overwritten by the damaged primary.
