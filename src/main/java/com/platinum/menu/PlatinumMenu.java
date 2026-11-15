@@ -936,6 +936,13 @@ public final class PlatinumMenu implements Listener {
 
     private void handleTombstonesClick(Player player, int page, String payload, int slot) {
         boolean publicList = "public".equalsIgnoreCase(payload);
+        final com.platinum.core.death.TombstoneService service;
+        try {
+            service = plugin.getTombstoneService();
+        } catch (IllegalStateException unavailableService) {
+            unavailable(player, "Tombstone recovery is unavailable; no recovery action was taken.");
+            return;
+        }
         if (slot == 48) {
             openPlayerCategory(player);
             return;
@@ -949,16 +956,14 @@ public final class PlatinumMenu implements Listener {
             return;
         }
         if (slot == 53) {
-            int total = publicList ? plugin.getTombstoneService().publicCount()
-                    : plugin.getTombstoneService().ownedCount(player.getUniqueId());
+            int total = publicList ? service.publicCount() : service.ownedCount(player.getUniqueId());
             if ((page + 1) * 20 < total) openTombstones(player, page + 1, publicList);
             return;
         }
         if (slot < 10 || slot >= 30) return;
         int index = slot - 10;
         List<com.platinum.core.death.TombstoneService.Summary> entries = publicList
-                ? plugin.getTombstoneService().publicList(page)
-                : plugin.getTombstoneService().list(player.getUniqueId(), false, page);
+                ? service.publicList(page) : service.list(player.getUniqueId(), false, page);
         if (index >= entries.size()) return;
         var selected = entries.get(index);
         if (selected.claimPending()) {
@@ -966,7 +971,7 @@ public final class PlatinumMenu implements Listener {
                     + "This tombstone has an interrupted claim and is locked for manual staff review.");
             return;
         }
-        plugin.getTombstoneService().open(player, selected.id());
+        service.open(player, selected.id());
     }
 
     private void openEmergencyRespawnConfirm(Player player) {
