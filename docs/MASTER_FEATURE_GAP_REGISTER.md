@@ -409,3 +409,6 @@ The following source-level increments supersede earlier gap notes where they con
 
 
 - **Mob difficulty presets:** the Nether Star/admin settings help text previously claimed preset modifiers were not implemented. Source review confirmed bounded preset composition is already wired into first-time hostile mob profiling alongside rank, level and configured context factors. The menu text now accurately describes its one-time application and that vanilla world difficulty is untouched.
+
+
+- **Mob level source controls:** the staff Distance and Depth toggles now gate the corresponding distance/depth contributions to first-time mob level calculation; disabled sources no longer affect level. Level-scaling remains independently gated and bounded.
