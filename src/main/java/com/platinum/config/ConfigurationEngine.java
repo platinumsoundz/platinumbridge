@@ -198,8 +198,16 @@ public final class ConfigurationEngine {
         Map<ConfigReloadParticipant, Set<String>> participantPaths = new LinkedHashMap<>();
         for (String path : changed) {
             if (ConfigSchema.reloadPolicy(path) != ConfigSchema.ReloadPolicy.SERVICE_RELOAD) continue;
-            List<ConfigReloadParticipant> owners = reloadParticipants.values().stream()
-                    .filter(participant -> participant.owns(path)).toList();
+            List<ConfigReloadParticipant> owners = new ArrayList<>();
+            try {
+                for (ConfigReloadParticipant participant : reloadParticipants.values()) {
+                    if (participant.owns(path)) owners.add(participant);
+                }
+            } catch (RuntimeException | LinkageError ownershipFailure) {
+                logReloadFailure("Runtime config reload refused because a service ownership check failed for '"
+                        + path + "'.", ownershipFailure);
+                return false;
+            }
             if (owners.size() != 1) {
                 logReloadRefusal("Runtime config reload refused; service-owned path '" + path
                         + "' has " + owners.size() + " registered owners (exactly one is required).");
