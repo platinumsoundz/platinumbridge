@@ -4293,7 +4293,9 @@ public final class PlatinumMenu implements Listener {
         inventory.setItem(21, button(Material.ANVIL, legacy(NamedTextColor.GOLD, "") + "Artisan",
                 "Gathering yield +0.05", "Mining speed +0.03",
                 service.specialisation(profile).equals("artisan") ? "Currently selected" : "Click to select"));
-        var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, moduleEnabled("character-build"));
+        boolean buildGameplayEnabled = plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
+        var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, buildGameplayEnabled);
         inventory.setItem(23, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
                 "Health: " + attributes.valueOrBase("health"), "Stamina: " + attributes.valueOrBase("stamina"),
                 "Mining speed: " + attributes.valueOrBase("mining_speed"),
