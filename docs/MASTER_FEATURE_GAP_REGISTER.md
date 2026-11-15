@@ -418,3 +418,6 @@ The following source-level increments supersede earlier gap notes where they con
 
 
 - **Companion rescue route correction:** the existing trusted rescue claim service is now confirmed connected to Friendly Living Population NPC interactions. The companion catalogue now describes the real route: complete the Village Protector quest, then use a friendly inhabitant's Begin Rescue / Claim Rescue actions. This creates a 15-minute claim window, not a spawned physical rescue scene.
+
+
+- **Companion rescue UX:** Friendly NPC service menus now show Begin Rescue only after Village Protector completion and when the family is not owned and no matching rescue window is active; Claim Rescue appears only while the exact owner-bound 15-minute window remains valid. Click handlers continue to recheck eligibility.
