@@ -246,12 +246,15 @@ public final class CompanionCatalogueMenu implements Listener {
             String status = switch (source) {
                 case RECRUITMENT -> "available";
                 case MARKETPLACE -> entry.marketplaceEnabled() ? "available" : "disabled until configured";
-                case RESCUE -> "complete Village Protector, then ask a friendly inhabitant";
+                case RESCUE -> rescueNpcRouteEnabled()
+                        ? "complete Village Protector, then ask a friendly inhabitant"
+                        : "disabled by server settings";
                 case ACHIEVEMENT, QUEST, EXPLORATION, EVENT ->
                         "claimable when your saved profile proves completion";
             };
             NamedTextColor colour = switch (source) {
-                case RECRUITMENT, RESCUE, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> NamedTextColor.GREEN;
+                case RECRUITMENT, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> NamedTextColor.GREEN;
+                case RESCUE -> rescueNpcRouteEnabled() ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY;
                 case MARKETPLACE -> entry.marketplaceEnabled() ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY;
             };
             lore.add(Component.text("• " + source.name().toLowerCase(java.util.Locale.ROOT)
@@ -387,6 +390,16 @@ public final class CompanionCatalogueMenu implements Listener {
         inventory.setItem(11, catalogueActionItem(Material.LIME_DYE, "Confirm Purchase", "confirm-purchase", catalogueId));
         inventory.setItem(15, catalogueActionItem(Material.RED_DYE, "Cancel", "cancel-purchase", catalogueId));
         player.openInventory(inventory);
+    }
+
+    private boolean rescueNpcRouteEnabled() {
+        var registry = plugin.getModuleRegistry();
+        return registry != null
+                && registry.stateOf("population") == com.platinum.core.module.ModuleState.ENABLED
+                && registry.isFeatureEnabled("population.interactions")
+                && registry.isFeatureEnabled("population.companions")
+                && registry.stateOf("adventure") == com.platinum.core.module.ModuleState.ENABLED
+                && registry.isFeatureEnabled("adventure.pets");
     }
 
     private ItemStack catalogueActionItem(Material material, String name, String action, String catalogueId) {
