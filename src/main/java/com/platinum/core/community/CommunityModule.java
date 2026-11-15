@@ -36,7 +36,7 @@ public final class CommunityModule implements PlatinumModule {
     }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
-        service=new CommunityService(plugin);
+        service=new CommunityService(context);
         storage=new GuildStorageService(plugin.getDataFolder(),service);
         factions=new FactionService(plugin);
         settlements=new TownNationService(plugin);
