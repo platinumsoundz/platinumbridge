@@ -8,6 +8,7 @@ import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.transaction.TransactionId;
+import com.platinum.core.transaction.MarkedInventoryReceipt;
 import org.bukkit.Material;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -475,17 +476,26 @@ public final class ShopService implements Listener {
                 continue;
             }
 
-            if (hasDeliveryMarker(player, order.id())) {
-                if (setOrderState(order.id(), ShopOrderLedger.State.DELIVERED)) {
-                    removeDeliveryMarker(player, order.id());
-                }
-                continue;
-            }
             ItemStack item = order.item();
             if (item == null) {
                 plugin.getLogger().severe("[Shop] Paid order " + order.id()
                         + " has no recoverable item snapshot. Manual review required.");
                 continue;
+            }
+            if (MarkedInventoryReceipt.containsComplete(player.getInventory(), deliveryKey, order.id(), item)) {
+                if (setOrderState(order.id(), ShopOrderLedger.State.DELIVERED)) {
+                    removeDeliveryMarker(player, order.id());
+                }
+                continue;
+            }
+            if (hasDeliveryMarker(player, order.id())) {
+                try {
+                    MarkedInventoryReceipt.removeMarked(player.getInventory(), deliveryKey, order.id());
+                } catch (RuntimeException cleanupFailure) {
+                    plugin.getLogger().severe("[Shop] Partial delivery " + order.id()
+                            + " could not be removed safely; recovery remains pending.");
+                    continue;
+                }
             }
             if (!deliver(player, order.id(), item)) {
                 player.sendMessage("§eYou have a paid shop delivery waiting. Make room in your inventory and rejoin to receive it.");
@@ -641,7 +651,15 @@ public final class ShopService implements Listener {
         meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, orderId);
         item.setItemMeta(meta);
         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
-        if (!leftovers.isEmpty()) return false;
+        if (!leftovers.isEmpty()) {
+            try {
+                MarkedInventoryReceipt.removeMarked(player.getInventory(), deliveryKey, orderId);
+            } catch (RuntimeException cleanupFailure) {
+                plugin.getLogger().severe("[Shop] Partial delivery " + orderId
+                        + " remains marked for safe retry: " + cleanupFailure.getMessage());
+            }
+            return false;
+        }
         try {
             orders.setState(orderId, ShopOrderLedger.State.DELIVERED);
             removeDeliveryMarker(player, orderId);

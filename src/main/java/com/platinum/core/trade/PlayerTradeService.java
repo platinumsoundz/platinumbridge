@@ -3,6 +3,7 @@ package com.platinum.core.trade;
 import com.platinum.Platinum;
 import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.module.ModuleContext;
+import com.platinum.core.transaction.MarkedInventoryReceipt;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -601,9 +602,19 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         clearResolvedTradeEscrowMarkers(player);
         cleanupCommittedSourceItems(player);
         for (TradeEscrowLedger.Offer offer : escrow.pendingFor(player.getUniqueId())) {
-            if (hasDeliveryMarker(player, offer.id())) {
+            if (MarkedInventoryReceipt.containsComplete(
+                    player.getInventory(), deliveryKey, offer.id(), offer.item())) {
                 markTradeDelivered(offer.id(), player);
                 continue;
+            }
+            if (hasDeliveryMarker(player, offer.id())) {
+                try {
+                    removeItem(player, deliveryKey, offer.id());
+                } catch (RuntimeException cleanupFailure) {
+                    plugin.getLogger().severe("[Trade] Partial delivery " + offer.id()
+                            + " could not be removed safely; recovery remains pending.");
+                    continue;
+                }
             }
             if (offer.state() == TradeEscrowLedger.OfferState.RETURN_PENDING
                     && offer.owner().equals(player.getUniqueId())) {
@@ -630,7 +641,12 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             if (!leftovers.isEmpty()) {
                 // Bukkit may partially insert a stack. Remove any marked fragment
                 // before retrying so the durable offer remains all-or-nothing.
-                removeItem(player, deliveryKey, offer.id());
+                try {
+                    removeItem(player, deliveryKey, offer.id());
+                } catch (RuntimeException cleanupFailure) {
+                    plugin.getLogger().severe("[Trade] Partial delivery " + offer.id()
+                            + " remains marked for safe retry: " + cleanupFailure.getMessage());
+                }
                 player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for enough inventory space.");
                 continue;
             }

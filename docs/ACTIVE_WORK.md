@@ -1,3 +1,11 @@
+## Receipt-verified partial inventory delivery recovery — 2026-11-15
+
+Added shared `MarkedInventoryReceipt` validation for Shop, Marketplace Mailbox and Player Trade. A receipt marker is now accepted as proof of delivery only when all marked inventory fragments together match the complete expected item stack. Partial insertions are removed before retry; if cleanup itself fails, the durable order/parcel/offer remains pending and the marker is rechecked on the next recovery pass rather than being mistaken for a completed delivery.
+
+Added focused tests for complete, partial, split-stack, mismatched and excess-marker cases, plus receipt-scoped cleanup. Tests are authored only and remain unexecuted. No build, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed.
+
+---
+
 ## Tombstone temporary-file hard-link safety — 2026-11-15
 
 Hardened the tombstone persistence helpers against an existing regular temporary path that is a hard link to an unrelated durable file. Forced snapshot writes now unlink an existing safe destination and recreate it with `CREATE_NEW` plus `NOFOLLOW_LINKS`; backup-copy writes follow the same unlink-and-create-new pattern. This avoids truncating another filename through a hard-link alias while retaining atomic promotion and forced-write behaviour.

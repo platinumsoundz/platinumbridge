@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.economy.EconomyTransferResult;
 import com.platinum.core.module.ModuleContext;
+import com.platinum.core.transaction.MarkedInventoryReceipt;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -276,17 +277,35 @@ public final class MarketplaceService implements Listener {
         if (player == null || !player.isOnline()) return;
         clearResolvedDeliveryMarkers(player);
         for (MarketplaceLedger.Parcel parcel : ledger.pendingParcels(player.getUniqueId())) {
-            if (hasDeliveryMarker(player, parcel.id())) {
+            ItemStack item = parcel.item();
+            if (item == null) continue;
+            if (MarkedInventoryReceipt.containsComplete(player.getInventory(), deliveryKey, parcel.id(), item)) {
                 markDelivered(player, parcel.id());
                 continue;
             }
-            ItemStack item = parcel.item();
-            if (item == null || !canFit(player.getInventory(), item)) continue;
+            if (hasDeliveryMarker(player, parcel.id())) {
+                try {
+                    removeMarkedItem(player, deliveryKey, parcel.id(), false);
+                } catch (RuntimeException cleanupFailure) {
+                    plugin.getLogger().severe("[Marketplace] Partial mailbox delivery " + parcel.id()
+                            + " could not be removed safely; parcel remains pending.");
+                    continue;
+                }
+            }
+            if (!canFit(player.getInventory(), item)) continue;
             var meta = item.getItemMeta();
             if (meta == null) continue;
             meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, parcel.id());
             item.setItemMeta(meta);
-            if (!player.getInventory().addItem(item).isEmpty()) continue;
+            if (!player.getInventory().addItem(item).isEmpty()) {
+                try {
+                    removeMarkedItem(player, deliveryKey, parcel.id(), false);
+                } catch (RuntimeException cleanupFailure) {
+                    plugin.getLogger().severe("[Marketplace] Partial mailbox delivery " + parcel.id()
+                            + " remains marked for safe retry: " + cleanupFailure.getMessage());
+                }
+                continue;
+            }
             markDelivered(player, parcel.id());
         }
         player.updateInventory();
