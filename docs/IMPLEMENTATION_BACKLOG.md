@@ -1,3 +1,5 @@
+> **Marketplace/Community recovery candidate verification — 2026-11-15:** Backup restores are now copied to a temp file, forced, parsed and validated before any damaged primary is archived; the validated backup is retained. Regression assertions verify primary/backup byte equality after restore. Commits: Marketplace `f8daf07`/`f7ba279`; Community `8f51ac0`/`e7afb2e`. Tests not executed.
+
 > **Dungeon corrupt-primary save guard — 2026-11-15:** Run and lease stores now require validated backup recovery before saving over a corrupt primary. Regression tests preserve both original files when recovery was skipped. Commits: `80d7e8f`, `38b6d52`, `ed2396e`, `0d42fab`. Tests unexecuted.
 
 > **Dungeon return-point backup-only guard — 2026-11-15:** Save requires primary recovery/repair to run first when only a backup exists; temp writes use NOFOLLOW_LINKS. Added regression test. Commits: `1923b46`, `af55c0e`. Tests unexecuted.
