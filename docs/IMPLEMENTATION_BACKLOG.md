@@ -1,3 +1,5 @@
+> **Dungeon return-point backup-only guard — 2026-11-15:** Save requires primary recovery/repair to run first when only a backup exists; temp writes use NOFOLLOW_LINKS. Added regression test. Commits: `1923b46`, `af55c0e`. Tests unexecuted.
+
 > **Dungeon instance backup-only guard — 2026-11-15:** Missing-primary saves now require validated recovery load; temp writes use NOFOLLOW_LINKS. Added regression test. Commits: `7cae07c`, `dedcdec`. Tests unexecuted.
 
 > **Dungeon run backup-only guard — 2026-11-15:** Backup-only history must be loaded/validated before saving; temp writes now use NOFOLLOW_LINKS and forced channels. Added regression coverage. Commits: `43b1f4a`, `2363a95`. Tests unexecuted.
