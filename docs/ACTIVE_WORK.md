@@ -1,3 +1,5 @@
+> **Spawn Village path test expansion — 2026-11-15:** Added coverage proving a regular file used as a parent component is rejected before the blueprint storage directory can be created. Test commit `e204bab7ddb11452b702077f7e57a7a3a175d668`. Not executed.
+
 > **Tombstone path test expansion — 2026-11-15:** Added a regression proving that a regular file used as a parent component is rejected as a non-directory ancestor before any child path can be created. Test commit `fd41416b7ce895396d77836db31e84c51e804845`. Not executed.
 
 > **Event Director archive path guard — 2026-11-15:** Corrupt-primary archival now only moves an existing regular file or symbolic link; it refuses directories and other non-regular objects, while still moving a symlink itself without following its target. Source commit `454e7f6ba6f6c0a74451658642f963820817e5ab`. No new test added.
