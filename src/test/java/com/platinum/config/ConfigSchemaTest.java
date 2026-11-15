@@ -31,6 +31,8 @@ class ConfigSchemaTest {
                 ConfigSchema.reloadPolicy("core.community.diplomacy.war-damage-multiplier"));
         assertEquals(ConfigSchema.ReloadPolicy.RESTART_REQUIRED,
                 ConfigSchema.reloadPolicy("core.combat.tag-duration-ms"));
+        assertEquals(ConfigSchema.ReloadPolicy.SERVICE_RELOAD,
+                ConfigSchema.reloadPolicy("core.hud.update-interval-ticks"));
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.community.diplomacy.war-damage-multiplier", 2.5D);
         var issues = ConfigSchema.validate(config);
