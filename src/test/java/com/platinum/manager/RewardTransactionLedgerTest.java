@@ -112,6 +112,10 @@ class RewardTransactionLedgerTest {
         RewardTransactionLedger recovered = ledger();
         assertEquals(RewardTransactionLedger.State.STARTED, recovered.state(firstId));
         assertEquals(RewardTransactionLedger.BeginResult.STARTED, recovered.begin(secondId));
+        try (var files = Files.list(temporaryDirectory)) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("reward-transactions.yml.corrupt-")));
+        }
 
         assertTrue(RewardTransactionLedger.isValidLedgerFile(backup));
         RewardTransactionLedger restored = ledger();
