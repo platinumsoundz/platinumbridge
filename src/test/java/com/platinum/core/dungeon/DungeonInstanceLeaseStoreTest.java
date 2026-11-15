@@ -78,6 +78,24 @@ class DungeonInstanceLeaseStoreTest {
         assertEquals(originalBackup, Files.readString(backup));
     }
 
+
+    @Test
+    void refusesToOverwriteCorruptLeasePrimaryBeforeLoadingBackup() throws Exception {
+        DungeonInstanceLeaseStore writer = new DungeonInstanceLeaseStore(temporary);
+        writer.save(List.of(lease(DungeonInstanceLeaseRules.State.IN_USE)), Set.of("crypt"));
+        writer.save(List.of(lease(DungeonInstanceLeaseRules.State.RELEASING)), Set.of("crypt"));
+        Path primary = temporary.resolve("dungeons/instances.yml");
+        Path backup = temporary.resolve("dungeons/instances.yml.bak");
+        Files.writeString(primary, "schema: [broken");
+        String damagedPrimary = Files.readString(primary);
+        String knownGoodBackup = Files.readString(backup);
+
+        assertThrows(IOException.class, () -> new DungeonInstanceLeaseStore(temporary)
+                .save(List.of(), Set.of("crypt")));
+        assertEquals(damagedPrimary, Files.readString(primary));
+        assertEquals(knownGoodBackup, Files.readString(backup));
+    }
+
     @Test
     void rejectsSymbolicLinkRegistryWhenSupported() throws IOException {
         Path directory = temporary.resolve("dungeons");
