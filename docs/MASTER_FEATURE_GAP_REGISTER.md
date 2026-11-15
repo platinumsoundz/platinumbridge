@@ -207,7 +207,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Tameable companions | Partially implemented (expanded in Batch 14) | Durable profile roster, owner identity, active cap, stable/retrieve, rename and opt-in XP progression are wired in source; missing-entity recovery and feature acceptance remain. |
+| Tameable companions | Partially implemented (expanded in Batch 14) | Durable profile roster, owner-verified recruitment of nearby tamed wolf/cat/horse/parrot, Nether Star route to the full manager, stable/retrieve, rename, stance/attack controls and opt-in XP progression are wired in source; rescue/quest/achievement/exploration/event acquisition adapters, missing-entity recovery and feature acceptance remain. |
 | Pet levels / loyalty | Partially implemented | Optional bounded XP/levels from eligible nearby owner kills are saved and shown in the roster; loyalty behaviours and level-based effects remain. |
 | Pet passive bonuses | Planned | No passive bonus catalogue is enabled; design stacking, opt-in settings and balance before implementation. |
 | Companion active abilities | Planned | Requires the shared ability/resource layer, target validation, cooldowns and Bedrock-safe controls. |
