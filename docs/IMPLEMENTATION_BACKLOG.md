@@ -1,3 +1,5 @@
+> **No-follow force channels — 2026-11-15:** Added NOFOLLOW_LINKS to force/durability FileChannel opens across economy, profile, moderation, reward, Spawn Village, dungeon run/lease/return and Event Director stores. Commits: `f92ec45`, `a608655`, `cfd69f0`, `843f6a5`, `e884843`, `4dc98e0`, `d0bf1e1`, `65eeeb5`, `5fd6dff`. Not run.
+
 > **No-follow temp writes — 2026-11-15:** Added NOFOLLOW_LINKS on temp snapshot writes across economy, profile, property, community, Spawn Village and tombstones. Tombstone serialization is now bounded before writing and fully read back before promotion. Commits: `5a09538`, `29adc6b`, `2081a12`, `01b48d2`, `2cc3121`, `d8451c7`, `64ba22d`, `c3cc152`. Tests not run.
 
 > **Economy journal path safety — 2026-11-15:** Added post-directory-creation path recheck and NOFOLLOW_LINKS file channels; tests cover symlinked parents and journal files. Commits: `acf4fad`, `cfb5e40`. Not run.
