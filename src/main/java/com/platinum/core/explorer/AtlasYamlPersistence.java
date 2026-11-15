@@ -86,6 +86,9 @@ final class AtlasYamlPersistence {
         assertSafeWritePath(backup);
         assertSafeWritePath(restoreTemporary);
         Files.createDirectories(file.getParent());
+        if (!isSafeParentPath(file)) {
+            throw new IOException("[Atlas] " + label + " storage parent became unsafe during directory creation.");
+        }
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
             throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
@@ -95,18 +98,21 @@ final class AtlasYamlPersistence {
                 throw new IOException("[Atlas] " + label + " snapshot exceeds its " + maximumBytes + " byte safety limit.");
             }
             yaml.save(temporary.toFile());
+            forceFile(temporary);
             read(temporary); // Validate the complete snapshot before replacing durable data.
 
             if (isSafeRegularFile(file) && recoveredFromBackup) {
                 if (damagedPrimary) {
                     Path archive = file.resolveSibling(file.getFileName()
-                            + ".corrupt-" + System.currentTimeMillis());
-                    Files.copy(file, archive);
+                            + ".corrupt-" + java.util.UUID.randomUUID());
+                    assertSafeWritePath(archive);
+                    move(file, archive);
                 }
                 // Do not rotate the damaged primary over the known-good backup.
             } else if (isSafeRegularFile(file)) {
                 read(file); // Never rotate an externally damaged primary over a good backup.
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                forceFile(backupTemporary);
                 move(backupTemporary, backup);
             }
 
@@ -184,12 +190,21 @@ final class AtlasYamlPersistence {
         return file.resolveSibling(file.getFileName() + ".bak");
     }
 
-    private static void move(Path source, Path destination) throws IOException {
+    private void move(Path source, Path destination) throws IOException {
+        assertSafeWritePath(source);
+        assertSafeWritePath(destination);
         try {
             Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
         } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+            throw new IOException("[Atlas] Atomic " + label
+                    + " replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE)) {
+            channel.force(true);
         }
     }
 }
