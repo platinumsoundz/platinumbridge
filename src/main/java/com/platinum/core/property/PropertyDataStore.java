@@ -106,22 +106,10 @@ final class PropertyDataStore {
                 && !isSafeRegularFile(backupTemporary)) {
             throw new IOException("Refusing to write through an unsafe property backup temporary path.");
         }
-
-        if (isSafeRegularFile(file) && recoveredFromBackup) {
-            if (damagedPrimary && isSafeRegularFile(file)) {
-                Path preserved = file.resolveSibling(file.getFileName()
-                        + ".corrupt-" + java.util.UUID.randomUUID());
-                if (!isSafePath(preserved)) throw new IOException("Property corrupt archive path is unsafe.");
-                try {
-                    Files.move(file, preserved, StandardCopyOption.ATOMIC_MOVE);
-                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                    throw new IOException("Atomic preservation of damaged property data is unavailable.", unsupported);
-                }
-            }
-            // Keep the known-good backup: the current primary was not trusted.
-        } else if (isSafeRegularFile(file)) {
-            read(file); // Do not rotate externally damaged data over the last known-good backup.
-            rotateBackupAtomically(backup, backupTemporary);
+        if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !recoveredFromBackup) {
+            throw new IOException("Property primary is missing while a backup exists; load and validate recovery before saving.");
         }
         try {
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
@@ -132,6 +120,26 @@ final class PropertyDataStore {
                 channel.force(true);
             }
             read(temporary);
+            if (recoveredFromBackup) {
+                if (!isSafeRegularFile(backup)) {
+                    throw new IOException("Property recovery backup became unsafe before save.");
+                }
+                read(backup);
+                if (damagedPrimary && isSafeRegularFile(file)) {
+                    Path preserved = file.resolveSibling(file.getFileName()
+                            + ".corrupt-" + java.util.UUID.randomUUID());
+                    if (!isSafePath(preserved)) throw new IOException("Property corrupt archive path is unsafe.");
+                    try {
+                        Files.move(file, preserved, StandardCopyOption.ATOMIC_MOVE);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic preservation of damaged property data is unavailable.", unsupported);
+                    }
+                }
+                // Keep the validated backup: the primary was not trusted.
+            } else if (isSafeRegularFile(file)) {
+                read(file); // Do not rotate externally damaged data over the last known-good backup.
+                rotateBackupAtomically(backup, backupTemporary);
+            }
             try {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
@@ -143,6 +151,7 @@ final class PropertyDataStore {
             damagedPrimary = false;
         } finally {
             Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
         }
     }
 
