@@ -1,3 +1,11 @@
+## Category-menu feature-gate alignment — 2026-11-15
+
+Aligned category-menu icon visibility with the same readiness requirements enforced by click handlers: Tombstone Recovery is hidden when the death-recovery/tombstone feature gate is off; Kingdom Hub now requires both its module and `core.spawn-village.enabled`; and Player Marketplace now requires both marketplace and economy modules before showing an active icon. Existing click-time checks remain in place for configuration changes while a menu is open.
+
+Source commit: `7ad1ee0494ee838fcd08c9909ffec7887f092e08`. Existing pure availability tests already cover the Kingdom Hub module/config pair and marketplace/economy dependency; tests remain unexecuted.
+
+---
+
 ## Tombstone committed-receipt boundary fix — 2026-11-15
 
 Separated the durable final claim receipt from post-commit marker cleanup and player messaging. Previously, a marker-cleanup exception after the final receipt had already been saved could enter the same catch path as a persistence failure and incorrectly restore an in-memory pending claim. The claim is now treated as committed once its final record save succeeds; marker cleanup failures are logged separately and cannot reclassify the completed transfer as pending. Interrupted/ambiguous transfers remain manual-review only.
