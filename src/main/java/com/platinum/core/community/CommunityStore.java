@@ -39,6 +39,7 @@ public final class CommunityStore {
             }
             try {
                 YamlConfiguration recovered = loadFile(backupPath);
+                preserveCorruptPrimary(primaryPath);
                 restoreBackup(backupPath, primaryPath);
                 return recovered;
             } catch (IOException backupFailure) {
@@ -90,6 +91,18 @@ public final class CommunityStore {
         } finally {
             Files.deleteIfExists(temporary);
             Files.deleteIfExists(backupTemporary);
+        }
+    }
+
+    private static void preserveCorruptPrimary(Path primary) throws IOException {
+        if (!Files.exists(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        if (!isSafePath(primary)) throw new IOException("Damaged community primary path is unsafe.");
+        Path archive = primary.resolveSibling(primary.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
+        if (!isSafePath(archive)) throw new IOException("Community corrupt archive path is unsafe.");
+        try {
+            Files.move(primary, archive, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged community data is unavailable.", unsupported);
         }
     }
 
