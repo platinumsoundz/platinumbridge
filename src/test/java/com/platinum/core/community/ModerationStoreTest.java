@@ -164,6 +164,27 @@ class ModerationStoreTest {
         assertEquals("unchanged", YamlConfiguration.loadConfiguration(target).getString("external"));
     }
 
+
+    @Test
+    void recoversFromSymlinkedPrimaryByArchivingTheLinkWithoutTouchingItsTarget() throws Exception {
+        File primary = file("symlink-recovery.yml");
+        File backup = file("symlink-recovery.yml.bak");
+        File outside = file("outside-target.yml");
+        writeYaml(backup, "actions.0.action", "MUTE");
+        Files.writeString(outside.toPath(), "external target remains untouched");
+        Files.createSymbolicLink(primary.toPath(), outside.toPath().getFileName());
+
+        YamlConfiguration recovered = ModerationStore.load(primary);
+
+        assertEquals("MUTE", recovered.getString("actions.0.action"));
+        assertEquals("external target remains untouched", Files.readString(outside.toPath()));
+        assertFalse(Files.isSymbolicLink(primary.toPath()));
+        try (var files = Files.list(directory)) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("symlink-recovery.yml.corrupt-")));
+        }
+    }
+
     private File file(String name) {
         return directory.resolve(name).toFile();
     }
