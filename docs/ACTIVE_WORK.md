@@ -1,3 +1,11 @@
+## Tombstone service test-harness correction — 2026-11-15
+
+Replaced direct construction of the JavaPlugin entry point in `TombstoneServiceLoadSaveTest` with a MockBukkit-managed lightweight plugin subclass. The test harness now uses a valid plugin lifecycle without starting Platinum's full application bootstrap. Added service-level coverage that rejects a backup whose embedded tombstone identity does not match its filename, preserves both files for manual review, and confirms an interrupted pending claim remains in the recovery queue and is never exposed in the public tombstone listing after restart.
+
+Tests are authored only and remain unexecuted. No build, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed.
+
+---
+
 ## Tombstone service load/save test coverage — 2026-11-15
 
 Added `TombstoneServiceLoadSaveTest` covering the service-level startup load and durable save path: empty-directory load, verified primary load, damaged-primary/valid-backup load with both files preserved, both-invalid skip with files preserved, temp/corrupt-archive ignoring, filename-identity rejection, and a save→restart round trip asserting claim-pending state, pending actor and item-stack count. A package-private constructor seam `TombstoneService(Platinum, Path)` was added so tests substitute a temporary storage directory without touching the plugin data folder; production behaviour is unchanged.

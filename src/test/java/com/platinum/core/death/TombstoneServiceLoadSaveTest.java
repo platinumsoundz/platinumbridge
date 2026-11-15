@@ -1,5 +1,6 @@
 package com.platinum.core.death;
 
+import com.platinum.Platinum;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
@@ -25,11 +26,21 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TombstoneServiceLoadSaveTest {
     @TempDir Path directory;
+    private Platinum plugin;
+
+    /** A real MockBukkit-managed plugin instance without starting the full application. */
+    public static final class TestPlatinum extends Platinum {
+        @Override public void onEnable() { }
+        @Override public void onDisable() { }
+    }
     private static final UUID OWNER = UUID.fromString("10000000-0000-4000-8000-000000000001");
     private static final UUID ACTOR = UUID.fromString("20000000-0000-4000-8000-000000000002");
     private static final UUID WORLD = UUID.fromString("30000000-0000-4000-8000-000000000003");
 
-    @BeforeEach void setUp() { MockBukkit.mock(); }
+    @BeforeEach void setUp() {
+        MockBukkit.mock();
+        plugin = MockBukkit.loadSimple(TestPlatinum.class);
+    }
     @AfterEach void tearDown() { if (MockBukkit.isMocked()) MockBukkit.unmock(); }
 
     private YamlConfiguration record(UUID id, boolean pending, UUID actor,
@@ -54,7 +65,6 @@ class TombstoneServiceLoadSaveTest {
     }
 
     private TombstoneService newService() {
-        com.platinum.Platinum plugin = new com.platinum.Platinum();
         return new TombstoneService(plugin, directory);
     }
 
@@ -127,6 +137,44 @@ class TombstoneServiceLoadSaveTest {
 
         TombstoneService service = newService();
         assertEquals(0, service.ownedCount(OWNER));
+    }
+
+    @Test
+    void rejectsBackupWhoseRecordIdentityDoesNotMatchItsFilename() throws Exception {
+        UUID expectedId = UUID.fromString("a0000000-0000-4000-8000-00000000000a");
+        UUID embeddedId = UUID.fromString("b0000000-0000-4000-8000-00000000000b");
+        Path primary = directory.resolve(expectedId + ".yml");
+        Path backup = directory.resolve(expectedId + ".yml.bak");
+        Files.writeString(primary, "schema-version: [damaged");
+        Files.writeString(backup, record(embeddedId, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of()).saveToString());
+
+        TombstoneService service = newService();
+
+        assertEquals(0, service.ownedCount(OWNER));
+        assertTrue(Files.exists(primary));
+        assertTrue(Files.exists(backup));
+    }
+
+    @Test
+    void pendingClaimRemainsInRecoveryQueueAndIsNeverPublicAfterRestart() throws Exception {
+        UUID id = UUID.fromString("c0000000-0000-4000-8000-00000000000c");
+        TombstoneService.Tombstone pending = new TombstoneService.Tombstone(
+                id, OWNER, "Owner", 1L, "Test", WORLD, "world",
+                10, 64, -5, List.of(new ItemStack(Material.DIAMOND, 1)));
+        pending.claimPending = true;
+        pending.pendingActor = ACTOR;
+        pending.pendingItems.add(new ItemStack(Material.EMERALD, 1));
+
+        TombstoneService writer = newService();
+        writer.saveRecord(pending);
+
+        TombstoneService restarted = newService();
+
+        assertEquals(1, restarted.recoveryQueue().size());
+        assertEquals(id, restarted.recoveryQueue().getFirst().id());
+        assertTrue(restarted.publicList().isEmpty());
+        assertTrue(restarted.list(OWNER, false).getFirst().claimPending());
     }
 
     @Test
