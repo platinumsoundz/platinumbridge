@@ -1,5 +1,14 @@
 
 
+## 18. Repeating task early-cancellation cleanup (2026-11-15)
+
+Extended the module task lifecycle fix beyond one-shot tasks. `ModuleContext` now maps returned `BukkitTask` handles to their cleanup registrations and provides `cancelTask(BukkitTask)`. Early cancellation immediately releases the corresponding resource handle; repeating-task failure isolation uses the same path. A post-registration failure-gate check handles a short-delay task that fails before its cleanup registration is installed.
+
+Spawn Village blueprint apply jobs and Survival medical-station treatments now use `moduleContext.cancelTask` when they complete or are cancelled. MockBukkit regression tests cover manual repeating-task cancellation and automatic cleanup after a repeating task fails.
+
+Audit update commit: `e58c41e1c9e9850d68aa79d2a10a44146a4a20e4`. Tests authored only; no build/test execution due GitHub runner allocation failure.
+
+
 ## 17. Module-owned service scheduler repairs (2026-11-15)
 
 A targeted source scan found direct Bukkit scheduler calls in five services owned by registered modules. The callbacks have been moved to each service's injected `ModuleContext`:
