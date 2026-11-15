@@ -579,7 +579,7 @@ public final class SpawnVillageService implements Listener {
             saveAtomic(yaml,blueprintFile);
             audit(actor,"spawn_village.blueprint.generate","version:"+version,"SUCCESS","starter village; blocks:"+blocks.size());
             return new Result(true,"Generated a starter village blueprint (plaza, fountain, welcome centre, market, blacksmith, adventurers' guild, notice board and stable). Preview or apply it separately.",blocks.size());
-        } catch(IOException failure) {
+        } catch(IOException | RuntimeException failure) {
             return new Result(false,"Starter blueprint could not be saved.",0);
         }
     }
@@ -789,7 +789,7 @@ public final class SpawnVillageService implements Listener {
         try{backupExistingBlueprint();saveAtomic(yaml,blueprintFile);previewedVersion.remove(actor.getUniqueId());
             audit(actor,"spawn_village.blueprint.restore_previous","version:"+previous,"SUCCESS","previous version selected; world unchanged");
             return new Result(true,"Blueprint version "+previous+" selected. Preview it before applying; the world was not changed.",0);
-        }catch(IOException failure){return new Result(false,"Previous blueprint version could not be selected.",0);}
+        }catch(IOException | RuntimeException failure){return new Result(false,"Previous blueprint version could not be selected.",0);}
     }
     private void backupExistingBlueprint() throws IOException {
         SpawnVillageBlueprintStorage.backup(blueprintFile.toPath(), backupFile.toPath());
@@ -805,7 +805,7 @@ public final class SpawnVillageService implements Listener {
             backupExistingBlueprint();
             audit(actor,"spawn_village.blueprint.backup","blueprints","SUCCESS","backup created");
             return new Result(true,"Blueprint backup created.",0);
-        } catch(IOException failure) { return new Result(false,"Blueprint backup failed.",0); }
+        } catch(IOException | RuntimeException failure) { return new Result(false,"Blueprint backup failed.",0); }
     }
     public Result restoreBackup(Player actor) {
         if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
