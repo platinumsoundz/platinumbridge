@@ -1,5 +1,16 @@
 
 
+## 58. Dungeon run backup-only save guard (2026-11-15)
+
+DungeonRunStore now tracks whether load() successfully recovered a validated backup. If the primary is missing but a backup exists, save() fails closed until that load has occurred, preventing a newly constructed store with incomplete in-memory state from replacing recoverable run history. Successful recovery permits save while preserving the verified backup.
+
+Dungeon run temp snapshots are now written through a forced FileChannel opened with NOFOLLOW_LINKS, and storage paths are rechecked after parent-directory creation.
+
+Added a regression test covering backup-only save refusal, validated load, subsequent save and backup preservation.
+
+Commits: source `43b1f4a3ae9a4d1352c214e200d237b8a1ea7cf4`; test `2363a95194e9e08ffdc95890979fb23c09b430dd`. Tests not run.
+
+
 ## 57. Atomic config no-follow temporary writes (2026-11-15)
 
 AtomicConfigStore now writes serialized config bytes directly through a FileChannel opened with NOFOLLOW_LINKS, forces the complete candidate, and strictly parses it before atomic promotion. The force helper also opens without following symlinks. This removes the prior FileConfiguration.save(File) temp-write path, which could follow a symlink if a temp path changed between the safety check and file open.
