@@ -43,7 +43,6 @@ public final class ModerationStore {
             }
             try {
                 YamlConfiguration recovered = loadFile(backupPath);
-                preserveCorruptPrimary(primaryPath);
                 restoreBackup(backupPath, primaryPath);
                 return recovered;
             } catch (IOException backupFailure) {
@@ -210,6 +209,8 @@ public final class ModerationStore {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
             forceFile(temporary);
             loadFile(temporary);
+            // Archive only after the staged recovery candidate is independently valid.
+            preserveCorruptPrimary(primary);
             try {
                 Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
