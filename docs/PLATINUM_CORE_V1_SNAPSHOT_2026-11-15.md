@@ -1,5 +1,12 @@
 
 
+## 34. Native economy backup candidate validation (2026-11-15)
+
+Backup rotation now forces the backup temporary file, validates its path and size, parses it as YAML, validates every stored balance, and only then atomically promotes it to the backup. The temporary backup is removed in a finally block on both success and failure. Startup now validates the primary, backup, snapshot temporary and backup temporary paths before any recovery operation, preventing an unsafe temp path from being discovered only after a corrupt primary has already been archived.
+
+Commits: `79fd4f04281c4561fa574685c1d2fac1d508a4cc`, `17600ec43060678248e6113523eda462b8f74adb`, `80c21c8b253bb255a8c3ccba01c6731823905389`. No new tests were added in this follow-up; verification remains pending.
+
+
 ## 33. Native economy damaged-primary preservation (2026-11-15)
 
 Native economy recovery now verifies the backup snapshot (including YAML and balance validation) before moving a corrupt primary to a unique `.corrupt-UUID` archive. If no verified backup exists, the original primary is left in place and startup fails closed. Runtime snapshot writes apply the same rule: a corrupt primary is only archived when a verified backup exists, and the backup remains untouched. This avoids unbounded copying of oversized corrupt files and prevents a failed recovery from silently discarding the only primary copy.
