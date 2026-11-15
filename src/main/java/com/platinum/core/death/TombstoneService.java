@@ -698,21 +698,28 @@ public final class TombstoneService implements Listener {
                     } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
                         throw new IOException("Atomic tombstone backup rotation is unavailable.", unsupported);
                     }
+                } catch (IOException backupFailure) {
+                    Files.deleteIfExists(temp);
+                    throw backupFailure;
                 } finally {
                     Files.deleteIfExists(backupTemporary);
                 }
             } else {
-                if (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                    Files.deleteIfExists(temp);
-                    throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
-                }
-                readRecord(backup, target.getFileName().toString());
-                Path corruptArchive = target.resolveSibling(target.getFileName() + ".corrupt-" + UUID.randomUUID());
-                TombstoneStoragePaths.requireSafeFile(corruptArchive);
                 try {
-                    Files.move(target, corruptArchive, StandardCopyOption.ATOMIC_MOVE);
-                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                    throw new IOException("Atomic preservation of the damaged tombstone is unavailable.", unsupported);
+                    if (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                        throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
+                    }
+                    readRecord(backup, target.getFileName().toString());
+                    Path corruptArchive = target.resolveSibling(target.getFileName() + ".corrupt-" + UUID.randomUUID());
+                    TombstoneStoragePaths.requireSafeFile(corruptArchive);
+                    try {
+                        Files.move(target, corruptArchive, StandardCopyOption.ATOMIC_MOVE);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic preservation of the damaged tombstone is unavailable.", unsupported);
+                    }
+                } catch (IOException recoveryFailure) {
+                    Files.deleteIfExists(temp);
+                    throw recoveryFailure;
                 }
             }
             // The verified backup remains untouched while the new primary is promoted.
