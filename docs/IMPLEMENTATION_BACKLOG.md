@@ -1,3 +1,5 @@
+> **Blueprint metadata validation — 2026-11-15:** SpawnVillageBlueprintStorage now rejects malformed latest-version types and orphaned version history; tests added. Commits: `db847fa`, `8225c1d`. Tests remain unexecuted.
+
 > **Economy backup validation — 2026-11-15:** Backup candidates are now forced, size/path-checked, parsed and balance-validated before atomic promotion; temp files are cleaned after failure. Startup validates all primary/backup/temp paths before recovery. Commits: `79fd4f0`, `17600ec`, `80c21c8`. No tests added in this follow-up.
 
 > **Native economy damaged-primary preservation — 2026-11-15:** Corrupt snapshots are now archived by atomic move only after a verified backup is confirmed; without a verified backup the original primary remains untouched. Replacement candidates are parsed and balance-validated before promotion. Commits: `befcf90`, `667f9fa`, `339e049`. Tests unexecuted.
