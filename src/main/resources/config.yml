@@ -4,8 +4,8 @@ core:
     # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
     server-id: standalone
   vitality:
-    # Health/hunger scaling is opt-in until the Paper build and disposable-server acceptance pass.
-    enabled: false
+    # Enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
     start-level: 1
     # Vitality reaches its configured cap at level 100; the overall RPG level cap remains unchanged.
     cap-level: 100
@@ -56,36 +56,35 @@ core:
     # Does not grant Minecraft OP or permissions in other plugins.
     enabled: true
   death-recovery:
-    # Keep disabled until the source-only implementation has passed a disposable-server acceptance pass.
-    enabled: false
+    # Enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
     emergency-respawn:
-      enabled: false
+      enabled: true
     tombstones:
       # Tombstones have a fixed 10-minute owner-only window and no automatic expiry.
       # Storage bounds are enforced in source and cannot be raised by server config.
-      enabled: false
+      enabled: true
   vip:
     ender-chest:
       enabled: true
   atlas:
-    # Atlas features are opt-in; storage and journal load without activating scanning.
+    # Atlas scanning is enabled for V1 staging tests.
     landmarks:
-      enabled: false
+      enabled: true
       reward-points-per-discovery: 1
       landmarks: []
   explorer:
     scope:
-      enabled: false
+      enabled: true
       maximum-range: 24.0
       cooldown-ms: 1200
   adventure:
-    # Module loading (core.modules.adventure.enabled) is separate from gameplay readiness.
-    # Keep gameplay switches off until staging acceptance.
-    enabled: false
+    # Adventure gameplay is enabled for V1 staging tests; complete acceptance before production use.
+    enabled: true
     bestiary:
-      enabled: false
+      enabled: true
     pets:
-      enabled: false
+      enabled: true
       maximum-per-player: 1
       # Defeated registered companions recover after this delay at their last safe home anchor.
       # Recovery waits for the owner and an already-loaded, safe home area; it never force-loads chunks.
@@ -100,26 +99,26 @@ core:
           parrot: -1
       progression:
         # Companion XP is opt-in until gameplay balance and restart acceptance.
-        enabled: false
+        enabled: true
         xp-per-kill: 5
         experience-per-level: 100
         maximum-level: 20
         range-blocks: 12
       stable:
         # Stabling and retrieval remain opt-in until disposable-server acceptance.
-        enabled: false
+        enabled: true
     exploration:
-      enabled: false
+      enabled: true
       maximum-biomes: 256
     activities:
-      enabled: false
+      enabled: true
       interval-minutes: 60
       duration-minutes: 20
       kills-to-complete: 10
       reward-xp: 50
   population:
-    # Living Population is opt-in. Identity and behaviour data remain dormant until enabled.
-    enabled: false
+    # Living Population gameplay is enabled for V1 staging tests.
+    enabled: true
     # Respawn delay after a defeat; bounded to seven days by the source policy.
     respawn-delay-seconds: 60
     maximum-npcs-per-world: 250
@@ -129,14 +128,14 @@ core:
     gathering-cooldown-ticks: 100
     movement-speed: 0.15
     features:
-      spawning: false
-      roaming: false
-      combat: false
-      respawning: false
-      gathering: false
-      interactions: false
+      spawning: true
+      roaming: true
+      combat: true
+      respawning: true
+      gathering: true
+      interactions: true
       # Friendly NPC companion recruitment/rescue; also requires core.adventure.enabled and core.adventure.pets.enabled.
-      companions: false
+      companions: true
   vehicles:
     # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
     enabled: false
@@ -179,8 +178,8 @@ core:
   quests:
     enabled: true
   dungeons:
-    # Wave encounters are independently gated until disposable Paper staging acceptance.
-    enabled: false
+    # Wave encounters are enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
     instances:
       # Separate template-backed worlds remain opt-in and require owner-staged templates.
       enabled: false
@@ -190,22 +189,22 @@ core:
       template-crypt: ""
       template-arena: ""
     arena:
-      enabled: false
+      enabled: true
     parkour:
       # Configured courses use exact marker coordinates; no terrain is generated or modified.
-      enabled: false
+      enabled: true
       courses: []
     puzzles:
       # Configured ordered block-interaction sequences; the plugin does not edit puzzle blocks.
-      enabled: false
+      enabled: true
       courses: []
   endgame:
     dragon:
       # Records first/repeat dragon defeats only; vanilla drops and mechanics are untouched.
-      enabled: false
+      enabled: true
     wither:
       # Records first/repeat Wither defeats only; vanilla skull/Nether Star drops remain vanilla.
-      enabled: false
+      enabled: true
   community:
     enabled: true
     maximum-party-size: 5
@@ -231,8 +230,8 @@ core:
     enabled: true
     maximum-claims-per-player: 1
   trade:
-    # Set true only after persistent escrow passes staging restart/dupe acceptance.
-    escrow-verified: false
+    # Owner-authorised V1 staging-test switch; this does not mean escrow has passed acceptance.
+    escrow-verified: true
   marketplace:
     enabled: true
     maximum-listings-per-player: 10
@@ -316,8 +315,8 @@ core:
       durability-save-chance-per-level: 0.02
       maximum-durability-save-chance: 0.50
     armor-set-bonuses:
-      # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
-      enabled: false
+      # Additional armour set bonuses are enabled for V1 balance testing.
+      enabled: true
       full-set-damage-reduction: 0.02
   professions:
     enabled: true
@@ -458,8 +457,8 @@ core:
       # Keep the Forge catalogue available for its Coming Soon page; upgrades are separately disabled.
       enabled: true
     trade:
-      # Keep player trading unavailable until durable escrow/restart recovery is verified.
-      enabled: false
+      # Player trading is enabled for owner-directed staging tests only; do not use in production until recovery and duplication checks pass.
+      enabled: true
   world-profiles:
     # Existing worlds remain legacy-owned unless explicitly assigned.
     # Assignment keys use namespaced world keys, e.g. minecraft:world.
@@ -477,7 +476,7 @@ core:
     update-interval-ticks: 20
     health:
       # Use Minecraft's native health HUD; do not add a custom below-name health objective.
-      players-below-name: false
+      players-below-name: true
       mobs: true
     combat-feedback:
       mob-abilities: true
@@ -493,7 +492,7 @@ core:
     nameplates:
       players: true
       mobs: true
-      common-mobs-visible: false
+      common-mobs-visible: true
     boss-bars:
       enabled: true
       arbitration: true
@@ -509,14 +508,14 @@ core:
     enabled: true
     freerunning:
       enabled: true
-      wall-running: false
+      wall-running: true
       wall-jumping: true
-      vaulting: false
+      vaulting: true
       sliding: true
       rolling: true
       double-jump: true
       air-dash: true
-      ledge-grab: false
+      ledge-grab: true
       # First playable movement set. Each ability remains independently switchable.
       combat-roll: true
     costs:
@@ -545,51 +544,51 @@ core:
       air-dash: 20
       wall-jump: 20
     mountaineering:
-      enabled: false
-      climbing: false
-      ledge-traversal: false
-      controlled-descent: false
-      rope-traversal: false
+      enabled: true
+      climbing: true
+      ledge-traversal: true
+      controlled-descent: true
+      rope-traversal: true
     traversal:
-      enabled: false
-      grappling: false
-      ziplines: false
-      rope-swinging: false
-      ceiling-hanging: false
-      gliding: false
+      enabled: true
+      grappling: true
+      ziplines: true
+      rope-swinging: true
+      ceiling-hanging: true
+      gliding: true
     aquatic:
-      enabled: false
-      underwater-dash: false
-      currents: false
+      enabled: true
+      underwater-dash: true
+      currents: true
   flight:
-    enabled: false
+    enabled: true
     elytra:
-      enhanced-control: false
+      enhanced-control: true
       stamina-cost: 2.0
       stamina-interval-ms: 1000
-      dive-and-pull-up: false
-      braking: false
-      emergency-landing: false
+      dive-and-pull-up: true
+      braking: true
+      emergency-landing: true
     gliders:
-      parachutes: false
-      hang-gliders: false
-      launch-boosts: false
-      air-dash: false
+      parachutes: true
+      hang-gliders: true
+      launch-boosts: true
+      air-dash: true
     weather:
-      wind: false
-      thermals: false
-      storm-effects: false
+      wind: true
+      thermals: true
+      storm-effects: true
   mobs:
-    enabled: false
+    enabled: true
     difficulty-preset: standard
     default-level: 1
     max-level: 30
     ranks:
-      hardened: false
-      veteran: false
-      elite: false
-      champion: false
-      boss: false
+      hardened: true
+      veteran: true
+      elite: true
+      champion: true
+      boss: true
       chances:
         boss: 0.25
         hardened: 15.0
@@ -605,34 +604,34 @@ core:
         boss: { health: 3.0, damage: 1.75 }
     rank-scaling:
       # When enabled, rank, level, world, biome, event, progression and party factors compose once.
-      enabled: false
+      enabled: true
       health-per-level: 0.01
       maximum-level-multiplier: 1.25
     elite-templates:
-      enabled: false
+      enabled: true
       ability-cooldown-ms: 14000
     packs:
-      enabled: false
+      enabled: true
       radius: 12
       maximum-size: 5
     spawn-pressure:
       # Only natural spawns are restricted; plugin, spawner, egg and event spawns are untouched.
-      enabled: false
+      enabled: true
       radius: 24
       maximum-nearby-hostiles: 36
     level-scaling:
-      enabled: false
+      enabled: true
       blocks-from-world-spawn-per-level: 500
       depth-blocks-per-level: 24
     movement:
-      enabled: false
-      ground-hunter: false
-      agile-skirmisher: false
-      climbing: false
-      aerial-hunter: false
-      aquatic-hunter: false
-      crawler: false
-      ceiling-traversal: false
+      enabled: true
+      ground-hunter: true
+      agile-skirmisher: true
+      climbing: true
+      aerial-hunter: true
+      aquatic-hunter: true
+      crawler: true
+      ceiling-traversal: true
       crawler-min-range: 2.5
       crawler-max-range: 13.0
       crawler-cooldown-ms: 5500
@@ -661,14 +660,14 @@ core:
     scaling:
       # These switches independently control the matching context multiplier or level source.
       # Distance/depth also gate first-time mob levels when level-scaling.enabled is true.
-      by-world: false
-      by-biome: false
-      by-depth: false
-      by-distance: false
-      by-events: false
-      by-player-progression: false
-      by-party-size: false
-      by-mob-type: false
+      by-world: true
+      by-biome: true
+      by-depth: true
+      by-distance: true
+      by-events: true
+      by-player-progression: true
+      by-party-size: true
+      by-mob-type: true
       # Per-type values are optional and ignored unless by-mob-type is enabled.
       mob-type-multipliers: {}
       # Event adapters may set this bounded global context factor while an event is active.
@@ -760,30 +759,30 @@ core:
       acid-rain-duration-minutes: 3
       blood-moon-chance-per-check: 0.002
       blood-moon-duration-minutes: 5
-    # New event director is disabled until persistence, admin workflow and Paper recovery tests pass.
+    # Event Director is enabled for V1 staging tests; complete persistence and Paper recovery acceptance before production.
     event-director:
-      enabled: false
+      enabled: true
       max-scheduled-events: 32
       maximum-region-blocks: 65536
       action-cooldown-ms: 2000
       minimum-reward-contribution: 10.0
       reward-xp: 50
     event-types:
-      zombie-horde: false
-      supply-drop: false
-      blizzard: false
-      heatwave: false
-      toxic-fog: false
-      drought: false
-      flood: false
-      meteor-shower: false
+      zombie-horde: true
+      supply-drop: true
+      blizzard: true
+      heatwave: true
+      toxic-fog: true
+      drought: true
+      flood: true
+      meteor-shower: true
   progression:
     base-xp-per-level: 100
     increment-per-level: 50
     maximum-level: 1000000
-    # Character build gameplay effects (bounded PvE combat and Survival stamina capacity) remain off until staging acceptance.
+    # Character-build gameplay effects are enabled for V1 staging tests; balance and accept before production.
     character-build-gameplay:
-      enabled: false
+      enabled: true
     # Optional level-gated Platinum ability IDs. Example:
     # ability-unlocks:
     #   air_dash: 5
@@ -1623,8 +1622,9 @@ core:
         name: Elytra
 
 # Platinum Configuration
+# V1 test defaults enable implemented presentation features for staging.
 scoreboard:
-  enabled: false
+  enabled: true
   update-interval: 20
   title: "&b&lPLATINUMRPG"
   pages:
@@ -1643,12 +1643,12 @@ scoreboard:
       - "&fFishing: &e%platinum_skill.fishing%"
 
 nametags:
-  enabled: false
+  enabled: true
 
 bossbar:
   rotation-interval: 3000
   compass:
-    enabled: false
+    enabled: true
     display-window: 24
     marker: "◆"
     separator: "│"
