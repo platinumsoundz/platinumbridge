@@ -24,6 +24,7 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
     private BukkitTask task;
     private boolean closed;
     private boolean storageWarningActive;
+    private int reportChecks;
 
     public RuntimeHealthMonitor(JavaPlugin plugin, DiagnosticService diagnostics, ModuleRegistry modules) {
         this(plugin, diagnostics, modules, null);
@@ -50,6 +51,17 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
         checkConfigurationSafely();
         checkModulesSafely();
         checkStorageSafely();
+        // Refresh the on-disk report every five minutes so runtime failures are
+        // visible before shutdown without writing to disk on every health tick.
+        if (++reportChecks >= 5) {
+            reportChecks = 0;
+            try {
+                diagnostics.writeReport();
+            } catch (java.io.IOException | RuntimeException failure) {
+                diagnostics.record(DiagnosticSeverity.ERROR, "diagnostics-report", DiagnosticPhase.RUNTIME,
+                        "Could not refresh the periodic diagnostic report.", failure);
+            }
+        }
     }
 
     private void checkConfigurationSafely() {
