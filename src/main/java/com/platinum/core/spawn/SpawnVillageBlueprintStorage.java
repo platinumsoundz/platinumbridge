@@ -97,7 +97,7 @@ final class SpawnVillageBlueprintStorage {
         requireSafeFile(primary);
         loadValidated(backup);
         if (Files.exists(primary, LinkOption.NOFOLLOW_LINKS)) {
-            preserve(primary, ".pre-restore");
+            preserve(primary, ".pre-restore-" + UUID.randomUUID());
         }
         Path temporary = sibling(primary, ".restore.tmp");
         requireSafeFile(temporary);
