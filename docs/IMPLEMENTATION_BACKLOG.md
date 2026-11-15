@@ -1,3 +1,5 @@
+> **Moderation recovery — 2026-11-15:** Restore candidate is now forced and parsed before damaged-primary archival; regression test checks primary/backup byte equality. Commits: `16db1ca`/`1aba040`. Tests unexecuted.
+
 > **Dungeon return-point recovery — 2026-11-15:** Restore candidate is now forced and decoded before a damaged primary is archived; verified backup retained. Added byte-for-byte recovery assertions. Commits: `7c0d5bb`/`7a5a218`. Tests not executed.
 
 > **Marketplace/Community recovery candidate verification — 2026-11-15:** Backup restores are now copied to a temp file, forced, parsed and validated before any damaged primary is archived; the validated backup is retained. Regression assertions verify primary/backup byte equality after restore. Commits: Marketplace `f8daf07`/`f7ba279`; Community `8f51ac0`/`e7afb2e`. Tests not executed.
