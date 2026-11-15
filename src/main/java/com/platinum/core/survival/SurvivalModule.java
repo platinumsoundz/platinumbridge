@@ -1675,7 +1675,7 @@ public final class SurvivalModule implements PlatinumModule {
                 return;
             }
             medicalStationTasks.remove(playerId);
-            taskRef[0].cancel();
+            moduleContext.cancelTask(taskRef[0]);
             try {
                 if (!applyMedicalTreatment(player, currentHeld)) {
                     player.sendMessage("§eThe station could not treat any current condition. Your supply was returned.");
@@ -1691,7 +1691,7 @@ public final class SurvivalModule implements PlatinumModule {
 
     private void cancelMedicalStationTreatment(UUID playerId, String message) {
         BukkitTask task = medicalStationTasks.remove(playerId);
-        if (task != null) task.cancel();
+        if (task != null) moduleContext.cancelTask(task);
         Player player = Bukkit.getPlayer(playerId);
         if (player != null && message != null && !message.isBlank()) player.sendMessage("§e" + message);
     }
