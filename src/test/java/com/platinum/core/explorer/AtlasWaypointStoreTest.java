@@ -84,6 +84,45 @@ class AtlasWaypointStoreTest {
         assertTrue(store.list("world", "platinum", UUID.randomUUID()).isEmpty());
     }
 
+
+    @Test
+    void recoversSemanticallyInvalidWaypointPrimaryFromValidatedBackup() throws Exception {
+        UUID player = UUID.randomUUID();
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        store.add(new AtlasWaypoint("world", "platinum", player, "first",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+        store.add(new AtlasWaypoint("world", "platinum", player, "second",
+                3, 64, 4, 0, 0, Instant.EPOCH));
+        Path file = temporary.resolve("atlas/waypoints.yml");
+        String damaged = """
+                waypoints:
+                  000000:
+                    world: world
+                    profile: platinum
+                    player: %s
+                    name: broken
+                    x: not-a-number
+                    y: 64.0
+                    z: 2.0
+                    yaw: 0.0
+                    pitch: 0.0
+                    created-at: 1970-01-01T00:00:00Z
+                """.formatted(player);
+        java.nio.file.Files.writeString(file, damaged);
+
+        store.load();
+
+        assertEquals(1, store.list("world", "platinum", player).size());
+        assertEquals("first", store.list("world", "platinum", player).getFirst().name());
+        store.add(new AtlasWaypoint("world", "platinum", player, "third",
+                5, 64, 6, 0, 0, Instant.EPOCH));
+        try (var files = java.nio.file.Files.list(file.getParent())) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("waypoints.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
     @Test
     void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
         UUID player = UUID.randomUUID();
