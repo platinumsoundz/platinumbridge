@@ -43,6 +43,26 @@ public final class PlayerOnboardingService {
                 .findFirst();
     }
 
+    /** Captures only onboarding-owned profile state before a durable save attempt. */
+    public Snapshot snapshot(PlayerProfile profile) {
+        Objects.requireNonNull(profile, "profile");
+        return new Snapshot(profile.onboardingVersion(), profile.completedOnboardingSteps());
+    }
+
+    /** Restores onboarding-owned state after a failed profile save. */
+    public void restore(PlayerProfile profile, Snapshot snapshot) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(snapshot, "snapshot");
+        profile.restoreOnboardingState(snapshot.version(), snapshot.completedSteps());
+    }
+
+    public record Snapshot(int version, java.util.Map<String, Long> completedSteps) {
+        public Snapshot {
+            if (version < 0) throw new IllegalArgumentException("Onboarding version cannot be negative.");
+            completedSteps = java.util.Map.copyOf(completedSteps);
+        }
+    }
+
     public List<Progress> progress(PlayerProfile profile) {
         Objects.requireNonNull(profile, "profile");
         return STEPS.stream().map(step -> {
