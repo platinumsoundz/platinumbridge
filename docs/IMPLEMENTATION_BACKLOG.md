@@ -1,3 +1,5 @@
+> **Native economy damaged-primary preservation — 2026-11-15:** Corrupt snapshots are now archived by atomic move only after a verified backup is confirmed; without a verified backup the original primary remains untouched. Replacement candidates are parsed and balance-validated before promotion. Commits: `befcf90`, `667f9fa`, `339e049`. Tests unexecuted.
+
 > **Property/profile backup durability — 2026-11-15:** PropertyDataStore archives damaged primaries via atomic move and validates temp snapshots before promotion. PlayerProfileStore now rotates backups through forced/validated backup temp files for saves and imports, and archives corrupt regular primaries. Commits: Property `04b181a`/`79d6243`; Profile `dcf330f`/`52d380d`. Tests remain unexecuted.
 
 > **Dungeon store recovery preservation — 2026-11-15:** DungeonRunStore, DungeonInstanceLeaseStore and DungeonInstanceReturnStore now atomically archive damaged primaries before validated backup repair. Added recovery assertions. Commits: Run `276867e`/`fc734df`; Lease `fefe030`/`7f053dd`; Return-point `323991c`/`bd47acb`. Tests unexecuted.
