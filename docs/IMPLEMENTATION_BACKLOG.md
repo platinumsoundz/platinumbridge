@@ -1,3 +1,5 @@
+> **Dungeon corrupt-primary save guard — 2026-11-15:** Run and lease stores now require validated backup recovery before saving over a corrupt primary. Regression tests preserve both original files when recovery was skipped. Commits: `80d7e8f`, `38b6d52`, `ed2396e`, `0d42fab`. Tests unexecuted.
+
 > **Dungeon return-point backup-only guard — 2026-11-15:** Save requires primary recovery/repair to run first when only a backup exists; temp writes use NOFOLLOW_LINKS. Added regression test. Commits: `1923b46`, `af55c0e`. Tests unexecuted.
 
 > **Dungeon instance backup-only guard — 2026-11-15:** Missing-primary saves now require validated recovery load; temp writes use NOFOLLOW_LINKS. Added regression test. Commits: `7cae07c`, `dedcdec`. Tests unexecuted.
