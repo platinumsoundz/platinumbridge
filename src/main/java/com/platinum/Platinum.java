@@ -324,7 +324,7 @@ public class Platinum extends JavaPlugin implements Listener {
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
             explorerModule = moduleRegistry.registerSafely("explorer", ExplorerModule::new);
             moduleRegistry.enableAll();
-            if (hudModule != null && hudModule.isEnabled()) {
+            if (hudModule != null && hudModule.isConfigReloadAvailable()) {
                 configEngine.registerReloadParticipant(hudModule);
             }
             platinumApi = new DefaultPlatinumApi(this);
