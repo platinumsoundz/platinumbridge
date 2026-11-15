@@ -94,7 +94,7 @@ public final class CharacterStatProvider {
         add(values, new Definition("health", "Maximum Health", Unit.HEARTS, 20.0D,
                 "A derived health-cap value; consumers must preserve current health and vanilla modifiers."));
         add(values, new Definition("stamina", "Stamina", Unit.STAMINA_POINTS, 100.0D,
-                "A derived stamina value; consumers must use the shared survival stamina owner."));
+                "A derived stamina capacity; Survival applies it through the shared stamina owner with a 100–200 point cap."));
         add(values, new Definition("mining_speed", "Mining Speed", Unit.MULTIPLIER, 1.0D,
                 "A multiplier recommendation; consumers must preserve tool, block, region and anti-farm rules."));
         add(values, new Definition("gathering_yield", "Gathering Yield", Unit.MULTIPLIER, 1.0D,
