@@ -2,10 +2,10 @@
 
 **Source:** `src/main/java/com/platinum/menu/PlatinumMenu.java`  
 **Branch:** `feature/standalone-core`  
-**Source snapshot:** `130d49a25175bc7eb36b8acff98ed7e48f179a24`  
+**Source snapshot:** `feature/standalone-core` (read-only source audit, 2026-11-15)  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain **64 pages**. All 64 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
+The menu enum and central `onInventoryClick` switch currently contain **79 pages**. All 79 enum pages are covered: 73 have explicit dispatch cases and the six category hubs share one explicit `handleCategoryClick` branch. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
 
 | Page | Dispatch / action handler |
 |---|---|
@@ -167,3 +167,36 @@ This is a source-level menu reorganisation. It still requires a clean Termux tes
 - Confirmation and detail pages are retained where they protect consequential actions or carry necessary detail. The aim is fewer unnecessary navigation steps, not removing safeguards or features.
 - The larger inventory provides consistent spacing and room for clearer grouping. Existing action slot mappings are preserved; this change does not alter service permissions or gameplay behaviour.
 - This is a source change only. A clean Termux test/build and in-game Paper/client check are still required before runtime acceptance.
+
+
+## Additional pages in the current source snapshot
+
+The following page IDs were added after the earlier 64-page matrix. They are now included in the 79-page dispatcher count:
+
+| Page | Current dispatch / action |
+|---|---|
+| DUNGEON_LOBBIES | handleDungeonLobbiesClick — list configured dungeon lobbies and start eligible runs |
+| PARTY_TRAVEL | handlePartyTravelClick — party travel and destination actions |
+| COMMUNITY_GROUPS | handleCommunityGroupsClick — guild storage, faction membership, territory and diplomacy routes |
+| TREASURY_HISTORY | Back to Town/Nation Hub — read-only treasury history |
+| FACTION_LEAVE_CONFIRM | handleFactionLeaveConfirm — explicit faction-leave confirmation |
+| TOWN_NATION_HUB | handleTownNationHubClick — settlement/town/nation management |
+| SETTLEMENT_LEAVE_CONFIRM | handleSettlementLeaveConfirm — explicit settlement-leave confirmation |
+| DIPLOMACY_HUB | handleDiplomacyHubClick — diplomacy overview and relations |
+| DIPLOMACY_ACTIONS | handleDiplomacyActionsClick — diplomacy action selection |
+| DIPLOMACY_TARGETS | handleDiplomacyTargetsClick — paginated diplomacy target selection |
+| PLAYER_HUB | handleCategoryClick — Player & Profile category |
+| EMERGENCY_RESPAWN_CONFIRM | handleEmergencyRespawnConfirmClick — confirmed real death and tombstone creation |
+| GUILD_TRANSFER_CONFIRM | handleGuildLeadershipTransferConfirmClick — leadership transfer confirmation |
+| PROGRESSION_HUB | handleCategoryClick — Skills & Progression category |
+| WORLD_HUB | handleCategoryClick — World & Adventure category |
+| COMMUNITY_HUB | handleCategoryClick — Community category |
+| ECONOMY_HUB | handleCategoryClick — Economy & Trading category |
+| UTILITIES_HUB | handleCategoryClick — Settings & Help category |
+| DEVELOPER_HUB | handleCategoryClick — capability-gated Developer & Admin category |
+| BLOCK_HISTORY | handleBlockHistoryClick — paginated block-history review |
+| GUILD_BANK_CONFIRM | handleGuildBankConfirmClick — saved Guild Bank request confirmation |
+| GUILD_BANK_RECEIPT | handleGuildBankReceiptClick — durable Guild Bank transaction receipt |
+| TOMBSTONES | handleTombstonesClick — paginated owned/public permanent tombstone records; opens the same service-backed recovery inventory |
+
+The Player & Profile category now includes a Tombstone Recovery entry. It opens a dedicated paginated page for the player's own permanent records and public tombstones whose ten-minute owner-protection window has elapsed. A pending/interrupted claim is displayed as locked and cannot be opened from the player menu; staff must use the existing read-only recovery review route. The page uses TombstoneService for listing and retrieval and does not duplicate item storage or claim logic.
