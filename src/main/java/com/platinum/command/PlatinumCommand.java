@@ -437,23 +437,47 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 + LEGACY_GRAY + " — Send player feedback");
         if (allows(sender, "admin.panel")) {
             sender.sendMessage(LEGACY_GOLD + "Staff");
-            sender.sendMessage(LEGACY_YELLOW + "/admin" + LEGACY_GRAY + " — Open the staff control panel");
+            sender.sendMessage(LEGACY_YELLOW + "/admin | /recovery | /dungeon-recovery | /world"
+                    + LEGACY_GRAY + " — Staff controls and read-only recovery/world checks");
+        }
+        if (allows(sender, "admin.config")) {
+            sender.sendMessage(LEGACY_YELLOW + "/config | /setup"
+                    + LEGACY_GRAY + " — Validate, preview and manage approved server setup");
+        }
+        if (allows(sender, "admin.health")) {
+            sender.sendMessage(LEGACY_YELLOW + "/health" + LEGACY_GRAY + " — Server health diagnostics");
+        }
+        if (allows(sender, "admin.modules")) {
+            sender.sendMessage(LEGACY_YELLOW + "/modules" + LEGACY_GRAY + " — Module readiness");
+        }
+        if (allows(sender, "admin.platform")) {
+            sender.sendMessage(LEGACY_YELLOW + "/platform" + LEGACY_GRAY + " — Platform diagnostics");
+        }
+        if (allows(sender, "admin.events.manage")) {
+            sender.sendMessage(LEGACY_YELLOW + "/event" + LEGACY_GRAY + " — Event management");
         }
         if (allows(sender, "moderator.reports.review")) {
             sender.sendMessage(LEGACY_YELLOW + "/moderate" + LEGACY_GRAY + " — Permission-gated moderation tools");
         }
-        if (allows(sender, "admin.config")) {
-            sender.sendMessage(LEGACY_YELLOW + "/config | /setup"
-                    + LEGACY_GRAY + " — Preview and manage server configuration");
+        if (allows(sender, "admin.rewards")) {
+            sender.sendMessage(LEGACY_YELLOW + "/rewards" + LEGACY_GRAY + " — Reward transaction diagnostics");
         }
-        if (allows(sender, "admin.modules")) {
-            sender.sendMessage(LEGACY_YELLOW + "/modules | /health | /platform"
-                    + LEGACY_GRAY + " — Server and module status");
+        if (allows(sender, "admin.shop.manage")) {
+            sender.sendMessage(LEGACY_YELLOW + "/platinum shop reload" + LEGACY_GRAY + " — Reload the native shop catalogue");
         }
-        if (allows(sender, "developer.tools") || allows(sender, "developer.diagnostics")) {
-            sender.sendMessage(LEGACY_GOLD + "Developer");
-            sender.sendMessage(LEGACY_YELLOW + "/debug | /diagnostics | /plugins | /performance"
-                    + LEGACY_GRAY + " — Read-only diagnostics and inventory");
+        if (allows(sender, "developer.tools")) {
+            sender.sendMessage(LEGACY_YELLOW + "/debug" + LEGACY_GRAY + " — Developer diagnostics");
+        }
+        if (allows(sender, "developer.diagnostics")) {
+            sender.sendMessage(LEGACY_YELLOW + "/diagnostics | /performance"
+                    + LEGACY_GRAY + " — Read-only diagnostic reports and performance status");
+        }
+        if (allows(sender, "admin.plugins.inspect")) {
+            sender.sendMessage(LEGACY_YELLOW + "/plugins" + LEGACY_GRAY + " — Read-only plugin inventory");
+        }
+        if (allows(sender, "developer.settings")) {
+            sender.sendMessage(LEGACY_YELLOW + "/setting | /confirm | /cancel"
+                    + LEGACY_GRAY + " — Developer setting previews and approvals");
         }
         if (allows(sender, "admin.economy.manage")) {
             sender.sendMessage(LEGACY_YELLOW + "/money" + LEGACY_GRAY + " — Administer test or player balances");
@@ -465,6 +489,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         if (allows(sender, "admin.tombstones.review")) {
             sender.sendMessage(LEGACY_YELLOW + "/grave review [uuid]"
                     + LEGACY_GRAY + " — Read-only interrupted-claim review");
+        }
+        if (allows(sender, "population.debug") || allows(sender, "population.spawn")) {
+            sender.sendMessage(LEGACY_YELLOW + "/population status|create|spawn"
+                    + LEGACY_GRAY + " — Population diagnostics and approved spawn actions");
         }
         sender.sendMessage(LEGACY_GRAY + "Use /platinum <command> help for feature-specific usage where available.");
     }
