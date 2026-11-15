@@ -18,7 +18,8 @@ import java.util.logging.Logger;
  * Strict, backup-aware persistence for player property claims.
  *
  * <p>Unlike Bukkit's loadConfiguration helper, this store never silently
- * converts a malformed existing file into an empty configuration.</p>
+ * converts a malformed existing file into an empty configuration. Backup-only
+ * history must be loaded and validated before a save can replace the primary.</p>
  */
 final class PropertyDataStore {
 
