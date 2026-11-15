@@ -39,6 +39,8 @@ public final class PopulationBehaviourRepository {
 
     private final Path directory;
     private final Logger logger;
+    private boolean recoveredFromBackup;
+    private boolean damagedPrimary;
 
     public PopulationBehaviourRepository(JavaPlugin plugin) {
         this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(), plugin.getLogger());
@@ -57,12 +59,19 @@ public final class PopulationBehaviourRepository {
         requireSafe(backup);
         boolean hasPrimary = exists(primary);
         boolean hasBackup = exists(backup);
-        if (!hasPrimary && !hasBackup) return new Snapshot(Map.of(), Map.of());
+        if (!hasPrimary && !hasBackup) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+            return new Snapshot(Map.of(), Map.of());
+        }
 
         IOException primaryFailure = null;
         if (hasPrimary) {
             try {
-                return read(primary);
+                Snapshot loaded = read(primary);
+                recoveredFromBackup = false;
+                damagedPrimary = false;
+                return loaded;
             } catch (IOException failure) {
                 primaryFailure = failure;
                 logger.warning("Population behaviour data is invalid; checking backup: " + failure.getMessage());
@@ -70,8 +79,11 @@ public final class PopulationBehaviourRepository {
         }
         if (hasBackup) {
             try {
+                Snapshot restored = read(backup);
+                recoveredFromBackup = true;
+                damagedPrimary = hasPrimary;
                 logger.warning("Loaded the last known-good population behaviour backup.");
-                return read(backup);
+                return restored;
             } catch (IOException backupFailure) {
                 if (primaryFailure != null) backupFailure.addSuppressed(primaryFailure);
                 throw new IOException("Both population behaviour files are invalid; no routine or patrol data was discarded.",
@@ -134,30 +146,78 @@ public final class PopulationBehaviourRepository {
         Path target = primary();
         Path temp = temporary();
         Path backup = backup();
+        Path backupTemp = backupTemporary();
         requireSafe(target);
         requireSafe(temp);
         requireSafe(backup);
+        requireSafe(backupTemp);
+        if (!exists(target) && exists(backup) && !recoveredFromBackup) {
+            throw new IOException("Population behaviour primary is missing while a backup exists; load recovery before saving.");
+        }
         try {
-            Files.write(temp, bytes);
-            try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+            try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
-            if (exists(target) && safeFile(target)) {
-                if (isValid(target)) {
-                    Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-                } else if (!isValid(backup)) {
-                    throw new IOException("Refusing to replace invalid behaviour data without a valid backup.");
-                }
-            } else if (exists(target)) {
-                throw new IOException("Population behaviour primary path is unsafe.");
+            if (!read(temp).equals(snapshot)) {
+                throw new IOException("Temporary population behaviour snapshot failed semantic validation.");
             }
             if (exists(backup) && !safeFile(backup)) {
                 throw new IOException("Population behaviour backup path is unsafe.");
             }
+            if (recoveredFromBackup) {
+                if (!safeFile(backup) || !isValid(backup)) {
+                    throw new IOException("Population behaviour recovery backup became invalid before save.");
+                }
+                if (damagedPrimary && exists(target)) archiveDamagedPrimary(target);
+            } else if (safeFile(target)) {
+                if (isValid(target)) {
+                    Files.copy(target, backupTemp, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemp);
+                    if (!read(backupTemp).equals(read(target))) {
+                        throw new IOException("Population behaviour backup candidate failed validation.");
+                    }
+                    Files.move(backupTemp, backup, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
+                } else if (isValid(backup)) {
+                    archiveDamagedPrimary(target);
+                } else {
+                    throw new IOException("Refusing to replace invalid behaviour data without a valid backup.");
+                }
+            } else if (exists(target)) {
+                if (!safeFile(backup)) throw new IOException("Population behaviour primary is unsafe without a valid backup.");
+                archiveDamagedPrimary(target);
+            }
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException failure) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic population behaviour persistence is unavailable.", unsupported);
+        } finally {
             Files.deleteIfExists(temp);
-            throw failure;
+            Files.deleteIfExists(backupTemp);
+        }
+    }
+
+    private void archiveDamagedPrimary(Path target) throws IOException {
+        if (!Files.isSymbolicLink(target) && !safeFile(target)) {
+            throw new IOException("Damaged population behaviour primary cannot be safely archived.");
+        }
+        Path archive = target.resolveSibling(target.getFileName()
+                + ".corrupt-" + java.util.UUID.randomUUID());
+        requireSafe(archive);
+        try {
+            Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged population behaviour data is unavailable.", unsupported);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            channel.force(true);
         }
     }
 
@@ -277,6 +337,7 @@ public final class PopulationBehaviourRepository {
     private Path primary() { return directory.resolve("behaviours.yml"); }
     private Path backup() { return directory.resolve("behaviours.yml.bak"); }
     private Path temporary() { return directory.resolve("behaviours.yml.tmp"); }
+    private Path backupTemporary() { return directory.resolve("behaviours.yml.bak.tmp"); }
 
     private static int boundedCount(int value, int maximum, String field) {
         if (value < 0 || value > maximum) throw new IllegalArgumentException("Invalid " + field + ".");
