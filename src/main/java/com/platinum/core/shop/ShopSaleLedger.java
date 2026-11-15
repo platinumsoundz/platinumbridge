@@ -28,8 +28,9 @@ final class ShopSaleLedger {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         this.persistence = new ShopLedgerPersistence(this.file, "shop sale ledger");
         try {
-            data.loadFromString(persistence.load().saveToString());
-            validate();
+            YamlConfiguration loaded = persistence.load(ShopSaleLedger::validate);
+            data.loadFromString(loaded.saveToString());
+            validate(data);
         } catch (InvalidConfigurationException | RuntimeException invalid) {
             throw new IOException("Shop sale ledger is invalid; refusing to discard receipts.", invalid);
         }
@@ -118,7 +119,7 @@ final class ShopSaleLedger {
         return List.copyOf(result);
     }
 
-    private void validate() throws IOException {
+    private static void validate(YamlConfiguration data) throws IOException {
         ConfigurationSection section = data.getConfigurationSection("sales");
         if (section == null) return;
         if (section.getKeys(false).size() > MAX_SALES) throw new IOException("Shop sale ledger exceeds its sale limit.");
@@ -184,7 +185,7 @@ final class ShopSaleLedger {
     }
 
     private void persist() throws IOException {
-        persistence.save(data);
+        persistence.save(data, ShopSaleLedger::validate);
     }
 
     enum State { PREPARED, APPLIED, COMPLETE, CANCELLED }
