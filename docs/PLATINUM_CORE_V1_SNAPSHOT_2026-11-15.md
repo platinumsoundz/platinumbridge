@@ -1,5 +1,14 @@
 
 
+## 49. No-follow temporary snapshot writes (2026-11-15)
+
+Added `NOFOLLOW_LINKS` to final temporary-file write channels in NativeEconomyProvider, PlayerProfileStore, PropertyDataStore, CommunityStore and SpawnVillageBlueprintStorage. TombstoneService now serializes its YAML snapshot to a bounded byte array, rejects oversize output before opening the temp, writes through a no-follow FileChannel, forces once and reads the candidate back through the full record decoder before backup rotation or primary replacement.
+
+Commits: Spawn Village `5a0953802c0b361d629e8585f604d5d6aff1f0dc`; Economy `29adc6b38e7f8bdbfa9b683127f3940325ea214e`; Profile `2081a128f38f24dc905138596a8d8d03bbd16f54`; Property `01b48d2bd1da465737324ba57a7cc5a78f74fd62`; Community `2cc3121cd8d7cbdd06b68fc6a55986c7a24a69e1`; Tombstone `d8451c7567a04a3cb902f6fc1a742d11ab969a59`, `64ba22dcd9a2d5d893c1d3ae7eae09ee3b4ed2cf`, `c3cc1522c85200ba8a3551f0c0489bb53b1ebcce`.
+
+No build/test execution was performed.
+
+
 ## 48. Economy journal no-follow path hardening (2026-11-15)
 
 `EconomyJournal` now rechecks the complete path after creating its parent directory and uses `NOFOLLOW_LINKS` when opening append and torn-tail truncation channels. This narrows the symlink race between path validation and file open. Added tests proving that symlinked parent directories and symlinked journal files are rejected without creating or modifying their external targets.
