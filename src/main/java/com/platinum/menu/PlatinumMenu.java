@@ -16,6 +16,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -90,13 +91,13 @@ public final class PlatinumMenu implements Listener {
         this.menuItemValue = com.platinum.core.persistence.PersistentDataKeys.key("menu_item_type");
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onShopSearchChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (!pendingShopSearch.remove(player.getUniqueId())) return;
         event.setCancelled(true);
         String query = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        scheduleAsyncChatAction(player, () -> {
             if (!player.isOnline()) return;
             if (query.isBlank() || query.equalsIgnoreCase("cancel")) {
                 openShop(player);
@@ -106,13 +107,13 @@ public final class PlatinumMenu implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFactionNameChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (!pendingFactionCreate.remove(player.getUniqueId())) return;
         event.setCancelled(true);
         String name = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        scheduleAsyncChatAction(player, () -> {
             if (!player.isOnline()) return;
             if (name.equalsIgnoreCase("cancel")) {
                 player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Faction creation cancelled.");
@@ -125,14 +126,14 @@ public final class PlatinumMenu implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSettlementNameChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         String kind = pendingSettlementName.remove(player.getUniqueId());
         if (kind == null) return;
         event.setCancelled(true);
         String name = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        scheduleAsyncChatAction(player, () -> {
             if (!player.isOnline()) return;
             if (name.equalsIgnoreCase("cancel")) {
                 player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Creation cancelled.");
@@ -147,14 +148,14 @@ public final class PlatinumMenu implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSettlementTreasuryChat(AsyncChatEvent event) {
         Player player=event.getPlayer();
         PendingSettlementTreasury pending=pendingSettlementTreasury.remove(player.getUniqueId());
         if(pending==null)return;
         event.setCancelled(true);
         String raw=PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin,()->{
+        scheduleAsyncChatAction(player,()->{
             if(!player.isOnline())return;
             if(raw.equalsIgnoreCase("cancel")){
                 player.sendMessage(legacy(NamedTextColor.YELLOW,"")+"Treasury action cancelled.");
@@ -184,19 +185,34 @@ public final class PlatinumMenu implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        UUID playerId=event.getPlayer().getUniqueId();
+        clearPendingChatState(event.getPlayer().getUniqueId());
+    }
+
+    private void clearPendingChatState(UUID playerId) {
         pendingShopSearch.remove(playerId);
         pendingFactionCreate.remove(playerId);
         pendingSettlementName.remove(playerId);
         pendingSettlementTreasury.remove(playerId);
     }
 
+    private void scheduleAsyncChatAction(Player player, Runnable action) {
+        UUID playerId = player.getUniqueId();
+        try {
+            if (!plugin.isEnabled()) {
+                clearPendingChatState(playerId);
+                return;
+            }
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (plugin.isEnabled() && player.isOnline()) action.run();
+            });
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            clearPendingChatState(playerId);
+        }
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        pendingShopSearch.remove(event.getPlayer().getUniqueId());
-        pendingFactionCreate.remove(event.getPlayer().getUniqueId());
-        pendingSettlementName.remove(event.getPlayer().getUniqueId());
-        pendingSettlementTreasury.remove(event.getPlayer().getUniqueId());
+        clearPendingChatState(event.getPlayer().getUniqueId());
         upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
     }
