@@ -213,6 +213,10 @@ public final class PopulationNpcRepository {
                 if (!isSafeRegularFile(backup) || !isValidIndex(backup)) {
                     throw new IOException("Living Population primary is unsafe and no validated backup is available.");
                 }
+                if (!Files.isSymbolicLink(target)
+                        && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IOException("Living Population primary is a non-regular filesystem object.");
+                }
                 Path archive = target.resolveSibling(target.getFileName()
                         + ".corrupt-" + java.util.UUID.randomUUID());
                 if (!isSafePath(archive)) throw new IOException("Living Population corrupt archive path is unsafe.");
