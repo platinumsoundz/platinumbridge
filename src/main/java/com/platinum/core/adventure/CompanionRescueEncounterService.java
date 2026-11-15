@@ -7,9 +7,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Short-lived, owner-bound rescue encounters. Only trusted gameplay handlers
- * may open an encounter; players can only complete a token already issued to them.
- * The in-memory encounter is intentionally not restored after a restart.
+ * Short-lived, owner-bound rescue claim windows. Only trusted gameplay handlers
+ * may open a window; players can only complete a token already issued to them.
+ * The in-memory claim window is intentionally not restored after a restart.
  */
 public final class CompanionRescueEncounterService {
     public static final int MAX_ACTIVE_ENCOUNTERS = 256;
