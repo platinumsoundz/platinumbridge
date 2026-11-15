@@ -5,13 +5,17 @@
 **Source snapshot:** `feature/standalone-core` (read-only source audit, 2026-11-15)  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain **79 pages**. All 79 enum pages are covered: 73 have explicit dispatch cases and the six category hubs share one explicit `handleCategoryClick` branch. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
+The current menu enum contains **83 pages**. All 83 enum pages are covered by the central `onInventoryClick` switch: 76 have individual dispatch cases and the seven category hubs share one explicit `handleCategoryClick` branch. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
 
 | Page | Dispatch / action handler |
 |---|---|
 | MAIN | `handleMainClick` |
 | ATLAS | `handleAtlasClick` |
 | ADVENTURE | `handleAdventureClick` — Bestiary/Exploration status cards, Companion Roster, starter minecart claim/deploy, nearby minecart storage and back navigation |
+| BESTIARY | Back to Adventure only; read-only status page |
+| EXPLORATION | Back to Adventure only; read-only status page |
+| ACTIVITIES | Back to Adventure only; read-only status page |
+| VEHICLE_RACING | Back to Adventure only; read-only status page |
 | COMPANIONS | `handleCompanionsClick` |
 | ADVENTURE_SETTINGS | `handleAdventureSettingsClick` |
 | HUD_SETTINGS | `handleHudSettingsClick` |

@@ -1,3 +1,18 @@
+## Player journey static source reconciliation — 2026-11-15
+
+The current `PlatinumMenu.MenuPage` enum has 83 pages. A direct comparison of enum constants against the central `switch (holder.page)` found all 83 dispatched: 76 individual page cases plus the shared seven-category `handleCategoryClick` branch. The action matrix was updated with the four newer Adventure status pages (Bestiary, Exploration, Activities and Vehicle Racing), each intentionally read-only apart from its return route.
+
+Progression/equipment source trace:
+- Global cumulative XP and level are owned by `ProgressionService` and stored as the profile's progression fields.
+- Per-skill XP/levels use long-valued profile statistics through `SkillProgressionService`.
+- Character-build unlocks, specialisation, respec count and prestige markers use build-owned profile counters; respec restores only its own keys.
+- Equipment mastery XP/level and bounded combat/mining/durability modifiers are stored on item persistent-data metadata; the service listens to the relevant block, melee, projectile, armour and durability events.
+- The menu exposes the profile/progression, skills/detail, character build, equipment mastery and profession routes. Existing focused tests cover progression thresholds, skill curves, build points/respec/prestige, equipment categories and bounded bonuses, and profile-store serialization covers progression fields/statistics/counters.
+
+This closes the static menu-route and data-ownership source review only. It does not prove every slot action, permission denial, GUI interaction, inventory mutation or Java/Bedrock rendering at runtime. Reconnect/restart acceptance, real player journeys and gated-feature compatibility remain unverified.
+
+---
+
 ## Selected commerce transaction source review — 2026-11-15
 
 Reviewed the existing Community, Property, Marketplace, Shop and Trade transaction/persistence paths alongside their focused test suites. Existing durable intent/settlement/receipt and atomic-store coverage is retained. The concrete cross-service issue found was partial Bukkit inventory insertion being treated inconsistently as a complete receipt in Marketplace Mailbox and Shop, with Trade having a cleanup path but no complete-stack verification. Shared `MarkedInventoryReceipt` now validates exact aggregate item identity and quantity, removes only genuinely partial fragments, and leaves conflicting or player-modified marked items pending for manual review. Removed superseded marker-existence helpers after the shared status inspection replaced them.
