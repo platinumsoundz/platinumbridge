@@ -36,6 +36,13 @@ public final class SurvivalTickMath {
     public static double staminaAfter(double current, boolean sprinting,
                                       double sprintDrainPerSecond, double recoveryPerSecond,
                                       double elapsedSeconds) {
+        return staminaAfter(current, sprinting, sprintDrainPerSecond, recoveryPerSecond,
+                elapsedSeconds, StaminaCapacityRules.BASE_CAPACITY);
+    }
+
+    public static double staminaAfter(double current, boolean sprinting,
+                                      double sprintDrainPerSecond, double recoveryPerSecond,
+                                      double elapsedSeconds, double capacity) {
         requireFinite(current, "current");
         requireFinite(sprintDrainPerSecond, "sprintDrainPerSecond");
         requireFinite(recoveryPerSecond, "recoveryPerSecond");
@@ -43,9 +50,10 @@ public final class SurvivalTickMath {
         if (sprintDrainPerSecond < 0.0D || recoveryPerSecond < 0.0D || elapsedSeconds < 0.0D) {
             throw new IllegalArgumentException("Stamina rates and elapsed time cannot be negative.");
         }
-        double bounded = Math.max(0.0D, Math.min(100.0D, current));
+        double maximum = StaminaCapacityRules.capacity(capacity);
+        double bounded = Math.max(0.0D, Math.min(maximum, current));
         double change = (sprinting ? -sprintDrainPerSecond : recoveryPerSecond) * elapsedSeconds;
-        return Math.max(0.0D, Math.min(100.0D, bounded + change));
+        return Math.max(0.0D, Math.min(maximum, bounded + change));
     }
 
     /** True when a timer crosses one or more complete interval boundaries. */
