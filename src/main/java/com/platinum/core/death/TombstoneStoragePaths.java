@@ -124,6 +124,10 @@ final class TombstoneStoragePaths {
         if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Tombstone copy source is not a regular file.");
         }
+        long sourceSize = Files.size(source);
+        if (sourceSize > maxBytes) {
+            throw new IOException("Tombstone copy source exceeds the storage size limit.");
+        }
         // Unlink an existing destination rather than truncating it in place:
         // the destination may be a hard link to an unrelated durable file.
         if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
@@ -135,8 +139,8 @@ final class TombstoneStoragePaths {
              FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
                      StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             long initialSize = input.size();
-            if (initialSize > maxBytes) {
-                throw new IOException("Tombstone copy source exceeds the storage size limit.");
+            if (initialSize != sourceSize) {
+                throw new IOException("Tombstone copy source changed before copying began.");
             }
             ByteBuffer buffer = ByteBuffer.allocate(8 * 1024);
             long total = 0L;
