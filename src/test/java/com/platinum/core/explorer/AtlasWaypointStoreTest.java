@@ -75,7 +75,7 @@ class AtlasWaypointStoreTest {
         for (int i = 0; i <= AtlasWaypointStore.MAXIMUM_TOTAL; i++) {
             yaml.set(String.format(java.util.Locale.ROOT, "waypoints.%06d", i), "overflow-marker");
         }
-        yaml.save(file);
+        yaml.save(file.toFile());
         String original = java.nio.file.Files.readString(file);
         AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
 
