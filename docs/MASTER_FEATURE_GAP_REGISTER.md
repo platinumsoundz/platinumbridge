@@ -406,3 +406,6 @@ The following source-level increments supersede earlier gap notes where they con
 - **World Activities:** the Adventure menu now opens a dedicated Wildlife Survey page with current target, saved player progress, completion state and remaining duration (or next-survey wait). The activity engine and rewards are unchanged.
 - **Companion NPC rescue:** begin/claim actions are registered for wolf, cat, horse and parrot and remain gated by the Population companion feature plus Adventure/Pets configuration and the completed Village Protector quest. The interaction opens a 15-minute claim window; it does not spawn a separate physical rescue encounter. This distinction is now explicit in code and player messaging.
 - **Verification remains deferred:** the user instructed that no tests, Gradle builds, GitHub Actions or JARs be run until later. The newly added rescue-action registration test is source-only and unexecuted.
+
+
+- **Mob difficulty presets:** the Nether Star/admin settings help text previously claimed preset modifiers were not implemented. Source review confirmed bounded preset composition is already wired into first-time hostile mob profiling alongside rank, level and configured context factors. The menu text now accurately describes its one-time application and that vanilla world difficulty is untouched.
