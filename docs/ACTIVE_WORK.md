@@ -1939,3 +1939,11 @@ Settlement creation now requires the deterministic transaction key for the listi
 Added source coverage for mismatched buyer, amount and transaction key, plus a valid matching-offer reservation. Tests remain unexecuted; no economy or live marketplace state was changed.
 
 ---
+
+## Property store post-directory safety and cache isolation — 2026-11-15
+
+PropertyDataStore now rechecks the primary, backup and temporary paths after creating the parent directory, immediately before persistence. After an atomic save it reloads the persisted file into its cache rather than retaining the caller's mutable YAML object, preventing later caller-side edits from silently changing in-memory state without a corresponding disk write.
+
+Added source regression tests for nested-directory saves and caller-object mutation after save. Tests remain unexecuted; property claim rules and existing backup-recovery behaviour are unchanged.
+
+---

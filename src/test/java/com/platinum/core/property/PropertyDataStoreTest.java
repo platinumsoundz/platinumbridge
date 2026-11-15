@@ -174,6 +174,30 @@ class PropertyDataStoreTest {
     }
 
     @Test
+    void savedCacheIsDetachedFromTheCallersMutableConfiguration() throws Exception {
+        Path primary = temporaryDirectory.resolve("properties.yml");
+        PropertyDataStore store = store();
+        YamlConfiguration submitted = data("persisted-owner");
+
+        store.save(submitted);
+        submitted.set("claims.example.owner", "mutated-after-save");
+
+        assertEquals("persisted-owner", store.load().getString("claims.example.owner"));
+        assertEquals("persisted-owner", YamlConfiguration.loadConfiguration(primary.toFile())
+                .getString("claims.example.owner"));
+    }
+
+    @Test
+    void saveRechecksAllStoragePathsAfterCreatingParentDirectories() throws Exception {
+        Path nested = temporaryDirectory.resolve("nested");
+        Path primary = nested.resolve("properties.yml");
+        PropertyDataStore store = new PropertyDataStore(primary, Logger.getLogger("property-store-test"));
+        store.save(data("nested-owner"));
+        assertEquals("nested-owner", store.load().getString("claims.example.owner"));
+        assertTrue(Files.isRegularFile(primary));
+    }
+
+    @Test
     void backupRotationOccursOnlyAfterAValidPrimaryHasBeenLoaded() throws Exception {
         Path primary = temporaryDirectory.resolve("properties.yml");
         Path backup = temporaryDirectory.resolve("properties.yml.bak");

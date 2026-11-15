@@ -87,7 +87,10 @@ final class PropertyDataStore {
             throw new IOException("Property storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
-        if (!isSafeParentPath(file)) throw new IOException("Property storage parent became unsafe.");
+        if (!isSafeParentPath(file) || !isSafePath(file) || !isSafePath(backup)
+                || !isSafePath(temporary) || !isSafePath(backupTemporary)) {
+            throw new IOException("Property storage paths became unsafe after directory creation.");
+        }
         byte[] snapshot = updated.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (snapshot.length > MAXIMUM_FILE_BYTES) {
             throw new IOException("Property data exceeds the 16 MiB safety limit.");
@@ -149,7 +152,8 @@ final class PropertyDataStore {
             } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
                 throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
             }
-            cache = updated;
+            // Cache the persisted representation, not the caller's mutable configuration object.
+            cache = read(file);
             recoveredFromBackup = false;
             damagedPrimary = false;
         } finally {
