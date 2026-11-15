@@ -1206,19 +1206,19 @@ public final class PlatinumMenu implements Listener {
         List<String> bestiaryLore = adventure.bestiarySummary(player);
         if (bestiaryLore.isEmpty()) bestiaryLore = List.of("No creature discoveries yet.");
         boolean bestiaryReady = ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false);
-        inventory.setItem(10, button(bestiaryReady ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(10, featureStatusButton(bestiaryReady, Material.WRITABLE_BOOK,
                 bestiaryReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Bestiary • " + adventure.bestiaryDiscoveries(player)
                         : legacy(NamedTextColor.GRAY, "") + "Bestiary • Disabled",
                 appendLore(bestiaryLore, "Read-only status card; detailed journal UI is a later slice.")));
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
         boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
-        inventory.setItem(12, button(explorationReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(12, featureStatusButton(explorationReady, Material.FILLED_MAP,
                 explorationReady ? legacy(NamedTextColor.AQUA, "") + "Exploration • " + adventure.biomeDiscoveries(player)
                         : legacy(NamedTextColor.GRAY, "") + "Exploration • Disabled",
                 appendLore(biomeLore, "Read-only status card; detailed map UI is a later slice.")));
         boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
-        inventory.setItem(14, button(petsReady ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(14, featureStatusButton(petsReady, Material.BONE,
                 petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions" : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
                 petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
                         : "Tameable companion support is independently configurable.",
@@ -1226,19 +1226,19 @@ public final class PlatinumMenu implements Listener {
                 "Open the saved roster; use a lead while sneaking to stable a companion.",
                 "Rename a companion with a name tag renamed in an anvil, while sneaking."));
         boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
-        inventory.setItem(16, button(activitiesReady ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(16, featureStatusButton(activitiesReady, Material.CLOCK,
                 activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
                 activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
                 "Read-only status card; activity progress comes from normal gameplay."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
-        inventory.setItem(22, button(garageReady ? Material.MINECART : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(22, featureStatusButton(garageReady, Material.MINECART,
                 garageReady ? legacy(NamedTextColor.GOLD, "") + "Vehicle Garage" : legacy(NamedTextColor.GRAY, "") + "Vehicle Garage • Coming Soon",
                 garageReady ? "Claim or deploy your profile-owned starter minecart."
                         : "Vehicle deployment remains disabled until staging acceptance.",
                 "Vehicles deploy only on existing clear rails."));
-        inventory.setItem(24, button(garageReady ? Material.CHEST_MINECART : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(24, featureStatusButton(garageReady, Material.CHEST_MINECART,
                 garageReady ? legacy(NamedTextColor.AQUA, "") + "Store Nearby Minecart"
                         : legacy(NamedTextColor.GRAY, "") + "Vehicle Storage • Coming Soon",
                 garageReady ? "Store your own empty starter cart when you are within 8 blocks."
@@ -4897,6 +4897,11 @@ public final class PlatinumMenu implements Listener {
         // features. Disabled or unavailable features are left genuinely empty.
         if (material == null || material == Material.GRAY_STAINED_GLASS_PANE) return null;
         return createMenuButton(material, title, descriptions);
+    }
+
+    /** Shows a live action when ready, or a labelled non-interactive status when gated. */
+    private ItemStack featureStatusButton(boolean available, Material material, String title, String... descriptions) {
+        return available ? button(material, title, descriptions) : futureFeatureButton(title, descriptions);
     }
 
     /** Creates an explicitly labelled, non-interactive future-feature marker. */
