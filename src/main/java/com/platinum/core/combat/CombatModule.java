@@ -45,6 +45,7 @@ public final class CombatModule implements PlatinumModule {
             service.register(new PlatinumSwordDamageModifier(platinum));
             service.register(new ArmorSetDamageModifier(platinum));
             service.register(new ElementalDamageModifier(platinum));
+            service.register(new CharacterBuildDamageModifier(platinum));
             context.registerListener(new CombatRulesListener(platinum));
             context.registerListener(new BossPhaseListener(platinum, encounters));
         }
