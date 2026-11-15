@@ -115,7 +115,8 @@ public final class EconomyService {
     /** Whether the active provider can durably prove exact transfer receipts after restart. */
     public boolean supportsDurableTransferReceipts() {
         requirePrimaryThread();
-        return activeProvider instanceof TransactionalEconomyProvider;
+        return activeProvider instanceof TransactionalEconomyProvider transactional
+                && transactional.supportsDurableTransferReceipts();
     }
 
     /** Exact idempotency check used before completing dependent item-delivery workflows. */
@@ -123,6 +124,7 @@ public final class EconomyService {
                                         BigDecimal fee, UUID feeAccount, String transactionId) {
         requirePrimaryThread();
         return activeProvider instanceof TransactionalEconomyProvider transactional
+                && transactional.supportsDurableTransferReceipts()
                 && transactional.hasProcessedTransfer(sender, recipient, amount, fee, feeAccount, transactionId);
     }
 
@@ -177,8 +179,7 @@ public final class EconomyService {
             normalizedFee = fee == null ? BigDecimal.ZERO.setScale(2) : fee.setScale(2, RoundingMode.UNNECESSARY);
             if (normalizedFee.signum() < 0 || normalizedFee.compareTo(normalized) >= 0) {
                 return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, normalized, normalizedFee,
-                        null, null, null, "Fee must be zero or less than the transfer amount.");
-            }
+                        null, null, null, "Fee must be zero or less than the transfer amount.");            }
             if (normalizedFee.signum() > 0 && feeAccount != null
                     && (feeAccount.equals(sender) || feeAccount.equals(recipient))) {
                 return transferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, normalized, normalizedFee,
@@ -192,7 +193,8 @@ public final class EconomyService {
             return transferResult(EconomyTransferResult.Status.NO_PROVIDER, id, normalized, normalizedFee,
                     null, null, null, "No economy provider has been selected.");
         }
-        if (!(activeProvider instanceof TransactionalEconomyProvider transactional)) {
+        if (!(activeProvider instanceof TransactionalEconomyProvider transactional)
+                || !transactional.supportsAtomicTransfers()) {
             return transferResult(EconomyTransferResult.Status.PROVIDER_ERROR, id, normalized, normalizedFee,
                     null, null, null, "The selected provider does not support atomic multi-account transfers.");
         }
@@ -357,8 +359,7 @@ public final class EconomyService {
         if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid economy provider ID: " + id);
         }
-        return normalized;
-    }
+        return normalized;    }
 
     private static void requirePrimaryThread() {
         if (!Bukkit.isPrimaryThread()) {

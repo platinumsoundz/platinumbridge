@@ -177,8 +177,17 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                                  BigDecimal transferFeeBurned) { }
 
     @Override
-    public String id() {
-        return "platinum";
+    public String id() {        return "platinum";
+    }
+
+    @Override
+    public boolean supportsAtomicTransfers() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsDurableTransferReceipts() {
+        return true;
     }
 
     @Override
@@ -357,8 +366,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         BigDecimal feeAfter = BigDecimal.ZERO.setScale(2);
         if (normalizedFee.signum() > 0 && feeAccount != null) {
             BigDecimal feeBefore = balance(feeAccount);
-            feeAfter = feeBefore.add(normalizedFee);
-            if (feeAfter.compareTo(MAX_BALANCE) > 0) {
+            feeAfter = feeBefore.add(normalizedFee);            if (feeAfter.compareTo(MAX_BALANCE) > 0) {
                 throw new IllegalArgumentException("Fee account would exceed the Platinum economy limit.");
             }
             changes.add(new EconomyJournal.AccountChange(feeAccount, feeBefore, feeAfter));
@@ -537,8 +545,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     /**
      * Rotates only a parseable primary snapshot into .bak. A corrupt primary is
      * preserved separately and never allowed to overwrite the last good backup.
-     */
-    private void writeSnapshot(boolean rotateBackup) throws IOException {
+     */    private void writeSnapshot(boolean rotateBackup) throws IOException {
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");

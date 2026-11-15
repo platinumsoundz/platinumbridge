@@ -7,6 +7,12 @@ import java.util.UUID;
 public interface TransactionalEconomyProvider extends EconomyProvider {
     EconomyTransactionOutcome transact(UUID accountId, BigDecimal amount, String transactionId, boolean deposit);
 
+    /** Whether this provider can commit atomic multi-account transfers. */
+    default boolean supportsAtomicTransfers() { return false; }
+
+    /** Whether exact transfer receipts survive restart and can be queried durably. */
+    default boolean supportsDurableTransferReceipts() { return false; }
+
     /** Returns true when a durable provider has already committed this transaction ID. */
     default boolean hasProcessedTransaction(String transactionId) { return false; }
 
