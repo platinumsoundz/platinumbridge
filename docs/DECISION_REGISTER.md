@@ -106,3 +106,13 @@ For any decision change, record: ID, previous decision, new decision, reason, ev
 | D-028 | Continue V2 documentation and planning on the existing active branch. No merge, deployment, MineKeep installation, live configuration/data change or release is authorised by the V2 checkpoint. | Confirmed |
 
 **Supersession note:** D-012 through D-015 above record an earlier plan to include The 5 Sleeves as an optional profile/content pack. That future-scope decision is superseded by D-020. Historical records are retained for traceability; do not treat them as current V2 scope.
+
+
+## G. Owner operating decisions — 2026-11-15
+
+| ID | Decision | Status |
+|---|---|---|
+| D-029 | PlatinumBridge has one active development branch: `feature/standalone-core`. Do not create temporary feature, repair, batch or overnight branches; commit coherent approved checkpoints directly to the active branch. | Confirmed |
+| D-030 | Preserve first-player owner discovery. The first logged-in/saved player may become owner under the existing resolver, and the owner can later set or change an explicit owner UUID in configuration. Do not alter this behaviour as part of the reliability repair queue. | Confirmed |
+| D-031 | Overnight autonomous development may proceed through ready, approved source/test-authoring/documentation batches in dependency order, with coherent commits and one consolidated report. Build/JAR verification, live MineKeep/server operations, deployment, release, data migrations and paid services remain separately gated. | Confirmed |
+
