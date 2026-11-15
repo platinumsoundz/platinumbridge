@@ -203,7 +203,9 @@ class NativeEconomyProviderStorageTest {
 
         assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
         assertEquals(original, Files.readString(primary));
-        assertFalse(Files.exists(directory.resolve("balances.yml.corrupt")));
+        try (var files = Files.list(directory)) {
+            assertFalse(files.anyMatch(path -> path.getFileName().toString().contains(".corrupt-")));
+        }
     }
 
     @Test
