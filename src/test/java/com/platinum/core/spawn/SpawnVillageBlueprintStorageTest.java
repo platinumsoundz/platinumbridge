@@ -144,6 +144,20 @@ class SpawnVillageBlueprintStorageTest {
         assertTrue(Files.exists(primary));
     }
 
+
+    @Test
+    void rejectsNonDirectoryAncestorBeforeCreatingBlueprintStorage() throws Exception {
+        Path fileAncestor = temporaryDirectory.resolve("not-a-directory");
+        Files.writeString(fileAncestor, "not a directory");
+        Path primary = fileAncestor.resolve("spawn-village").resolve("blueprints.yml");
+        Path backup = fileAncestor.resolve("spawn-village").resolve("blueprints.yml.bak");
+
+        assertThrows(IOException.class, () -> SpawnVillageBlueprintStorage.save(primary, backup,
+                blueprint(1, "minecraft:stone")));
+        assertFalse(Files.exists(temporaryDirectory.resolve("not-a-directory").resolve("spawn-village"),
+                java.nio.file.LinkOption.NOFOLLOW_LINKS));
+    }
+
     private static YamlConfiguration blueprint(int version, String blockData) {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("latest-version", version);
