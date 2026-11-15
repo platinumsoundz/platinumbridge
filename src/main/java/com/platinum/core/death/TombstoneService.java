@@ -259,47 +259,81 @@ public final class TombstoneService implements Listener {
         record.pendingActor = actor.getUniqueId();
         record.pendingItems.clear();
         transfer.forEach(item -> record.pendingItems.add(item.clone()));
-        try {
-            save(record); // durable claim intent before removing the source items
-        } catch (IOException | RuntimeException failure) {
+        TombstoneClaimFlow.Outcome outcome = TombstoneClaimFlow.execute(
+                () -> {
+                    try {
+                        save(record); // durable intent before removing the source items
+                        return true;
+                    } catch (IOException | RuntimeException failure) {
+                        plugin.getLogger().severe("[Tombstones] Claim intent could not be saved for "
+                                + record.id + ": " + failure.getMessage());
+                        return false;
+                    }
+                },
+                () -> {
+                    indexes.sort(Comparator.reverseOrder());
+                    for (int index : indexes) record.items.remove(index);
+                    try {
+                        save(record); // source record now excludes the in-flight delivery
+                        return true;
+                    } catch (IOException | RuntimeException failure) {
+                        plugin.getLogger().severe("[Tombstones] Claim source update failed for "
+                                + record.id + ": " + failure.getMessage());
+                        return false;
+                    }
+                },
+                () -> {
+                    try {
+                        Map<Integer, ItemStack> leftovers = actor.getInventory().addItem(
+                                transfer.stream().map(ItemStack::clone).toArray(ItemStack[]::new));
+                        if (!leftovers.isEmpty()) {
+                            plugin.getLogger().severe("[Tombstones] Inventory delivery was incomplete for "
+                                    + record.id + "; the pending claim is locked for manual review.");
+                            return false;
+                        }
+                        return true;
+                    } catch (RuntimeException deliveryFailure) {
+                        plugin.getLogger().severe("[Tombstones] Inventory delivery became uncertain for "
+                                + record.id + ": " + deliveryFailure.getMessage());
+                        return false;
+                    }
+                },
+                () -> {
+                    record.claimPending = false;
+                    record.pendingActor = null;
+                    record.pendingItems.clear();
+                    try {
+                        save(record);
+                        return true;
+                    } catch (IOException | RuntimeException failure) {
+                        // Restore the in-memory pending payload to match the last durable record.
+                        record.claimPending = true;
+                        record.pendingActor = actor.getUniqueId();
+                        record.pendingItems.clear();
+                        transfer.forEach(item -> record.pendingItems.add(item.clone()));
+                        plugin.getLogger().severe("[Tombstones] Final claim receipt failed for "
+                                + record.id + ": " + failure.getMessage());
+                        return false;
+                    }
+                });
+
+        if (outcome == TombstoneClaimFlow.Outcome.INTENT_FAILED) {
             record.claimPending = false;
             record.pendingActor = null;
             record.pendingItems.clear();
             actor.sendMessage("The claim could not be safely prepared. No items were transferred.");
-            plugin.getLogger().severe("[Tombstones] Claim intent could not be saved for " + record.id + ": " + failure.getMessage());
             return;
         }
-        indexes.sort(Comparator.reverseOrder());
-        for (int index : indexes) record.items.remove(index);
-        try {
-            save(record); // source record now excludes the in-flight delivery
-        } catch (IOException | RuntimeException failure) {
+        if (outcome == TombstoneClaimFlow.Outcome.SOURCE_UPDATE_FAILED) {
             actor.sendMessage("The claim is locked for manual recovery. No items were transferred.");
-            plugin.getLogger().severe("[Tombstones] Claim source update failed for " + record.id + ": " + failure.getMessage());
             return;
         }
-        Map<Integer, ItemStack> leftovers = actor.getInventory().addItem(
-                transfer.stream().map(ItemStack::clone).toArray(ItemStack[]::new));
-        if (!leftovers.isEmpty()) {
-            // Capacity was checked before the durable intent. Never replay an
-            // uncertain transfer; preserve the journal payload for staff review.
+        if (outcome == TombstoneClaimFlow.Outcome.DELIVERY_UNCERTAIN) {
             actor.sendMessage("The transfer became incomplete. This tombstone is locked for manual recovery review.");
             return;
         }
-        record.claimPending = false;
-        record.pendingActor = null;
-        record.pendingItems.clear();
-        try {
-            save(record);
-        } catch (IOException | RuntimeException failure) {
-            // Restore the in-memory pending payload to match the last durable
-            // record. It is deliberately not replayed after restart.
-            record.claimPending = true;
-            record.pendingActor = actor.getUniqueId();
-            record.pendingItems.clear();
-            transfer.forEach(item -> record.pendingItems.add(item.clone()));
+        if (outcome == TombstoneClaimFlow.Outcome.RECEIPT_FAILED) {
             actor.sendMessage("Items were transferred, but the final receipt could not be saved. Keep your inventory unchanged and contact an administrator for reconciliation.");
-            plugin.getLogger().severe("[Tombstones] Final claim receipt failed for " + record.id + ": " + failure.getMessage());
             return;
         }
 
