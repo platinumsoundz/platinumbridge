@@ -672,4 +672,34 @@ class PlayerProfileStoreTest {
         assertTrue(PlayerProfileStore.isValidProfileFile(legacy, playerId));
     }
 
+
+    @Test
+    void profileSaveRejectsSymlinkedBackupTemporaryWithoutChangingPrimaryOrTarget() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve(playerId + ".yml");
+        Path backupTemporary = directory.resolve(playerId + ".yml.bak.tmp");
+        Path outside = temporaryDirectory.resolve("outside-backup.tmp");
+        YamlConfiguration original = new YamlConfiguration();
+        original.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
+        original.set("player-uuid", playerId.toString());
+        original.set("progression.experience", 45L);
+        Files.writeString(primary, original.saveToString());
+        String external = "outside profile backup target";
+        Files.writeString(outside, external);
+        try {
+            Files.createSymbolicLink(backupTemporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        PlayerProfile replacement = new PlayerProfile(playerId);
+        replacement.setExperience(90L);
+        assertThrows(IOException.class, () -> store().save(replacement));
+        assertEquals(45L, store().load(playerId).experience());
+        assertEquals(external, Files.readString(outside));
+    }
+
 }
