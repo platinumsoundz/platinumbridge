@@ -502,9 +502,10 @@ public final class TombstoneService implements Listener {
                 List<Path> storageFiles = files.filter(path -> {
                     String name = path.getFileName().toString();
                     return name.endsWith(".yml") || name.endsWith(".yml.bak")
-                            || name.endsWith(".yml.tmp") || name.endsWith(".yml.bak.tmp");
+                            || name.endsWith(".yml.tmp") || name.endsWith(".yml.bak.tmp")
+                            || name.contains(".yml.corrupt-");
                 }).toList();
-                if (storageFiles.size() > MAX_RECORDS * 4L) {
+                if (storageFiles.size() > MAX_RECORDS * 8L) {
                     throw new IOException("Tombstone storage file count exceeds safety limit.");
                 }
                 long totalBytes = 0L;
@@ -651,7 +652,7 @@ public final class TombstoneService implements Listener {
             List<Path> existing = files.filter(path -> {
                 String name = path.getFileName().toString();
                 return name.endsWith(".yml") || name.endsWith(".yml.bak")
-                        || name.endsWith(".yml.bak.tmp")
+                        || name.endsWith(".yml.bak.tmp") || name.contains(".yml.corrupt-")
                         || (name.endsWith(".yml.tmp") && !path.equals(temp));
             }).toList();
             long recordCount = existing.stream()
