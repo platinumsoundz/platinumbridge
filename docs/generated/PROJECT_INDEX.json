@@ -10217,11 +10217,11 @@
   "counts": {
     "configuration_entries": 1459,
     "github_workflows": 5,
-    "main_java_files": 450,
+    "main_java_files": 451,
     "main_resources": 4,
     "markdown_documents": 324,
     "reference_jars": 52,
-    "test_java_files": 271
+    "test_java_files": 272
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -12315,6 +12315,11 @@
       "path": "src/main/java/com/platinum/core/persistence/PersistentDataKeys.java"
     },
     {
+      "file": "SafeFileIO",
+      "package": "com.platinum.core.persistence",
+      "path": "src/main/java/com/platinum/core/persistence/SafeFileIO.java"
+    },
+    {
       "file": "SchemaMigration",
       "package": "com.platinum.core.persistence",
       "path": "src/main/java/com/platinum/core/persistence/SchemaMigration.java"
@@ -14125,6 +14130,11 @@
       "file": "PersistentDataKeysTest",
       "package": "com.platinum.core.persistence",
       "path": "src/test/java/com/platinum/core/persistence/PersistentDataKeysTest.java"
+    },
+    {
+      "file": "SafeFileIOTest",
+      "package": "com.platinum.core.persistence",
+      "path": "src/test/java/com/platinum/core/persistence/SafeFileIOTest.java"
     },
     {
       "file": "YamlSchemaMigrationChainTest",
