@@ -155,3 +155,25 @@ Source commits:
 The scheduler calls remaining in the selected source review belong to explicitly self-managed services with their own shutdown path: `UIService` is tracked as an `AutoCloseable` by the UI module; `TeleportCountdownService` exposes `cancelAll` and is cancelled by plugin shutdown; `RuntimeHealthMonitor` and `AdaptivePerformanceService` are closed by plugin shutdown; `PlayerQualityOfLife` is disabled by plugin shutdown. These were not converted because their lifecycle is already explicitly owned outside a feature module.
 
 This is a targeted source scan, not a claim that every one of the 446 Java files has been exhaustively searched. All five identified module-owned service bypasses are corrected. No build or test execution was possible because GitHub runners were not assigned to the workflow jobs.
+
+
+## 9. Early cancellation now releases repeating-task registrations
+
+A second lifecycle issue remained after moving the services to `ModuleContext`: repeating task handles stayed in the module resource deque when a service deliberately cancelled a task before module shutdown. This affected short-lived work such as spawn blueprint apply jobs and medical-station treatment.
+
+`ModuleContext` now keeps an identity map from returned `BukkitTask` handles to their cleanup registrations and exposes `cancelTask(BukkitTask)`. Cancelling a task through this method cancels the Bukkit task and immediately releases its module resource registration. Repeating-task failure isolation also uses this path. One-shot task completion continues to remove its registration automatically. A post-registration failure-gate check closes the short-delay scheduling race.
+
+Updated callers:
+- Spawn Village blueprint apply completion/cancellation.
+- Survival medical-station treatment completion/cancellation.
+
+Added MockBukkit tests for manual repeating-task cancellation and automatic cleanup after a repeating task throws.
+
+Commits:
+- `ModuleContext` lifecycle map/cancel method: `9ba0c89ab4b8ee40401edccdc8e84a2710dcfc61`.
+- Spawn Village cancellation: `2d5816c7ee4b332aac3947df4f0a8458e7e1e197`, `bce90930030b8e0b7e83226bc333283601460997`.
+- Survival treatment cancellation: `94125617de8e3c4f37691a7fe1373c15bbc177e9`.
+- Lifecycle tests: `695293899cdf97cfcb545ab05fe172bd8c6e0871`.
+- Scheduling race guard: `044cce69873a95d1b844c175fcb036f318e900c0`.
+
+Tests authored only; not executed. GitHub Actions runner assignment remains unavailable.
