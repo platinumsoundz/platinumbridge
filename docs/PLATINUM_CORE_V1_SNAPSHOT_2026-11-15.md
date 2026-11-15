@@ -1,5 +1,16 @@
 
 
+## 55. Population and shop validation follow-ups (2026-11-15)
+
+PopulationNpcRepository now refuses to archive a directory or special filesystem object as a damaged primary. Only a regular file or symbolic link can be moved to a corrupt archive, and a semantically valid backup is required before an unsafe primary can be replaced.
+
+ShopSaleLedger schema and runtime readers now reject fractional slot/quantity values as well as duplicate or out-of-range slots, preventing truncating numeric conversions from silently changing inventory restoration instructions. ShopOrderLedger and ShopSaleLedger schema validators are package-visible to the shared persistence adapter so the callback contract compiles across the ledger classes.
+
+Added regression coverage for fractional and duplicate sale inventory rows.
+
+Commits: identity guard `75977345f2d19f018de5d22f8cd4f677b6303a91`; shop validator access `caa8b896f8e9573d03bb424949a41291d2cb10d3`, `d845d8ea84cd3bb3a155ce6add5113e44578e947`; integer validation `c1e08de2dce3f25423c519ff0b1f60b8966d909f`, `dd41c7c95fdd315c8ca8feb05aa07a86b945152c`; tests `0c597fb1dc65844713193b18218daea6bef567e7`, `ad20f1b87d8debb3dc9c350ce6601dfdc28ad8b6`. Tests not run.
+
+
 ## 54. Atomic config backup rotation (2026-11-15)
 
 AtomicConfigStore no longer copies the current config directly over the recovery backup. It copies to a dedicated .bak.tmp candidate, forces the file, strictly parses/validates it, and atomically promotes it to .bak. All primary, backup, normal temp and backup-temp paths are rechecked after parent-directory creation. Both temp files are removed in a finally block.
