@@ -97,6 +97,15 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         return summarize(journal.entries());
     }
 
+    /**
+     * Forces a current, validated balance snapshot before non-destructive
+     * journal compaction. Every unique transaction remains in the journal.
+     */
+    public synchronized EconomyJournal.CompactionResult compactJournal() throws IOException {
+        persist();
+        return journal.compact();
+    }
+
     /** Immutable per-account journal history, newest transaction first. */
     public synchronized List<EconomyReceipt> history(UUID accountId, int limit) {
         return receiptHistory(journal.entries(), accountId, limit);
