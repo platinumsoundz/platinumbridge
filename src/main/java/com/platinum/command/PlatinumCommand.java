@@ -542,6 +542,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         options.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
                         yield matching(args[1], options);
                     }
+                    case "market" -> {
+                        List<String> options = new ArrayList<>(List.of(
+                                "help", "list", "search", "buy", "offer", "my", "offers",
+                                "accept", "decline", "cancel", "mailbox", "receipts"));
+                        if (allows(sender, "admin.marketplace.manage")) {
+                            options.addAll(List.of("analytics", "reconcile"));
+                        }
+                        yield matching(args[1], options);
+                    }
                     case "guildbank" -> matching(args[1], List.of(
                             "help", "balance", "deposit", "withdraw", "confirm", "cancel", "status", "new"));
                     case "companions" -> matching(args[1], List.of(
@@ -2187,6 +2196,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
     private void handleMarket(CommandSender sender, String[] args) {
         if (args.length >= 2 && "analytics".equalsIgnoreCase(args[1])) {
+            if (args.length != 2) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum market analytics");
+                return;
+            }
             if (!requireCapability(sender, "admin.marketplace.manage")) return;
             try {
                 var summary = plugin.getMarketplaceModule().service().analyticsSummary();
@@ -2211,6 +2224,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return;
         }
         if (args.length >= 2 && "reconcile".equalsIgnoreCase(args[1])) {
+            if (args.length != 2) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum market reconcile");
+                return;
+            }
             if (!requireCapability(sender, "admin.marketplace.manage")) return;
             try {
                 var result = plugin.getMarketplaceModule().service().reconcilePending();
@@ -3234,6 +3251,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return;
         }
 
+        if (args.length > 2) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum skills [online-player] | give <online-player> <skill> <xp>");
+            return;
+        }
         Player target;
         if (args.length == 2) {
             if (!requireCapability(sender, "admin.skills.manage")) {

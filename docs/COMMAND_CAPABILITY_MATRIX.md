@@ -99,3 +99,9 @@ No Gradle task, test suite, compilation, JAR build, Paper runtime, Java/Bedrock 
 The `/grave` and `/tombstones` handler now rejects more than the documented two arguments and requires exactly one UUID for `open`. Staff review uses the shared null-safe capability helper. Tombstone ID tab completion now treats an uninitialised optional TombstoneService as unavailable and returns no suggestions instead of allowing an `IllegalStateException` to escape the tab-completion callback.
 
 This is source-level argument and failure-boundary hardening. It does not replace a full audit of every command argument count, console support, permission enforcement and completion branch. Command runtime acceptance remains outstanding.
+
+## Additional command argument findings
+
+The static argument review found two more concrete issues in the shared command handler. `/skills` previously ignored extra tokens when they did not begin the `give` action; it now rejects excess arguments rather than silently displaying the sender profile. Marketplace staff `analytics` and `reconcile` actions now require exactly the documented action token, and `/platinum market` tab completion includes the supported player actions plus staff-only analytics/reconcile suggestions for senders with the management capability.
+
+This is targeted source hardening, not completion of the full command matrix. All command paths still require runtime permission and console acceptance.

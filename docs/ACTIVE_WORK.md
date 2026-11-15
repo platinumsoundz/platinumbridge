@@ -1,3 +1,10 @@
+## Command argument and marketplace completion pass — 2026-11-15
+
+Continued the command argument audit. The skills handler now rejects excess tokens on its player-inspection path. Marketplace analytics and reconciliation require exact argument counts, and the `/platinum market` root now suggests supported player actions plus staff-only analytics/reconcile actions for senders with the marketplace-management capability.
+
+This is targeted source hardening only; the full 43-root argument, console-use, permission and completion audit remains open. No runtime command acceptance was performed.
+
+---
 ## Tombstone death-capture to claim/restart service path — 2026-11-15
 
 Refactored the Bukkit death listener to delegate eligible drop capture to a package-private service method used by the event handler itself. Service tests call that same capture path with mutable death-drop lists, assert drops are cleared only after durable save, execute the real claim transaction into a MockBukkit player inventory, and construct a fresh service to verify the persisted receipt. A second case injects partial inventory insertion and proves the pending claim stays locked after restart without automatic replay.
