@@ -2033,3 +2033,10 @@ Completed the remaining clear command-arity defects found in the final static pa
 Removed duplicate declarations of the trade escrow semantic-backup and malformed-UTF-8 tests from `PlayerTradeConfigTest.java`. The first copies remain and preserve the intended coverage; the duplicate method names had made the test source uncompilable.
 
 No build, compilation, tests, CI, JAR packaging, Paper/MineKeep operation, deployment, merge or release was run. Feature gates and live settings remain unchanged. The remaining acceptance work is deliberately separate and must be completed before any gated feature is enabled.
+
+
+## Termux test-source compile correction — 2026-11-15
+
+The latest local build now passes compileJava, processResources, classes and jar; compilation then stops in compileTestJava on two test-source issues. Added the missing java.util.Map import to ShopTransactionRecoveryTest and changed the Bukkit YAML test save call to pass file.toFile() in AtlasWaypointStoreTest. These are test-only compile fixes; no production behaviour changed.
+
+Source commits: e5dc3e0716cb2b9f31afa6caf56f5584aecccda6 and 37fe363671b23efa8a82b29d59f64884d026dfd1. Tests/build remain unexecuted by this pass. Please rerun the local clean test build. The two Bukkit deprecation warnings remain non-fatal and are separate cleanup work.
