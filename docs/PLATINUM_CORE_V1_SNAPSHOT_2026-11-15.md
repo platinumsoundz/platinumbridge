@@ -1,5 +1,14 @@
 
 
+## 40. Tombstone backup-only record accounting (2026-11-15)
+
+The tombstone creation limit now counts distinct record IDs across primary `.yml` and backup `.yml.bak` files. A primary and its backup count once; a backup-only record still counts toward the 2,000-record ceiling. This closes a gap where a store with many backup-only records could accept additional tombstones and later exceed the loader's unique-record limit.
+
+Extracted the ID accounting into a package-private helper and added tests for primary/backup deduplication, backup-only records, and exclusion of temporary/corrupt archive files.
+
+Commits: implementation `fa3573425c10d646fa5599aa5fb7af242b775142`, helper `f9da3c77d0648bfdc2c5ade6284a4c0882fb4e0c`, tests `e21e4cada4f0a7a56c47331f2b926fbbea61bd7b`. Tests not run.
+
+
 ## 39. Configuration backup source-race validation (2026-11-15)
 
 The direct-file configuration backup path now opens with `NOFOLLOW_LINKS` and reads source attributes before and after the byte capture. It rejects a source that changes file type, size, modification time, or file identity (when the filesystem exposes a file key) during the read. This complements the existing capture-object overload, which validates the captured file identity and metadata before backing up the exact captured bytes.
