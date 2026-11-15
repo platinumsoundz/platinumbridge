@@ -129,6 +129,11 @@ class EventDirectorStoreTest {
         EventDirectorService restored = new EventDirectorService();
         assertTrue(store.loadInto(restored));
         assertEquals(EventDirectorService.Status.SCHEDULED, restored.get(eventId).status());
+        store.save(restored);
+        try (var files = Files.list(primary.getParent())) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("director.yml.corrupt-")));
+        }
     }
 
     @Test
