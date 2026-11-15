@@ -2,6 +2,7 @@ package com.platinum.core.trade;
 
 import com.platinum.Platinum;
 import com.platinum.core.audit.PostCommitAudit;
+import com.platinum.core.module.ModuleContext;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -58,6 +59,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private static final String LEGACY_DARK_GRAY = "§8";
 
     private final JavaPlugin plugin;
+    private final ModuleContext moduleContext;
     private final TradeEscrowLedger escrow;
     private final NamespacedKey escrowKey;
     private final NamespacedKey deliveryKey;
@@ -65,8 +67,9 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private final Map<UUID, TradeSession> activeTrades = new HashMap<>();
     private boolean closed;
 
-    public PlayerTradeService(JavaPlugin plugin) {
-        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    public PlayerTradeService(ModuleContext moduleContext) {
+        this.moduleContext = Objects.requireNonNull(moduleContext, "moduleContext");
+        this.plugin = moduleContext.plugin();
         try {
             this.escrow = new TradeEscrowLedger(plugin.getDataFolder().toPath().resolve("trade/escrow.yml"));
         } catch (IOException failure) {
@@ -445,7 +448,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             plugin.getLogger().severe("[Trade] Could not persist cancellation for session "
                     + session.id + "; escrow remains locked for safe retry/restart recovery.");
             if (attempt < 5 && !closed && plugin.isEnabled()) {
-                Bukkit.getScheduler().runTaskLater(plugin,
+                moduleContext.runTaskLater(
                         () -> cancelSession(session, reason, departingPlayer, attempt + 1), 100L);
             }
             return;
