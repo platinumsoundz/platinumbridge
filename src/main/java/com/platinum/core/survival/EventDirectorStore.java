@@ -297,6 +297,11 @@ public final class EventDirectorStore {
     }
 
     private void preserveCorruptPrimary() throws IOException {
+        if (!isSafeParentPath(file)
+                || (!Files.isSymbolicLink(file)
+                && !Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException("Damaged event director primary path is unsafe.");
+        }
         Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
         if (!isSafePath(archive)) throw new IOException("Event director corrupt archive path is unsafe.");
         try {
