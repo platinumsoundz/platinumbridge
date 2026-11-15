@@ -61,7 +61,7 @@ class TombstoneInventoryCapacityTest {
     @Test
     void rejectsNullAirAndNonPositiveIncomingItems() {
         assertFalse(TombstoneInventoryCapacity.canFit(new ItemStack[] { null }, null));
-        assertFalse(TombstoneInventoryCapacity.canFit(new ItemStack[] { null }, List.of((ItemStack) null)));
+        assertFalse(TombstoneInventoryCapacity.canFit(new ItemStack[] { null }, java.util.Collections.singletonList(null)));
         assertFalse(TombstoneInventoryCapacity.canFit(new ItemStack[] { null },
                 List.of(new ItemStack(Material.AIR))));
     }
