@@ -18,6 +18,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -125,6 +130,43 @@ class NativeEconomyProviderStorageTest {
         assertTrue(recovered.hasProcessedTransaction("backup-first"));
         assertTrue(recovered.hasProcessedTransaction("backup-second"));
         assertTrue(Files.isRegularFile(primary));
+    }
+
+
+    @Test
+    void concurrentDepositsAreSerializedIntoAConsistentJournalAndSnapshot() throws Exception {
+        Path directory = temporaryDirectory.resolve("concurrent-transactions");
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000024");
+        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
+        int transactionCount = 16;
+        ExecutorService executor = Executors.newFixedThreadPool(transactionCount);
+        CountDownLatch ready = new CountDownLatch(transactionCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<EconomyTransactionOutcome>> results = new java.util.ArrayList<>();
+
+        try {
+            for (int i = 0; i < transactionCount; i++) {
+                String transactionId = "parallel-deposit-" + i;
+                results.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return provider.transact(account, new BigDecimal("1.00"), transactionId, true);
+                }));
+            }
+            ready.await();
+            start.countDown();
+            for (Future<EconomyTransactionOutcome> result : results) {
+                assertEquals(EconomyTransactionOutcome.Status.APPLIED, result.get().status());
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+
+        assertEquals(new BigDecimal("16.00"), provider.balance(account));
+        assertEquals(16, provider.journalSummary().transactionCount());
+        NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
+        assertEquals(new BigDecimal("16.00"), recovered.balance(account));
+        assertEquals(16, recovered.journalSummary().transactionCount());
     }
 
 }
