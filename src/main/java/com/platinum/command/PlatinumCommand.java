@@ -437,7 +437,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 + LEGACY_GRAY + " — Send player feedback");
         if (allows(sender, "admin.panel")) {
             sender.sendMessage(LEGACY_GOLD + "Staff");
-            sender.sendMessage(LEGACY_YELLOW + "/admin | /recovery | /dungeon-recovery | /world"
+            sender.sendMessage(LEGACY_YELLOW + "/admin | /recovery | /dungeon-recovery | /world | /tester reset"
                     + LEGACY_GRAY + " — Staff controls and read-only recovery/world checks");
         }
         if (allows(sender, "admin.config")) {
@@ -544,8 +544,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         yield matching(args[1], options);
                     }
                     case "skills" -> allows(sender, "admin.skills.manage")
-                            ? matching(args[1], List.of("give", "help"))
-                            : matching(args[1], List.of("help"));
+                            ? matching(args[1], List.of("give"))
+                            : List.of();
                     case "population" -> {
                         List<String> options = new ArrayList<>();
                         if (allows(sender, "population.debug")) options.add("status");
@@ -553,13 +553,13 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         yield matching(args[1], options);
                     }
                     case "moderate" -> allows(sender, "moderator.reports.review")
-                            ? matching(args[1], List.of("help", "reports", "warn", "mute", "kick", "tempban"))
+                            ? matching(args[1], List.of("help", "reports", "warn", "mute", "unmute", "kick", "tempban", "unban"))
                             : List.of();
                     case "economy" -> allows(sender, "admin.economy.reconcile")
                             ? matching(args[1], List.of("analytics", "reconcile", "compact"))
                             : List.of();
                     case "config" -> allows(sender, "admin.config")
-                            ? matching(args[1], List.of("preview", "status", "apply", "rollback"))
+                            ? matching(args[1], List.of("validate", "preview", "reload"))
                             : List.of();
                     default -> List.of();
                 };
