@@ -495,8 +495,9 @@ public final class TombstoneService implements Listener {
 
     private void loadAll() {
         try {
+            TombstoneStoragePaths.requireSafeDirectory(directory);
             Files.createDirectories(directory);
-            if (Files.isSymbolicLink(directory)) throw new IOException("Tombstone directory is a symbolic link.");
+            TombstoneStoragePaths.requireSafeDirectory(directory);
             try (var files = Files.list(directory)) {
                 List<Path> storageFiles = files.filter(path -> {
                     String name = path.getFileName().toString();
@@ -509,9 +510,7 @@ public final class TombstoneService implements Listener {
                 java.util.Set<String> recordNames = new java.util.TreeSet<>();
                 for (Path path : storageFiles) {
                     String name = path.getFileName().toString();
-                    if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
-                        throw new IOException("Tombstone storage contains an unsafe record or backup path.");
-                    }
+                    TombstoneStoragePaths.requireSafeFile(path);
                     totalBytes += Files.size(path);
                     if (totalBytes > MAX_TOTAL_STORAGE_BYTES) {
                         throw new IOException("Tombstone storage exceeds aggregate size limit.");
@@ -559,9 +558,7 @@ public final class TombstoneService implements Listener {
     }
 
     private Tombstone readRecord(Path path, String expectedFileName) throws IOException {
-        if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
-            throw new IOException("Unsafe tombstone candidate.");
-        }
+        TombstoneStoragePaths.requireSafeFile(path);
         if (Files.size(path) > MAX_FILE_BYTES) {
             throw new IOException("Tombstone candidate exceeds the per-record size limit.");
         }
@@ -626,13 +623,15 @@ public final class TombstoneService implements Listener {
     }
 
     private void save(Tombstone r) throws IOException {
+        TombstoneStoragePaths.requireSafeDirectory(directory);
         Files.createDirectories(directory);
-        if (Files.isSymbolicLink(directory)) throw new IOException("Tombstone directory is a symbolic link.");
+        TombstoneStoragePaths.requireSafeDirectory(directory);
         Path target = directory.resolve(r.id + ".yml");
         Path temp = directory.resolve(r.id + ".yml.tmp");
         Path backup = directory.resolve(r.id + ".yml.bak");
-        if (Files.isSymbolicLink(target) || Files.isSymbolicLink(temp) || Files.isSymbolicLink(backup))
-            throw new IOException("Tombstone storage path is unsafe.");
+        TombstoneStoragePaths.requireSafeFile(target);
+        TombstoneStoragePaths.requireSafeFile(temp);
+        TombstoneStoragePaths.requireSafeFile(backup);
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", 1); yaml.set("id", r.id.toString());
         yaml.set("owner", r.owner.toString()); yaml.set("owner-name", r.ownerName);
@@ -653,16 +652,18 @@ public final class TombstoneService implements Listener {
             }).toList();
             long recordCount = existing.stream()
                     .filter(path -> path.getFileName().toString().endsWith(".yml")).count();
-            boolean creating = !Files.exists(target);
+            boolean creating = !Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS);
             if (creating && recordCount >= MAX_RECORDS) {
                 Files.deleteIfExists(temp);
                 throw new IOException("Tombstone record count exceeds safety limit.");
             }
             long total = Files.size(temp);
             for (Path path : existing) {
-                if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
+                try {
+                    TombstoneStoragePaths.requireSafeFile(path);
+                } catch (IOException unsafePath) {
                     Files.deleteIfExists(temp);
-                    throw new IOException("Tombstone storage contains an unsafe record or backup path.");
+                    throw unsafePath;
                 }
                 total += Files.size(path);
             }
@@ -672,7 +673,7 @@ public final class TombstoneService implements Listener {
             }
         }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
-        if (Files.exists(target)) {
+        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             boolean primaryIsValid = false;
             try {
                 YamlConfiguration current = new YamlConfiguration();
@@ -683,7 +684,7 @@ public final class TombstoneService implements Listener {
             }
             if (primaryIsValid) {
                 Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-            } else if (!Files.isRegularFile(backup) || Files.isSymbolicLink(backup)) {
+            } else if (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 Files.deleteIfExists(temp);
                 throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
             }
