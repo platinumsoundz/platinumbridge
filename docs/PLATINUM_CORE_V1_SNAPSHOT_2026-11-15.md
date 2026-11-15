@@ -1,5 +1,12 @@
 
 
+## 16. Module audit and CI runner status (2026-11-15)
+
+The module audit now includes a scheduler-call-site scan across all 38 registered module entry classes. Every scheduler call found in those entry classes uses the owning `ModuleContext`; no direct Bukkit scheduler call was found there. The previously identified `PlayerTradeService` bypass was in a service class and has been corrected. This is not a full scan of all 446 Java source files; service/helper classes outside module entry classes remain to be checked. The cross-module lookup review found optional integrations guarded or fail-closed and did not identify a new mandatory dependency edge. Audit commit: `4fc5723e8fde23254519d79acddac38bb3d3a881`.
+
+Recent GitHub Actions Gradle and project-index runs terminate before any job step begins. The jobs report `runner_id: 0`, empty step lists and no downloadable logs. This indicates the workflow runner did not start; it does not tell us whether the source compiles or tests pass. Build/test verification remains outstanding. Example runs: [Gradle](https://github.com/platinumsoundz/PlatinumBridge/actions/runs/43666710100), [project index](https://github.com/platinumsoundz/PlatinumBridge/actions/runs/43666710181).
+
+
 ## 15. Module one-shot task cleanup lifecycle (2026-11-15)
 
 A source review found that `ModuleContext.runTaskLater` added every delayed task's cancellation handle to the module resource deque, but never removed it after the task completed. A long-lived module scheduling frequent one-shot work could therefore retain completed Bukkit task handles until shutdown.
