@@ -18,6 +18,12 @@ public final class CharacterBuildModule implements PlatinumModule {
         return java.util.List.of("profiles", "skills");
     }
 
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "character-build.gameplay", "core.progression.character-build-gameplay.enabled",
+                java.util.List.of(), false));
+    }
+
     @Override public void enable(ModuleContext context) {
         int maximumLevel = Math.max(1, plugin.getProgressionService().maximumLevel());
         int levelsPerPoint = Math.max(1, Math.min(25,
