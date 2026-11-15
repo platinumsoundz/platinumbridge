@@ -69,6 +69,7 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String INITIALISED = "survival.initialised";
     private static final String STAMINA = "survival.stamina";
     private static final String STAMINA_INITIALISED = "survival.stamina.initialised";
+    private static final String STAMINA_CAPACITY = "survival.stamina.capacity";
     private static final String FOOD_POISONING = "survival.food_poisoning";
     private static final String BROKEN_ARM = "survival.broken_arm";
     private static final String SPRAIN = "survival.sprain";
@@ -402,9 +403,10 @@ public final class SurvivalModule implements PlatinumModule {
                 p.setStatistic(INITIALISED, 1);
             }
             if (p.statistic(STAMINA_INITIALISED) < 1) {
-                p.setStatistic(STAMINA, 100);
+                p.setStatistic(STAMINA, StaminaCapacityRules.BASE_CAPACITY);
                 p.setStatistic(STAMINA_INITIALISED, 1);
             }
+            reconcileStamina(p);
         } catch (IOException | RuntimeException ex) {
             reportFailure("profile initialisation", player, ex);
             player.sendMessage("§cYour survival profile could not be loaded.");
@@ -501,13 +503,54 @@ public final class SurvivalModule implements PlatinumModule {
                 || material == Material.SNOW_BLOCK;
     }
 
+    private double staminaCapacity(PlayerProfile profile) {
+        if (context == null || !(context.plugin() instanceof Platinum platinum)) {
+            return StaminaCapacityRules.BASE_CAPACITY;
+        }
+        try {
+            var registry = platinum.getModuleRegistry();
+            if (registry == null
+                    || registry.stateOf("character-build") != com.platinum.core.module.ModuleState.ENABLED
+                    || !registry.isFeatureEnabled("character-build.gameplay")
+                    || platinum.getCharacterBuildModule() == null) {
+                return StaminaCapacityRules.BASE_CAPACITY;
+            }
+            return StaminaCapacityRules.capacity(platinum.getCharacterBuildModule()
+                    .statProvider().snapshot(profile, true).valueOrBase("stamina"));
+        } catch (RuntimeException unavailable) {
+            return StaminaCapacityRules.BASE_CAPACITY;
+        }
+    }
+
+    /** Reconciles saved stamina as a percentage when the character build changes its capacity. */
+    private double reconcileStamina(PlayerProfile profile) {
+        double nextCapacity = staminaCapacity(profile);
+        double previousCapacity = profile.statistic(STAMINA_CAPACITY);
+        if (!Double.isFinite(previousCapacity) || previousCapacity < StaminaCapacityRules.BASE_CAPACITY) {
+            previousCapacity = StaminaCapacityRules.BASE_CAPACITY;
+        }
+        double current = StaminaCapacityRules.reconcile(
+                profile.statistic(STAMINA), previousCapacity, nextCapacity);
+        profile.setStatistic(STAMINA, current);
+        profile.setStatistic(STAMINA_CAPACITY, nextCapacity);
+        return current;
+    }
+
+    /** Percentage for the native Survival menu, preserving the familiar 0–100 display. */
+    public int staminaPercent(PlayerProfile profile) {
+        if (profile == null) return 0;
+        double current = reconcileStamina(profile);
+        return StaminaCapacityRules.percent(current, profile.statistic(STAMINA_CAPACITY));
+    }
+
     public boolean hasStamina(Player player, double required) {
         if (!isFeatureEnabled("stamina")) return true;
         if (player == null || !player.isOnline() || !Double.isFinite(required) || required < 0.0D) return false;
         if (required == 0.0D) return true;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
-            return StaminaActionCosts.hasEnough(profile.statistic(STAMINA), required);
+            double current = reconcileStamina(profile);
+            return StaminaActionCosts.hasEnough(current, required, profile.statistic(STAMINA_CAPACITY));
         } catch (IOException | RuntimeException ex) {
             return false;
         }
@@ -519,16 +562,17 @@ public final class SurvivalModule implements PlatinumModule {
         if (cost == 0.0D) return true;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
-            double before = Math.max(0.0D, Math.min(100.0D, profile.statistic(STAMINA)));
-            if (before + 0.0001D < cost) {
+            double before = reconcileStamina(profile);
+            double capacity = profile.statistic(STAMINA_CAPACITY);
+            if (!StaminaActionCosts.hasEnough(before, cost, capacity)) {
                 showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Too exhausted to " + action.toLowerCase() + "."), 45, 40L);
                 return false;
             }
-            double after = Math.max(0.0D, before - cost);
+            double after = StaminaActionCosts.afterCost(before, cost, capacity);
             profile.setStatistic(STAMINA, after);
             if (after <= 0.0D) player.setSprinting(false);
             showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
-                    action + " • Stamina " + Math.round(after) + "%"), 45, 40L);
+                    action + " • Stamina " + StaminaCapacityRules.percent(after, capacity) + "%"), 45, 40L);
             return true;
         } catch (IOException | RuntimeException ex) {
             com.platinum.Platinum.getInstance().getLogger().warning(
@@ -541,15 +585,16 @@ public final class SurvivalModule implements PlatinumModule {
         if (!isFeatureEnabled("stamina") || configuredCost <= 0.0D || !Double.isFinite(configuredCost)) return;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
-            double before = profile.statistic(STAMINA);
-            double after = StaminaActionCosts.afterCost(before, configuredCost);
+            double before = reconcileStamina(profile);
+            double capacity = profile.statistic(STAMINA_CAPACITY);
+            double after = StaminaActionCosts.afterCost(before, configuredCost, capacity);
             profile.setStatistic(STAMINA, after);
             if (after <= 0.0D && before > 0.0D) {
                 player.setSprinting(false);
                 showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Exhausted! Rest to recover stamina."), 45, 40L);
-            } else if (after <= 20.0D) {
+            } else if (StaminaCapacityRules.percent(after, capacity) <= 20) {
                 showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
-                        action + " stamina: " + Math.round(after) + "%"), 45, 40L);
+                        action + " stamina: " + StaminaCapacityRules.percent(after, capacity) + "%"), 45, 40L);
             }
         } catch (IOException | RuntimeException ex) {
             com.platinum.Platinum.getInstance().getLogger().warning(
@@ -563,17 +608,19 @@ public final class SurvivalModule implements PlatinumModule {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                reconcileStamina(profile);
+                double capacity = profile.statistic(STAMINA_CAPACITY);
                 double stamina = SurvivalTickMath.staminaAfter(
                         profile.statistic(STAMINA), player.isSprinting(),
                         context.plugin().getConfig().getDouble("core.survival.stamina.sprint-drain-per-second", 1.0D),
                         context.plugin().getConfig().getDouble("core.survival.stamina.recovery-per-second", 2.0D),
-                        1.0D);
+                        1.0D, capacity);
                 profile.setStatistic(STAMINA, stamina);
                 if (stamina <= 0.0D && player.isSprinting()) {
                     player.setSprinting(false);
                     showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."), 45, 40L);
-                } else if (stamina <= 20.0D) {
-                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"), 45, 40L);
+                } else if (StaminaCapacityRules.percent(stamina, capacity) <= 20) {
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Stamina: " + StaminaCapacityRules.percent(stamina, capacity) + "%"), 45, 40L);
                 }
             } catch (IOException | RuntimeException ex) {
                 reportFailure("stamina update", player, ex);
