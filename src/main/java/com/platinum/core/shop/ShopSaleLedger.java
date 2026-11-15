@@ -108,6 +108,8 @@ final class ShopSaleLedger {
                         || !(row.get("slot") instanceof Number slot)
                         || !(row.get("take") instanceof Number take)
                         || !(row.get("original") instanceof ItemStack original)
+                        || slot.doubleValue() != slot.intValue()
+                        || take.doubleValue() != take.intValue()
                         || slot.intValue() < 0 || slot.intValue() >= 41
                         || !occupiedSlots.add(slot.intValue())
                         || take.intValue() < 1 || take.intValue() > original.getAmount()
