@@ -1656,3 +1656,10 @@ The racing record page also includes the player's current race stage and elapsed
 The RPG World Settings help text now distinguishes implemented mob scaling sources from the still-reserved flight weather toggles, instead of describing all scaling/weather controls as unfinished.
 
 Character-build PvE combat protection now also excludes entities marked with Platinum's persisted `boss` mob rank, in addition to the Ender Dragon, Wither, Warden and Elder Guardian. This prevents the build bonus adapter from scaling authored Platinum boss encounters.
+
+
+## Character build stamina integration — 2026-11-15
+
+Connected the derived Character Build stamina stat to the existing profile-backed Survival stamina owner. When `character-build.gameplay` is enabled and the Character Build module is available, the saved stamina capacity now follows the derived build value, bounded from 100 to 200. When capacity changes, current stamina preserves its percentage rather than gaining or losing free stamina. Sprint drain, action costs and recovery all use the same capacity; player-facing displays remain percentages. Missing modules or disabled gameplay retain the original 100-point capacity.
+
+Pure regression tests were added for capacity bounds, percentage-preserving reconciliation, action costs and tick recovery. They remain unexecuted under the current instruction; no tests, Gradle build, Actions or JAR were run.
