@@ -415,3 +415,6 @@ The following source-level increments supersede earlier gap notes where they con
 
 
 - **Vehicle checkpoint racing:** Adventure & Vehicles now exposes a gated player page with saved completed-race count, personal best, course marker order and owned-minecart instructions. Course setup and race mechanics remain operator-configured and unchanged.
+
+
+- **Companion rescue route correction:** the existing trusted rescue claim service is now confirmed connected to Friendly Living Population NPC interactions. The companion catalogue now describes the real route: complete the Village Protector quest, then use a friendly inhabitant's Begin Rescue / Claim Rescue actions. This creates a 15-minute claim window, not a spawned physical rescue scene.
