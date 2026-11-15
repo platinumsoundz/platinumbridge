@@ -251,9 +251,8 @@ public final class CompanionCatalogueMenu implements Listener {
                         "claimable when your saved profile proves completion";
             };
             NamedTextColor colour = switch (source) {
-                case RECRUITMENT, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> NamedTextColor.GREEN;
+                case RECRUITMENT, RESCUE, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> NamedTextColor.GREEN;
                 case MARKETPLACE -> entry.marketplaceEnabled() ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY;
-                case RESCUE -> NamedTextColor.DARK_GRAY;
             };
             lore.add(Component.text("• " + source.name().toLowerCase(java.util.Locale.ROOT)
                     + " — " + status, colour));
