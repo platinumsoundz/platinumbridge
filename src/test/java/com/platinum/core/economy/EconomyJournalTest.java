@@ -197,4 +197,38 @@ class EconomyJournalTest {
         assertThrows(IllegalArgumentException.class, () -> journal.append(invalid));
         assertTrue(journal.entries().isEmpty());
     }
+
+    @Test
+    void identicalPersistedTransactionReplayIsIdempotent() throws Exception {
+        Path file = temporaryDirectory.resolve("duplicate-identical.log");
+        EconomyJournal.Entry entry = deposit("replayed", BigDecimal.ZERO, new BigDecimal("2.00"));
+        EconomyJournal writer = new EconomyJournal(file);
+        assertTrue(writer.append(entry));
+        String durableLine = Files.readString(file, StandardCharsets.UTF_8);
+        Files.writeString(file, durableLine, StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.APPEND);
+
+        EconomyJournal recovered = new EconomyJournal(file);
+        assertEquals(1, recovered.entries().size());
+        assertEquals(entry, recovered.entries().getFirst());
+        assertFalse(recovered.append(entry));
+    }
+
+    @Test
+    void conflictingPersistedTransactionReplayFailsClosed() throws Exception {
+        Path firstFile = temporaryDirectory.resolve("conflict-first.log");
+        Path secondFile = temporaryDirectory.resolve("conflict-second.log");
+        EconomyJournal.Entry first = deposit("reused-id", BigDecimal.ZERO, new BigDecimal("2.00"));
+        EconomyJournal.Entry conflict = deposit("reused-id", BigDecimal.ZERO, new BigDecimal("3.00"));
+        new EconomyJournal(firstFile).append(first);
+        new EconomyJournal(secondFile).append(conflict);
+        Path combined = temporaryDirectory.resolve("conflict-combined.log");
+        Files.writeString(combined,
+                Files.readString(firstFile, StandardCharsets.UTF_8)
+                        + Files.readString(secondFile, StandardCharsets.UTF_8),
+                StandardCharsets.UTF_8);
+
+        assertThrows(IOException.class, () -> new EconomyJournal(combined));
+    }
+
 }
