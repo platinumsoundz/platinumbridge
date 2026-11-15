@@ -113,6 +113,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             sendCommandHelp(sender);
             return true;
         }
+        if (dispatchShortcut(sender, command.getName(), args)) {
+            return true;
+        }
         if (args.length > 0 && "tester".equalsIgnoreCase(args[0])) {
             handleOwnerTester(sender, args);
             return true;
@@ -202,19 +205,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return true;
         }
         if (args.length > 0 && "performance".equalsIgnoreCase(args[0])) {
-            if (!sender.hasPermission("platinum.performance.notify")
-                    && !sender.hasPermission("platinum.admin")
-                    && !sender.hasPermission("platinum.developer")) {
-                sender.sendMessage(LEGACY_RED + "You do not have permission to view performance diagnostics.");
-                return true;
-            }
-            var performance = plugin.getAdaptivePerformanceService();
-            if (performance == null) {
-                sender.sendMessage(LEGACY_RED + "Adaptive performance monitoring is unavailable.");
-                return true;
-            }
-            sender.sendMessage(LEGACY_GOLD + "Platinum Adaptive Performance");
-            for (String line : performance.statusLines()) sender.sendMessage(LEGACY_YELLOW + line);
+            handlePerformanceDiagnostics(sender);
             return true;
         }
         if (args.length > 0 && "platform".equalsIgnoreCase(args[0])) {
@@ -336,6 +327,82 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
 
 
+
+    private static String[] prependCommand(String command, String[] args) {
+        String[] routed = new String[args.length + 1];
+        routed[0] = command;
+        System.arraycopy(args, 0, routed, 1, args.length);
+        return routed;
+    }
+
+    private boolean dispatchShortcut(CommandSender sender, String commandName, String[] args) {
+        String root = commandName.toLowerCase(java.util.Locale.ROOT);
+        String[] routed = prependCommand(root, args);
+        switch (root) {
+            case "balance" -> handleBalance(sender, routed);
+            case "pay" -> handlePay(sender, routed);
+            case "market" -> handleMarket(sender, routed);
+            case "guildbank" -> handleGuildBank(sender, routed);
+            case "trade" -> handleTradeCommand(sender, routed);
+            case "companions" -> handleCompanions(sender, routed);
+            case "progress" -> handleProgressCommand(sender, routed);
+            case "xp" -> handleExperienceCommand(sender, routed);
+            case "level" -> handleLevelCommand(sender, routed);
+            case "skills" -> handleSkills(sender, routed);
+            case "abilities" -> handleAbilitiesList(sender, routed);
+            case "ability" -> handleAbilityCommand(sender, routed);
+            case "survival" -> handleSurvival(sender, routed);
+            case "event" -> handleEventDirector(sender, routed);
+            case "moderate" -> handleModeration(sender, routed);
+            case "admin" -> {
+                if (!allows(sender, "admin.panel")) {
+                    sender.sendMessage(LEGACY_RED + "You do not have permission to open the Platinum staff panel.");
+                } else if (!(sender instanceof Player player)) {
+                    sender.sendMessage("The Platinum staff panel must be opened in-game.");
+                } else {
+                    openMain(player);
+                }
+            }
+            case "diagnostics" -> handleDiagnostics(sender, routed);
+            case "health" -> handleHealthDiagnostics(sender);
+            case "modules" -> handleModuleDiagnostics(sender, routed);
+            case "platform" -> handlePlatformDiagnostics(sender);
+            case "config" -> handleConfigCommand(sender, routed);
+            case "setup" -> handleSetupCommand(sender, routed);
+            case "rewards" -> handleRewardDiagnostics(sender, routed);
+            case "money" -> handleMoney(sender, routed);
+            case "economy" -> handleEconomyReconciliation(sender, routed);
+            case "plugins" -> handlePluginInventory(sender);
+            case "debug" -> handleDebug(sender, routed);
+            case "performance" -> handlePerformanceDiagnostics(sender);
+            case "onboarding" -> handleOnboarding(sender, routed);
+            case "profile" -> handleProfileTransfer(sender, routed);
+            case "challenge" -> handlePlayerChallengeGovernance(sender, routed);
+            case "recovery" -> handleRecovery(sender, routed);
+            case "dungeon-recovery" -> handleDungeonInstanceRecovery(sender, routed);
+            case "world" -> handleWorldLifecyclePreview(sender, routed);
+            case "tester" -> handleOwnerTester(sender, routed);
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private void handlePerformanceDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.performance.notify")
+                && !sender.hasPermission("platinum.admin")
+                && !sender.hasPermission("platinum.developer")) {
+            sender.sendMessage(LEGACY_RED + "You do not have permission to view performance diagnostics.");
+            return;
+        }
+        var performance = plugin.getAdaptivePerformanceService();
+        if (performance == null) {
+            sender.sendMessage(LEGACY_RED + "Adaptive performance monitoring is unavailable.");
+            return;
+        }
+        sender.sendMessage(LEGACY_GOLD + "Platinum Adaptive Performance");
+        for (String line : performance.statusLines()) sender.sendMessage(LEGACY_YELLOW + line);
+    }
+
     private boolean allows(CommandSender sender, String capability) {
         return plugin.getCapabilityService() != null
                 && plugin.getCapabilityService().allows(sender, capability);
@@ -456,8 +523,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     default -> List.of();
                 };
             }
-            if (args.length == 3 && "pay".equalsIgnoreCase(args[0])) {
-                return onlinePlayerNames(args[2]);
+            if (args.length == 2 && "pay".equalsIgnoreCase(args[0])) {
+                return onlinePlayerNames(args[1]);
             }
             if (args.length == 3 && "trade".equalsIgnoreCase(args[0])
                     && !List.of("accept", "deny", "cancel", "help").contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
@@ -502,6 +569,17 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             List<String> actions = new ArrayList<>(List.of("good", "bad"));
             if (sender.hasPermission("platinum.feedback.review")) actions.add("review");
             return matching(args[0], actions);
+        }
+        if (!"platinum".equals(root) && args.length > 0
+                && plugin.getCommand("platinum") != null
+                && List.of("balance", "pay", "market", "guildbank", "trade", "companions",
+                        "progress", "xp", "level", "skills", "abilities", "ability", "survival",
+                        "event", "moderate", "admin", "diagnostics", "health", "modules",
+                        "platform", "config", "setup", "rewards", "money", "economy", "plugins",
+                        "debug", "performance", "onboarding", "profile", "challenge", "recovery",
+                        "dungeon-recovery", "world", "tester").contains(root)) {
+            return onTabComplete(sender, plugin.getCommand("platinum"), "platinum",
+                    prependCommand(root, args));
         }
         return List.of();
     }
