@@ -9,6 +9,7 @@ import java.util.Optional;
 /**
  * Validated Minecraft-day routine schedule for inhabitants and future service
  * NPCs. Times use world ticks (0..23999), not server wall-clock time.
+ * Schedules are immutable value objects and compare by action/window content.
  */
 public final class PopulationSchedule {
     public static final int TICKS_PER_DAY = 24_000;
