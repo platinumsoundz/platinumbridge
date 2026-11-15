@@ -1,5 +1,14 @@
 
 
+## 44. Atlas discovery malformed-entry validation (2026-11-15)
+
+`DiscoveryStore.load` previously continued past an entry whose YAML value was not a configuration section. That could silently discard malformed discovery history when a later save rewrote the file. The loader now fails closed with an explicit error and leaves the original file untouched.
+
+Added a regression test for a scalar entry under the discovery root, verifying load rejection and exact source preservation.
+
+Commits: source `c63f86fb620c90fdd332b26958efc125a6f2a382`; test `61b9bfb4a75399e363f459b8e4f8320b59749039`. Tests not run.
+
+
 ## 43. Atlas waypoint overflow safety (2026-11-15)
 
 `AtlasWaypointStore.load` previously logged a warning and stopped after the first 100,000 records. A later save could then overwrite the original file with only the loaded subset, silently dropping the remaining waypoints. Loading now checks the section size up front and fails closed if it exceeds the configured limit. The source file is left untouched and the in-memory waypoint map is not partially populated.
