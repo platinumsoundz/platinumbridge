@@ -1,3 +1,5 @@
+> **Updated operating baseline — 2026-11-15:** Read [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) before starting. All work stays directly on `feature/standalone-core`; no per-batch or temporary working branches. Current merge baseline is `807329afc82a640aad16f29045f2f2d519f61917`. Owner discovery remains first-player based and owner-configurable. Continue approved source/test-authoring/documentation batches in order with coherent commits and one consolidated report. Build/JAR verification is still deferred, and live MineKeep/server changes, deployment, release and data operations remain prohibited without separate approval. The snapshot's V1 reliability queue takes priority over stale next-batch pointers below; historical batch definitions remain preserved.
+
 # PlatinumBridge Overnight Source-Build Roadmap
 
 **Created:** 2026-11-14  
