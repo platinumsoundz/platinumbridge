@@ -102,3 +102,17 @@ Historical batch reports and dated audits are retained for traceability. They ar
 ## 8. Exact resume instruction
 
 “Continue PlatinumBridge overnight autonomous source work from the latest `feature/standalone-core` commit and the 2026-11-15 snapshot. Stay on that one branch, work through every ready V1 reliability task in order without mini-reports, commit coherent checkpoints, update the active documentation, do not run builds or deploy unless I reopen those gates, and give me one consolidated report.”
+
+
+## 9. Autonomous source session checkpoint — 2026-11-15
+
+- Session start head: `56d84914ecdc23aac17c4e11003b62ddd4f474d1`.
+- Latest recorded checkpoint at this update: `8d9d0e7d41e0e58d919cc9703eac9a8e3fc5db7b`.
+- Source/test commits:
+  - `c9f95b2de85047939f76b0eb9139e96acb2069c9` — added tombstone access regression coverage for extreme clock values and indefinite public access after the protection window.
+  - `255a023b9441a9379d9f1cd6ac56fa9a157f7fe7` — added economy journal recovery tests for identical duplicate replay and conflicting transaction-ID reuse.
+- Documentation checkpoint:
+  - `8d9d0e7d41e0e58d919cc9703eac9a8e3fc5db7b` — updated active-work handover.
+- Tests were authored, not executed. No Gradle, CI, JAR, Paper runtime, MineKeep, deployment, release or live-data operation was performed.
+- The service-level tombstone storage/claim/restart harness remains outstanding. These focused policy/journal tests do not close Batch 1.2.
+- Next source priorities remain tombstone storage/claim failure coverage, native economy provider recovery, safe journal checkpoint/compaction design, then module/persistence audits.
