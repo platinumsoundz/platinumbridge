@@ -581,15 +581,22 @@ public final class PlayerProfileStore {
             if (!isValidProfileFile(backup, playerId)) {
                 throw new IOException("Existing profile is damaged and no validated backup exists; import refused.");
             }
-            Path preserved = target.resolveSibling(target.getFileName()
-                    + ".corrupt-" + System.currentTimeMillis());
-            if (!isSafePath(preserved)) throw new IOException("Damaged profile preservation path is unsafe.");
-            Files.move(target, preserved, StandardCopyOption.ATOMIC_MOVE);
+            preserveCorruptPrimary(target);
         } else if (primaryExists) {
-            Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(backup);
-            if (!isValidProfileFile(backup, playerId)) {
-                throw new IOException("Current profile backup failed validation; import was not committed.");
+            try {
+                Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                forceFile(backupTemporary);
+                if (!isValidProfileFile(backupTemporary, playerId)) {
+                    throw new IOException("Profile import backup candidate failed validation.");
+                }
+                try {
+                    Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic profile import backup rotation is unavailable.", unsupported);
+                }
+            } finally {
+                Files.deleteIfExists(backupTemporary);
             }
         }
 
