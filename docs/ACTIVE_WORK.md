@@ -1,3 +1,13 @@
+## Local test run follow-up — 2026-11-15
+
+Termux verified that `compileJava`, `compileTestJava`, and `jar` now complete. The full suite executed: **1,374 tests, 49 failed, 8 skipped**. The prior test-source syntax error is resolved.
+
+The two `TombstoneAccessRulesTest` failures were incorrect test expectations, not a production policy defect: a timestamp far beyond the ten-minute owner window must grant public access, and the public-access test had incorrectly treated the public-window start as a new tombstone creation time. Corrected the assertions to preserve the actual rule: ten minutes from original creation, then public access indefinitely. Source commit: `4c731e10ee4571a1bc50c0e21b39eddc12642b43`.
+
+Remaining failures still need root-cause details before safe changes. In particular, obtain full stack traces / XML causes for Tombstone item decoding and recovery, MarketplaceLedger and Shop transaction setup, Paper/MockBukkit registry initialization, and symlink recovery. No build or tests were run by this source-only pass.
+
+---
+
 ## Tombstone repository test-source syntax correction — 2026-11-15
 
 The latest Termux run exposed a literal escaped newline in three valid-item fixture calls in `TombstoneRepositoryTest`, preventing test compilation. Replaced the malformed sequences with normal Java call formatting; the fixtures still use Bukkit's real `ItemStack.serializeItemsAsBytes` output. Source commit: `a09fe4b2c2591560ddedbfe7a2cda29e7f5f6cde`.
