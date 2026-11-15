@@ -117,7 +117,8 @@ public final class PopulationBuiltInActions {
             return PopulationActionResult.denied("A rescue is already active, unavailable, or your stable already contains this companion.");
         }
         return new PopulationActionResult(PopulationActionResult.Status.SUCCESS,
-                "Rescue opportunity opened for " + family + ". Return to this inhabitant and choose Claim Rescue.");
+                "Your Village Protector completion unlocked a 15-minute " + family
+                        + " companion rescue claim. Return to this inhabitant and choose Claim Rescue.");
     }
 
     private static PopulationActionResult claimRescue(Platinum plugin,
