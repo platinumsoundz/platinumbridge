@@ -1,5 +1,12 @@
 
 
+## 48. Economy journal no-follow path hardening (2026-11-15)
+
+`EconomyJournal` now rechecks the complete path after creating its parent directory and uses `NOFOLLOW_LINKS` when opening append and torn-tail truncation channels. This narrows the symlink race between path validation and file open. Added tests proving that symlinked parent directories and symlinked journal files are rejected without creating or modifying their external targets.
+
+Commits: source `acf4fad62f0fb0a2149032e877c39df430acd3f7`; tests `cfb5e408cc6a464742dcc7589e1148148ce1d096`. Tests authored only; not executed.
+
+
 ## 47. Spawn Village backup-temp path test (2026-11-15)
 
 Added a regression proving that a symlinked blueprint backup-temporary path is rejected before the primary file is created and without modifying the external symlink target.
