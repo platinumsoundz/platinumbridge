@@ -243,8 +243,16 @@ public final class RewardTransactionLedger {
             if (serialized.getBytes(StandardCharsets.UTF_8).length > MAX_FILE_BYTES) {
                 throw new IOException("Reward ledger exceeds its 16 MiB safety limit.");
             }
-            Files.writeString(temporary, serialized, StandardCharsets.UTF_8);
-            forceFile(temporary);
+            byte[] serializedBytes = serialized.getBytes(StandardCharsets.UTF_8);
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                    java.nio.file.StandardOpenOption.WRITE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(serializedBytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             readLedger(temporary);
             if (isSafeRegularFile(file)) {
                 if (isValidLedgerFile(file)) {
