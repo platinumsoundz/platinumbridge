@@ -392,7 +392,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 || !owns(cart, player)) return;
         UUID ownerId = player.getUniqueId();
         UUID entityId = cart.getUniqueId();
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        moduleContext.runTaskLater(() -> {
             if (cart.isValid()) return;
             try {
                 PlayerProfile profile = profile(ownerId);
