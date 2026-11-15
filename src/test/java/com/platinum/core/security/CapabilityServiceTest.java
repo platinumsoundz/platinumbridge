@@ -23,6 +23,15 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void remainingLegacyCommandPermissionNodesHaveNamedCapabilities() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.performance.notify", service.find("performance.notify").permission());
+        assertEquals("platinum.feedback.review", service.find("feedback.review").permission());
+        assertEquals("platinum.admin", service.find("admin.panel").permission());
+        assertEquals("platinum.developer", service.find("developer.tools").permission());
+    }
+
+    @Test
     void everyStandardCapabilityUsesPermissionDeclaredInPluginDescriptor() throws IOException {
         String descriptor;
         try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
