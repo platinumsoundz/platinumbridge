@@ -381,6 +381,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private void recoverJournal() throws IOException {
         int recoveredCount = 0;
         List<EconomyJournal.Entry> entries = journal.entries();
+        EconomyJournalReconciliation.validateTransitionChain(entries);
         for (EconomyJournal.Entry entry : entries) {
             String path = transactionPath(entry.transactionId());
             if (data.contains(path + ".id")) {
