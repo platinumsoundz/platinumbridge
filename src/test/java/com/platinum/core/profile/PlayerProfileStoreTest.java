@@ -643,4 +643,24 @@ class PlayerProfileStoreTest {
         assertEquals(0, com.platinum.core.adventure.CompanionRoster.activeCount(restored));
     }
 
+
+    @Test
+    void profileImportRejectsSymlinkedExportWithoutReadingOrChangingItsTarget() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path outside = temporaryDirectory.resolve("outside-export.yml");
+        Path linkedExport = temporaryDirectory.resolve("linked-export.yml");
+        String original = "external export target must remain untouched";
+        Files.writeString(outside, original);
+        try {
+            Files.createSymbolicLink(linkedExport, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class, () -> store().importProfile(playerId, linkedExport));
+        assertEquals(original, Files.readString(outside));
+        assertFalse(Files.exists(temporaryDirectory.resolve("profiles").resolve(playerId + ".yml")));
+    }
+
 }
