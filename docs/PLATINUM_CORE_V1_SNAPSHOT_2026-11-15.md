@@ -1,3 +1,14 @@
+## Session handoff checkpoint — 2026-11-15
+
+The latest V1 handoff is recorded in `docs/ACTIVE_WORK.md` under **V1 continuation checkpoint — 2026-11-15 (session handoff)**. The authoritative working branch remains `feature/standalone-core`.
+
+The continuation includes shared no-follow/bounded persistence hardening, additional tombstone recovery validation, same-file/hard-link copy protection, a corrected durable claim-receipt boundary, and category-menu feature-gate alignment. These source and test changes are authored/committed but **not build- or test-verified**. The latest recorded Actions attempt (`43701201298`, attempt 2) failed before job steps/logs were available; no compile/test result can be inferred.
+
+**Next priority is verification infrastructure, not another feature batch:** resolve the Java 25 Gradle runner/job-start blocker and obtain a real `clean test build` result. Then close TombstoneService failure-injection/service-level tests, finish the remaining persistence and transaction audit, complete command/menu readiness checks, regenerate indexes, and run disposable-Paper acceptance. Only then produce the V1 acceptance report.
+
+Economy journal compaction remains design-only; journal history remains append-only with its 64 MiB guard. Tombstones remain disabled until acceptance; interrupted claims stay manual-review only. No JAR install, MineKeep/live-server change, player-data migration, deployment, merge or release is authorised by this checkpoint.
+
+---
 ## Final V1 source continuation checkpoint — 2026-11-15
 
 After the previous checkpoint, the active branch received two additional correctness fixes:
