@@ -1,3 +1,5 @@
+> **Spawn Village backup-temp path test — 2026-11-15:** Added coverage proving that a symlinked blueprint backup-temp path is rejected before a new primary file is created and without modifying the external target. Test commit `865fa50a336611555ff32ffe5d99f05d479c3ef8`. Not executed.
+
 > **Economy startup path-preflight test — 2026-11-15:** Added a regression proving that an unsafe symlinked backup-temp path is rejected before startup recovery archives or replaces a corrupt primary; the primary and external symlink target remain byte-for-byte unchanged. Test commit `26eb573b4503e1a80c954d35467e9b29985da7ea`. Not executed.
 
 > **Spawn Village path test expansion — 2026-11-15:** Added coverage proving a regular file used as a parent component is rejected before the blueprint storage directory can be created. Test commit `e204bab7ddb11452b702077f7e57a7a3a175d668`. Not executed.
