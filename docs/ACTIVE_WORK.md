@@ -1418,3 +1418,19 @@ Adapter-neutral durable state transport and global transaction-authority contrac
 
 
 > **Tombstone no-follow recovery reads — 2026-11-15:** Tombstone record loading now reads bounded bytes through a FileChannel opened with NOFOLLOW_LINKS, then parses the captured snapshot instead of reopening the path through YamlConfiguration.load(File). The helper rejects non-regular/symlink targets, oversized files and size changes during the read. Added focused tests for normal bounded reads, oversized records and symlink-target preservation. Helper/import commit: dd9d1e9b7aa76c38178bd7ec1af2b0c4c73453bc; service integration: 0068611e4617d8624d17de4ae302fcd0e01e9526; tests added: 33dd40dbbf4b6e7a886ffa27c045e4be4687fd72; newline-fixture correction: fa80223b7d2b4c77f1187fc6d8a748826cbc7e0a. Tests authored only; not executed. Parent-directory race hardening, service-level claim/restart tests and full disposable-Paper acceptance remain open. Feature gates unchanged.
+
+
+## V1 closeout continuation — 2026-11-15
+
+Continued the V1 reliability and player-facing readiness work directly on feature/standalone-core:
+
+- Profile primary/backup/export/import reads now use bounded no-follow channels; profile backup rotation uses a forced no-follow copy before validation and atomic promotion. Legacy profiles without embedded UUID metadata remain readable.
+- Tombstone persisted claim-state validation is extracted and covered for incomplete/interrupted claims and the exact item-count boundary. Strict tombstone item-row decoding has focused tests.
+- Forge's disabled upgrade blueprints and Adventure/vehicle disabled states now appear as explicit non-interactive entries rather than empty inventory slots.
+- Corrected /pay second-argument player-name suggestions.
+- Natural item-despawn notices remain silent by default; queued notices are suppressed after the performance service closes.
+- Economy journal compaction remains deliberately unimplemented under the current v1 journal format. Keep the append-only journal and 64 MiB guard; use the read-only journal summary for inspection.
+
+**Verification:** tests have been authored but not executed. The latest GitHub Actions build and index jobs terminate before any steps are exposed and provide no job logs; no Gradle result can be inferred. The Owner has reopened permission to attempt the clean Java 25 Gradle clean test build when runner allocation becomes available. No JAR was installed, no MineKeep files/configuration/world/player data were changed, and no deployment/release occurred.
+
+**Next source queue:** finish service-level tombstone recovery/claim tests; complete the remaining persistence writer and cross-system transaction audit; reconcile menu page destinations with feature/config gates; complete command argument/permission/help checks; then rerun the build and test workflow and review actual reports before any disposable Paper acceptance.
