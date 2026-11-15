@@ -1,5 +1,7 @@
 package com.platinum.manager;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import com.platinum.core.transaction.TransactionId;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -179,7 +181,7 @@ public final class RewardTransactionLedger {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES), StandardCharsets.UTF_8));
         } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
             throw new IOException("Invalid reward ledger YAML: " + source, invalid);
         }
@@ -256,8 +258,7 @@ public final class RewardTransactionLedger {
             readLedger(temporary);
             if (isSafeRegularFile(file)) {
                 if (isValidLedgerFile(file)) {
-                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemporary);
+                    SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, MAX_FILE_BYTES);
                     if (!isValidLedgerFile(backupTemporary)) {
                         throw new IOException("Reward ledger backup candidate failed validation.");
                     }
@@ -306,13 +307,6 @@ public final class RewardTransactionLedger {
 
     private Path backupTemporaryPath() {
         return file.resolveSibling(file.getFileName() + ".bak.tmp");
-    }
-
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
-        }
     }
 
     private static void moveAtomically(Path source, Path destination) throws IOException {
