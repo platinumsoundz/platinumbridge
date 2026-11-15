@@ -82,6 +82,9 @@ public final class CharacterBuildCatalog {
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
                     ConfigurationSection configuredAttributes = definition.getConfigurationSection("attributes");
+                    if (definition.contains("attributes") && configuredAttributes == null) {
+                        throw new IllegalArgumentException("Build node attributes must be a section: " + id);
+                    }
                     if (configuredAttributes != null) {
                         attributes.clear();
                         for (String key : configuredAttributes.getKeys(false)) {
@@ -108,6 +111,9 @@ public final class CharacterBuildCatalog {
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
                     ConfigurationSection configuredAttributes = definition.getConfigurationSection("attributes");
+                    if (definition.contains("attributes") && configuredAttributes == null) {
+                        throw new IllegalArgumentException("Specialisation attributes must be a section: " + id);
+                    }
                     if (configuredAttributes != null) {
                         attributes.clear();
                         for (String key : configuredAttributes.getKeys(false)) {
