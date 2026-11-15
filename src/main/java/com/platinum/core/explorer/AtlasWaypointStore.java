@@ -40,12 +40,11 @@ public final class AtlasWaypointStore {
             return;
         }
 
+        if (section.getKeys(false).size() > MAXIMUM_TOTAL) {
+            throw new IOException("Atlas waypoint file exceeds its record limit; original file was preserved.");
+        }
         Map<String, AtlasWaypoint> loaded = new LinkedHashMap<>();
         for (String id : section.getKeys(false)) {
-            if (loaded.size() >= MAXIMUM_TOTAL) {
-                logger.warning("[Atlas] Waypoint file reached its record limit; remaining entries were ignored.");
-                break;
-            }
             ConfigurationSection entry = section.getConfigurationSection(id);
             if (entry == null) throw new IOException("Atlas waypoint record '" + id + "' is not a section.");
             try {
