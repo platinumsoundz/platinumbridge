@@ -309,4 +309,40 @@ class EconomyJournalTest {
         assertEquals(contents, Files.readString(combined, StandardCharsets.UTF_8));
     }
 
+
+    @Test
+    void rejectsSymlinkedJournalParentWithoutCreatingExternalFiles() throws Exception {
+        Path realDirectory = temporaryDirectory.resolve("real-journal-data");
+        Files.createDirectory(realDirectory);
+        Path linkedDirectory = temporaryDirectory.resolve("linked-journal-data");
+        try {
+            Files.createSymbolicLink(linkedDirectory, realDirectory.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class,
+                () -> new EconomyJournal(linkedDirectory.resolve("economy.log")));
+        assertFalse(Files.exists(realDirectory.resolve("economy.log")));
+    }
+
+    @Test
+    void rejectsSymlinkedJournalFileWithoutTouchingItsTarget() throws Exception {
+        Path outside = temporaryDirectory.resolve("outside-journal.log");
+        Path journal = temporaryDirectory.resolve("economy.log");
+        Files.writeString(outside, "external journal target");
+        try {
+            Files.createSymbolicLink(journal, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class, () -> new EconomyJournal(journal));
+        assertEquals("external journal target", Files.readString(outside));
+    }
+
 }
