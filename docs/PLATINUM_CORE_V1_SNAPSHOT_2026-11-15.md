@@ -1,5 +1,14 @@
 
 
+## 53. Population persistence validation follow-up (2026-11-15)
+
+The unsafe-primary save paths across the Living Population identity, life-state, inventory and behaviour repositories now require the backup to pass full semantic validation before archiving a symbolic-link or other non-regular primary. A merely regular backup file is no longer sufficient evidence for replacing an unsafe primary.
+
+PopulationSchedule now implements value-based equals/hashCode over its default action and immutable window list. This is required because behaviour snapshot validation reparses the temporary YAML and compares it with the in-memory snapshot; without value equality, every reloaded schedule instance compared unequal despite identical data. Added a regression test for equal reloaded schedule values and matching hash codes.
+
+Commits: population guards `66ecb3c657afcf0bd36c858fadb190b05e582656`, `af0702bb4ea2fc8a352068e143c35bc4088d62e4`, `bcafd21c283d6591fcf2da4db4fc2bfb66b50c38`, `5d33f152da603864cca4111b2880bb73ed0c0b26`; schedule equality `8f81a73a4e4fc214da8988992ff1d023d4884fb5`; test `d20336845a9058aa26159ec4768220e10f1c3452`. Tests not run.
+
+
 ## 52. NPC behaviour persistence hardening (2026-11-15)
 
 PopulationBehaviourRepository now tracks successful backup recovery and damaged-primary state. Saves force and semantically validate temporary schedule/patrol snapshots, rotate backups through a forced/validated .bak.tmp candidate and atomic promotion, and atomically archive damaged primaries before recovered writes. The recovery backup is revalidated before save and is never overwritten by damaged primary data.
