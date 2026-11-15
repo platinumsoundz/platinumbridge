@@ -1897,3 +1897,13 @@ Added semantic ledger validation for canonical session/offer UUIDs, distinct par
 Tests are authored only; no Gradle/build/test execution. Runtime trade acceptance and feature gates remain unchanged.
 
 ---
+
+## Trade Escrow durable-file hardening — 2026-11-15
+
+Trade escrow persistence now uses the shared bounded, no-follow file I/O helpers for strict UTF-8 reads, forced temporary writes and verified backup copies. Backup rotation is staged through a separate temporary file. Restore candidates are copied and validated before atomic replacement. The previous non-atomic move fallback has been removed: if the filesystem cannot provide atomic replacement, the operation fails closed.
+
+Added semantic ledger validation for canonical session/offer UUIDs, distinct participants, participant-owned offers, source-slot bounds, valid states, required recipient identities and non-empty item snapshots. The trade escrow tests are extended with a semantically invalid primary/valid backup recovery case and malformed UTF-8 preservation coverage.
+
+Tests are authored only; no Gradle/build/test execution. Runtime trade acceptance and feature gates remain unchanged.
+
+---

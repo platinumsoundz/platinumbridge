@@ -180,4 +180,39 @@ class TradeEscrowLedgerTest {
         assertArrayEquals(invalid, java.nio.file.Files.readAllBytes(file));
     }
 
+    @Test
+    void semanticallyInvalidPrimaryRecoversOnlyFromValidatedBackup() throws Exception {
+        java.nio.file.Path file = directory.resolve("semantic.yml");
+        TradeEscrowLedger ledger = new TradeEscrowLedger(file);
+        String session = ledger.createSession(FIRST, SECOND);
+        String offer = ledger.addOffer(session, FIRST, 3,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND, 2));
+        java.nio.file.Files.copy(file, directory.resolve("semantic.yml.bak"),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        org.bukkit.configuration.file.YamlConfiguration invalid = new org.bukkit.configuration.file.YamlConfiguration();
+        invalid.set("sessions." + session + ".first", FIRST.toString());
+        invalid.set("sessions." + session + ".second", SECOND.toString());
+        invalid.set("sessions." + session + ".state", "OPEN");
+        invalid.set("sessions." + session + ".offers." + offer + ".owner", java.util.UUID.randomUUID().toString());
+        invalid.set("sessions." + session + ".offers." + offer + ".source_slot", 3);
+        invalid.set("sessions." + session + ".offers." + offer + ".item",
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND, 2));
+        invalid.set("sessions." + session + ".offers." + offer + ".state", "OFFERED");
+        invalid.save(file.toFile());
+
+        TradeEscrowLedger recovered = new TradeEscrowLedger(file);
+
+        assertEquals(offer, recovered.pendingFor(FIRST).getFirst().id());
+        assertTrue(java.nio.file.Files.readString(file).contains("RETURN_PENDING"));
+    }
+
+    @Test
+    void invalidUtf8LedgerIsRejectedWithoutReplacingTheSource() throws Exception {
+        java.nio.file.Path file = directory.resolve("invalid-utf8.yml");
+        byte[] invalid = new byte[] {(byte) 0xC3, (byte) 0x28};
+        java.nio.file.Files.write(file, invalid);
+        assertThrows(java.io.IOException.class, () -> new TradeEscrowLedger(file));
+        assertArrayEquals(invalid, java.nio.file.Files.readAllBytes(file));
+    }
+
 }
