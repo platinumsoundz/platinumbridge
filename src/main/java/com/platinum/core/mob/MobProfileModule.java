@@ -159,9 +159,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 "core.mobs.level-scaling.blocks-from-world-spawn-per-level", 500);
         int depthBlocksPerLevel = plugin.getConfig().getInt(
                 "core.mobs.level-scaling.depth-blocks-per-level", 24);
-        double distance = monster.getLocation().distance(monster.getWorld().getSpawnLocation());
-        long depthBelowSeaLevel = Math.max(0L,
-                (long) monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY());
+        double distance = plugin.getConfig().getBoolean("core.mobs.scaling.by-distance", false)
+                ? monster.getLocation().distance(monster.getWorld().getSpawnLocation()) : 0.0D;
+        long depthBelowSeaLevel = plugin.getConfig().getBoolean("core.mobs.scaling.by-depth", false)
+                ? Math.max(0L, (long) monster.getWorld().getSeaLevel()
+                - monster.getLocation().getBlockY()) : 0L;
         return MobDifficultyRules.calculateLevel(base, maximum, distance, blocksPerLevel,
                 depthBelowSeaLevel, depthBlocksPerLevel);
     }
