@@ -34,6 +34,7 @@ public final class DungeonInstanceLeaseStore {
     private final Path backup;
     private final Path temporary;
     private final Path backupTemporary;
+    private boolean loadedFromBackup;
 
     public DungeonInstanceLeaseStore(Path dataFolder) {
         Path root = dataFolder.toAbsolutePath().normalize();
@@ -49,15 +50,24 @@ public final class DungeonInstanceLeaseStore {
         if (!safePath(file) || !safePath(backup)) throw new IOException("Dungeon instance registry path is unsafe.");
         boolean primary = Files.exists(file, LinkOption.NOFOLLOW_LINKS);
         boolean fallback = Files.exists(backup, LinkOption.NOFOLLOW_LINKS);
-        if (!primary && !fallback) return List.of();
+        if (!primary && !fallback) {
+            loadedFromBackup = false;
+            return List.of();
+        }
         IOException failure = null;
         if (primary) {
-            try { return orphanUnreleased(decode(file, null)); }
-            catch (IOException invalid) { failure = invalid; }
+            try {
+                List<DungeonInstanceLeaseRules.Lease> loaded = orphanUnreleased(decode(file, null));
+                loadedFromBackup = false;
+                return loaded;
+            } catch (IOException invalid) { failure = invalid; }
         }
         if (fallback) {
-            try { return orphanUnreleased(decode(backup, null)); }
-            catch (IOException invalidBackup) {
+            try {
+                List<DungeonInstanceLeaseRules.Lease> restored = orphanUnreleased(decode(backup, null));
+                loadedFromBackup = true;
+                return restored;
+            } catch (IOException invalidBackup) {
                 if (failure != null) failure.addSuppressed(invalidBackup);
                 else failure = invalidBackup;
             }
@@ -99,9 +109,22 @@ public final class DungeonInstanceLeaseStore {
             throw new IOException("Dungeon instance registry path is unsafe.");
         }
         Files.createDirectories(file.getParent());
+        if (!safePath(file) || !safePath(backup) || !safePath(temporary) || !safePath(backupTemporary)) {
+            throw new IOException("Dungeon instance registry paths became unsafe after directory creation.");
+        }
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                && Files.exists(backup, LinkOption.NOFOLLOW_LINKS) && !loadedFromBackup) {
+            throw new IOException("Dungeon instance primary is missing while a backup exists; load recovery before saving.");
+        }
         try {
-            yaml.save(temporary.toFile());
-            force(temporary);
+            byte[] snapshot = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (snapshot.length > MAXIMUM_FILE_BYTES) throw new IOException("Dungeon instance snapshot exceeds its size limit.");
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(snapshot);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             decode(temporary, null);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(file)) throw new IOException("Existing dungeon instance registry is unsafe.");
@@ -126,6 +149,7 @@ public final class DungeonInstanceLeaseStore {
             }
             atomicMove(temporary, file);
             force(file);
+            loadedFromBackup = false;
         } finally {
             Files.deleteIfExists(temporary);
             Files.deleteIfExists(backupTemporary);
