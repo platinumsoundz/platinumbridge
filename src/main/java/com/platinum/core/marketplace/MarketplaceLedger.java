@@ -127,8 +127,7 @@ final class MarketplaceLedger {
         if (Files.size(source) > MAX_FILE_BYTES) {
             throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
         }
-        data.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES),
-                java.nio.charset.StandardCharsets.UTF_8));
+        data.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES)));
         validate();
     }
 

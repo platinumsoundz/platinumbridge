@@ -183,8 +183,7 @@ public final class DungeonInstanceLeaseStore {
             throw new IOException("Dungeon instance registry file is unsafe or oversized.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
-                java.nio.charset.StandardCharsets.UTF_8)); }
+        try { yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES))); }
         catch (InvalidConfigurationException invalid) {
             throw new IOException("Dungeon instance registry YAML is invalid.", invalid);
         }

@@ -179,8 +179,7 @@ public final class ModerationStore {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAXIMUM_FILE_BYTES),
-                    java.nio.charset.StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(path, MAXIMUM_FILE_BYTES)));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid moderation YAML: " + path.getFileName(), invalid);
