@@ -4,7 +4,10 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -69,13 +72,10 @@ public final class OwnerIdentityService {
         Path file = dataDirectory.resolve(OWNER_FILE);
         if (!safeDirectory(dataDirectory)) throw new IOException("Owner identity data directory is unsafe.");
         if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
-        if (!safeRegularFile(file) || Files.size(file) > 4096L) {
-            throw new IOException("Persisted owner identity file is unsafe or oversized.");
-        }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(file.toFile());
-        } catch (IOException | InvalidConfigurationException invalid) {
+            yaml.loadFromString(new String(readRegularFileNoFollow(file, 4096L), StandardCharsets.UTF_8));
+        } catch (InvalidConfigurationException invalid) {
             throw new IOException("Persisted owner identity file is invalid; refusing to guess an owner.", invalid);
         }
         UUID owner = parse(yaml.getString("owner-uuid"));
@@ -112,7 +112,7 @@ public final class OwnerIdentityService {
 
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(file.toFile());
+            yaml.loadFromString(new String(readRegularFileNoFollow(file, MAX_PROFILE_BYTES), StandardCharsets.UTF_8));
         } catch (IOException | InvalidConfigurationException invalid) {
             return Optional.empty();
         }
@@ -143,18 +143,57 @@ public final class OwnerIdentityService {
         yaml.set("owner-uuid", owner.toString());
         yaml.set("source", "configured-or-earliest-validated-profile");
         byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
-        try (var channel = java.nio.channels.FileChannel.open(temporary, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-            var buffer = java.nio.ByteBuffer.wrap(bytes);
+        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
         }
         try {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            YamlConfiguration candidate = new YamlConfiguration();
+            try {
+                candidate.loadFromString(new String(readRegularFileNoFollow(temporary, 4096L), StandardCharsets.UTF_8));
+            } catch (InvalidConfigurationException invalid) {
+                throw new IOException("Owner identity candidate failed YAML validation.", invalid);
+            }
+            if (!owner.toString().equals(candidate.getString("owner-uuid"))) {
+                throw new IOException("Owner identity candidate did not preserve the expected UUID.");
+            }
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic owner identity replacement is unavailable.", unsupported);
+            }
         } finally {
             Files.deleteIfExists(temporary);
+        }
+    }
+
+
+    private static byte[] readRegularFileNoFollow(Path file, long maxBytes) throws IOException {
+        if (!safeRegularFile(file)) throw new IOException("Owner identity candidate is not a safe regular file.");
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = channel.size();
+            if (initialSize > maxBytes) throw new IOException("Owner identity candidate exceeds its size limit.");
+            ByteArrayOutputStream output = new ByteArrayOutputStream((int) initialSize);
+            ByteBuffer buffer = ByteBuffer.allocate(8 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = channel.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > maxBytes) throw new IOException("Owner identity candidate exceeds its size limit.");
+                buffer.flip();
+                byte[] chunk = new byte[buffer.remaining()];
+                buffer.get(chunk);
+                output.write(chunk);
+                buffer.clear();
+            }
+            if (total != initialSize || channel.size() != initialSize) {
+                throw new IOException("Owner identity candidate changed while it was being read.");
+            }
+            return output.toByteArray();
         }
     }
 
