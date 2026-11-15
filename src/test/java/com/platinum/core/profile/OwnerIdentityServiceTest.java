@@ -84,4 +84,34 @@ class OwnerIdentityServiceTest {
                 """.formatted(UUID.randomUUID()));
         assertTrue(service().resolve("").isEmpty());
     }
+
+    @Test
+    void firstSavedProfileCanBeDiscoveredAfterAnEmptyStartupCheck() throws Exception {
+        assertTrue(service().resolve("").isEmpty());
+
+        UUID firstSavedPlayer = UUID.fromString("12345678-1234-4234-8234-123456789abc");
+        profile(firstSavedPlayer, 3000L);
+
+        assertEquals(firstSavedPlayer, service().resolve("").orElseThrow());
+        assertEquals(firstSavedPlayer, service().resolve(null).orElseThrow());
+    }
+
+    @Test
+    void symlinkedPersistedOwnerIdentityFailsClosedWithoutTouchingItsTarget() throws Exception {
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Path identity = temporaryDirectory.resolve("owner-identity.yml");
+        String original = "owner-uuid: 00000000-0000-4000-8000-000000000001\\n";
+        Files.writeString(outside, original);
+        try {
+            Files.createSymbolicLink(identity, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(java.io.IOException.class, () -> service().resolve(""));
+        assertEquals(original, Files.readString(outside));
+    }
+
 }
