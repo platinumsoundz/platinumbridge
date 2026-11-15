@@ -174,6 +174,17 @@ class PropertyDataStoreTest {
     }
 
     @Test
+    void cachedSnapshotReflectsTheExactValidatedYamlWrittenToDisk() throws Exception {
+        PropertyDataStore store = store();
+        YamlConfiguration submitted = data("persisted-owner");
+        submitted.set("claims.example.members", java.util.List.of("member-one"));
+        store.save(submitted);
+        submitted.set("claims.example.members", java.util.List.of("member-two"));
+        assertEquals(java.util.List.of("member-one"),
+                store.load().getStringList("claims.example.members"));
+    }
+
+    @Test
     void savedCacheIsDetachedFromTheCallersMutableConfiguration() throws Exception {
         Path primary = temporaryDirectory.resolve("properties.yml");
         PropertyDataStore store = store();

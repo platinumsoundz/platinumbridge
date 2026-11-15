@@ -1953,3 +1953,11 @@ Added source regression tests for nested-directory saves and caller-object mutat
 Added exact argument-count checks for the read-only health, platform, plugin inventory and performance diagnostics commands, covering both direct shortcut roots and `/platinum` routes. `/vitals` now rejects extra arguments as well. Existing permission checks and command capabilities are unchanged. Source-only; runtime acceptance remains outstanding.
 
 ---
+
+## Property save commit/cache alignment — 2026-11-15
+
+Refined the property save path so the cache is populated from the exact temporary YAML snapshot that was parsed and validated before atomic promotion. This avoids a second read after the disk commit: a post-promotion read error could otherwise report a failed save even though the file had already been committed. Added a regression test confirming that the cached value matches the validated on-disk snapshot rather than later caller mutations.
+
+Tests remain unexecuted; source-only boundary remains in force.
+
+---

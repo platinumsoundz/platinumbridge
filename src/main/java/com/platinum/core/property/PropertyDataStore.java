@@ -125,7 +125,7 @@ final class PropertyDataStore {
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
-            read(temporary);
+            YamlConfiguration verifiedSnapshot = read(temporary);
             if (recoveredFromBackup) {
                 if (!isSafeRegularFile(backup)) {
                     throw new IOException("Property recovery backup became unsafe before save.");
@@ -152,8 +152,9 @@ final class PropertyDataStore {
             } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
                 throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
             }
-            // Cache the persisted representation, not the caller's mutable configuration object.
-            cache = read(file);
+            // Use the already validated temporary snapshot. A post-move read could fail
+            // after the disk commit and incorrectly report the successful save as failed.
+            cache = verifiedSnapshot;
             recoveredFromBackup = false;
             damagedPrimary = false;
         } finally {
