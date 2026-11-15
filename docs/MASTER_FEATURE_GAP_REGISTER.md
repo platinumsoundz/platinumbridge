@@ -425,3 +425,6 @@ The following source-level increments supersede earlier gap notes where they con
 The racing page now also shows configured marker materials and the player's current race stage/elapsed time when a race is in progress.
 
 Character-build combat bonuses now explicitly exclude Platinum entities carrying the persisted `boss` rank as well as the four named vanilla boss types.
+
+
+- **Character-build stamina:** the derived stamina capacity now feeds the existing Survival stamina owner when the dedicated character-build gameplay gate is enabled. Capacity is bounded 100–200 and percentage-preserving when build changes; sprint drain, action costs and recovery use the same cap. Disabled/unavailable build gameplay retains 100. Regression test source is committed but unexecuted.
