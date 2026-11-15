@@ -43,7 +43,7 @@ public final class CommunityModule implements PlatinumModule {
         diplomacy=new CommunityDiplomacyService(plugin,factions,settlements,plugin.getEconomyModule().service());
         if(context.isFeatureEnabled("community.core")){
             context.registerListener(service);
-            org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin,()->{
+            context.runTaskTimer(()->{
                 try { diplomacy.settleMonthlyPolicies(); }
                 catch(RuntimeException failure){plugin.getLogger().severe("Monthly town/nation settlement could not complete safely: "+failure.getMessage());}
             },20L*60L,20L*60L*60L);

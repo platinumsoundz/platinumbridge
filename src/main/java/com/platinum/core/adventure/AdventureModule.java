@@ -345,7 +345,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
 
         // Check after every plugin has finished handling the tame event. A
         // MONITOR listener must not assume it was the final cancellation.
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        moduleContext.runTaskLater(() -> {
             if (tameable.isTamed()) return;
             var currentData = tameable.getPersistentDataContainer();
             if (currentData.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
@@ -379,7 +379,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             currentData.remove(petOwnerKey);
             currentData.remove(petInstanceKey);
             currentData.remove(petRecoveryHealthKey);
-        });
+        }, 0L);
     }
 
     @EventHandler

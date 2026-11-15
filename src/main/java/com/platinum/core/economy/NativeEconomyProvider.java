@@ -27,6 +27,7 @@ import java.util.UUID;
 public final class NativeEconomyProvider implements TransactionalEconomyProvider {
 
     private static final BigDecimal MAX_BALANCE = new BigDecimal("1000000000000.00");
+    static final long MAX_SNAPSHOT_BYTES = 64L * 1024L * 1024L;
     private final JavaPlugin plugin;
     private final Path file;
     private final YamlConfiguration data = new YamlConfiguration();
@@ -36,18 +37,25 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         Path directory = plugin.getDataFolder().toPath().resolve("economy");
         Files.createDirectories(directory);
+        if (Files.isSymbolicLink(directory) || !Files.isDirectory(directory)) {
+            throw new IOException("Native economy directory is not a safe directory.");
+        }
         this.file = directory.resolve("balances.yml");
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
-        if (Files.exists(file)) {
+        requireSafePath(file);
+        requireSafePath(backup);
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
+                validateSnapshotFile(file);
                 data.load(file.toFile());
                 validateSnapshot();
             } catch (IOException | InvalidConfigurationException invalid) {
                 preserveCorruptSnapshot();
-                if (!Files.exists(backup)) {
+                if (!Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                     throw new IOException("Native economy balances are invalid and no backup exists.", invalid);
                 }
                 try {
+                    validateSnapshotFile(backup);
                     data.load(backup.toFile());
                     validateSnapshot();
                     writeSnapshot(false);
@@ -58,8 +66,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     throw new IOException("Native economy primary and backup snapshots are both invalid.", backupFailure);
                 }
             }
-        } else if (Files.exists(backup)) {
+        } else if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
+                validateSnapshotFile(backup);
                 data.load(backup.toFile());
                 validateSnapshot();
                 writeSnapshot(false);
@@ -499,7 +508,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     private void preserveCorruptSnapshot() throws IOException {
-        if (!Files.exists(file)) return;
+        if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        requireSafePath(file);
+        if (!Files.isRegularFile(file)) throw new IOException("Native economy snapshot is not a regular file.");
         Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
         Files.copy(file, corrupt, StandardCopyOption.REPLACE_EXISTING);
     }
@@ -510,7 +521,14 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
      */
     private void writeSnapshot(boolean rotateBackup) throws IOException {
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
-        if (rotateBackup && Files.exists(file)) {
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
+        requireSafePath(file);
+        requireSafePath(backup);
+        requireSafePath(temporary);
+        requireSafePath(backupTemporary);
+        if (rotateBackup && Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            validateSnapshotFile(file);
             YamlConfiguration previous = new YamlConfiguration();
             boolean previousValid = true;
             try {
@@ -523,15 +541,18 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                         + "preserving it and keeping the previous backup.");
             }
             if (previousValid) {
-                Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                forceFile(backupTemporary);
                 moveReplace(backupTemporary, backup);
             }
         }
 
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
         try {
+            if (Files.size(temporary) > MAX_SNAPSHOT_BYTES) {
+                throw new IOException("Native economy snapshot exceeds the 64 MiB safety limit.");
+            }
+            forceFile(temporary);
             moveReplace(temporary, file);
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
@@ -556,11 +577,32 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         }
     }
 
+    static void validateSnapshotFile(Path path) throws IOException {
+        requireSafePath(path);
+        if (!Files.isRegularFile(path) || Files.size(path) > MAX_SNAPSHOT_BYTES) {
+            throw new IOException("Native economy snapshot is missing, not a regular file, or exceeds 64 MiB.");
+        }
+    }
+
+    private static void requireSafePath(Path path) throws IOException {
+        if (Files.isSymbolicLink(path)) {
+            throw new IOException("Native economy storage path is a symbolic link: " + path.getFileName());
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
     private void moveReplace(Path source, Path destination) throws IOException {
         try {
             Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(source);
+            throw new IOException("Atomic economy snapshot replacement is unavailable; refusing a non-atomic save.",
+                    unsupported);
         }
     }
 }

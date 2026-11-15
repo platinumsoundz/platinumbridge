@@ -52,6 +52,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey abilityTelegraphKey;
     private NamespacedKey packKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
+    private final Set<UUID> pendingNameplateRefreshes = new HashSet<>();
     private long mobTrackerPulse;
     private boolean nameplateConfigInitialized;
     private boolean lastNameplatesVisible;
@@ -75,6 +76,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
+        pendingNameplateRefreshes.clear();
         moduleContext = context;
         plugin = context.plugin();
         levelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
@@ -468,8 +470,14 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void refreshHealthNameplateAfterDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Monster monster)) return;
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (monster.isValid() && !monster.isDead()) updateNameplate(monster);
+        UUID entityId = monster.getUniqueId();
+        if (!pendingNameplateRefreshes.add(entityId)) return;
+        moduleContext.runTaskLater(() -> {
+            try {
+                if (monster.isValid() && !monster.isDead()) updateNameplate(monster);
+            } finally {
+                pendingNameplateRefreshes.remove(entityId);
+            }
         }, 1L);
     }
 

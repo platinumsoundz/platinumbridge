@@ -184,16 +184,26 @@ public final class DiagnosticService {
     public synchronized Path writeReport() throws IOException {
         Path parent = reportFile.getParent();
         Files.createDirectories(parent);
+        Path temporary = parent.resolve("latest-report.txt.tmp");
+        if (Files.isSymbolicLink(parent) || Files.isSymbolicLink(reportFile)
+                || Files.isSymbolicLink(temporary)) {
+            throw new IOException("Diagnostic report storage contains a symbolic link.");
+        }
         List<DiagnosticEntry> snapshot = entries.values().stream()
                 .map(MutableEntry::snapshot).toList();
         String report = renderReport(snapshot, droppedEntries, clock.instant());
-        Path temporary = parent.resolve("latest-report.txt.tmp");
         Files.writeString(temporary, report, StandardCharsets.UTF_8);
+        try (var channel = java.nio.channels.FileChannel.open(
+                temporary, java.nio.file.StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
         try {
             Files.move(temporary, reportFile, StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException atomicMoveFailure) {
-            Files.move(temporary, reportFile, StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.deleteIfExists(temporary);
+            throw new IOException("Atomic diagnostic report replacement is unavailable; refusing a non-atomic save.",
+                    unsupported);
         }
         return reportFile;
     }

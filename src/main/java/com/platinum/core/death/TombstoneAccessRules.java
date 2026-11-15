@@ -16,7 +16,7 @@ public final class TombstoneAccessRules {
     private TombstoneAccessRules() { }
 
     public static boolean ownerProtectionActive(long createdAtMillis, long nowMillis) {
-        if (createdAtMillis < 0L || nowMillis < createdAtMillis) {
+        if (createdAtMillis <= 0L || nowMillis < createdAtMillis) {
             return true;
         }
         return nowMillis - createdAtMillis < OWNER_PROTECTION_MILLIS;
@@ -39,7 +39,7 @@ public final class TombstoneAccessRules {
     }
 
     public static long remainingOwnerProtectionMillis(long createdAtMillis, long nowMillis) {
-        if (createdAtMillis < 0L || nowMillis < createdAtMillis) {
+        if (createdAtMillis <= 0L || nowMillis < createdAtMillis) {
             return OWNER_PROTECTION_MILLIS;
         }
         long elapsed = nowMillis - createdAtMillis;
