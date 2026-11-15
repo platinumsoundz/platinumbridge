@@ -1,5 +1,7 @@
 package com.platinum.core.shop;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -146,8 +148,7 @@ final class ShopLedgerPersistence {
                     preserveDamagedPrimary();
                 }
                 if (currentValid) {
-                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemporary);
+                    SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, MAXIMUM_FILE_BYTES);
                     YamlConfiguration backupCandidate = read(backupTemporary);
                     validator.validate(backupCandidate);
                     move(backupTemporary, backup);
@@ -181,13 +182,6 @@ final class ShopLedgerPersistence {
         }
     }
 
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
-        }
-    }
-
     private YamlConfiguration read(Path source) throws IOException {
         if (!isSafeRegularFile(source)) throw new IOException(label + " is not a safe regular file: " + source);
         if (Files.size(source) > MAXIMUM_FILE_BYTES) {
@@ -195,7 +189,8 @@ final class ShopLedgerPersistence {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
+                    java.nio.charset.StandardCharsets.UTF_8));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " contains invalid YAML: " + source, invalid);
