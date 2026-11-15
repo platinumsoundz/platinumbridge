@@ -1,3 +1,5 @@
+> **Economy storage path hardening — 2026-11-15:** Added ancestor-wide symlink/non-directory checks before native economy directory creation and no-follow snapshot file validation. Test confirms a symlinked parent is rejected without creating files under its target. Commits: `cc67956`, `07a220b`. Tests authored, not run due GitHub runner startup failure.
+
 > **Journal chain enforcement — 2026-11-15:** Journal append now rejects non-contiguous account before-balances before disk write; recovery validates full history before tail repair. Tests cover no-write rejection and persisted chain corruption. Commits: `e6bbe55`, `d72e6fc`. Tests authored, not executed due runner startup blocker.
 
 > **Economy journal integrity update — 2026-11-15:** Startup now validates per-account transition continuity across the complete journal before replay; concurrent-deposit integration coverage verifies serialised writes and restart recovery. Commits: `d8234b9`, `50a4eab`, `bec7acb`, `965e93c`, `e26aa21`. Tests authored, not executed due GitHub runner allocation blocker.
