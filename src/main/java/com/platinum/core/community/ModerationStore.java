@@ -1,5 +1,7 @@
 package com.platinum.core.community;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -70,8 +72,7 @@ public final class ModerationStore {
         Path backupTemporary = backupTemporaryPath(primaryPath);
         if (!isSafePath(backupTemporary)) throw new IOException("Moderation backup temporary path is unsafe.");
         try {
-            Files.copy(primaryPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(backupTemporary);
+            SafeFileIO.copyRegularFileNoFollow(primaryPath, backupTemporary, MAXIMUM_FILE_BYTES);
             loadFile(backupTemporary);
             try {
                 Files.move(backupTemporary, backupPath, StandardCopyOption.REPLACE_EXISTING,
@@ -98,11 +99,8 @@ public final class ModerationStore {
         rotateBackup(primary);
 
         try {
-            yaml.save(temporary.toFile());
-            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
-                throw new IOException("Moderation data exceeds the 8 MiB size limit.");
-            }
-            forceFile(temporary);
+            SafeFileIO.writeRegularFileNoFollow(temporary,
+                    yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8), MAXIMUM_FILE_BYTES);
             loadFile(temporary);
             try {
                 Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
@@ -129,12 +127,6 @@ public final class ModerationStore {
             Files.move(primary, archive, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException unsupported) {
             throw new IOException("Atomic preservation of damaged moderation data is unavailable.", unsupported);
-        }
-    }
-
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
         }
     }
 
@@ -187,7 +179,8 @@ public final class ModerationStore {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(path.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAXIMUM_FILE_BYTES),
+                    java.nio.charset.StandardCharsets.UTF_8));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid moderation YAML: " + path.getFileName(), invalid);
@@ -206,8 +199,7 @@ public final class ModerationStore {
         Files.createDirectories(primary.getParent());
         if (!isSafeParentPath(primary)) throw new IOException("Moderation restore parent became unsafe.");
         try {
-            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(temporary);
+            SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAXIMUM_FILE_BYTES);
             loadFile(temporary);
             // Archive only after the staged recovery candidate is independently valid.
             preserveCorruptPrimary(primary);
