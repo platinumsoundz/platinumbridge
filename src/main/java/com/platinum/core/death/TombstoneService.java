@@ -362,32 +362,8 @@ public final class TombstoneService implements Listener {
     }
 
     private boolean canFit(Player player, List<ItemStack> additions) {
-        ItemStack[] simulated = java.util.Arrays.stream(player.getInventory().getStorageContents())
-                .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
-        for (ItemStack incoming : additions) {
-            int remaining = incoming.getAmount();
-            for (ItemStack existing : simulated) {
-                if (existing == null || existing.getType().isAir() || !existing.isSimilar(incoming)) continue;
-                int capacity = existing.getMaxStackSize() - existing.getAmount();
-                int moved = Math.min(capacity, remaining);
-                existing.setAmount(existing.getAmount() + moved);
-                remaining -= moved;
-                if (remaining == 0) break;
-            }
-            while (remaining > 0) {
-                int empty = -1;
-                for (int i = 0; i < simulated.length; i++) {
-                    if (simulated[i] == null || simulated[i].getType().isAir()) { empty = i; break; }
-                }
-                if (empty < 0) return false;
-                ItemStack placed = incoming.clone();
-                int moved = Math.min(placed.getMaxStackSize(), remaining);
-                placed.setAmount(moved);
-                simulated[empty] = placed;
-                remaining -= moved;
-            }
-        }
-        return true;
+        return TombstoneInventoryCapacity.canFit(
+                player.getInventory().getStorageContents(), additions);
     }
 
     private void placeMarker(Tombstone record, Location death) {
