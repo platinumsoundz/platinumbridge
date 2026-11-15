@@ -1667,3 +1667,5 @@ Pure regression tests were added for capacity bounds, percentage-preserving reco
 The default config comment for `core.progression.character-build-gameplay.enabled` now names both current consumers: bounded PvE combat bonuses and Survival stamina capacity. The switch remains off by default.
 
 The companion catalogue now also styles the connected NPC Rescue source as available rather than leaving its former planned-route grey status.
+
+The sidebar stamina bar now uses the same capacity-aware percentage as the Survival menu and action-bar feedback, so a larger derived capacity does not incorrectly display as permanently full or exceed 100%.
