@@ -1,3 +1,5 @@
+> **Persistence validation follow-ups — 2026-11-15:** Population identity archives now reject directories/special files. Shop sale snapshots reject fractional/duplicate inventory slots and quantities; tests added. Commits: `7597734`, `caa8b89`, `d845d8e`, `c1e08de`, `dd41c7c`, `0c597fb`, `ad20f1b`. Tests unexecuted.
+
 > **Atomic config backup rotation — 2026-11-15:** Config backups now rotate through a forced, validated temp with atomic promotion and symlink checks. Added regression coverage. Commits: `5202a4e`, `b89aac3`. Tests unexecuted.
 
 > **Population persistence follow-up — 2026-11-15:** Unsafe primaries now require a semantically valid backup before archival; schedule value equality added for snapshot round-trip checks. Commits: `66ecb3c`, `af0702b`, `bcafd21`, `5d33f15`, `8f81a73`, `d203368`. Tests unexecuted.
