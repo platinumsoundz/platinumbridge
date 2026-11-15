@@ -35,6 +35,7 @@ public final class PlayerProfileModule implements PlatinumModule {
     private PlayerProfileService profiles;
     private PlayerOnboardingService onboarding;
     private JavaPlugin plugin;
+    private ModuleContext moduleContext;
     private UUID ownerId;
     private final Map<UUID, PermissionAttachment> testerAttachments = new LinkedHashMap<>();
 
@@ -50,6 +51,7 @@ public final class PlayerProfileModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = context.plugin();
         profiles = new PlayerProfileService(plugin);
         onboarding = new PlayerOnboardingService();
@@ -132,7 +134,9 @@ public final class PlayerProfileModule implements PlatinumModule {
                     result.newlyCreated(), result.recoveredFromBackup(), profile.level(), profile.experience()));
         }
         if (ownerId != null && ownerId.equals(playerId)) {
-            Bukkit.getScheduler().runTask(plugin, () -> applyOwnerTesterAccess(player));
+            if (moduleContext != null) {
+                moduleContext.runTaskLater(() -> applyOwnerTesterAccess(player), 0L);
+            }
         }
         if (notice != null) player.sendMessage(notice);
     }
