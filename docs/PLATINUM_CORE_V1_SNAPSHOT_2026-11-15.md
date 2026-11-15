@@ -3,7 +3,8 @@
 **Snapshot date:** 2026-11-15  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Authoritative development branch:** `feature/standalone-core`  
-**Snapshot base commit:** `807329afc82a640aad16f29045f2f2d519f61917`  
+**Source merge baseline:** `807329afc82a640aad16f29045f2f2d519f61917`  
+**Latest documentation consolidation commit:** `9df0eb6a17087ce3009e446c04fe3d394b3effe5`  
 **Status:** Reliability repairs merged; build and test verification outstanding; overnight source-work preparation updated.
 
 ## 1. Current source baseline
@@ -41,7 +42,7 @@ GitHub Actions attempted the following workflows on merge commit `807329afc82a64
 - Platinum Core V1 build and tests — failed.
 - Project navigation index — failed.
 
-The observed failures do not establish a Java compilation or test failure unless a workflow log shows that Gradle actually ran. They also do not establish a successful build. The exact build/test result remains **UNVERIFIED**.
+The observed runs are `43659212100` (Platinum Core V1 build/tests) and `43659212187` (project navigation index). GitHub exposes a failed job for each but no job steps or logs. These results do not establish a Java compilation or test failure unless Gradle actually ran. They also do not establish a successful build. The exact build/test result remains **UNVERIFIED**. The project index should be regenerated and checked after this documentation consolidation; the failed index workflow is not evidence that the refreshed index is current.
 
 The next verification step is to inspect the workflow run details/logs and, when the Owner authorises the build gate, run:
 
@@ -88,10 +89,16 @@ The overnight session should:
 
 The current overnight permission is source, tests-as-authored, review and documentation work on the single active branch. Build/JAR verification remains a separate gate until explicitly reopened. Live MineKeep changes remain prohibited.
 
-## 6. Historical documentation policy
+## 6. Documentation refresh completed
+
+The current authoritative handover documents were refreshed to point at this snapshot and the merged source baseline: `README.md`, `AGENTS.md`, `ROADMAP.md`, `docs/ACTIVE_WORK.md`, `docs/START_HERE.md`, `docs/RELEASE_READINESS.md`, `docs/OVERNIGHT_BUILD_ROADMAP_2026-11-14.md`, `docs/DEVELOPMENT_OPERATING_SYSTEM.md`, `docs/DECISION_REGISTER.md`, `docs/IMPLEMENTATION_BACKLOG.md`, and the tombstone source audit. The older autonomous workflow and temporary repair progress note are explicitly marked as superseded. The repository contains many dated historical batch/specification documents; those are intentionally preserved rather than rewritten as if they described today's state.
+
+The generated project navigation index remains pending a successful regeneration/check. Do not claim it is current until the index workflow or the repository-native index command succeeds.
+
+## 7. Historical documentation policy
 
 Historical batch reports and dated audits are retained for traceability. They are not all rewritten to match the current state. When an older document conflicts with this snapshot, the current source, this snapshot, `docs/ACTIVE_WORK.md` and `docs/RELEASE_READINESS.md` take precedence. Update the current authoritative documents and any directly affected feature specification; do not mass-edit historical evidence in a way that changes what was true at the time.
 
-## 7. Exact resume instruction
+## 8. Exact resume instruction
 
 “Continue PlatinumBridge overnight autonomous source work from the latest `feature/standalone-core` commit and the 2026-11-15 snapshot. Stay on that one branch, work through every ready V1 reliability task in order without mini-reports, commit coherent checkpoints, update the active documentation, do not run builds or deploy unless I reopen those gates, and give me one consolidated report.”
