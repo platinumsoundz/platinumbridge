@@ -1,6 +1,9 @@
 package com.platinum.core.death;
 
 import org.bukkit.Material;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +12,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TombstoneInventoryCapacityTest {
+
+    @BeforeEach
+    void setUp() {
+        MockBukkit.mock();
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (MockBukkit.isMocked()) MockBukkit.unmock();
+    }
 
     @Test
     void fillsExistingSimilarStackThenUsesEmptyStorageSlot() {
