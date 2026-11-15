@@ -406,4 +406,16 @@ class EconomyJournalTest {
         assertEquals(2, new EconomyJournal(file).entries().size());
     }
 
+
+    @Test
+    void compactionRefusesToTreatMissingPopulatedJournalAsEmpty() throws Exception {
+        Path file = temporaryDirectory.resolve("compact-missing.log");
+        EconomyJournal journal = new EconomyJournal(file);
+        journal.append(deposit("retained", BigDecimal.ZERO, new BigDecimal("1.00")));
+        Files.delete(file);
+
+        assertThrows(IOException.class, journal::compact);
+        assertFalse(Files.exists(file));
+    }
+
 }
