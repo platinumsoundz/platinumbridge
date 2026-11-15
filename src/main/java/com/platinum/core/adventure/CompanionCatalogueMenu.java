@@ -246,7 +246,7 @@ public final class CompanionCatalogueMenu implements Listener {
             String status = switch (source) {
                 case RECRUITMENT -> "available";
                 case MARKETPLACE -> entry.marketplaceEnabled() ? "available" : "disabled until configured";
-                case RESCUE -> "trusted encounter route not connected yet";
+                case RESCUE -> "complete Village Protector, then ask a friendly inhabitant";
                 case ACHIEVEMENT, QUEST, EXPLORATION, EVENT ->
                         "claimable when your saved profile proves completion";
             };
