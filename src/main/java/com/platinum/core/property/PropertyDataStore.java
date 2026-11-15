@@ -164,8 +164,7 @@ final class PropertyDataStore {
         }
         try {
             YamlConfiguration yaml = new YamlConfiguration();
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
-                    StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES)));
             return yaml;
         } catch (IOException | InvalidConfigurationException failure) {
             throw new IllegalStateException("Could not safely load property data from " + source, failure);

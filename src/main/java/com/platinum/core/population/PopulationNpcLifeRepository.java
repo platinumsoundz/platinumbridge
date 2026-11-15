@@ -193,8 +193,7 @@ public final class PopulationNpcLifeRepository {
             throw new IOException("NPC life-state file is unsafe or exceeds its size limit.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES),
-                StandardCharsets.UTF_8)); }
+        try { yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES))); }
         catch (IOException | InvalidConfigurationException failure) {
             throw new IOException("Could not parse NPC life-state data.", failure);
         }

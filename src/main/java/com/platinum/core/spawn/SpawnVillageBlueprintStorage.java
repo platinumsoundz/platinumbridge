@@ -120,7 +120,7 @@ final class SpawnVillageBlueprintStorage {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAX_FILE_BYTES), StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(path, MAX_FILE_BYTES)));
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Spawn-village blueprint YAML is invalid.", invalid);
         }

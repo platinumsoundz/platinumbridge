@@ -181,7 +181,7 @@ public final class RewardTransactionLedger {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES), StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES)));
         } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
             throw new IOException("Invalid reward ledger YAML: " + source, invalid);
         }
@@ -189,7 +189,7 @@ public final class RewardTransactionLedger {
         for (String key : yaml.getKeys(false)) {
             String decoded;
             try {
-                decoded = new String(Base64.getUrlDecoder().decode(key), StandardCharsets.UTF_8);
+                decoded = SafeFileIO.decodeUtf8Strict(Base64.getUrlDecoder().decode(key));
                 if (!storageKey(decoded).equals(key)) throw new IllegalArgumentException("Non-canonical transaction key.");
                 restored.put(key, State.valueOf(yaml.getString(key)));
             } catch (RuntimeException invalid) {
