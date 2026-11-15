@@ -1011,7 +1011,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     .filter(entry -> entry.getKey().startsWith("adventure.bestiary.")
                             && !entry.getKey().equals("adventure.bestiary.discovered") && entry.getValue() > 0L)
                     .sorted(java.util.Map.Entry.comparingByKey())
-                    .limit(7)
+                    .limit(36)
                     .map(entry -> entry.getKey().substring("adventure.bestiary.".length()).replace('_', ' ')
                             + " × " + entry.getValue())
                     .toList();
@@ -1024,7 +1024,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     .filter(entry -> entry.getKey().startsWith("adventure.biomes.")
                             && !entry.getKey().equals("adventure.biomes.discovered") && entry.getValue() == 1L)
                     .sorted(java.util.Map.Entry.comparingByKey())
-                    .limit(7)
+                    .limit(36)
                     .map(entry -> entry.getKey().substring("adventure.biomes.".length()).replace('_', ' '))
                     .toList();
         } catch (RuntimeException failure) { return java.util.List.of("Exploration data unavailable."); }
