@@ -735,8 +735,10 @@ public final class TombstoneService implements Listener {
                 throw new IllegalArgumentException("Tombstone contains a malformed item entry.");
             }
             Object rawType = map.get("type");
+            String type = rawType instanceof org.bukkit.Material material
+                    ? material.name() : rawType instanceof String name ? name : null;
             Object rawAmount = map.get("amount");
-            if (!(rawType instanceof String type) || type.isBlank()
+            if (type == null || type.isBlank()
                     || !(rawAmount instanceof Number amount)
                     || !Double.isFinite(amount.doubleValue())
                     || amount.doubleValue() != Math.rint(amount.doubleValue())
