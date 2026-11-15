@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -37,6 +39,7 @@ public final class ModuleContext implements AutoCloseable {
     private final String moduleId;
     private final DiagnosticService diagnostics;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
+    private final Map<BukkitTask, AutoCloseable> taskResources = new IdentityHashMap<>();
     private final java.util.concurrent.atomic.AtomicBoolean acceptingTasks =
             new java.util.concurrent.atomic.AtomicBoolean(true);
     private boolean closed;
@@ -145,17 +148,14 @@ public final class ModuleContext implements AutoCloseable {
                 recordTaskFailure("Repeating task failed and was isolated: " + safeFailureMessage(failure), failure);
                 BukkitTask scheduled = scheduledReference.get();
                 if (scheduled != null) {
-                    try { scheduled.cancel(); }
-                    catch (RuntimeException | LinkageError cancellationFailure) {
-                        recordTaskFailure("Failed to cancel a repeating task after its error.", cancellationFailure);
-                    }
+                    cancelTask(scheduled);
                 }
             }
         };
         BukkitTask scheduled = Bukkit.getScheduler().runTaskTimer(
                 plugin, guardedTask, delayTicks, periodTicks);
         scheduledReference.set(scheduled);
-        track(scheduled::cancel);
+        registerTaskResource(scheduled);
         return scheduled;
     }
 
@@ -165,6 +165,7 @@ public final class ModuleContext implements AutoCloseable {
             throw new IllegalArgumentException("Task delay must be >= 0.");
         }
         Objects.requireNonNull(task, "task");
+        AtomicReference<BukkitTask> scheduledReference = new AtomicReference<>();
         AtomicReference<AutoCloseable> cleanupReference = new AtomicReference<>();
         java.util.concurrent.atomic.AtomicBoolean completed = new java.util.concurrent.atomic.AtomicBoolean();
         Runnable guardedTask = () -> {
@@ -177,21 +178,41 @@ public final class ModuleContext implements AutoCloseable {
                 }
             } finally {
                 completed.set(true);
-                releaseCompletedTask(cleanupReference.get());
+                releaseCompletedTask(scheduledReference.get(), cleanupReference.get());
             }
         };
         BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, guardedTask, delayTicks);
-        AutoCloseable cleanup = scheduled::cancel;
+        scheduledReference.set(scheduled);
+        AutoCloseable cleanup = registerTaskResource(scheduled);
         cleanupReference.set(cleanup);
-        track(cleanup);
         // A zero-delay task may run before its cleanup handle is registered if
         // the caller scheduled from another thread. Recheck after registration.
-        if (completed.get()) releaseCompletedTask(cleanup);
+        if (completed.get()) releaseCompletedTask(scheduled, cleanup);
         return scheduled;
     }
 
-    private synchronized void releaseCompletedTask(AutoCloseable cleanup) {
+    private synchronized AutoCloseable registerTaskResource(BukkitTask task) {
+        AutoCloseable cleanup = task::cancel;
+        taskResources.put(task, cleanup);
+        track(cleanup);
+        return cleanup;
+    }
+
+    private synchronized void releaseCompletedTask(BukkitTask task, AutoCloseable cleanup) {
+        if (task != null && taskResources.get(task) == cleanup) taskResources.remove(task);
         if (cleanup != null) resources.remove(cleanup);
+    }
+
+    /** Cancels a task and releases its module-owned cleanup handle immediately. */
+    public synchronized void cancelTask(BukkitTask task) {
+        if (task == null) return;
+        AutoCloseable cleanup = taskResources.remove(task);
+        if (cleanup != null) resources.remove(cleanup);
+        try {
+            task.cancel();
+        } catch (RuntimeException | LinkageError failure) {
+            recordCleanupFailure(failure);
+        }
     }
 
     synchronized int trackedResourceCount() {
@@ -250,6 +271,7 @@ public final class ModuleContext implements AutoCloseable {
         closed = true;
         acceptingTasks.set(false);
         ResourceCleanup.closeAll(resources, this::recordCleanupFailure);
+        taskResources.clear();
     }
 
     private void recordCleanupFailure(Throwable failure) {
