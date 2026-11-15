@@ -139,6 +139,9 @@ public final class DungeonRunStore {
                         if (!safeRegularFile(backup)) throw new IOException(
                                 "Existing dungeon state is invalid and no valid backup is available.");
                         decode(backup);
+                        if (!loadedFromBackup) {
+                            throw new IOException("Invalid dungeon primary has a valid backup; load recovery before saving.");
+                        }
                         preserveInvalidPrimary();
                     }
                 } else {
