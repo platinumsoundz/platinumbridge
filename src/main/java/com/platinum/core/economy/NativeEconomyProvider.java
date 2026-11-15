@@ -3,6 +3,7 @@ package com.platinum.core.economy;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.persistence.SafeFileIO;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -11,6 +12,8 @@ import java.math.RoundingMode;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -149,6 +152,8 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         requireSafePath(backup);
         requireSafePath(temporary);
         requireSafePath(backupTemporary);
+        Path journalFile = file.resolveSibling("transactions.log");
+        requireDistinctStorageFiles(file, backup, temporary, backupTemporary, journalFile);
         if (rotateBackup && Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             YamlConfiguration previous = new YamlConfiguration();
             boolean previousValid = true;
@@ -188,11 +193,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             }
         }
 
-        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8,
-                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        SafeFileIO.writeRegularFileNoFollow(temporary,
+                data.saveToString().getBytes(StandardCharsets.UTF_8), MAX_SNAPSHOT_BYTES);
         try {
-            forceFile(temporary);
             YamlConfiguration candidate = new YamlConfiguration();
             try {
                 loadSnapshot(candidate, temporary);
@@ -226,7 +229,16 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     private static void loadSnapshot(YamlConfiguration target, Path path)
             throws IOException, InvalidConfigurationException {
-        target.loadFromString(new String(readSnapshotNoFollow(path), StandardCharsets.UTF_8));
+        byte[] bytes = readSnapshotNoFollow(path);
+        try {
+            String decoded = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes)).toString();
+            target.loadFromString(decoded);
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Native economy snapshot is not valid UTF-8.", malformed);
+        }
     }
 
     private static byte[] readSnapshotNoFollow(Path path) throws IOException {
@@ -265,43 +277,27 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     private static void copySnapshotNoFollow(Path source, Path destination) throws IOException {
-        requireSafePath(source);
-        requireSafePath(destination);
-        if (!Files.isRegularFile(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            throw new IOException("Native economy backup source is not a regular file.");
-        }
-        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
-                     java.nio.file.LinkOption.NOFOLLOW_LINKS);
-             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
-                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
-                     java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            long initialSize = input.size();
-            if (initialSize > MAX_SNAPSHOT_BYTES) {
-                throw new IOException("Native economy backup source exceeds 64 MiB.");
-            }
-            ByteBuffer buffer = ByteBuffer.allocate(16 * 1024);
-            long total = 0L;
-            while (true) {
-                int read = input.read(buffer);
-                if (read < 0) break;
-                if (read == 0) continue;
-                total += read;
-                if (total > MAX_SNAPSHOT_BYTES) {
-                    throw new IOException("Native economy backup source exceeds 64 MiB.");
-                }
-                buffer.flip();
-                while (buffer.hasRemaining()) output.write(buffer);
-                buffer.clear();
-            }
-            if (total != initialSize || input.size() != initialSize) {
-                throw new IOException("Native economy backup source changed while being copied.");
-            }
-            output.force(true);
-        }
+        SafeFileIO.copyRegularFileNoFollow(source, destination, MAX_SNAPSHOT_BYTES);
     }
 
     static void validateSnapshotFile(Path path) throws IOException {
         readSnapshotNoFollow(path);
+    }
+
+    static void requireDistinctStorageFiles(Path... paths) throws IOException {
+        if (paths == null) throw new IOException("Economy storage paths are missing.");
+        for (int i = 0; i < paths.length; i++) {
+            Path first = Objects.requireNonNull(paths[i], "storage path").toAbsolutePath().normalize();
+            for (int j = i + 1; j < paths.length; j++) {
+                Path second = Objects.requireNonNull(paths[j], "storage path").toAbsolutePath().normalize();
+                if (Files.exists(first, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                        && Files.exists(second, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                        && Files.isSameFile(first, second)) {
+                    throw new IOException("Economy storage paths must not alias the same file: "
+                            + first.getFileName() + " and " + second.getFileName());
+                }
+            }
+        }
     }
 
     private static void requireSafePath(Path path) throws IOException {
@@ -333,11 +329,6 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         }
     }
 
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
-        }
-    }
 
     private void moveReplace(Path source, Path destination) throws IOException {
         try {

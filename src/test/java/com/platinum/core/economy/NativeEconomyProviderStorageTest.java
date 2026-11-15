@@ -311,4 +311,39 @@ class NativeEconomyProviderStorageTest {
 
 
 
+
+    @Test
+    void rejectsMalformedUtf8SnapshotAndPreservesOriginalBytes() throws Exception {
+        Path directory = temporaryDirectory.resolve("malformed-utf8");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve("balances.yml");
+        byte[] malformed = new byte[] {
+                'b', 'a', 'l', 'a', 'n', 'c', 'e', 's', ':', ' ', '{', '}', '\\n', (byte) 0xC3
+        };
+        Files.write(primary, malformed);
+
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
+        assertTrue(java.util.Arrays.equals(malformed, Files.readAllBytes(primary)));
+    }
+
+    @Test
+    void rejectsHardLinkedEconomyStoragePathsBeforeAnyWriteCanTruncateThem() throws Exception {
+        Path primary = temporaryDirectory.resolve("balances.yml");
+        Path temporary = temporaryDirectory.resolve("balances.yml.tmp");
+        byte[] original = "balances: {}\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(primary, original);
+        try {
+            Files.createLink(temporary, primary);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class,
+                () -> NativeEconomyProvider.requireDistinctStorageFiles(primary, temporary));
+        assertTrue(java.util.Arrays.equals(original, Files.readAllBytes(primary)));
+        assertTrue(java.util.Arrays.equals(original, Files.readAllBytes(temporary)));
+    }
+
+
 }

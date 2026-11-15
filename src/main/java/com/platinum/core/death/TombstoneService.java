@@ -40,6 +40,8 @@ import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -590,7 +592,13 @@ public final class TombstoneService implements Listener {
         byte[] snapshot = TombstoneStoragePaths.readRegularFileNoFollow(path, MAX_FILE_BYTES);
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(snapshot, StandardCharsets.UTF_8));
+            String decoded = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(snapshot)).toString();
+            yaml.loadFromString(decoded);
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Tombstone record is not valid UTF-8.", malformed);
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid tombstone YAML.", invalid);
         }

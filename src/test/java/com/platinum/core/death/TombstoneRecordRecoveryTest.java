@@ -167,4 +167,21 @@ class TombstoneRecordRecoveryTest {
         assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
     }
 
+
+    @Test
+    void rejectsMalformedUtf8InsteadOfSilentlyReplacingBytes() throws Exception {
+        UUID id = UUID.fromString("e0000000-0000-4000-8000-00000000000e");
+        Path primary = directory.resolve(id + ".yml");
+        byte[] valid = record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of())
+                .saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] malformed = java.util.Arrays.copyOf(valid, valid.length + 1);
+        malformed[malformed.length - 1] = (byte) 0xC3;
+        Files.write(primary, malformed);
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+        assertArrayEquals(malformed, Files.readAllBytes(primary));
+    }
+
+
 }
