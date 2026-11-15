@@ -1509,3 +1509,35 @@ Introduced SafeFileIO and migrated primary/backup file operations across configu
 SafeFileIO regression tests cover bounded read/write/copy behaviour, symlink rejection, size limits and same-file/hard-link alias rejection. Per-store tests already cover backup recovery and unsafe path cases. All new tests remain authored but unexecuted.
 
 GitHub Actions run 43701201298 (attempt 2) for source/test head eb7b0d8349fc8b7c8f2a3c705886ee1246372fd2 again failed before exposing any job steps or logs. No Gradle compile/test result is available. The Owner's approval to attempt clean Java 25 Gradle verification remains active, but runner allocation is currently the blocker.
+
+---
+
+## Player-facing completion pass — 2026-11-15
+
+The current implementation pass prioritises completing existing player-facing systems instead of repeatedly reopening already substantial persistence work.
+
+### Companion menu integration
+
+The Nether Star Adventure → Companions route previously opened a separate summary-only roster. That duplicated and concealed the richer owner-scoped `CompanionCatalogueMenu`, which already supports companion inspection, summon/retrieve, stable, follow/defend stance, attack-target, release confirmation, purchase history and configured marketplace purchases.
+
+The route now opens the full companion manager directly. Its own owner-bound inventory holder, per-action service checks and roster pagination remain authoritative. This removes the limited duplicate player journey without changing companion acquisition rules, feature defaults or saved player data.
+
+Source commit: `027fcb4664adbb3982c0f76afa71ab2a093036cc`. Source-only change; no tests/builds run.
+
+### Important activation distinction
+
+Companions remain unavailable on the default profile because `core.adventure.enabled` and `core.adventure.pets.enabled` are false; the stable and progression subfeatures are also false. This is an explicit configuration gate, not proof that the companion manager is absent. Do not silently enable gameplay or bypass feature gates before the owner-approved disposable acceptance phase. The new menu integration is ready in source but is not live until the feature gates are enabled and a verified release is installed.
+
+### Completion order — player journeys before more infrastructure loops
+
+1. Companion acquisition and first-use journey: identify every real server-authoritative acquisition route, expose only routes that are actually wired, and complete empty-state guidance, roster management and missing-entity recovery.
+2. Nether Star menu: reconcile every visible feature with its actual handler; replace summary-only/dead-end cards with usable detail pages or explicit disabled reasons; preserve the current seven-tab layout rather than redesigning it again.
+3. Character progression: connect character-build derived statistics to combat, survival, gathering and abilities with one authoritative stat provider and explicit stacking/cap rules.
+4. Survival and world events: complete the player-facing status/history, event lifecycle, rewards and cleanup journeys.
+5. Quests, NPCs and exploration: connect dialogue, objective tracking, quest journal and discovery rewards into a complete player journey.
+6. Dungeons and encounters: complete party entry, run lifecycle, recovery, rewards and return flow; retain the current bounded loaded-terrain implementation until isolated instances are genuinely implemented.
+7. Economy and social: finish the gated escrow/trade flows, guild storage/territory, shop and moderation journeys without bypassing atomic transaction requirements.
+8. Vehicles and mounts: complete the starter vehicle journey and companion mount recovery before adding new vehicle types.
+9. Reconcile all remaining partial rows against concrete source handlers; update the master feature register to distinguish source-complete, partial, planned, disabled-by-config and awaiting acceptance.
+
+Verification is deliberately postponed per the user's instruction: do not run Gradle tests/builds or create a JAR until asked. Keep all source changes on `feature/standalone-core`; no live server, player-data, deployment, merge or release changes.
