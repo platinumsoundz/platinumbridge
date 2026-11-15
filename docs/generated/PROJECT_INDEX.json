@@ -10221,7 +10221,7 @@
     "main_resources": 4,
     "markdown_documents": 324,
     "reference_jars": 52,
-    "test_java_files": 270
+    "test_java_files": 271
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -13790,6 +13790,11 @@
       "file": "TombstoneRecordAccountingTest",
       "package": "com.platinum.core.death",
       "path": "src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java"
+    },
+    {
+      "file": "TombstoneRecordRecoveryTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java"
     },
     {
       "file": "TombstoneStoragePathsTest",
