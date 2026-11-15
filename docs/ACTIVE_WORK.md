@@ -1,3 +1,5 @@
+> **Economy journal path hardening — 2026-11-15:** EconomyJournal now rechecks path safety after parent directory creation and opens append/truncate channels with NOFOLLOW_LINKS. Added tests rejecting a symlinked parent and symlinked journal file without creating or modifying external files. Commits: source `acf4fad62f0fb0a2149032e877c39df430acd3f7`; tests `cfb5e408cc6a464742dcc7589e1148148ce1d096`. Tests not executed.
+
 > **Spawn Village backup-temp path test — 2026-11-15:** Added coverage proving that a symlinked blueprint backup-temp path is rejected before a new primary file is created and without modifying the external target. Test commit `865fa50a336611555ff32ffe5d99f05d479c3ef8`. Not executed.
 
 > **Economy startup path-preflight test — 2026-11-15:** Added a regression proving that an unsafe symlinked backup-temp path is rejected before startup recovery archives or replaces a corrupt primary; the primary and external symlink target remain byte-for-byte unchanged. Test commit `26eb573b4503e1a80c954d35467e9b29985da7ea`. Not executed.
