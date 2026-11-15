@@ -1669,3 +1669,5 @@ The default config comment for `core.progression.character-build-gameplay.enable
 The companion catalogue now also styles the connected NPC Rescue source as available rather than leaving its former planned-route grey status.
 
 The sidebar stamina bar now uses the same capacity-aware percentage as the Survival menu and action-bar feedback, so a larger derived capacity does not incorrectly display as permanently full or exceed 100%.
+
+The companion catalogue now checks the live Population interaction/companion and Adventure/Pets feature gates before labelling NPC rescue as available; otherwise it clearly shows that route as disabled by server settings. This prevents the catalogue from promising an NPC service that is not enabled.
