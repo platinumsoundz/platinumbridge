@@ -54,7 +54,7 @@ public final class ServerSetupAuditStore {
         }
 
         try (DataInputStream input = new DataInputStream(
-                new BufferedInputStream(Files.newInputStream(file)))) {
+                new BufferedInputStream(Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)))) {
             if (input.readInt() != MAGIC || input.readInt() != VERSION) {
                 throw new IOException("Audit store header or version is unsupported");
             }
