@@ -302,7 +302,7 @@ public final class RewardTransactionLedger {
 
     private static void forceFile(Path path) throws IOException {
         try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE)) {
+                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             channel.force(true);
         }
     }
