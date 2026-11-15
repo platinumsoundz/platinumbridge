@@ -642,6 +642,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         if ("help".equals(action)) {
             player.sendMessage(LEGACY_GOLD + "Companion commands");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions - open catalogue");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions recruit" + LEGACY_GRAY + " — register your nearby tamed wolf, cat, horse or parrot");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions roster");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions inspect <instance-uuid>");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions summon <instance-uuid>");
@@ -650,6 +651,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             player.sendMessage(LEGACY_YELLOW + "/platinum companions release <instance-uuid> confirm");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions stance <instance-uuid> follow|stay|defend");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions attack <instance-uuid>");
+            return;
+        }
+        if ("recruit".equals(action)) {
+            adventure.recruitNearestOwnedCompanion(player);
             return;
         }
         if ("roster".equals(action)) {
