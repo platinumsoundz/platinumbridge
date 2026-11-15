@@ -126,7 +126,13 @@ final class ShopSaleLedger {
 
     private static void validate(YamlConfiguration data) throws IOException {
         ConfigurationSection section = data.getConfigurationSection("sales");
-        if (section == null) return;
+        if (section == null) {
+            if (!data.getKeys(false).isEmpty()) throw new IOException("Shop sale ledger has an unexpected structure.");
+            return;
+        }
+        if (data.getKeys(false).stream().anyMatch(key -> !key.equals("sales"))) {
+            throw new IOException("Shop sale ledger contains unexpected root fields.");
+        }
         if (section.getKeys(false).size() > MAX_SALES) throw new IOException("Shop sale ledger exceeds its sale limit.");
         for (String id : section.getKeys(false)) {
             String path = path(id);
