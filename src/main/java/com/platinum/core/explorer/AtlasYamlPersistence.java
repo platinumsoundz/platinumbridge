@@ -30,7 +30,17 @@ final class AtlasYamlPersistence {
         this.logger = Objects.requireNonNull(logger, "logger");
     }
 
+    @FunctionalInterface
+    interface Validator {
+        void validate(YamlConfiguration yaml) throws IOException;
+    }
+
     synchronized YamlConfiguration load() throws IOException {
+        return load(yaml -> { });
+    }
+
+    synchronized YamlConfiguration load(Validator validator) throws IOException {
+        Objects.requireNonNull(validator, "validator");
         Path backup = backupPath();
         if (!isSafeParentPath(file) || !isSafePath(backup)
                 || !isSafePath(file.resolveSibling(file.getFileName() + ".tmp"))
@@ -42,29 +52,34 @@ final class AtlasYamlPersistence {
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (!primaryPresent) {
             if (isSafeRegularFile(backup)) {
+                YamlConfiguration recovered = read(backup);
+                validator.validate(recovered);
                 recoveredFromBackup = true;
                 logger.warning("[Atlas] " + label + " primary file is missing; loaded its last known-good backup.");
-                return read(backup);
+                return recovered;
             }
             if (backupPresent) throw new IOException("[Atlas] " + label + " backup is not a safe regular file.");
             return new YamlConfiguration();
         }
         try {
-            return read(file);
-        } catch (IOException primaryFailure) {
+            YamlConfiguration primary = read(file);
+            validator.validate(primary);
+            return primary;
+        } catch (IOException | RuntimeException primaryFailure) {
             if (!isSafeRegularFile(backup)) {
                 throw new IOException("[Atlas] " + label
-                        + " primary file is invalid and no backup exists; original file was preserved.",
+                        + " primary file is invalid and no validated backup exists; original file was preserved.",
                         primaryFailure);
             }
             try {
                 YamlConfiguration recovered = read(backup);
+                validator.validate(recovered);
                 recoveredFromBackup = true;
                 damagedPrimary = true;
                 logger.severe("[Atlas] " + label
-                        + " primary file is invalid; recovered from backup and preserved the damaged primary.");
+                        + " primary file is invalid; recovered from a semantically validated backup.");
                 return recovered;
-            } catch (IOException backupFailure) {
+            } catch (IOException | RuntimeException backupFailure) {
                 backupFailure.addSuppressed(primaryFailure);
                 throw new IOException("[Atlas] " + label
                         + " primary and backup files are both invalid; both were preserved.", backupFailure);
