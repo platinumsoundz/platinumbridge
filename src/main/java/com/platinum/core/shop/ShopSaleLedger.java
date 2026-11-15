@@ -124,7 +124,7 @@ final class ShopSaleLedger {
         return List.copyOf(result);
     }
 
-    private static void validate(YamlConfiguration data) throws IOException {
+    static void validate(YamlConfiguration data) throws IOException {
         ConfigurationSection section = data.getConfigurationSection("sales");
         if (section == null) {
             if (!data.getKeys(false).isEmpty()) throw new IOException("Shop sale ledger has an unexpected structure.");
