@@ -346,4 +346,48 @@ class NativeEconomyProviderStorageTest {
     }
 
 
+
+    @Test
+    void atomicTransferReceiptAndAllAccountBalancesSurviveRestart() throws Exception {
+        Path directory = temporaryDirectory.resolve("atomic-transfer-restart");
+        UUID sender = UUID.fromString("00000000-0000-0000-0000-000000000041");
+        UUID recipient = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        UUID treasury = UUID.fromString("00000000-0000-0000-0000-000000000043");
+        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
+        assertTrue(provider.supportsAtomicTransfers());
+        assertTrue(provider.supportsDurableTransferReceipts());
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
+                provider.transact(sender, new BigDecimal("30.00"), "transfer-fund", true).status());
+
+        EconomyTransferOutcome applied = provider.transfer(sender, recipient,
+                new BigDecimal("12.00"), new BigDecimal("2.00"), treasury, "atomic-transfer-1");
+        assertEquals(EconomyTransferOutcome.Status.APPLIED, applied.status());
+        assertEquals(new BigDecimal("18.00"), provider.balance(sender));
+        assertEquals(new BigDecimal("10.00"), provider.balance(recipient));
+        assertEquals(new BigDecimal("2.00"), provider.balance(treasury));
+        assertTrue(provider.hasProcessedTransfer(sender, recipient, new BigDecimal("12.00"),
+                new BigDecimal("2.00"), treasury, "atomic-transfer-1"));
+        assertFalse(provider.hasProcessedTransfer(sender, recipient, new BigDecimal("12.00"),
+                new BigDecimal("1.00"), treasury, "atomic-transfer-1"));
+
+        NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
+        assertTrue(recovered.supportsAtomicTransfers());
+        assertTrue(recovered.supportsDurableTransferReceipts());
+        assertEquals(new BigDecimal("18.00"), recovered.balance(sender));
+        assertEquals(new BigDecimal("10.00"), recovered.balance(recipient));
+        assertEquals(new BigDecimal("2.00"), recovered.balance(treasury));
+        assertTrue(recovered.hasProcessedTransfer(sender, recipient, new BigDecimal("12.00"),
+                new BigDecimal("2.00"), treasury, "atomic-transfer-1"));
+
+        EconomyTransferOutcome duplicate = recovered.transfer(sender, recipient,
+                new BigDecimal("12.00"), new BigDecimal("2.00"), treasury, "atomic-transfer-1");
+        assertEquals(EconomyTransferOutcome.Status.DUPLICATE, duplicate.status());
+        assertEquals(new BigDecimal("18.00"), recovered.balance(sender));
+        assertEquals(new BigDecimal("10.00"), recovered.balance(recipient));
+        assertEquals(new BigDecimal("2.00"), recovered.balance(treasury));
+        assertThrows(IllegalArgumentException.class, () -> recovered.transfer(sender, recipient,
+                new BigDecimal("12.00"), new BigDecimal("1.00"), treasury, "atomic-transfer-1"));
+    }
+
+
 }
