@@ -1,3 +1,5 @@
+> **Economy path-preflight test — 2026-11-15:** Added coverage that a symlinked backup-temp path blocks recovery before primary archival or external-target changes. Test commit `26eb573`. Not run.
+
 > **Spawn Village path test — 2026-11-15:** Added non-directory ancestor rejection coverage. Test commit `e204bab`. Not run.
 
 > **Tombstone path test — 2026-11-15:** Added coverage for rejecting non-directory ancestor components. Test commit `fd41416`. Not run.
