@@ -63,7 +63,7 @@ public final class ConfigurationEngine {
         if (!plugin.getServer().isPrimaryThread()) {
             throw new IllegalStateException("Config reload participants must be registered on the Paper primary thread.");
         }
-        String id = participant.id();
+        String id = participant.participantId();
         if (id == null || !id.matches("[a-z0-9][a-z0-9_-]{0,47}")) {
             throw new IllegalArgumentException("Invalid config reload participant id.");
         }
@@ -222,7 +222,7 @@ public final class ConfigurationEngine {
                 ConfigReloadParticipant.PreparedChange change = entry.getKey().prepare(
                         plugin.getConfig(), candidate, Set.copyOf(entry.getValue()));
                 if (change == null) {
-                    throw new IllegalStateException("Config reload participant '" + entry.getKey().id()
+                    throw new IllegalStateException("Config reload participant '" + entry.getKey().participantId()
                             + "' returned no prepared change.");
                 }
                 prepared.add(change);
