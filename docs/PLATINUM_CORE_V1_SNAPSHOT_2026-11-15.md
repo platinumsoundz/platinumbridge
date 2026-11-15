@@ -1,5 +1,12 @@
 
 
+## 46. Native economy unsafe backup-temp preflight test (2026-11-15)
+
+Added a regression proving that a symlinked backup-temporary path is rejected during provider startup preflight, before a corrupt primary can be archived or restored. The test asserts that the corrupt primary and external symlink target remain byte-for-byte unchanged.
+
+Test commit: `26eb573b4503e1a80c954d35467e9b29985da7ea`. Not executed.
+
+
 ## 45. Spawn Village non-directory ancestor test (2026-11-15)
 
 Added a storage-path regression proving that a regular file used as an ancestor is rejected before the blueprint storage directory is created.
