@@ -1624,3 +1624,8 @@ Final static review of companion claims corrected retry behaviour: consumed evid
 The World Activities entry in Adventure now opens a dedicated Wildlife Survey page rather than returning a read-only chat placeholder. The page shows the current target, the player's saved progress against the configured goal, completion state, remaining time, or the estimated wait until the next survey. The underlying activity remains the existing bounded rotating activity; no rewards or activity rules were changed.
 
 Companion NPC rescue wording was also corrected: the Village Protector quest completion unlocks a 15-minute rescue claim window; this NPC action does not spawn a separate physical rescue encounter. The service contract now says this explicitly. A registration test was added for begin/claim rescue actions across wolf, cat, horse and parrot families. All test source remains unexecuted.
+
+
+## Mob difficulty settings menu correction — 2026-11-15
+
+Corrected the staff Mob Difficulty control's outdated help text. Relaxed, Standard, Challenging, Brutal and Adaptive are already used by the bounded mob rank/level/context scaling composition. The menu now explains that the preset applies when a hostile mob is first profiled, existing mobs retain their saved one-time scaling, and Minecraft's vanilla world difficulty is unchanged.
