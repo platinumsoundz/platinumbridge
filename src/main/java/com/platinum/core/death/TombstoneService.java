@@ -495,6 +495,19 @@ public final class TombstoneService implements Listener {
                 && isMarker(state.getBlock());
     }
 
+    static java.util.Set<String> storedRecordIds(List<Path> files) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (Path path : files) {
+            String name = path.getFileName().toString();
+            if (name.endsWith(".yml.bak")) {
+                ids.add(name.substring(0, name.length() - ".yml.bak".length()));
+            } else if (name.endsWith(".yml")) {
+                ids.add(name.substring(0, name.length() - ".yml".length()));
+            }
+        }
+        return java.util.Set.copyOf(ids);
+    }
+
     private void loadAll() {
         try {
             TombstoneStoragePaths.requireSafeDirectory(directory);
@@ -667,15 +680,7 @@ public final class TombstoneService implements Listener {
                         || name.endsWith(".yml.bak.tmp") || name.contains(".yml.corrupt-")
                         || (name.endsWith(".yml.tmp") && !path.equals(temp));
             }).toList();
-            java.util.Set<String> storedRecordIds = new java.util.HashSet<>();
-            for (Path path : existing) {
-                String name = path.getFileName().toString();
-                if (name.endsWith(".yml.bak")) {
-                    storedRecordIds.add(name.substring(0, name.length() - ".yml.bak".length()));
-                } else if (name.endsWith(".yml")) {
-                    storedRecordIds.add(name.substring(0, name.length() - ".yml".length()));
-                }
-            }
+            java.util.Set<String> storedRecordIds = storedRecordIds(existing);
             boolean creating = !Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && !Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
             if (creating && storedRecordIds.size() >= MAX_RECORDS) {
