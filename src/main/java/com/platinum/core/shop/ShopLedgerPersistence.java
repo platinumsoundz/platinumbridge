@@ -27,7 +27,17 @@ final class ShopLedgerPersistence {
         this.logger = Logger.getLogger(ShopLedgerPersistence.class.getName());
     }
 
+    @FunctionalInterface
+    interface Validator {
+        void validate(YamlConfiguration yaml) throws IOException;
+    }
+
     synchronized YamlConfiguration load() throws IOException {
+        return load(yaml -> { });
+    }
+
+    synchronized YamlConfiguration load(Validator validator) throws IOException {
+        Objects.requireNonNull(validator, "validator");
         Path backup = backupPath();
         if (!isSafeParentPath(file) || !isSafePath(backup)
                 || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
@@ -38,28 +48,33 @@ final class ShopLedgerPersistence {
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (!primaryPresent) {
             if (isSafeRegularFile(backup)) {
+                YamlConfiguration recovered = read(backup);
+                validator.validate(recovered);
                 recoveredFromBackup = true;
                 logger.warning("[Shop] " + label + " primary file missing; recovered the last known-good backup.");
-                return read(backup);
+                return recovered;
             }
             if (backupPresent) throw new IOException(label + " backup is not a safe regular file.");
             return new YamlConfiguration();
         }
         try {
-            return read(file);
-        } catch (IOException primaryFailure) {
+            YamlConfiguration primary = read(file);
+            validator.validate(primary);
+            return primary;
+        } catch (IOException | RuntimeException primaryFailure) {
             if (!isSafeRegularFile(backup)) {
-                throw new IOException(label + " is invalid and no backup exists; original file was preserved.",
+                throw new IOException(label + " is invalid and no validated backup exists; original file was preserved.",
                         primaryFailure);
             }
             try {
                 YamlConfiguration recovered = read(backup);
+                validator.validate(recovered);
                 recoveredFromBackup = true;
                 damagedPrimary = true;
                 logger.severe("[Shop] " + label
-                        + " primary file invalid; recovered from backup and preserved the damaged primary.");
+                        + " primary file invalid; recovered from a semantically validated backup.");
                 return recovered;
-            } catch (IOException backupFailure) {
+            } catch (IOException | RuntimeException backupFailure) {
                 backupFailure.addSuppressed(primaryFailure);
                 throw new IOException(label + " primary and backup are both invalid; both were preserved.",
                         backupFailure);
@@ -68,7 +83,12 @@ final class ShopLedgerPersistence {
     }
 
     synchronized void save(YamlConfiguration yaml) throws IOException {
+        save(yaml, candidate -> { });
+    }
+
+    synchronized void save(YamlConfiguration yaml, Validator validator) throws IOException {
         Objects.requireNonNull(yaml, "yaml");
+        Objects.requireNonNull(validator, "validator");
         Path temporary = temporaryPath();
         Path backupTemporary = backupTemporaryPath();
         Path backup = backupPath();
@@ -77,6 +97,10 @@ final class ShopLedgerPersistence {
             throw new IOException(label + " storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary) || !isSafePath(restoreTemporaryPath())) {
+            throw new IOException(label + " storage paths became unsafe after directory creation.");
+        }
         assertSafeReplacePath(file, backup);
         assertSafeWritePath(backup);
         assertSafeWritePath(temporary);
@@ -86,29 +110,74 @@ final class ShopLedgerPersistence {
             throw new IOException(label + " primary is unsafe and no safe backup is available.");
         }
         try {
+            validator.validate(yaml);
             String snapshot = yaml.saveToString();
             if (snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAXIMUM_FILE_BYTES) {
                 throw new IOException(label + " exceeds the 32 MiB safety limit.");
             }
             yaml.save(temporary.toFile());
-            read(temporary);
-            if (isSafeRegularFile(file) && recoveredFromBackup) {
-                if (damagedPrimary) {
-                    Path archive = file.resolveSibling(file.getFileName()
-                            + ".corrupt-" + System.currentTimeMillis());
-                    Files.copy(file, archive);
-                }
+            forceFile(temporary);
+            YamlConfiguration candidate = read(temporary);
+            validator.validate(candidate);
+
+            if (recoveredFromBackup && damagedPrimary) {
+                preserveDamagedPrimary();
+                // Never rotate the damaged primary over the verified recovery copy.
             } else if (isSafeRegularFile(file)) {
-                read(file);
-                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                move(backupTemporary, backupPath());
+                boolean currentValid = false;
+                try {
+                    YamlConfiguration current = read(file);
+                    validator.validate(current);
+                    currentValid = true;
+                } catch (IOException | RuntimeException invalidCurrent) {
+                    if (!isSafeRegularFile(backup)) {
+                        throw new IOException(label + " primary became invalid and no validated backup is available.",
+                                invalidCurrent);
+                    }
+                    YamlConfiguration verifiedBackup = read(backup);
+                    validator.validate(verifiedBackup);
+                    preserveDamagedPrimary();
+                }
+                if (currentValid) {
+                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemporary);
+                    YamlConfiguration backupCandidate = read(backupTemporary);
+                    validator.validate(backupCandidate);
+                    move(backupTemporary, backup);
+                }
+            } else if (Files.isSymbolicLink(file)) {
+                preserveDamagedPrimary();
             }
+
             move(temporary, file);
             recoveredFromBackup = false;
             damagedPrimary = false;
         } finally {
             Files.deleteIfExists(temporary);
             Files.deleteIfExists(backupTemporary);
+        }
+    }
+
+    private void preserveDamagedPrimary() throws IOException {
+        if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        if (!isSafeParentPath(file)
+                || (!Files.isSymbolicLink(file)
+                && !Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException(label + " damaged primary path cannot be safely archived.");
+        }
+        Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
+        if (!isSafePath(archive)) throw new IOException(label + " corrupt archive path is unsafe.");
+        try {
+            Files.move(file, archive, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged " + label + " is unavailable.", unsupported);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path,
+                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            channel.force(true);
         }
     }
 
