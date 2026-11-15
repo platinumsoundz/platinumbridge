@@ -1,6 +1,12 @@
 package com.platinum.core.economy;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.configuration.file.YamlConfiguration;
+import com.platinum.test.MockBukkitExtension;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Assumptions;
 
@@ -10,11 +16,23 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.math.BigDecimal;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@ExtendWith(MockBukkitExtension.class)
 class NativeEconomyProviderStorageTest {
+
+    private JavaPlugin plugin;
+
+    @BeforeEach
+    void setUp() {
+        plugin = MockBukkit.createMockPlugin();
+    }
 
     @TempDir
     Path temporaryDirectory;
@@ -53,4 +71,60 @@ class NativeEconomyProviderStorageTest {
 
         assertThrows(IOException.class, () -> NativeEconomyProvider.validateSnapshotFile(linked));
     }
+
+    @Test
+    void replaysJournalEntriesMissingFromSnapshotAndPersistsRecoveredBalance() throws Exception {
+        Path directory = temporaryDirectory.resolve("replay");
+        Files.createDirectories(directory);
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000021");
+        EconomyJournal journal = new EconomyJournal(directory.resolve("transactions.log"));
+        journal.append(new EconomyJournal.Entry("replay-deposit", account,
+                new BigDecimal("5.00"), true, BigDecimal.ZERO.setScale(2), new BigDecimal("5.00")));
+
+        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
+
+        assertEquals(new BigDecimal("5.00"), provider.balance(account));
+        assertTrue(provider.hasProcessedTransaction("replay-deposit"));
+        assertTrue(Files.isRegularFile(directory.resolve("balances.yml")));
+    }
+
+    @Test
+    void rejectsSnapshotWhoseBalanceConflictsWithAlreadyRecordedJournalTransaction() throws Exception {
+        Path directory = temporaryDirectory.resolve("balance-conflict");
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000022");
+        NativeEconomyProvider initial = new NativeEconomyProvider(plugin, directory);
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
+                initial.transact(account, new BigDecimal("5.00"), "conflict-deposit", true).status());
+
+        Path snapshotPath = directory.resolve("balances.yml");
+        YamlConfiguration snapshot = new YamlConfiguration();
+        snapshot.load(snapshotPath.toFile());
+        snapshot.set("balances." + account, "4.00");
+        snapshot.save(snapshotPath.toFile());
+
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
+    }
+
+    @Test
+    void restoresVerifiedBackupThenReplaysJournalTail() throws Exception {
+        Path directory = temporaryDirectory.resolve("backup-recovery");
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000023");
+        NativeEconomyProvider initial = new NativeEconomyProvider(plugin, directory);
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
+                initial.transact(account, new BigDecimal("5.00"), "backup-first", true).status());
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
+                initial.transact(account, new BigDecimal("7.00"), "backup-second", true).status());
+
+        Path primary = directory.resolve("balances.yml");
+        assertTrue(Files.isRegularFile(directory.resolve("balances.yml.bak")));
+        Files.writeString(primary, "balances: [invalid-yaml");
+
+        NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
+
+        assertEquals(new BigDecimal("12.00"), recovered.balance(account));
+        assertTrue(recovered.hasProcessedTransaction("backup-first"));
+        assertTrue(recovered.hasProcessedTransaction("backup-second"));
+        assertTrue(Files.isRegularFile(primary));
+    }
+
 }
