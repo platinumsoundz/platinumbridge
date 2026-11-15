@@ -1617,3 +1617,10 @@ Companion claim idempotency follow-up: claim attempts now continue checking othe
 
 
 Final static review of companion claims corrected retry behaviour: consumed evidence no longer prevents checking other eligible achievement, quest, event or biome proofs, while duplicate grants remain idempotent. The early-return path remains fail-closed when the owner/profile or service is unavailable. Latest source commit: `6cafbe5a6516dd4bdc92208dc269240674a681e5`. This correction is not compiled or tested.
+
+
+## Wildlife Survey player progress page — 2026-11-15
+
+The World Activities entry in Adventure now opens a dedicated Wildlife Survey page rather than returning a read-only chat placeholder. The page shows the current target, the player's saved progress against the configured goal, completion state, remaining time, or the estimated wait until the next survey. The underlying activity remains the existing bounded rotating activity; no rewards or activity rules were changed.
+
+Companion NPC rescue wording was also corrected: the Village Protector quest completion unlocks a 15-minute rescue claim window; this NPC action does not spawn a separate physical rescue encounter. The service contract now says this explicitly. A registration test was added for begin/claim rescue actions across wolf, cat, horse and parrot families. All test source remains unexecuted.
