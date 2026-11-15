@@ -143,6 +143,7 @@ final class ShopSaleLedger {
             if (rows == null || rows.isEmpty() || rows.size() > MAX_LINES) {
                 throw new IOException("Shop sale inventory snapshots are invalid: " + id);
             }
+            java.util.Set<Integer> occupiedSlots = new java.util.HashSet<>();
             for (Object value : rows) {
                 if (!(value instanceof Map<?, ?> row)
                         || !(row.get("slot") instanceof Number slot)
