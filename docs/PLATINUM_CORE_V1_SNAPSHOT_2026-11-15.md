@@ -1,3 +1,12 @@
+## Final V1 source continuation checkpoint — 2026-11-15
+
+After the previous checkpoint, the active branch received two additional correctness fixes:
+
+- Tombstone claim completion now commits the durable receipt independently of marker cleanup and messaging, preventing post-commit world-marker errors from incorrectly reverting the in-memory claim to pending.
+- Category-menu icons now reflect the actual runtime feature gates for Tombstone Recovery, Kingdom Hub and Player Marketplace.
+
+Commits: receipt boundary `7f8a1fafa0b249ef088aa64dbcb8a5d16cff0c04`; menu gate alignment `7ad1ee0494ee838fcd08c9909ffec7887f092e08`. Tests remain unexecuted. The latest observed Actions jobs (runs 43701201298 and 43701201263) had no steps and no logs; they failed before Gradle or the index script started. No build/test verification can be inferred for these later commits.
+
 ## Latest continuation — 2026-11-15
 
 The V1 continuation added five negative tombstone-record recovery tests (source-item cap, malformed pending actor UUID, oversized pending payload, orphaned pending state and unsupported schema version), hardened tombstone record copies against normalized-path and hard-link aliases, and corrected the claim completion boundary so post-commit marker cleanup cannot roll a committed claim back into pending state.
