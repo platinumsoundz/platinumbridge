@@ -345,4 +345,50 @@ class EconomyJournalTest {
         assertEquals("external journal target", Files.readString(outside));
     }
 
+
+    @Test
+    void compactionRemovesDuplicateLinesAndPreservesEveryUniqueTransaction() throws Exception {
+        Path file = temporaryDirectory.resolve("compact-duplicates.log");
+        EconomyJournal writer = new EconomyJournal(file);
+        writer.append(deposit("compact-first", BigDecimal.ZERO, new BigDecimal("2.00")));
+        writer.append(deposit("compact-second", new BigDecimal("2.00"), new BigDecimal("3.00")));
+        String original = Files.readString(file, StandardCharsets.UTF_8);
+        Files.writeString(file, original, StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.APPEND);
+
+        EconomyJournal journal = new EconomyJournal(file);
+        long bytesBefore = Files.size(file);
+        EconomyJournal.CompactionResult result = journal.compact();
+
+        assertEquals(2, result.transactionCount());
+        assertEquals(bytesBefore, result.bytesBefore());
+        assertTrue(result.bytesAfter() < result.bytesBefore());
+        assertTrue(result.bytesSaved() > 0L);
+        EconomyJournal reopened = new EconomyJournal(file);
+        assertEquals(List.of("compact-first", "compact-second"),
+                reopened.entries().stream().map(EconomyJournal.Entry::transactionId).toList());
+    }
+
+    @Test
+    void compactionRefusesSymlinkedTemporaryFileWithoutChangingExternalTarget() throws Exception {
+        Path file = temporaryDirectory.resolve("compact-symlink.log");
+        Path outside = temporaryDirectory.resolve("outside.tmp");
+        Path temporary = temporaryDirectory.resolve("compact-symlink.log.compact.tmp");
+        EconomyJournal journal = new EconomyJournal(file);
+        journal.append(deposit("safe", BigDecimal.ZERO, new BigDecimal("1.00")));
+        String originalJournal = Files.readString(file, StandardCharsets.UTF_8);
+        String originalOutside = "external compaction target";
+        Files.writeString(outside, originalOutside);
+        try {
+            Files.createSymbolicLink(temporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class, journal::compact);
+        assertEquals(originalJournal, Files.readString(file, StandardCharsets.UTF_8));
+        assertEquals(originalOutside, Files.readString(outside));
+    }
+
 }
