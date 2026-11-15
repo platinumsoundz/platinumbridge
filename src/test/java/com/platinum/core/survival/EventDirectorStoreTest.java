@@ -183,7 +183,7 @@ class EventDirectorStoreTest {
             return;
         }
 
-        original.cancel(original.snapshot().get(0).plan().id());
+        original.cancel(original.snapshots().get(0).plan().id());
         store.save(original);
 
         assertArrayEquals(originalBytes, Files.readAllBytes(outside));
