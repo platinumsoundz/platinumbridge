@@ -1,5 +1,14 @@
 
 
+## 56. Property store backup-only save protection (2026-11-15)
+
+PropertyDataStore now validates the recovery backup immediately before committing a recovered snapshot and writes/forces/parses the replacement temp before archiving a damaged primary. A save attempted by a fresh store instance when the primary is missing but a backup exists now fails closed until load() has validated and loaded the recovery data. This prevents an uninitialised store from replacing recoverable property history with a partial snapshot.
+
+Added a regression test asserting that backup-only property data remains byte-for-byte unchanged and no new primary is created when save is attempted before load.
+
+Commits: source `a5240b521cf76a6347795ee4ce46241209c937f4`; test `1032c156824036db8d1b8b71be31aad2b615f63c`. Tests not run.
+
+
 ## 55. Population and shop validation follow-ups (2026-11-15)
 
 PopulationNpcRepository now refuses to archive a directory or special filesystem object as a damaged primary. Only a regular file or symbolic link can be moved to a corrupt archive, and a semantically valid backup is required before an unsafe primary can be replaced.
