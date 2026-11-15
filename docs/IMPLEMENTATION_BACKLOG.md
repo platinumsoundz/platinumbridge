@@ -1,3 +1,5 @@
+> **Profile candidate validation — 2026-11-15:** Normal save and import temp profiles are now read back and validated against the expected player UUID before atomic promotion. Source commit `8f20532`.
+
 > **Tombstone candidate validation — 2026-11-15:** New record temp files are now forced and fully decoded/identity-checked before any backup rotation or primary replacement. Source commit `0eba756`.
 
 > **Event Director recovery — 2026-11-15:** Corrupt primary is now atomically archived before a backup-restored state is saved; added a regression assertion. Commits: `87a3742`, `0561159`. Tests unexecuted.
