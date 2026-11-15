@@ -1,3 +1,5 @@
+> **Tombstone recovery preservation — 2026-11-15:** Validates primary identity, preserves corrupt primary to a unique archive via atomic move, and retains the verified backup before writing a recovered record. Source commit `a84b4dd`. Test/build verification remains pending.
+
 > **Tombstone backup durability — 2026-11-15:** Previous tombstone records are now copied to a dedicated temp, forced, validated and atomically promoted to backup; corrupt-primary replacement requires a validated backup. Backup temp files are included in aggregate accounting. Source commit `0c04d7d`. No build/test verification yet.
 
 > **Reward ledger recovery preservation — 2026-11-15:** Corrupt regular primaries are now atomically archived before backup-based replacement; added a regression assertion. Commits: `3ff8bb8`, `e5367c7`. Tests unexecuted due runner allocation blocker.
