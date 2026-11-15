@@ -1,5 +1,18 @@
 
 
+## 19. Native economy provider recovery integration coverage (2026-11-15)
+
+Added a package-private constructor accepting an isolated storage directory so provider startup/recovery can be tested without using the plugin's live data folder. The public constructor continues to use the plugin's configured economy directory.
+
+Added MockBukkit integration tests covering:
+
+- Replaying a durable journal transaction into a missing snapshot and persisting the recovered balance.
+- Rejecting a snapshot whose balance field conflicts with a transaction already recorded in the snapshot metadata and append-only journal.
+- Restoring the verified backup after primary snapshot corruption, then replaying the missing journal tail to recover the latest balance.
+
+Source commit: `3beb30be5e2d4f0ae43f22e2ef01d3d33429f869`. Test commit: `df3739e0d617f5d287d07a19e565bd945c0a6631`. These tests are authored only; no build/test execution has been possible because the GitHub runner is not assigned to the jobs.
+
+
 ## 18. Repeating task early-cancellation cleanup (2026-11-15)
 
 Extended the module task lifecycle fix beyond one-shot tasks. `ModuleContext` now maps returned `BukkitTask` handles to their cleanup registrations and provides `cancelTask(BukkitTask)`. Early cancellation immediately releases the corresponding resource handle; repeating-task failure isolation uses the same path. A post-registration failure-gate check handles a short-delay task that fails before its cleanup registration is installed.
