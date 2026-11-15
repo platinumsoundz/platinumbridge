@@ -660,7 +660,7 @@ core:
       aquatic-hunter-force: 0.30
     scaling:
       # These switches independently control the matching context multiplier or level source.
-      # Distance/depth also gate their contribution to first-time mob level calculation.
+      # Distance/depth also gate first-time mob levels when level-scaling.enabled is true.
       by-world: false
       by-biome: false
       by-depth: false
