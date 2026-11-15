@@ -1,5 +1,10 @@
 
 
+## 42. Verification status and CI runner availability (2026-11-15)
+
+The latest observed Platinum Core V1 GitHub Actions run, [43693040904](https://github.com/platinumsoundz/platinumbridge/actions/runs/43693040904), ended before any job steps started. Its job had no assigned runner name and no step results. This is an infrastructure/runner-start failure and must not be interpreted as a Java compilation or test failure. The subsequent persistence-hardening commits were marked `[skip ci]` to avoid repeatedly queueing work while runner allocation was unavailable. These changes remain uncompiled and untested in CI until a real runner completes the workflow.
+
+
 ## 41. Moderation recovery candidate verification (2026-11-15)
 
 `ModerationStore` now copies the known-good backup to the restore temp, forces the copy, and parses it before archiving an existing damaged primary. The archive operation is now part of the restore helper and only occurs after candidate verification. The candidate is then atomically promoted; the verified backup is left unchanged and the temporary file is removed on every exit path.
