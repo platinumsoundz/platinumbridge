@@ -813,9 +813,9 @@ Regression coverage was added for symlinked import sources, symlinked backup tem
 
 ## 44. Tombstone interrupted-claim validation coverage (2026-11-15)
 
-Extracted the persisted claim-intent invariants into TombstoneClaimState, used by the tombstone record decoder. Added tests for complete/incomplete pending intents, orphaned payloads, null payloads and the exact 45-item boundary. TombstoneService.decodeItems is now package-visible for focused tests, with coverage for valid serialized stacks, malformed rows, air and non-positive item amounts.
+Extracted the persisted claim-intent invariants into TombstoneClaimState, used by the tombstone record decoder. Added tests for complete/incomplete pending intents, orphaned payloads, null payloads and the exact 45-item boundary. TombstoneService.decodeItems is now package-visible for focused tests, with coverage for valid serialized stacks, malformed rows, air and non-positive item amounts. TombstoneService.readRecord and its package-level record model now have focused restart-decoding coverage for validated backup snapshots, preserved pending-claim actor/payload, malformed YAML and filename-identity mismatch.
 
-This improves pure validation coverage but does not replace service-level storage/restart/claim failure-injection tests. Tombstone feature gates remain disabled. Tests are authored only; not executed.
+This verifies record decoding and the bounded no-follow read path, but does not replace full service startup/loadAll tests or claim-transfer failure injection at each persistence boundary. Tombstone feature gates remain disabled. Tests are authored only; not executed.
 
 ## 45. Menu and command discoverability corrections (2026-11-15)
 
