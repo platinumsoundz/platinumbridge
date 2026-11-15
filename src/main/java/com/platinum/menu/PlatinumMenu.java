@@ -858,7 +858,7 @@ public final class PlatinumMenu implements Listener {
                         && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)
                         ? Material.TOTEM_OF_UNDYING : Material.GRAY_STAINED_GLASS_PANE,
                         "Emergency Respawn", "Confirm a real death and secure eligible carried items in a permanent tombstone."),
-                new CategoryEntry(22, Material.CHEST, "Tombstone Recovery",
+                new CategoryEntry(22, tombstoneFeatureEnabled() ? Material.CHEST : null, "Tombstone Recovery",
                         "View your permanent death records and tombstones opened to public access."));
     }
 
@@ -1043,7 +1043,7 @@ public final class PlatinumMenu implements Listener {
                         "World Atlas", "Discoveries and personal waypoints."),
                 new CategoryEntry(16, moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
                         "My Property", "Claims, home and trusted visitors."),
-                new CategoryEntry(28, moduleEnabled("spawn-village") ? Material.LODESTONE : Material.GRAY_STAINED_GLASS_PANE,
+                new CategoryEntry(28, moduleEnabled("spawn-village") && plugin.getConfig().getBoolean("core.spawn-village.enabled", true) ? Material.LODESTONE : Material.GRAY_STAINED_GLASS_PANE,
                         "Kingdom Hub", "Visit the safe village hub and its services."),
                 new CategoryEntry(30, moduleEnabled("movement-abilities") ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
                         "Movement", "Agility-gated movement abilities and unlock levels."),
@@ -1065,7 +1065,7 @@ public final class PlatinumMenu implements Listener {
         openCategoryMenu(player, MenuPage.ECONOMY_HUB, "Economy & Trading",
                 new CategoryEntry(10, moduleEnabled("shop") && moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
                         "Server Shop", "Browse Platinum's native shop."),
-                new CategoryEntry(12, moduleEnabled("marketplace") ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                new CategoryEntry(12, moduleEnabled("marketplace") && moduleEnabled("economy") ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
                         "Player Marketplace", "Browse player listings and buy through escrow."),
                 new CategoryEntry(14, moduleEnabled("forge") ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
                         "Platinum Forge", "Equipment upgrade paths and requirements."),
