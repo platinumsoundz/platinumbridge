@@ -527,6 +527,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         }
                         yield matching(args[1], options);
                     }
+                    case "pay" -> onlinePlayerNames(args[1]);
                     case "trade" -> {
                         List<String> options = new ArrayList<>(List.of("accept", "deny", "cancel", "help"));
                         options.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
@@ -564,9 +565,6 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                             : List.of();
                     default -> List.of();
                 };
-            }
-            if (args.length == 2 && "pay".equalsIgnoreCase(args[0])) {
-                return onlinePlayerNames(args[1]);
             }
             if (args.length == 3 && "trade".equalsIgnoreCase(args[0])
                     && !List.of("accept", "deny", "cancel", "help").contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
