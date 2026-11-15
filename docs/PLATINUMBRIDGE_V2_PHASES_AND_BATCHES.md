@@ -188,7 +188,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-07 — Spawn and server setup
 
-**Sub-batches:** **V2-07A1 standalone custom server spawn (source implemented; verification pending)**; **V2-07A2 explicit spawn modes (source implemented; verification pending)**; **V2-07A3 first-join and opt-in respawn routing (source implemented; verification pending)**; setup owner workflow B1–B20 source slices; **V2-07B21 guided owner setup wizard (source implemented; verification pending)**; player tutorial route, starter kits, information points, optional portal/server selector and reversible NPC hub templates remain.
+**Sub-batches:** **V2-07A1 standalone custom server spawn (source implemented; verification pending)**; **V2-07A2 explicit spawn modes (source implemented; verification pending)**; **V2-07A3 first-join and opt-in respawn routing (source implemented; verification pending)**; setup owner workflow B1–B20 source slices; **V2-07B21 guided owner setup wizard (source implemented; verification pending)**; **V2-07B22 transaction-safe onboarding progress (source implemented; verification pending)**; starter-kit ledger durability, information points, optional portal/server selector and reversible NPC hub templates remain. See [V2-07B22](PLATINUMBRIDGE_V2_07B22_TRANSACTION_SAFE_ONBOARDING_2026-11-15.md).
 
 - Add first-run server-mode wizard and spawn-mode selection.
 - Support starter village, custom spawn and natural survival start.
@@ -205,7 +205,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-08 — Character progression and attributes
 
-**Source continuation:** V2-08 P2-02 canonical read-only CharacterStatProvider and active-catalogue leaderboard totals are implemented; V2-08 P2-03 configurable skill definitions and per-skill XP curves are implemented. Gameplay consumers, configurable class/build content, repeatable prestige and XP overflow remain open. See [P2-02](PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md) and [P2-03](PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md).
+**Source continuation:** V2-08 P2-02 canonical read-only CharacterStatProvider and active-catalogue leaderboard totals are implemented; V2-08 P2-03 configurable skill definitions and per-skill XP curves are implemented; **V2-08 P2-04 configurable character-build nodes and specialisations are implemented**. Gameplay consumers, deeper class/build-tree content, repeatable prestige and XP overflow remain open. See [P2-02](PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md), [P2-03](PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md) and [P2-04](PLATINUMBRIDGE_V2_08_P2_04_CONFIGURABLE_CHARACTER_BUILD_CATALOGUE_2026-11-15.md).
 - Complete XP/level curves, attributes, derived stats, points, caps and respec.
 - Add skill-tree branches, prerequisites, passive/active unlocks and saved builds.
 - Add classes, specialisations, ranks, prestige and optional multiclass rules.
