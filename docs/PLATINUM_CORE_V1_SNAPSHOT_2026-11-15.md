@@ -1,5 +1,14 @@
 
 
+## 38. Event Director corrupt-primary preservation (2026-11-15)
+
+When `EventDirectorStore` has loaded state from a validated backup because the primary is corrupt, the next save now atomically moves the damaged regular primary to a unique `.corrupt-UUID` archive before promoting the recovered state. The verified backup remains untouched. If atomic archival is unavailable, the save fails closed.
+
+Added an assertion to the invalid-primary recovery test that the damaged primary archive exists after the recovered state is saved.
+
+Commits: source `87a37422bff54b04abc71c079b498d2db3e91f64`; test `05611599c69aaff6cd8025e14447e0a23236a176`. Tests authored only; not executed.
+
+
 ## 37. Tombstone corrupt-archive storage accounting (2026-11-15)
 
 Tombstone storage enumeration now includes unique `.yml.corrupt-UUID` archives in total byte and file-count limits. Repeated recovery archives can no longer bypass the configured storage ceiling. The file-count allowance now accounts for primary, backup, temp, backup-temp and archived files per record.
