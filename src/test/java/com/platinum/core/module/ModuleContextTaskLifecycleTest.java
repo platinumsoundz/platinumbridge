@@ -65,4 +65,38 @@ class ModuleContextTaskLifecycleTest {
         assertEquals(0, executions.get());
         assertEquals(0, context.trackedResourceCount());
     }
+
+    @Test
+    void manuallyCancelledRepeatingTaskReleasesItsCleanupRegistration() {
+        MockBukkit.mock();
+        JavaPlugin plugin = MockBukkit.createMockPlugin();
+        ModuleContext context = new ModuleContext(plugin, "test-module");
+
+        BukkitTask task = context.runTaskTimer(() -> { }, 1L, 1L);
+        assertEquals(1, context.trackedResourceCount());
+
+        context.cancelTask(task);
+
+        assertTrue(task.isCancelled());
+        assertEquals(0, context.trackedResourceCount());
+        context.close();
+    }
+
+    @Test
+    void repeatingTaskFailureCancelsAndReleasesItsCleanupRegistration() {
+        ServerMock server = MockBukkit.mock();
+        JavaPlugin plugin = MockBukkit.createMockPlugin();
+        ModuleContext context = new ModuleContext(plugin, "test-module");
+
+        BukkitTask task = context.runTaskTimer(
+                () -> { throw new IllegalStateException("expected repeating task failure"); }, 1L, 1L);
+        assertEquals(1, context.trackedResourceCount());
+
+        assertDoesNotThrow(() -> server.getScheduler().performTicks(1L));
+
+        assertTrue(task.isCancelled());
+        assertEquals(0, context.trackedResourceCount());
+        context.close();
+    }
+
 }
