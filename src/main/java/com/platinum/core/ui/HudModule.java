@@ -327,7 +327,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             if (survivalResourceVisible(survival != null,
                     survival != null && survival.isFeatureEnabled("stamina"))) {
                 lines.add(renderResourceBar("✦", "STAMINA",
-                        statValue(profile, "survival.stamina", 100.0D), NamedTextColor.GREEN));
+                        survival.staminaPercent(profile), NamedTextColor.GREEN));
             }
         }
         lines.add(legacy(NamedTextColor.DARK_GRAY, "----------------"));
