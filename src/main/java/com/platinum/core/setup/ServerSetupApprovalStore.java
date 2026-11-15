@@ -5,12 +5,14 @@ import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -110,8 +112,9 @@ public final class ServerSetupApprovalStore {
         Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
         boolean moved = false;
         try {
-            try (FileOutputStream stream = new FileOutputStream(temporary.toFile());
-                 DataOutputStream output = new DataOutputStream(new BufferedOutputStream(stream))) {
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE,
+                         StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
+                 DataOutputStream output = new DataOutputStream(new BufferedOutputStream(Channels.newOutputStream(channel)))) {
                 output.writeInt(FILE_MAGIC);
                 output.writeInt(FILE_VERSION);
                 output.writeInt(approvals.size());
@@ -123,7 +126,7 @@ public final class ServerSetupApprovalStore {
                     output.writeLong(approval.approvedAtEpochMillis());
                 }
                 output.flush();
-                stream.getFD().sync();
+                channel.force(true);
             }
             if (Files.size(temporary) > MAX_FILE_BYTES) {
                 throw new IOException("Approval store size limit exceeded");
