@@ -66,3 +66,15 @@ The original audit above records the source state inspected on 2026-11-14. The f
 - A regression test was added for the zero-timestamp access-control case.
 
 This does **not** close the broader audit. Service/storage/claim/restart tests remain outstanding; synchronous I/O impact and external claim-provider compatibility remain unverified. The feature gates remain disabled. The merged code has not yet passed a confirmed Gradle build/test run or disposable-Paper acceptance. See [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) for the authoritative remaining queue.
+
+
+## No-follow recovery read hardening — 2026-11-15
+
+Tombstone record reads now capture a bounded byte snapshot through a `FileChannel` opened with `NOFOLLOW_LINKS`, then parse that snapshot with `YamlConfiguration.loadFromString`. This avoids reopening a path through `YamlConfiguration.load(File)` after the path has already been checked, and rejects a final-component symlink, non-regular file, oversized record or size change during the read.
+
+- Helper/import commit: `dd9d1e9b7aa76c38178bd7ec1af2b0c4c73453bc`
+- Service integration commit: `0068611e4617d8624d17de4ae302fcd0e01e9526`
+- Tests added: `33dd40dbbf4b6e7a886ffa27c045e4be4687fd72`
+- Test fixture correction: `fa80223b7d2b4c77f1187fc6d8a748826cbc7e0a`
+
+Tests are authored but not executed. This narrows the final-path symlink race; it does not eliminate parent-directory replacement races, prove claim/restart safety, or replace disposable-Paper acceptance. All three death-recovery feature gates remain unchanged and disabled by default.
