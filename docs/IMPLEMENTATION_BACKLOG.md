@@ -1,3 +1,5 @@
+> **Tombstone archive accounting — 2026-11-15:** Corrupt archives are included in aggregate byte/file-count limits; source commit `b3089c7`.
+
 > **Tombstone missing-primary recovery — 2026-11-15:** Save now recreates a missing primary from a validated backup without attempting to archive a nonexistent file. Source commit `ef349b3`.
 
 > **Blueprint metadata validation — 2026-11-15:** SpawnVillageBlueprintStorage now rejects malformed latest-version types and orphaned version history; tests added. Commits: `db847fa`, `8225c1d`. Tests remain unexecuted.
