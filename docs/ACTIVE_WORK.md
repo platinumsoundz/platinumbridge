@@ -1581,3 +1581,10 @@ Source commits:
 - `dbf8eced0d5ca29cdea23c5b2e991dc0b201e2fb` — corrected inventory factory calls.
 
 These are source-only player-journey improvements; discovery data remains the existing profile-backed data model. No tests/builds run.
+
+
+## Character build PvE integration — 2026-11-15
+
+Added an explicit, disabled-by-default gameplay feature gate for character-build combat bonuses and connected the canonical derived-stat provider to the central combat modifier pipeline. The new modifier applies bounded bonuses only to PvE: outgoing damage is capped at a 1.15 multiplier, incoming mob damage reduction is capped at 10%, player-versus-player damage is untouched, and the Ender Dragon, Wither, Warden and Elder Guardian retain their existing boss damage rules. Missing/unloaded profiles or unavailable modules fail closed to vanilla damage. Config path: `core.progression.character-build-gameplay.enabled` (default `false`).
+
+Source commits: module gate `da8aae9430e856e22b571464bf8101e7235c3670`; modifier `7096a3891846ac74fb5915321ea1fedfab0751a4`; combat registration `088facaaca2d3c8e8bc69ab0b300d48d2faf22bb`; config `92ef7e99d78b0a854624c99a4b7f36d4ff2457c7`. This is source implementation only. No tests, Gradle build, Actions, JAR, server or gameplay flag activation were performed.
