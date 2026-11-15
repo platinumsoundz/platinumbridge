@@ -187,7 +187,7 @@ public final class PopulationBehaviourRepository {
                     throw new IOException("Refusing to replace invalid behaviour data without a valid backup.");
                 }
             } else if (exists(target)) {
-                if (!safeFile(backup)) throw new IOException("Population behaviour primary is unsafe without a valid backup.");
+                if (!safeFile(backup) || !isValid(backup)) throw new IOException("Population behaviour primary is unsafe without a valid backup.");
                 archiveDamagedPrimary(target);
             }
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
