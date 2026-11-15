@@ -1259,7 +1259,7 @@ public final class PlatinumMenu implements Listener {
             unavailable(player, "The Bestiary is disabled on this server profile.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.BESTIARY,
+        Inventory inventory = createInventory(MenuPage.BESTIARY, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Bestiary Journal", 54);
         List<String> entries = adventure.bestiarySummary(player);
         inventory.setItem(4, button(Material.WRITABLE_BOOK,
@@ -1289,7 +1289,7 @@ public final class PlatinumMenu implements Listener {
             unavailable(player, "Exploration discovery tracking is disabled on this server profile.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.EXPLORATION,
+        Inventory inventory = createInventory(MenuPage.EXPLORATION, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Exploration Journal", 54);
         List<String> entries = adventure.explorationSummary(player);
         inventory.setItem(4, button(Material.FILLED_MAP,
