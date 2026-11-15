@@ -1,5 +1,16 @@
 
 
+## 20. Economy transition-chain and concurrent mutation verification groundwork (2026-11-15)
+
+Added `EconomyJournalReconciliation.validateTransitionChain`. Before applying or skipping any journal entry during startup, the provider now validates that each account's next `balanceBefore` equals its previous journaled `balanceAfter`. Transfer entries validate every participant account. This detects non-contiguous histories that could otherwise be hidden by a snapshot containing matching transaction metadata and a matching final balance.
+
+Added tests for rejecting two different transactions that both claim the same before-balance, and accepting a contiguous single-account/atomic-transfer sequence. Added a 16-worker concurrent-deposit integration test that verifies all transactions apply, the final balance and journal count are correct, and a newly constructed provider recovers the same state.
+
+Commits: helper `d8234b96af549ef63dac888a92e2d6ec40a38066`; provider integration `50a4eab08260476082324faa482e3a8ccaaf02c2`; reconciliation tests `bec7acb3943cfde08faf8134f88ab992a3cd1e4f`; concurrency tests `965e93c6f6fc318e9d83d63aac62273a93b00681`, `e26aa21f9d3f92eff4c282b89745f5f9cd40b4d4`.
+
+All new tests remain unexecuted because GitHub Actions jobs fail before runner assignment. No live economy data was accessed or changed.
+
+
 ## 19. Native economy provider recovery integration coverage (2026-11-15)
 
 Added a package-private constructor accepting an isolated storage directory so provider startup/recovery can be tested without using the plugin's live data folder. The public constructor continues to use the plugin's configured economy directory.
