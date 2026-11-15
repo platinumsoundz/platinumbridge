@@ -156,6 +156,9 @@ public final class ModuleContext implements AutoCloseable {
                 plugin, guardedTask, delayTicks, periodTicks);
         scheduledReference.set(scheduled);
         registerTaskResource(scheduled);
+        // Cover the rare case where a short-delay task fails before its
+        // cleanup registration has been installed by the scheduling caller.
+        if (!failureGate.mayRun()) cancelTask(scheduled);
         return scheduled;
     }
 
