@@ -123,8 +123,9 @@ class PropertyDataStoreTest {
         assertEquals("known-good", YamlConfiguration.loadConfiguration(backup.toFile())
                 .getString("claims.example.owner"));
         try (var files = Files.list(temporaryDirectory)) {
-            assertTrue(files.anyMatch(path -> path.getFileName().toString()
-                    .startsWith("properties.yml.corrupt-")));
+            Path archive = files.filter(path -> path.getFileName().toString()
+                    .startsWith("properties.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals("claims: [broken", Files.readString(archive));
         }
     }
 
