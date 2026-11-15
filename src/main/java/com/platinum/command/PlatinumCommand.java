@@ -342,9 +342,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     }
 
     private List<String> matching(String prefix, List<String> candidates) {
-        String normalized = prefix == null ? "" : prefix.toLowerCase(java.util.Locale.ROOT);
-        return candidates.stream().filter(value ->
-                value.toLowerCase(java.util.Locale.ROOT).startsWith(normalized)).toList();
+        return CommandSuggestionRules.filter(prefix, candidates);
     }
 
     private List<String> onlinePlayerNames(String prefix) {
@@ -404,20 +402,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         String root = command.getName().toLowerCase(java.util.Locale.ROOT);
         if ("platinum".equals(root)) {
             if (args.length == 1) {
-                List<String> candidates = new ArrayList<>(List.of(
-                        "help", "menu", "balance", "pay", "progress", "xp", "level",
-                        "skills", "abilities", "ability", "companions", "onboarding",
-                        "profile", "market", "guildbank", "trade", "survival"));
-                if (allows(sender, "admin.panel")) candidates.addAll(List.of(
-                        "admin", "moderate", "event", "config", "setup", "health", "modules",
-                        "platform", "economy", "money", "shop", "rewards", "challenge",
-                        "recovery", "dungeon-recovery", "world"));
-                if (allows(sender, "developer.tools")) candidates.addAll(List.of(
-                        "debug", "plugins", "setting", "confirm", "cancel", "tester"));
-                if (allows(sender, "developer.diagnostics")) candidates.addAll(List.of(
-                        "diagnostics", "performance"));
-                if (allows(sender, "population.debug")) candidates.add("population");
-                return matching(args[0], candidates.stream().distinct().toList());
+                List<String> candidates = CommandSuggestionRules.platinumRoots(
+                        allows(sender, "admin.panel"),
+                        allows(sender, "developer.tools"),
+                        allows(sender, "developer.diagnostics"),
+                        allows(sender, "moderator.reports.review"),
+                        allows(sender, "admin.events.manage"),
+                        allows(sender, "population.debug"),
+                        allows(sender, "population.spawn"));
+                return matching(args[0], candidates);
             }
             if (args.length == 2) {
                 String action = args[0].toLowerCase(java.util.Locale.ROOT);
