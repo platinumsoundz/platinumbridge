@@ -648,7 +648,7 @@ public final class PlayerProfileStore {
 
     private static void writeForced(Path target, byte[] bytes) throws IOException {
         try (FileChannel channel = FileChannel.open(target, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
@@ -656,7 +656,7 @@ public final class PlayerProfileStore {
     }
 
     private static void forceFile(Path path) throws IOException {
-        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             channel.force(true);
         }
     }
