@@ -210,7 +210,7 @@ public final class PopulationNpcRepository {
                     throw new IOException("Refusing to replace an invalid Living Population index without a valid backup.");
                 }
             } else if (exists(target)) {
-                if (!isSafeRegularFile(backup)) {
+                if (!isSafeRegularFile(backup) || !isValidIndex(backup)) {
                     throw new IOException("Living Population primary is unsafe and no validated backup is available.");
                 }
                 Path archive = target.resolveSibling(target.getFileName()
