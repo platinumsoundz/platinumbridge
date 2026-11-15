@@ -1,3 +1,5 @@
+> **Economy journal integrity update — 2026-11-15:** Startup now validates per-account transition continuity across the complete journal before replay; concurrent-deposit integration coverage verifies serialised writes and restart recovery. Commits: `d8234b9`, `50a4eab`, `bec7acb`, `965e93c`, `e26aa21`. Tests authored, not executed due GitHub runner allocation blocker.
+
 > **Native economy provider recovery coverage — 2026-11-15:** Added integration tests for replaying journal entries into a missing snapshot, fail-closed snapshot/journal balance conflicts, and backup restore plus journal-tail replay. Source/test commits: `3beb30b`, `df3739e`. Tests are authored but unexecuted because GitHub Actions runner allocation is failing before job steps.
 
 > **Task registry cleanup — 2026-11-15:** `ModuleContext.cancelTask(BukkitTask)` now releases registrations immediately when module-owned repeating work is cancelled early; Spawn Village and Survival callers updated. Added cancellation/failure lifecycle tests. See module audit commit `e58c41e1c9e9850d68aa79d2a10a44146a4a20e4`. Build/test verification remains blocked by GitHub runner startup failure.
