@@ -34,8 +34,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private final EconomyJournal journal;
 
     public NativeEconomyProvider(JavaPlugin plugin) throws IOException {
+        this(plugin, Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath().resolve("economy"));
+    }
+
+    NativeEconomyProvider(JavaPlugin plugin, Path directory) throws IOException {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        Path directory = plugin.getDataFolder().toPath().resolve("economy");
+        directory = Objects.requireNonNull(directory, "directory");
         Files.createDirectories(directory);
         if (Files.isSymbolicLink(directory) || !Files.isDirectory(directory)) {
             throw new IOException("Native economy directory is not a safe directory.");
