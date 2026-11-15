@@ -87,4 +87,41 @@ class TombstoneStoragePathsTest {
                 TombstoneStoragePaths.requireSafeDirectory(fileAncestor.resolve("tombstones")));
     }
 
+
+    @Test
+    void readsRegularRecordThroughBoundedNoFollowChannel() throws Exception {
+        Path record = temporaryDirectory.resolve("record.yml");
+        byte[] expected = "schema-version: 1\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(record, expected);
+
+        assertArrayEquals(expected, TombstoneStoragePaths.readRegularFileNoFollow(record, 128L));
+    }
+
+    @Test
+    void rejectsOversizedRecordBeforeReturningItsContents() throws Exception {
+        Path record = temporaryDirectory.resolve("record.yml");
+        Files.writeString(record, "schema-version: 1\\n");
+
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.readRegularFileNoFollow(record, 4L));
+    }
+
+    @Test
+    void noFollowReaderRejectsSymlinkWithoutChangingItsExternalTarget() throws Exception {
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Path linked = temporaryDirectory.resolve("record.yml");
+        byte[] original = "schema-version: 1\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(outside, original);
+        try {
+            Files.createSymbolicLink(linked, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.readRegularFileNoFollow(linked, 128L));
+        assertArrayEquals(original, Files.readAllBytes(outside));
+    }
+
 }
