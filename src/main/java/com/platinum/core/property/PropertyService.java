@@ -57,6 +57,8 @@ public final class PropertyService implements Listener {
     public record Claim(String key,UUID owner,UUID guildId,UUID factionId,UUID townId,UUID nationId,String world,int chunkX,int chunkZ,
                         List<UUID> members,String name,boolean unavailable) { }
     public enum SiegeStatus { NOT_AT_WAR, STARTED, IN_PROGRESS, CONTESTED, CAPTURED, INVALID }
+    private enum FurniturePlacementResult { PLACED, INVALID_TARGET, TARGET_NOT_EMPTY, PROPERTY_UNCLAIMED,
+        PROPERTY_DATA_UNAVAILABLE, NO_BUILD_PERMISSION, MISSING_ITEM, SPAWN_FAILED, INVENTORY_FAILED }
     public record SiegeResult(SiegeStatus status,long endsAt) { }
     private static final long SIEGE_DURATION_MILLIS=300_000L;
     private static final UUID UNAVAILABLE_OWNER = new UUID(0L, 0L);
@@ -605,18 +607,19 @@ public final class PropertyService implements Listener {
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
     }
 
-    private boolean placeFurnitureAt(Player actor, String style, Block place) {
+    private FurniturePlacementResult placeFurnitureAt(Player actor, String style, Block place) {
         Material material = furnitureMaterial(style);
-        if (material == null || place == null || !place.getType().isAir()) return false;
+        if (material == null || place == null) return FurniturePlacementResult.INVALID_TARGET;
+        if (!place.getType().isAir()) return FurniturePlacementResult.TARGET_NOT_EMPTY;
         Claim targetClaim = claimAt(place.getLocation());
-        boolean targetClaimed = targetClaim != null;
-        boolean actorCanBuild = targetClaimed && canBuild(targetClaim, actor.getUniqueId());
-        if (!ClaimProtectionRules.mayPlaceFurniture(targetClaimed, actorCanBuild)) return false;
+        if (targetClaim == null) return FurniturePlacementResult.PROPERTY_UNCLAIMED;
+        if (targetClaim.unavailable()) return FurniturePlacementResult.PROPERTY_DATA_UNAVAILABLE;
+        if (!canBuild(targetClaim, actor.getUniqueId())) return FurniturePlacementResult.NO_BUILD_PERMISSION;
 
         int slot = actor.getInventory().first(material);
-        if (slot < 0) return false;
+        if (slot < 0) return FurniturePlacementResult.MISSING_ITEM;
         org.bukkit.inventory.ItemStack stack = actor.getInventory().getItem(slot);
-        if (stack == null || stack.getAmount() < 1) return false;
+        if (stack == null || stack.getAmount() < 1) return FurniturePlacementResult.MISSING_ITEM;
         org.bukkit.inventory.ItemStack originalStack = stack.clone();
 
         Location location = place.getLocation().add(0.5, 0, 0.5);
@@ -641,7 +644,7 @@ public final class PropertyService implements Listener {
             }
             plugin.getLogger().warning("Could not place property furniture for "
                     + actor.getUniqueId() + ": " + spawnFailure.getMessage());
-            return false;
+            return FurniturePlacementResult.SPAWN_FAILED;
         }
 
         try {
@@ -669,12 +672,12 @@ public final class PropertyService implements Listener {
             }
             plugin.getLogger().warning("Could not consume the furniture item for "
                     + actor.getUniqueId() + ": " + inventoryFailure.getMessage());
-            return false;
+            return FurniturePlacementResult.INVENTORY_FAILED;
         }
 
         achievement(actor, "decorator");
         audit(actor, "property.furniture.place", style, "SUCCESS", "material:" + material);
-        return true;
+        return FurniturePlacementResult.PLACED;
     }
 
     public synchronized boolean removeNearestFurniture(Player actor){
@@ -828,11 +831,20 @@ public final class PropertyService implements Listener {
             String pending=pendingFurniturePlacements.remove(event.getPlayer().getUniqueId());
             if(pending!=null){
                 event.setCancelled(true);
-                boolean placed=placeFurnitureAt(event.getPlayer(),pending,
+                FurniturePlacementResult result = placeFurnitureAt(event.getPlayer(), pending,
                         event.getClickedBlock().getRelative(BlockFace.UP));
-                event.getPlayer().sendMessage(placed
-                        ?"§aFurniture placed."
-                        :"§cCould not place furniture. Use an empty block inside a property where you have build permission, and carry the matching item.");
+                String message = switch (result) {
+                    case PLACED -> "§aFurniture placed.";
+                    case INVALID_TARGET -> "§cThat is not a valid furniture placement target.";
+                    case TARGET_NOT_EMPTY -> "§cChoose an empty block above the surface where you want the furniture.";
+                    case PROPERTY_UNCLAIMED -> "§cFurniture can only be placed inside a claimed property.";
+                    case PROPERTY_DATA_UNAVAILABLE -> "§cProperty protection data is unavailable here. Placement was blocked for safety.";
+                    case NO_BUILD_PERMISSION -> "§cYou do not have build permission for this property.";
+                    case MISSING_ITEM -> "§cThe matching furniture item is no longer in your inventory.";
+                    case SPAWN_FAILED -> "§cFurniture could not be created. Your item was not consumed.";
+                    case INVENTORY_FAILED -> "§cFurniture placement could not consume the item safely. Check your inventory and contact staff if needed.";
+                };
+                event.getPlayer().sendMessage(message);
                 return;
             }
         }
