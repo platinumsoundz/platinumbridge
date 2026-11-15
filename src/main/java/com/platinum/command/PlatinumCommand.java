@@ -419,15 +419,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     private void sendCommandHelp(CommandSender sender) {
         sender.sendMessage(LEGACY_GOLD + "Platinum Core • Commands");
         sender.sendMessage(LEGACY_YELLOW + "/menu" + LEGACY_GRAY + " — Open the player menu");
-        sender.sendMessage(LEGACY_YELLOW + "/platinum balance [player] | history [1-50]"
+        sender.sendMessage(LEGACY_YELLOW + "/balance [player] | history [1-50]"
                 + LEGACY_GRAY + " — View account balance and receipts");
-        sender.sendMessage(LEGACY_YELLOW + "/platinum pay <player> <amount>"
+        sender.sendMessage(LEGACY_YELLOW + "/pay <player> <amount>"
                 + LEGACY_GRAY + " — Send a player payment");
-        sender.sendMessage(LEGACY_YELLOW + "/platinum progress | skills | abilities | ability"
+        sender.sendMessage(LEGACY_YELLOW + "/progress | /skills | /abilities | /ability"
                 + LEGACY_GRAY + " — View progression and abilities");
-        sender.sendMessage(LEGACY_YELLOW + "/platinum companions [roster|help]"
+        sender.sendMessage(LEGACY_YELLOW + "/companions [roster|help]"
                 + LEGACY_GRAY + " — Manage your companions");
-        sender.sendMessage(LEGACY_YELLOW + "/platinum onboarding"
+        sender.sendMessage(LEGACY_YELLOW + "/onboarding"
                 + LEGACY_GRAY + " — Review or resume optional onboarding");
         sender.sendMessage(LEGACY_YELLOW + "/grave [list|public|open <uuid>]"
                 + LEGACY_GRAY + " — Recover permanent tombstones");
@@ -437,24 +437,24 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 + LEGACY_GRAY + " — Send player feedback");
         if (allows(sender, "admin.panel")) {
             sender.sendMessage(LEGACY_GOLD + "Staff");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum admin | moderate"
+            sender.sendMessage(LEGACY_YELLOW + "/admin | /moderate"
                     + LEGACY_GRAY + " — Staff and moderation tools");
         }
         if (allows(sender, "admin.config")) {
-            sender.sendMessage(LEGACY_YELLOW + "/platinum config | setup"
+            sender.sendMessage(LEGACY_YELLOW + "/config | /setup"
                     + LEGACY_GRAY + " — Preview and manage server configuration");
         }
         if (allows(sender, "admin.modules")) {
-            sender.sendMessage(LEGACY_YELLOW + "/platinum modules | health | platform"
+            sender.sendMessage(LEGACY_YELLOW + "/modules | /health | /platform"
                     + LEGACY_GRAY + " — Server and module status");
         }
         if (allows(sender, "developer.tools") || allows(sender, "developer.diagnostics")) {
             sender.sendMessage(LEGACY_GOLD + "Developer");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug | diagnostics | plugins | performance"
+            sender.sendMessage(LEGACY_YELLOW + "/debug | /diagnostics | /plugins | /performance"
                     + LEGACY_GRAY + " — Read-only diagnostics and inventory");
         }
         if (allows(sender, "admin.economy.manage") || allows(sender, "admin.economy.inspect")) {
-            sender.sendMessage(LEGACY_YELLOW + "/platinum money | economy"
+            sender.sendMessage(LEGACY_YELLOW + "/money | /economy"
                     + LEGACY_GRAY + " — Economy administration and reconciliation");
         }
         if (allows(sender, "admin.tombstones.review")) {
