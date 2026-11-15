@@ -1,5 +1,12 @@
 
 
+## 28. Tombstone backup rotation durability (2026-11-15)
+
+Tombstone save previously copied a valid primary directly over the backup file. It now copies the primary to a dedicated `.yml.bak.tmp`, forces the candidate, validates its decoded tombstone identity/content, and atomically promotes it to `.yml.bak`. The backup temporary path is checked for symlinks/non-regular files and included in aggregate storage accounting. When the primary is corrupt, replacement now requires the backup to decode and match the record filename; a merely regular but corrupt backup is not accepted.
+
+Source commit: `0c04d7da0e3a9c7ec6780bfda11c5473e1083461`. No new tests were added in this step; existing tombstone storage path tests remain unexecuted.
+
+
 ## 27. Reward ledger damaged-primary preservation (2026-11-15)
 
 When `RewardTransactionLedger` has a corrupt regular primary and a verified backup, the next successful persistence now atomically moves the damaged primary to a unique `.corrupt-UUID` archive before promoting the new snapshot. This avoids overwriting the only copy of the damaged primary and avoids making an unbounded duplicate of an oversized corrupt file. If atomic preservation is unavailable, persistence fails closed and the verified backup remains untouched.
