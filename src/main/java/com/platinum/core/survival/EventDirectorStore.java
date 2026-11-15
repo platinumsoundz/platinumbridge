@@ -253,7 +253,7 @@ public final class EventDirectorStore {
 
             Set<UUID> claims = new HashSet<>();
             for (Object claim : requireList(row.get("reward-claims"), "reward-claims")) {
-                if (!(claim instanceof String text) || !claims.add(UUID.fromString(text))) {
+                if (!(claim instanceof String claimText) || !claims.add(UUID.fromString(claimText))) {
                     throw new IOException("Invalid or duplicate reward claim.");
                 }
             }
