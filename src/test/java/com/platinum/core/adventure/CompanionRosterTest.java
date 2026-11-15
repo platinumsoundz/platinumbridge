@@ -257,6 +257,8 @@ class CompanionRosterTest {
         ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "HORSE", 3);
         CompanionRoster.markRecoverable(profile, companion.instanceId(), 1234L,
                 "minecraft:world", 10, 64, -20);
+        // The companion must first be recovered/reattached before it can be stabled.
+        CompanionRoster.reattach(profile, companion.instanceId(), UUID.randomUUID());
         CompanionRecoverySnapshot snapshot = new CompanionRecoverySnapshot("equipment", "inventory", 0.75D);
 
         ContentInstance stabled = CompanionRoster.markStabled(profile, companion.instanceId(), snapshot);
