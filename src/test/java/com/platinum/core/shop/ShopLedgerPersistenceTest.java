@@ -89,7 +89,8 @@ class ShopLedgerPersistenceTest {
     void recoveredSaveArchivesCorruptPrimaryAndPreservesGoodBackup() throws Exception {
         Path primary = temporaryDirectory.resolve("sales.yml");
         Path backup = temporaryDirectory.resolve("sales.yml.bak");
-        Files.writeString(primary, "state: [broken");
+        String damaged = "state: [broken";
+        Files.writeString(primary, damaged);
         Files.writeString(backup, yaml("known-good").saveToString());
 
         ShopLedgerPersistence store = store("sales");
@@ -99,7 +100,9 @@ class ShopLedgerPersistenceTest {
         assertEquals("updated", YamlConfiguration.loadConfiguration(primary.toFile()).getString("state"));
         assertEquals("known-good", YamlConfiguration.loadConfiguration(backup.toFile()).getString("state"));
         try (var files = Files.list(temporaryDirectory)) {
-            assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("sales.yml.corrupt-")));
+            Path archive = files.filter(path -> path.getFileName().toString()
+                    .startsWith("sales.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, Files.readString(archive));
         }
     }
 
@@ -149,6 +152,24 @@ class ShopLedgerPersistenceTest {
         assertThrows(java.io.IOException.class, () -> persistence.save(yaml("invalid"), validator));
         assertEquals(originalPrimary, Files.readString(primary));
         assertEquals(originalBackup, Files.readString(backup));
+    }
+
+
+    @Test
+    void rejectsSemanticallyInvalidBackupWhenPrimaryIsAlsoInvalid() throws Exception {
+        Path primary = temporaryDirectory.resolve("both.yml");
+        Path backup = temporaryDirectory.resolve("both.yml.bak");
+        Files.writeString(primary, yaml("bad-primary").saveToString());
+        Files.writeString(backup, yaml("bad-backup").saveToString());
+        ShopLedgerPersistence.Validator validator = candidate -> {
+            if (!"known-good".equals(candidate.getString("state"))) {
+                throw new java.io.IOException("semantic schema invalid");
+            }
+        };
+
+        assertThrows(java.io.IOException.class, () -> store("both").load(validator));
+        assertEquals("bad-primary", YamlConfiguration.loadConfiguration(primary.toFile()).getString("state"));
+        assertEquals("bad-backup", YamlConfiguration.loadConfiguration(backup.toFile()).getString("state"));
     }
 
     @Test
