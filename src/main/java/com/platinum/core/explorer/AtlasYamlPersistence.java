@@ -192,13 +192,23 @@ final class AtlasYamlPersistence {
 
     private void move(Path source, Path destination) throws IOException {
         assertSafeWritePath(source);
-        assertSafeWritePath(destination);
+        assertSafeMoveDestination(destination);
         try {
             Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
         } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
             throw new IOException("[Atlas] Atomic " + label
                     + " replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
+        }
+    }
+
+    private void assertSafeMoveDestination(Path path) throws IOException {
+        if (!isSafeParentPath(path)
+                || (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path)
+                && !Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException("[Atlas] Refusing to replace an unsafe " + label + " destination: "
+                    + path.getFileName());
         }
     }
 
