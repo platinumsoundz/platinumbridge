@@ -1,3 +1,5 @@
+> **Tombstone backup durability — 2026-11-15:** Previous tombstone records are now copied to a dedicated temp, forced, validated and atomically promoted to backup; corrupt-primary replacement requires a validated backup. Backup temp files are included in aggregate accounting. Source commit `0c04d7d`. No build/test verification yet.
+
 > **Reward ledger recovery preservation — 2026-11-15:** Corrupt regular primaries are now atomically archived before backup-based replacement; added a regression assertion. Commits: `3ff8bb8`, `e5367c7`. Tests unexecuted due runner allocation blocker.
 
 > **Ledger persistence hardening — 2026-11-15:** ModerationStore and RewardTransactionLedger now use forced temporary snapshots/backup candidates and atomic-only replacement; non-atomic fallbacks removed. Moderation backup rotation no longer copies directly over the good backup. Tests added for symlinked moderation/reward backup-temp paths. Commits: `dcaf8ad`, `8f11465`, `03b2fb9`, `93fbfb9`, `f6572ef`. Tests not run due GitHub runner allocation failure.
