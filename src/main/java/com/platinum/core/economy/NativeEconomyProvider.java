@@ -15,6 +15,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
@@ -593,9 +594,6 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
                 java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         try {
-            if (Files.size(temporary) > MAX_SNAPSHOT_BYTES) {
-                throw new IOException("Native economy snapshot exceeds the 64 MiB safety limit.");
-            }
             forceFile(temporary);
             YamlConfiguration candidate = new YamlConfiguration();
             try {
