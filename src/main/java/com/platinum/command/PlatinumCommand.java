@@ -580,16 +580,21 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     && "history".equalsIgnoreCase(args[1])) {
                 return matching(args[2], List.of("10", "20", "50"));
             }
-            if (args.length == 3 && "moderate".equalsIgnoreCase(args[0])
-                    && List.of("warn", "mute", "kick", "tempban")
-                            .contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
-                return onlinePlayerNames(args[2]);
+            if (args.length == 3 && "moderate".equalsIgnoreCase(args[0])) {
+                String required = switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
+                    case "warn" -> "moderator.players.warn";
+                    case "mute" -> "moderator.players.mute";
+                    case "kick" -> "moderator.players.kick";
+                    case "tempban" -> "moderator.players.tempban";
+                    default -> null;
+                };
+                if (required != null && allows(sender, required)) return onlinePlayerNames(args[2]);
             }
             if (args.length == 4 && "moderate".equalsIgnoreCase(args[0])) {
-                if ("mute".equalsIgnoreCase(args[1])) {
+                if ("mute".equalsIgnoreCase(args[1]) && allows(sender, "moderator.players.mute")) {
                     return matching(args[3], List.of("10", "30", "60", "1440", "10080"));
                 }
-                if ("tempban".equalsIgnoreCase(args[1])) {
+                if ("tempban".equalsIgnoreCase(args[1]) && allows(sender, "moderator.players.tempban")) {
                     return matching(args[3], List.of("1", "6", "24", "168", "720"));
                 }
             }
