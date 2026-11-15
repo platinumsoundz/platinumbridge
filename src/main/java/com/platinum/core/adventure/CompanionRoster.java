@@ -36,6 +36,33 @@ public final class CompanionRoster {
 
     private CompanionRoster() { }
 
+    /**
+     * Registers a vanilla-tamed companion after the owner has been verified by
+     * the AdventureModule. Recruitment is a distinct, server-side source and
+     * preserves the existing entity rather than replacing it with a new spawn.
+     */
+    public static ContentInstance registerRecruitment(PlayerProfile profile, UUID entityId,
+                                                       CompanionCatalogueEntry entry,
+                                                       int configuredLimit) {
+        Objects.requireNonNull(entry, "entry");
+        if (!entry.acquisitionSources().contains(CompanionAcquisitionSource.RECRUITMENT)) {
+            throw new IllegalStateException("This companion family cannot be recruited.");
+        }
+        if (findByCatalogueId(profile, entry.catalogueId()).isPresent()) {
+            throw new IllegalStateException("This companion family is already registered.");
+        }
+        ContentInstance registered = register(profile, entityId, entry.entityType(), configuredLimit);
+        Map<String, String> metadata = new LinkedHashMap<>(registered.metadata());
+        metadata.put(CATALOGUE_ID, entry.catalogueId());
+        metadata.put(ACQUISITION_SOURCE, CompanionAcquisitionSource.RECRUITMENT.name()
+                .toLowerCase(java.util.Locale.ROOT));
+        ContentInstance recruited = new ContentInstance(registered.instanceId(), registered.contentId(),
+                registered.level(), registered.experience(), registered.customName(),
+                registered.attributes(), metadata);
+        profile.updateContentInstance(recruited);
+        return recruited;
+    }
+
     public static ContentInstance register(PlayerProfile profile, UUID entityId,
                                            String entityType, int configuredLimit) {
         Objects.requireNonNull(profile, "profile");
