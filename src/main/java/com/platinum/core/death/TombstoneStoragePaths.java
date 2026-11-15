@@ -73,6 +73,60 @@ final class TombstoneStoragePaths {
         }
     }
 
+
+    /** Returns the size of a regular file opened without following its final path component. */
+    static long sizeRegularFileNoFollow(Path file) throws IOException {
+        requireSafeFile(file);
+        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Tombstone candidate is not a regular file.");
+        }
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ,
+                LinkOption.NOFOLLOW_LINKS)) {
+            return channel.size();
+        }
+    }
+
+    /**
+     * Copies a bounded regular file without following either final path component.
+     * The destination is forced before this method returns.
+     */
+    static void copyRegularFileNoFollow(Path source, Path destination, long maxBytes) throws IOException {
+        if (maxBytes < 0L) throw new IllegalArgumentException("maxBytes must be non-negative.");
+        requireSafeFile(source);
+        requireSafeFile(destination);
+        if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Tombstone copy source is not a regular file.");
+        }
+        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
+                     LinkOption.NOFOLLOW_LINKS);
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
+                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                     LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = input.size();
+            if (initialSize > maxBytes) {
+                throw new IOException("Tombstone copy source exceeds the storage size limit.");
+            }
+            ByteBuffer buffer = ByteBuffer.allocate(8 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = input.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > maxBytes) {
+                    throw new IOException("Tombstone copy source exceeds the storage size limit.");
+                }
+                buffer.flip();
+                while (buffer.hasRemaining()) output.write(buffer);
+                buffer.clear();
+            }
+            if (total != initialSize || input.size() != initialSize) {
+                throw new IOException("Tombstone copy source changed while it was being read.");
+            }
+            output.force(true);
+        }
+    }
+
     static void requireSafeFile(Path file) throws IOException {
         Path normalized = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         Path parent = normalized.getParent();
