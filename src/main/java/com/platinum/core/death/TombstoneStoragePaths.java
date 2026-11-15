@@ -94,6 +94,13 @@ final class TombstoneStoragePaths {
         if (maxBytes < 0L) throw new IllegalArgumentException("maxBytes must be non-negative.");
         requireSafeFile(source);
         requireSafeFile(destination);
+        Path normalizedSource = source.toAbsolutePath().normalize();
+        Path normalizedDestination = destination.toAbsolutePath().normalize();
+        if (normalizedSource.equals(normalizedDestination)
+                || (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)
+                && Files.isSameFile(source, destination))) {
+            throw new IOException("Tombstone copy source and destination must be different files.");
+        }
         if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Tombstone copy source is not a regular file.");
         }
