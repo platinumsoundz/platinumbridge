@@ -78,6 +78,42 @@ class DiscoveryStoreTest {
         assertEquals(original, java.nio.file.Files.readString(file));
     }
 
+
+    @Test
+    void recoversSemanticallyInvalidDiscoveryPrimaryFromValidatedBackup() throws Exception {
+        Path atlasDirectory = temporaryDirectory.resolve("atlas");
+        java.nio.file.Files.createDirectories(atlasDirectory);
+        Path file = atlasDirectory.resolve("discoveries.yml");
+        DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
+        DiscoveryRecord first = new DiscoveryRecord("world", "platinum", "first",
+                UUID.randomUUID(), Instant.parse("2026-11-10T12:00:00Z"));
+        DiscoveryRecord second = new DiscoveryRecord("world", "platinum", "second",
+                UUID.randomUUID(), Instant.parse("2026-11-10T13:00:00Z"));
+        store.save(List.of(first));
+        store.save(List.of(first, second));
+        String damaged = """
+                discoveries:
+                  00001:
+                    world: world
+                    profile: platinum
+                    discovery-id: broken
+                    discovered-by: invalid-uuid
+                    discovered-at: 2026-11-10T12:00:00Z
+                """;
+        java.nio.file.Files.writeString(file, damaged);
+
+        List<DiscoveryRecord> recovered = store.load(100);
+
+        assertEquals(List.of(first), recovered);
+        store.save(List.of(first, new DiscoveryRecord("world", "platinum", "third",
+                UUID.randomUUID(), Instant.parse("2026-11-10T14:00:00Z"))));
+        try (var files = java.nio.file.Files.list(atlasDirectory)) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("discoveries.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
     @Test
     void saveRejectsSnapshotsBeyondCapacity() {
         DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
