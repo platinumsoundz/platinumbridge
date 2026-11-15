@@ -1629,3 +1629,8 @@ Companion NPC rescue wording was also corrected: the Village Protector quest com
 ## Mob difficulty settings menu correction — 2026-11-15
 
 Corrected the staff Mob Difficulty control's outdated help text. Relaxed, Standard, Challenging, Brutal and Adaptive are already used by the bounded mob rank/level/context scaling composition. The menu now explains that the preset applies when a hostile mob is first profiled, existing mobs retain their saved one-time scaling, and Minecraft's vanilla world difficulty is unchanged.
+
+
+## Mob level source gate correction — 2026-11-15
+
+Aligned the existing staff controls with actual mob level calculation. The `core.mobs.scaling.by-distance` and `by-depth` switches now independently gate whether distance from world spawn and depth below sea level contribute to the first-time mob level. With either source disabled, it contributes zero; the separate `level-scaling.enabled` feature gate and maximum-level bounds still apply. Config comments now explain the relationship.
