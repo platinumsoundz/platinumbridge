@@ -3677,6 +3677,13 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.progression.character-build-gameplay.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.progression.ability-unlocks.double_jump",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -10215,13 +10222,13 @@
     }
   ],
   "counts": {
-    "configuration_entries": 1459,
+    "configuration_entries": 1460,
     "github_workflows": 5,
-    "main_java_files": 451,
+    "main_java_files": 465,
     "main_resources": 4,
-    "markdown_documents": 324,
+    "markdown_documents": 327,
     "reference_jars": 52,
-    "test_java_files": 272
+    "test_java_files": 286
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -10341,6 +10348,8 @@
     "docs/PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_C2_SERVER_PROFILE_PRESETS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_C3_MODULE_RESOURCE_OWNERSHIP_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md",
@@ -10546,6 +10555,7 @@
     "docs/V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md",
     "docs/V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md",
     "docs/V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md",
+    "docs/V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md",
     "docs/V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md",
     "docs/V2_08_PROGRESS.md"
   ],
@@ -11152,6 +11162,10 @@
       "path": "src/main/java/com/platinum/core/text/PlaceholderService.java"
     },
     {
+      "name": "TombstoneRepository",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRepository.java"
+    },
+    {
       "name": "PlayerTradeService",
       "path": "src/main/java/com/platinum/core/trade/PlayerTradeService.java"
     },
@@ -11490,6 +11504,16 @@
       "path": "src/main/java/com/platinum/core/combat/BossPhaseRules.java"
     },
     {
+      "file": "CharacterBuildCombatRules",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CharacterBuildCombatRules.java"
+    },
+    {
+      "file": "CharacterBuildDamageModifier",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CharacterBuildDamageModifier.java"
+    },
+    {
       "file": "CombatContext",
       "package": "com.platinum.core.combat",
       "path": "src/main/java/com/platinum/core/combat/CombatContext.java"
@@ -11733,6 +11757,11 @@
       "file": "TombstoneAccessRules",
       "package": "com.platinum.core.death",
       "path": "src/main/java/com/platinum/core/death/TombstoneAccessRules.java"
+    },
+    {
+      "file": "TombstoneClaimFlow",
+      "package": "com.platinum.core.death",
+      "path": "src/main/java/com/platinum/core/death/TombstoneClaimFlow.java"
     },
     {
       "file": "TombstoneClaimState",
@@ -12755,6 +12784,11 @@
       "path": "src/main/java/com/platinum/core/quest/ChallengePeriods.java"
     },
     {
+      "file": "DialogueChoiceRules",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/DialogueChoiceRules.java"
+    },
+    {
       "file": "DialogueGraph",
       "package": "com.platinum.core.quest",
       "path": "src/main/java/com/platinum/core/quest/DialogueGraph.java"
@@ -13165,6 +13199,11 @@
       "path": "src/main/java/com/platinum/core/survival/StaminaActionCosts.java"
     },
     {
+      "file": "StaminaCapacityRules",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/StaminaCapacityRules.java"
+    },
+    {
       "file": "SurvivalModule",
       "package": "com.platinum.core.survival",
       "path": "src/main/java/com/platinum/core/survival/SurvivalModule.java"
@@ -13208,6 +13247,51 @@
       "file": "PlaceholderService",
       "package": "com.platinum.core.text",
       "path": "src/main/java/com/platinum/core/text/PlaceholderService.java"
+    },
+    {
+      "file": "TombstoneBlockMarker",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneBlockMarker.java"
+    },
+    {
+      "file": "TombstoneBlockProtectionListener",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneBlockProtectionListener.java"
+    },
+    {
+      "file": "TombstoneDirectory",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneDirectory.java"
+    },
+    {
+      "file": "TombstonePlacementPlan",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstonePlacementPlan.java"
+    },
+    {
+      "file": "TombstonePlacementPlanner",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstonePlacementPlanner.java"
+    },
+    {
+      "file": "TombstoneRecord",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRecord.java"
+    },
+    {
+      "file": "TombstoneRepository",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRepository.java"
+    },
+    {
+      "file": "TombstoneTransaction",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneTransaction.java"
+    },
+    {
+      "file": "TombstoneTransactionJournal",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java"
     },
     {
       "file": "PlayerTradeService",
@@ -13567,6 +13651,11 @@
       "path": "src/test/java/com/platinum/core/adventure/CompanionPurchaseTransactionTest.java"
     },
     {
+      "file": "CompanionRecoverySnapshotMetadataTest",
+      "package": "com.platinum.core.adventure",
+      "path": "src/test/java/com/platinum/core/adventure/CompanionRecoverySnapshotMetadataTest.java"
+    },
+    {
       "file": "CompanionRescueEncounterServiceTest",
       "package": "com.platinum.core.adventure",
       "path": "src/test/java/com/platinum/core/adventure/CompanionRescueEncounterServiceTest.java"
@@ -13615,6 +13704,11 @@
       "file": "BossPhaseRulesTest",
       "package": "com.platinum.core.combat",
       "path": "src/test/java/com/platinum/core/combat/BossPhaseRulesTest.java"
+    },
+    {
+      "file": "CharacterBuildCombatRulesTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/CharacterBuildCombatRulesTest.java"
     },
     {
       "file": "CombatDamageRulesTest",
@@ -13777,6 +13871,11 @@
       "path": "src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java"
     },
     {
+      "file": "TombstoneClaimFlowTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneClaimFlowTest.java"
+    },
+    {
       "file": "TombstoneClaimStateTest",
       "package": "com.platinum.core.death",
       "path": "src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java"
@@ -13800,6 +13899,11 @@
       "file": "TombstoneRecordRecoveryTest",
       "package": "com.platinum.core.death",
       "path": "src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java"
+    },
+    {
+      "file": "TombstoneServiceLoadSaveTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneServiceLoadSaveTest.java"
     },
     {
       "file": "TombstoneStoragePathsTest",
@@ -13912,6 +14016,11 @@
       "path": "src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java"
     },
     {
+      "file": "TransactionalEconomyProviderCapabilityTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/TransactionalEconomyProviderCapabilityTest.java"
+    },
+    {
       "file": "EncounterLedgerPathSafetyTest",
       "package": "com.platinum.core.encounter",
       "path": "src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java"
@@ -13975,6 +14084,11 @@
       "file": "ExplorerScopeListenerPolicyTest",
       "package": "com.platinum.core.explorer",
       "path": "src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java"
+    },
+    {
+      "file": "FeedbackCentreStorageRulesTest",
+      "package": "com.platinum.core.feedback",
+      "path": "src/test/java/com/platinum/core/feedback/FeedbackCentreStorageRulesTest.java"
     },
     {
       "file": "ForgeCatalogueConfigTest",
@@ -14377,6 +14491,11 @@
       "path": "src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java"
     },
     {
+      "file": "DialogueChoiceRulesTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java"
+    },
+    {
       "file": "DialogueGraphTest",
       "package": "com.platinum.core.quest",
       "path": "src/test/java/com/platinum/core/quest/DialogueGraphTest.java"
@@ -14657,6 +14776,11 @@
       "path": "src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java"
     },
     {
+      "file": "StaminaCapacityRulesTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/StaminaCapacityRulesTest.java"
+    },
+    {
       "file": "SupplyDropRulesTest",
       "package": "com.platinum.core.survival",
       "path": "src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java"
@@ -14690,6 +14814,36 @@
       "file": "MessageCatalogTest",
       "package": "com.platinum.core.text",
       "path": "src/test/java/com/platinum/core/text/MessageCatalogTest.java"
+    },
+    {
+      "file": "TombstoneDirectoryTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java"
+    },
+    {
+      "file": "TombstonePlacementPlanTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java"
+    },
+    {
+      "file": "TombstoneRecordTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java"
+    },
+    {
+      "file": "TombstoneRepositoryTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java"
+    },
+    {
+      "file": "TombstoneTransactionJournalTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java"
+    },
+    {
+      "file": "TombstoneTransactionTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java"
     },
     {
       "file": "PlayerTradeConfigTest",

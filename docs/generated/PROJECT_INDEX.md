@@ -2,12 +2,12 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **451**
-- Test Java files: **272**
-- Markdown documents: **324**
+- Main Java files: **465**
+- Test Java files: **286**
+- Markdown documents: **327**
 - Main resources: **4**
 - GitHub workflows: **5**
-- Configuration entries: **1459**
+- Configuration entries: **1460**
 - Reference JARs (not build dependencies): **52**
 
 ## Main source map
@@ -74,6 +74,8 @@
 | com.platinum.core.combat | ArmorSetDamageModifier | [src/main/java/com/platinum/core/combat/ArmorSetDamageModifier.java](../../src/main/java/com/platinum/core/combat/ArmorSetDamageModifier.java) |
 | com.platinum.core.combat | BossPhaseListener | [src/main/java/com/platinum/core/combat/BossPhaseListener.java](../../src/main/java/com/platinum/core/combat/BossPhaseListener.java) |
 | com.platinum.core.combat | BossPhaseRules | [src/main/java/com/platinum/core/combat/BossPhaseRules.java](../../src/main/java/com/platinum/core/combat/BossPhaseRules.java) |
+| com.platinum.core.combat | CharacterBuildCombatRules | [src/main/java/com/platinum/core/combat/CharacterBuildCombatRules.java](../../src/main/java/com/platinum/core/combat/CharacterBuildCombatRules.java) |
+| com.platinum.core.combat | CharacterBuildDamageModifier | [src/main/java/com/platinum/core/combat/CharacterBuildDamageModifier.java](../../src/main/java/com/platinum/core/combat/CharacterBuildDamageModifier.java) |
 | com.platinum.core.combat | CombatContext | [src/main/java/com/platinum/core/combat/CombatContext.java](../../src/main/java/com/platinum/core/combat/CombatContext.java) |
 | com.platinum.core.combat | CombatDamageRules | [src/main/java/com/platinum/core/combat/CombatDamageRules.java](../../src/main/java/com/platinum/core/combat/CombatDamageRules.java) |
 | com.platinum.core.combat | CombatModifier | [src/main/java/com/platinum/core/combat/CombatModifier.java](../../src/main/java/com/platinum/core/combat/CombatModifier.java) |
@@ -123,6 +125,7 @@
 | com.platinum.core.content | ContentRegistry | [src/main/java/com/platinum/core/content/ContentRegistry.java](../../src/main/java/com/platinum/core/content/ContentRegistry.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistry | [src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java](../../src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java) |
 | com.platinum.core.death | TombstoneAccessRules | [src/main/java/com/platinum/core/death/TombstoneAccessRules.java](../../src/main/java/com/platinum/core/death/TombstoneAccessRules.java) |
+| com.platinum.core.death | TombstoneClaimFlow | [src/main/java/com/platinum/core/death/TombstoneClaimFlow.java](../../src/main/java/com/platinum/core/death/TombstoneClaimFlow.java) |
 | com.platinum.core.death | TombstoneClaimState | [src/main/java/com/platinum/core/death/TombstoneClaimState.java](../../src/main/java/com/platinum/core/death/TombstoneClaimState.java) |
 | com.platinum.core.death | TombstoneInventoryCapacity | [src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java](../../src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java) |
 | com.platinum.core.death | TombstoneService | [src/main/java/com/platinum/core/death/TombstoneService.java](../../src/main/java/com/platinum/core/death/TombstoneService.java) |
@@ -327,6 +330,7 @@
 | com.platinum.core.property | SiegePresenceRules | [src/main/java/com/platinum/core/property/SiegePresenceRules.java](../../src/main/java/com/platinum/core/property/SiegePresenceRules.java) |
 | com.platinum.core.quest | BossStewardshipLedger | [src/main/java/com/platinum/core/quest/BossStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/BossStewardshipLedger.java) |
 | com.platinum.core.quest | ChallengePeriods | [src/main/java/com/platinum/core/quest/ChallengePeriods.java](../../src/main/java/com/platinum/core/quest/ChallengePeriods.java) |
+| com.platinum.core.quest | DialogueChoiceRules | [src/main/java/com/platinum/core/quest/DialogueChoiceRules.java](../../src/main/java/com/platinum/core/quest/DialogueChoiceRules.java) |
 | com.platinum.core.quest | DialogueGraph | [src/main/java/com/platinum/core/quest/DialogueGraph.java](../../src/main/java/com/platinum/core/quest/DialogueGraph.java) |
 | com.platinum.core.quest | DragonEndgameService | [src/main/java/com/platinum/core/quest/DragonEndgameService.java](../../src/main/java/com/platinum/core/quest/DragonEndgameService.java) |
 | com.platinum.core.quest | DragonStewardshipLedger | [src/main/java/com/platinum/core/quest/DragonStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/DragonStewardshipLedger.java) |
@@ -409,6 +413,7 @@
 | com.platinum.core.survival | PlayerVitalityModule | [src/main/java/com/platinum/core/survival/PlayerVitalityModule.java](../../src/main/java/com/platinum/core/survival/PlayerVitalityModule.java) |
 | com.platinum.core.survival | ShelterQuality | [src/main/java/com/platinum/core/survival/ShelterQuality.java](../../src/main/java/com/platinum/core/survival/ShelterQuality.java) |
 | com.platinum.core.survival | StaminaActionCosts | [src/main/java/com/platinum/core/survival/StaminaActionCosts.java](../../src/main/java/com/platinum/core/survival/StaminaActionCosts.java) |
+| com.platinum.core.survival | StaminaCapacityRules | [src/main/java/com/platinum/core/survival/StaminaCapacityRules.java](../../src/main/java/com/platinum/core/survival/StaminaCapacityRules.java) |
 | com.platinum.core.survival | SurvivalModule | [src/main/java/com/platinum/core/survival/SurvivalModule.java](../../src/main/java/com/platinum/core/survival/SurvivalModule.java) |
 | com.platinum.core.survival | SurvivalStatistics | [src/main/java/com/platinum/core/survival/SurvivalStatistics.java](../../src/main/java/com/platinum/core/survival/SurvivalStatistics.java) |
 | com.platinum.core.survival | SurvivalTickMath | [src/main/java/com/platinum/core/survival/SurvivalTickMath.java](../../src/main/java/com/platinum/core/survival/SurvivalTickMath.java) |
@@ -418,6 +423,15 @@
 | com.platinum.core.text | MessageCatalog | [src/main/java/com/platinum/core/text/MessageCatalog.java](../../src/main/java/com/platinum/core/text/MessageCatalog.java) |
 | com.platinum.core.text | PlaceholderModule | [src/main/java/com/platinum/core/text/PlaceholderModule.java](../../src/main/java/com/platinum/core/text/PlaceholderModule.java) |
 | com.platinum.core.text | PlaceholderService | [src/main/java/com/platinum/core/text/PlaceholderService.java](../../src/main/java/com/platinum/core/text/PlaceholderService.java) |
+| com.platinum.core.tombstone | TombstoneBlockMarker | [src/main/java/com/platinum/core/tombstone/TombstoneBlockMarker.java](../../src/main/java/com/platinum/core/tombstone/TombstoneBlockMarker.java) |
+| com.platinum.core.tombstone | TombstoneBlockProtectionListener | [src/main/java/com/platinum/core/tombstone/TombstoneBlockProtectionListener.java](../../src/main/java/com/platinum/core/tombstone/TombstoneBlockProtectionListener.java) |
+| com.platinum.core.tombstone | TombstoneDirectory | [src/main/java/com/platinum/core/tombstone/TombstoneDirectory.java](../../src/main/java/com/platinum/core/tombstone/TombstoneDirectory.java) |
+| com.platinum.core.tombstone | TombstonePlacementPlan | [src/main/java/com/platinum/core/tombstone/TombstonePlacementPlan.java](../../src/main/java/com/platinum/core/tombstone/TombstonePlacementPlan.java) |
+| com.platinum.core.tombstone | TombstonePlacementPlanner | [src/main/java/com/platinum/core/tombstone/TombstonePlacementPlanner.java](../../src/main/java/com/platinum/core/tombstone/TombstonePlacementPlanner.java) |
+| com.platinum.core.tombstone | TombstoneRecord | [src/main/java/com/platinum/core/tombstone/TombstoneRecord.java](../../src/main/java/com/platinum/core/tombstone/TombstoneRecord.java) |
+| com.platinum.core.tombstone | TombstoneRepository | [src/main/java/com/platinum/core/tombstone/TombstoneRepository.java](../../src/main/java/com/platinum/core/tombstone/TombstoneRepository.java) |
+| com.platinum.core.tombstone | TombstoneTransaction | [src/main/java/com/platinum/core/tombstone/TombstoneTransaction.java](../../src/main/java/com/platinum/core/tombstone/TombstoneTransaction.java) |
+| com.platinum.core.tombstone | TombstoneTransactionJournal | [src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java](../../src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java) |
 | com.platinum.core.trade | PlayerTradeService | [src/main/java/com/platinum/core/trade/PlayerTradeService.java](../../src/main/java/com/platinum/core/trade/PlayerTradeService.java) |
 | com.platinum.core.trade | TradeModule | [src/main/java/com/platinum/core/trade/TradeModule.java](../../src/main/java/com/platinum/core/trade/TradeModule.java) |
 | com.platinum.core.transaction | TransactionId | [src/main/java/com/platinum/core/transaction/TransactionId.java](../../src/main/java/com/platinum/core/transaction/TransactionId.java) |
@@ -494,6 +508,7 @@
 | com.platinum.core.adventure | CompanionPurchaseJournalTest | [src/test/java/com/platinum/core/adventure/CompanionPurchaseJournalTest.java](../../src/test/java/com/platinum/core/adventure/CompanionPurchaseJournalTest.java) |
 | com.platinum.core.adventure | CompanionPurchaseRecordTest | [src/test/java/com/platinum/core/adventure/CompanionPurchaseRecordTest.java](../../src/test/java/com/platinum/core/adventure/CompanionPurchaseRecordTest.java) |
 | com.platinum.core.adventure | CompanionPurchaseTransactionTest | [src/test/java/com/platinum/core/adventure/CompanionPurchaseTransactionTest.java](../../src/test/java/com/platinum/core/adventure/CompanionPurchaseTransactionTest.java) |
+| com.platinum.core.adventure | CompanionRecoverySnapshotMetadataTest | [src/test/java/com/platinum/core/adventure/CompanionRecoverySnapshotMetadataTest.java](../../src/test/java/com/platinum/core/adventure/CompanionRecoverySnapshotMetadataTest.java) |
 | com.platinum.core.adventure | CompanionRescueEncounterServiceTest | [src/test/java/com/platinum/core/adventure/CompanionRescueEncounterServiceTest.java](../../src/test/java/com/platinum/core/adventure/CompanionRescueEncounterServiceTest.java) |
 | com.platinum.core.adventure | CompanionRosterAcquisitionTest | [src/test/java/com/platinum/core/adventure/CompanionRosterAcquisitionTest.java](../../src/test/java/com/platinum/core/adventure/CompanionRosterAcquisitionTest.java) |
 | com.platinum.core.adventure | CompanionRosterRulesTest | [src/test/java/com/platinum/core/adventure/CompanionRosterRulesTest.java](../../src/test/java/com/platinum/core/adventure/CompanionRosterRulesTest.java) |
@@ -504,6 +519,7 @@
 | com.platinum.core.audit | AuditRecordTest | [src/test/java/com/platinum/core/audit/AuditRecordTest.java](../../src/test/java/com/platinum/core/audit/AuditRecordTest.java) |
 | com.platinum.core.audit | PostCommitAuditTest | [src/test/java/com/platinum/core/audit/PostCommitAuditTest.java](../../src/test/java/com/platinum/core/audit/PostCommitAuditTest.java) |
 | com.platinum.core.combat | BossPhaseRulesTest | [src/test/java/com/platinum/core/combat/BossPhaseRulesTest.java](../../src/test/java/com/platinum/core/combat/BossPhaseRulesTest.java) |
+| com.platinum.core.combat | CharacterBuildCombatRulesTest | [src/test/java/com/platinum/core/combat/CharacterBuildCombatRulesTest.java](../../src/test/java/com/platinum/core/combat/CharacterBuildCombatRulesTest.java) |
 | com.platinum.core.combat | CombatDamageRulesTest | [src/test/java/com/platinum/core/combat/CombatDamageRulesTest.java](../../src/test/java/com/platinum/core/combat/CombatDamageRulesTest.java) |
 | com.platinum.core.combat | CombatSafeZoneTest | [src/test/java/com/platinum/core/combat/CombatSafeZoneTest.java](../../src/test/java/com/platinum/core/combat/CombatSafeZoneTest.java) |
 | com.platinum.core.combat | CombatTagRulesTest | [src/test/java/com/platinum/core/combat/CombatTagRulesTest.java](../../src/test/java/com/platinum/core/combat/CombatTagRulesTest.java) |
@@ -536,11 +552,13 @@
 | com.platinum.core.content | ContentRegistryTest | [src/test/java/com/platinum/core/content/ContentRegistryTest.java](../../src/test/java/com/platinum/core/content/ContentRegistryTest.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistryTest | [src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java](../../src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java) |
 | com.platinum.core.death | TombstoneAccessRulesTest | [src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java](../../src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java) |
+| com.platinum.core.death | TombstoneClaimFlowTest | [src/test/java/com/platinum/core/death/TombstoneClaimFlowTest.java](../../src/test/java/com/platinum/core/death/TombstoneClaimFlowTest.java) |
 | com.platinum.core.death | TombstoneClaimStateTest | [src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java](../../src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java) |
 | com.platinum.core.death | TombstoneInventoryCapacityTest | [src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java) |
 | com.platinum.core.death | TombstoneItemDecodingTest | [src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java](../../src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java) |
 | com.platinum.core.death | TombstoneRecordAccountingTest | [src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java) |
 | com.platinum.core.death | TombstoneRecordRecoveryTest | [src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java) |
+| com.platinum.core.death | TombstoneServiceLoadSaveTest | [src/test/java/com/platinum/core/death/TombstoneServiceLoadSaveTest.java](../../src/test/java/com/platinum/core/death/TombstoneServiceLoadSaveTest.java) |
 | com.platinum.core.death | TombstoneStoragePathsTest | [src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java](../../src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunnerTest | [src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java](../../src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java) |
 | com.platinum.core.diagnostics | DiagnosticServiceTest | [src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java](../../src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java) |
@@ -563,6 +581,7 @@
 | com.platinum.core.economy | EconomyRiskMonitorTest | [src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java](../../src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java) |
 | com.platinum.core.economy | NativeEconomyProviderConcurrencyContractTest | [src/test/java/com/platinum/core/economy/NativeEconomyProviderConcurrencyContractTest.java](../../src/test/java/com/platinum/core/economy/NativeEconomyProviderConcurrencyContractTest.java) |
 | com.platinum.core.economy | NativeEconomyProviderStorageTest | [src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java](../../src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java) |
+| com.platinum.core.economy | TransactionalEconomyProviderCapabilityTest | [src/test/java/com/platinum/core/economy/TransactionalEconomyProviderCapabilityTest.java](../../src/test/java/com/platinum/core/economy/TransactionalEconomyProviderCapabilityTest.java) |
 | com.platinum.core.encounter | EncounterLedgerPathSafetyTest | [src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java](../../src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java) |
 | com.platinum.core.encounter | EncounterRulesTest | [src/test/java/com/platinum/core/encounter/EncounterRulesTest.java](../../src/test/java/com/platinum/core/encounter/EncounterRulesTest.java) |
 | com.platinum.core.explorer | AtlasLandmarkCatalogTest | [src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java](../../src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java) |
@@ -576,6 +595,7 @@
 | com.platinum.core.explorer | DiscoveryStoreTest | [src/test/java/com/platinum/core/explorer/DiscoveryStoreTest.java](../../src/test/java/com/platinum/core/explorer/DiscoveryStoreTest.java) |
 | com.platinum.core.explorer | ExplorerModuleFeatureTest | [src/test/java/com/platinum/core/explorer/ExplorerModuleFeatureTest.java](../../src/test/java/com/platinum/core/explorer/ExplorerModuleFeatureTest.java) |
 | com.platinum.core.explorer | ExplorerScopeListenerPolicyTest | [src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java](../../src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java) |
+| com.platinum.core.feedback | FeedbackCentreStorageRulesTest | [src/test/java/com/platinum/core/feedback/FeedbackCentreStorageRulesTest.java](../../src/test/java/com/platinum/core/feedback/FeedbackCentreStorageRulesTest.java) |
 | com.platinum.core.forge | ForgeCatalogueConfigTest | [src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java](../../src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java) |
 | com.platinum.core.forge | ForgeCompensationJournalTest | [src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java](../../src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java) |
 | com.platinum.core.forge | ForgeEquipmentIdentityServiceTest | [src/test/java/com/platinum/core/forge/ForgeEquipmentIdentityServiceTest.java](../../src/test/java/com/platinum/core/forge/ForgeEquipmentIdentityServiceTest.java) |
@@ -656,6 +676,7 @@
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
 | com.platinum.core.quest | ChallengePeriodsTest | [src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java](../../src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java) |
+| com.platinum.core.quest | DialogueChoiceRulesTest | [src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java](../../src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java) |
 | com.platinum.core.quest | DialogueGraphTest | [src/test/java/com/platinum/core/quest/DialogueGraphTest.java](../../src/test/java/com/platinum/core/quest/DialogueGraphTest.java) |
 | com.platinum.core.quest | DragonStewardshipLedgerTest | [src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java](../../src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java) |
 | com.platinum.core.quest | ProfileRewardTransactionTest | [src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java](../../src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java) |
@@ -712,6 +733,7 @@
 | com.platinum.core.survival | PlayerVitalityMathTest | [src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java](../../src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java) |
 | com.platinum.core.survival | ShelterQualityTest | [src/test/java/com/platinum/core/survival/ShelterQualityTest.java](../../src/test/java/com/platinum/core/survival/ShelterQualityTest.java) |
 | com.platinum.core.survival | StaminaActionCostsTest | [src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java](../../src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java) |
+| com.platinum.core.survival | StaminaCapacityRulesTest | [src/test/java/com/platinum/core/survival/StaminaCapacityRulesTest.java](../../src/test/java/com/platinum/core/survival/StaminaCapacityRulesTest.java) |
 | com.platinum.core.survival | SupplyDropRulesTest | [src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java](../../src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java) |
 | com.platinum.core.survival | SurvivalStatisticsTest | [src/test/java/com/platinum/core/survival/SurvivalStatisticsTest.java](../../src/test/java/com/platinum/core/survival/SurvivalStatisticsTest.java) |
 | com.platinum.core.survival | SurvivalTickMathTest | [src/test/java/com/platinum/core/survival/SurvivalTickMathTest.java](../../src/test/java/com/platinum/core/survival/SurvivalTickMathTest.java) |
@@ -719,6 +741,12 @@
 | com.platinum.core.survival | WaterSafetyTest | [src/test/java/com/platinum/core/survival/WaterSafetyTest.java](../../src/test/java/com/platinum/core/survival/WaterSafetyTest.java) |
 | com.platinum.core.teleport | TeleportSafetyRulesTest | [src/test/java/com/platinum/core/teleport/TeleportSafetyRulesTest.java](../../src/test/java/com/platinum/core/teleport/TeleportSafetyRulesTest.java) |
 | com.platinum.core.text | MessageCatalogTest | [src/test/java/com/platinum/core/text/MessageCatalogTest.java](../../src/test/java/com/platinum/core/text/MessageCatalogTest.java) |
+| com.platinum.core.tombstone | TombstoneDirectoryTest | [src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java) |
+| com.platinum.core.tombstone | TombstonePlacementPlanTest | [src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java](../../src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java) |
+| com.platinum.core.tombstone | TombstoneRecordTest | [src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java) |
+| com.platinum.core.tombstone | TombstoneRepositoryTest | [src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java) |
+| com.platinum.core.tombstone | TombstoneTransactionJournalTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java) |
+| com.platinum.core.tombstone | TombstoneTransactionTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java) |
 | com.platinum.core.trade | PlayerTradeConfigTest | [src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java](../../src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java) |
 | com.platinum.core.transaction | TransactionIdTest | [src/test/java/com/platinum/core/transaction/TransactionIdTest.java](../../src/test/java/com/platinum/core/transaction/TransactionIdTest.java) |
 | com.platinum.core.ui | HudModuleTest | [src/test/java/com/platinum/core/ui/HudModuleTest.java](../../src/test/java/com/platinum/core/ui/HudModuleTest.java) |
@@ -888,6 +916,7 @@
 | EventDirectorStore | [src/main/java/com/platinum/core/survival/EventDirectorStore.java](../../src/main/java/com/platinum/core/survival/EventDirectorStore.java) |
 | TeleportCountdownService | [src/main/java/com/platinum/core/teleport/TeleportCountdownService.java](../../src/main/java/com/platinum/core/teleport/TeleportCountdownService.java) |
 | PlaceholderService | [src/main/java/com/platinum/core/text/PlaceholderService.java](../../src/main/java/com/platinum/core/text/PlaceholderService.java) |
+| TombstoneRepository | [src/main/java/com/platinum/core/tombstone/TombstoneRepository.java](../../src/main/java/com/platinum/core/tombstone/TombstoneRepository.java) |
 | PlayerTradeService | [src/main/java/com/platinum/core/trade/PlayerTradeService.java](../../src/main/java/com/platinum/core/trade/PlayerTradeService.java) |
 | UIService | [src/main/java/com/platinum/core/ui/UIService.java](../../src/main/java/com/platinum/core/ui/UIService.java) |
 | VehicleRegistry | [src/main/java/com/platinum/core/vehicle/VehicleRegistry.java](../../src/main/java/com/platinum/core/vehicle/VehicleRegistry.java) |
@@ -1427,6 +1456,7 @@
 | src/main/resources/config.yml | core.progression.base-xp-per-level | 100 |
 | src/main/resources/config.yml | core.progression.increment-per-level | 50 |
 | src/main/resources/config.yml | core.progression.maximum-level | 1000000 |
+| src/main/resources/config.yml | core.progression.character-build-gameplay.enabled | false |
 | src/main/resources/config.yml | core.progression.ability-unlocks.double_jump | 5 |
 | src/main/resources/config.yml | core.progression.ability-unlocks.combat_roll | 10 |
 | src/main/resources/config.yml | core.progression.ability-unlocks.floor_slide | 10 |
@@ -2481,6 +2511,8 @@
 - [PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md](../PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_C2_SERVER_PROFILE_PRESETS_2026-11-13.md](../PLATINUMBRIDGE_V2_02_BATCH_C2_SERVER_PROFILE_PRESETS_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_02_BATCH_C3_MODULE_RESOURCE_OWNERSHIP_2026-11-13.md](../PLATINUMBRIDGE_V2_02_BATCH_C3_MODULE_RESOURCE_OWNERSHIP_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md](../PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md](../PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md)
@@ -2686,6 +2718,7 @@
 - [V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md](../V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md)
 - [V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md](../V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md)
 - [V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md](../V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md)
+- [V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md](../V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md)
 - [V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md](../V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md)
 - [V2_08_PROGRESS.md](../V2_08_PROGRESS.md)
 

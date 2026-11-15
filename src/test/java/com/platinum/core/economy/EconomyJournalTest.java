@@ -106,13 +106,15 @@ class EconomyJournalTest {
         Path file = temporaryDirectory.resolve("transactions.log");
         EconomyJournal journal = new EconomyJournal(file);
         journal.append(deposit("valid", BigDecimal.ZERO, new BigDecimal("1.00")));
+        String completePrefix = Files.readString(file, StandardCharsets.UTF_8);
         Files.writeString(file, "1|interrupted", StandardCharsets.UTF_8,
                 java.nio.file.StandardOpenOption.APPEND);
 
         EconomyJournal recovered = new EconomyJournal(file);
         assertEquals(1, recovered.entries().size());
         assertEquals("valid", recovered.entries().getFirst().transactionId());
-        assertTrue(Files.size(file) > 0);
+        assertEquals(completePrefix, Files.readString(file, StandardCharsets.UTF_8),
+                "Recovery must remove only the incomplete suffix and preserve every complete record byte-for-byte.");
     }
 
     @Test

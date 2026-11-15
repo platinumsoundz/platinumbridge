@@ -1,3 +1,20 @@
+## Consolidated source-only V1 checkpoint — 2026-11-15
+
+Current branch head before this checkpoint: `57ceb007e82d118a3a77a25c499cbfd238543fe7` on `feature/standalone-core`.
+
+- Corrected the TombstoneService load/save test harness to use a MockBukkit-managed lightweight Platinum plugin instance instead of directly constructing JavaPlugin.
+- Added backup filename/embedded-identity mismatch preservation coverage and a restart assertion that interrupted claims remain in the recovery queue and never appear in public listings.
+- Reviewed the existing EconomyJournal and EconomyJournalReconciliation regression suites. They already cover append/restart, idempotent replay, conflicting IDs, checksums, torn tails, balance continuity, atomic transfer/fee accounting, strict identity decoding and unsafe symlink paths. Tightened the torn-tail test to assert that recovery removes only the incomplete suffix and preserves the complete journal prefix byte-for-byte.
+- Refreshed the generated Markdown/JSON project index from the current repository path inventory; the prior index was behind the source tree.
+
+The push for commit `57ceb007` automatically started the build and project-index workflows because their push triggers include `src/**` and `docs/**`. Both completed as failures before any job step ran: GitHub assigned no runner (`runner_name` was empty and each job had an empty step list). No Gradle command, test executor, index script, packaging, or server acceptance step ran. Future source commits in this pass use the GitHub skip-workflow marker to preserve the no-CI boundary.
+
+Still not claimed complete: real Bukkit inventory-transfer failure injection at the service boundary; synchronous storage-impact measurement; third-party protection compatibility; exhaustive service/helper scheduler scan; complete command argument/capability audit; and live menu, progression/equipment, reconnect/restart and Java/Bedrock acceptance. Economy journal history remains append-only. All gated features remain disabled pending their separate acceptance gates.
+
+No build/test execution, JAR, live-server change, deployment, merge or release was performed by this pass.
+
+---
+
 ## Tombstone service test-harness correction — 2026-11-15
 
 Replaced direct construction of the JavaPlugin entry point in `TombstoneServiceLoadSaveTest` with a MockBukkit-managed lightweight plugin subclass. The test harness now uses a valid plugin lifecycle without starting Platinum's full application bootstrap. Added service-level coverage that rejects a backup whose embedded tombstone identity does not match its filename, preserves both files for manual review, and confirms an interrupted pending claim remains in the recovery queue and is never exposed in the public tombstone listing after restart.
