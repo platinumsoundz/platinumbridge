@@ -123,6 +123,27 @@ class SpawnVillageBlueprintStorageTest {
         assertFalse(Files.exists(real.resolve("spawn-village"), java.nio.file.LinkOption.NOFOLLOW_LINKS));
     }
 
+
+    @Test
+    void rejectsNonIntegerLatestVersionInsteadOfTreatingItAsEmpty() throws Exception {
+        Path primary = temporaryDirectory.resolve("blueprints.yml");
+        Path backup = temporaryDirectory.resolve("blueprints.yml.bak");
+        Files.writeString(primary, "latest-version: not-a-number\n");
+
+        assertThrows(IOException.class, () -> SpawnVillageBlueprintStorage.load(primary, backup));
+        assertTrue(Files.exists(primary));
+    }
+
+    @Test
+    void rejectsVersionHistoryWithoutAValidLatestVersion() throws Exception {
+        Path primary = temporaryDirectory.resolve("blueprints.yml");
+        Path backup = temporaryDirectory.resolve("blueprints.yml.bak");
+        Files.writeString(primary, "versions:\n  1:\n    blocks: []\n");
+
+        assertThrows(IOException.class, () -> SpawnVillageBlueprintStorage.load(primary, backup));
+        assertTrue(Files.exists(primary));
+    }
+
     private static YamlConfiguration blueprint(int version, String blockData) {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("latest-version", version);
