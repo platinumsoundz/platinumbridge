@@ -28,6 +28,7 @@ class AtomicConfigStoreTest {
         assertTrue(YamlConfiguration.loadConfiguration(target).getBoolean("core.example.enabled"));
         assertFalse(YamlConfiguration.loadConfiguration(file("config.yml.bak")).getBoolean("core.example.enabled"));
         assertFalse(file("config.yml.tmp").exists());
+        assertFalse(file("config.yml.bak.tmp").exists());
     }
 
     @Test
@@ -86,6 +87,24 @@ class AtomicConfigStoreTest {
         Path linked = directory.resolve("linked");
         Files.createSymbolicLink(linked, real.getFileName());
         assertFalse(AtomicConfigStore.isSafePath(linked.resolve("config.yml")));
+    }
+
+
+    @Test
+    void rejectsSymlinkedBackupTemporaryPathWithoutChangingPreviousConfig() throws Exception {
+        File target = file("backup-temp-link.yml");
+        YamlConfiguration original = new YamlConfiguration();
+        original.set("version", 1);
+        original.save(target);
+        Path outside = file("outside.yml").toPath();
+        Files.writeString(outside, "outside remains untouched");
+        Files.createSymbolicLink(directory.resolve("backup-temp-link.yml.bak.tmp"), outside.getFileName());
+        YamlConfiguration replacement = new YamlConfiguration();
+        replacement.set("version", 2);
+
+        assertThrows(IOException.class, () -> AtomicConfigStore.save(target, replacement));
+        assertEquals(1, YamlConfiguration.loadConfiguration(target).getInt("version"));
+        assertEquals("outside remains untouched", Files.readString(outside));
     }
 
     @Test
