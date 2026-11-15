@@ -116,8 +116,12 @@ public final class EconomyJournal {
         if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             return new CompactionResult(entries.size(), 0L, 0L);
         }
-        byte[] originalBytes = readJournalSnapshotNoFollow();
+        EconomyJournal current = new EconomyJournal(file);
         List<Entry> snapshot = List.copyOf(entries.values());
+        if (!current.entries().equals(snapshot)) {
+            throw new IOException("Economy journal contains transactions not loaded by this provider; refusing compaction.");
+        }
+        byte[] originalBytes = readJournalSnapshotNoFollow();
         EconomyJournalReconciliation.validateTransitionChain(snapshot);
 
         ByteArrayOutputStream canonical = new ByteArrayOutputStream();
