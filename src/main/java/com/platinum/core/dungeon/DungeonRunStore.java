@@ -29,6 +29,7 @@ public final class DungeonRunStore {
     private final Path backup;
     private final Path temporary;
     private final Path backupTemporary;
+    private boolean loadedFromBackup;
 
     public DungeonRunStore(Path dataFolder) {
         Path root = dataFolder.toAbsolutePath().normalize();
@@ -44,15 +45,24 @@ public final class DungeonRunStore {
         }
         boolean primaryExists = Files.exists(file, LinkOption.NOFOLLOW_LINKS);
         boolean backupExists = Files.exists(backup, LinkOption.NOFOLLOW_LINKS);
-        if (!primaryExists && !backupExists) return List.of();
+        if (!primaryExists && !backupExists) {
+            loadedFromBackup = false;
+            return List.of();
+        }
         IOException primaryFailure = null;
         if (primaryExists) {
-            try { return decode(file); }
-            catch (IOException failure) { primaryFailure = failure; }
+            try {
+                List<DungeonRunCoordinator.Snapshot> loaded = decode(file);
+                loadedFromBackup = false;
+                return loaded;
+            } catch (IOException failure) { primaryFailure = failure; }
         }
         if (backupExists) {
-            try { return decode(backup); }
-            catch (IOException backupFailure) {
+            try {
+                List<DungeonRunCoordinator.Snapshot> restored = decode(backup);
+                loadedFromBackup = true;
+                return restored;
+            } catch (IOException backupFailure) {
                 if (primaryFailure != null) primaryFailure.addSuppressed(backupFailure);
                 else primaryFailure = backupFailure;
             }
@@ -98,9 +108,22 @@ public final class DungeonRunStore {
             throw new IOException("Dungeon run storage path is unsafe.");
         }
         Files.createDirectories(file.getParent());
+        if (!safePath(file) || !safePath(backup) || !safePath(temporary) || !safePath(backupTemporary)) {
+            throw new IOException("Dungeon run storage paths became unsafe after directory creation.");
+        }
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                && Files.exists(backup, LinkOption.NOFOLLOW_LINKS) && !loadedFromBackup) {
+            throw new IOException("Dungeon run primary is missing while a backup exists; load recovery before saving.");
+        }
         try {
-            yaml.save(temporary.toFile());
-            force(temporary);
+            byte[] snapshot = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (snapshot.length > MAXIMUM_FILE_BYTES) throw new IOException("Dungeon run snapshot exceeds its size limit.");
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(snapshot);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             decode(temporary);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (safeRegularFile(file)) {
@@ -129,6 +152,7 @@ public final class DungeonRunStore {
             }
             atomicMove(temporary, file);
             force(file);
+            loadedFromBackup = false;
         } finally {
             Files.deleteIfExists(temporary);
             Files.deleteIfExists(backupTemporary);
