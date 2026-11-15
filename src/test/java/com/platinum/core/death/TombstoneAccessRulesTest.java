@@ -46,6 +46,15 @@ class TombstoneAccessRulesTest {
     }
 
     @Test
+    void zeroTimestampNeverOpensPublicAccess() {
+        assertTrue(TombstoneAccessRules.ownerProtectionActive(0L, Long.MAX_VALUE));
+        assertFalse(TombstoneAccessRules.mayAccess(owner, other, 0L, Long.MAX_VALUE));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, owner, 0L, Long.MAX_VALUE));
+        assertEquals(TombstoneAccessRules.OWNER_PROTECTION_MILLIS,
+                TombstoneAccessRules.remainingOwnerProtectionMillis(0L, Long.MAX_VALUE));
+    }
+
+    @Test
     void remainingProtectionIsBoundedAndReachesZeroAtTenMinutes() {
         assertEquals(600_000L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, CREATED));
         assertEquals(1L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, CREATED + 599_999L));
