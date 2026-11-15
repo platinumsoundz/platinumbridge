@@ -835,3 +835,16 @@ The current v1 journal remains append-only. The existing 64 MiB safety limit and
 The Owner has now authorised the V1 source/test/documentation closeout and a clean Java 25 Gradle clean test build when a usable runner is available. This does not authorise a MineKeep install, live-server change, JAR deployment, release or player-data migration.
 
 The latest GitHub Actions runs for the current branch continue to fail before any job steps are exposed. The build and index jobs have no step summaries or downloadable job logs; the build has therefore not been shown to reach Gradle. The source and newly authored tests remain UNVERIFIED. Continue source-level work, then retry the clean build/test workflow when runner allocation becomes available. Never report a test as passed unless its report is available.
+
+
+## 48. Shared no-follow persistence operations and writer audit (2026-11-15)
+
+Added SafeFileIO as a shared bounded persistence primitive for regular-file reads, forced writes and backup copies. It opens file channels with NOFOLLOW_LINKS, rejects unsafe path components and non-regular targets, enforces byte limits, verifies the source size did not change during a read/copy, and rejects source/destination aliases including hard links.
+
+Migrated the shared operations across AtomicConfigStore; CommunityStore and ModerationStore; MarketplaceLedger; PropertyDataStore; ShopLedgerPersistence; AtlasYamlPersistence; SpawnVillageBlueprintStorage; PopulationExtractionJournal and the NPC inventory/life/identity repositories; DungeonInstanceLeaseStore, DungeonInstanceReturnStore and DungeonRunStore; GuildBankRequestJournal and ForgeCompensationJournal; RewardTransactionLedger; and the setup approval/audit/config-backup readers. AuditLogStorage append/rollback/repair channels now also use NOFOLLOW_LINKS. The profile store was separately migrated in section 43.
+
+Added SafeFileIO tests for bounded reads, forced writes, symlinked sources/destinations, oversized payloads, same-file aliases and hard-link aliases. Existing per-store recovery tests remain in place. This is source-level hardening; the tests have not been executed, and the remaining non-store persistence paths plus full transaction failure-injection still need review.
+
+## 49. Latest verification attempt (2026-11-15)
+
+The current source/test head triggered GitHub Actions run 43701093622 (Platinum Core V1 build and tests) and 43701093675 (project index). Both jobs ended before any workflow steps were exposed; the build job has no logs or step summaries and therefore does not establish that Gradle started. The source and tests remain UNVERIFIED. Continue using the branch and do not treat this infrastructure failure as a compiler or test result.
