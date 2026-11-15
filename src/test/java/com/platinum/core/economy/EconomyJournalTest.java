@@ -231,4 +231,21 @@ class EconomyJournalTest {
         assertThrows(IOException.class, () -> new EconomyJournal(combined));
     }
 
+
+    @Test
+    void completeCorruptionPreventsTornTailRepairAndPreservesOriginalBytes() throws Exception {
+        Path file = temporaryDirectory.resolve("corrupt-with-torn-tail.log");
+        new EconomyJournal(file).append(deposit("valid", BigDecimal.ZERO, new BigDecimal("1.00")));
+        String valid = Files.readString(file, StandardCharsets.UTF_8);
+        char checksum = valid.charAt(valid.length() - 2);
+        char replacement = checksum == '0' ? '1' : '0';
+        String damagedCompleteLine = valid.substring(0, valid.length() - 2)
+                + replacement + valid.substring(valid.length() - 1);
+        String original = damagedCompleteLine + "unfinished-tail";
+        Files.writeString(file, original, StandardCharsets.UTF_8);
+
+        assertThrows(IOException.class, () -> new EconomyJournal(file));
+        assertEquals(original, Files.readString(file, StandardCharsets.UTF_8));
+    }
+
 }
