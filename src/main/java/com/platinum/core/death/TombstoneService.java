@@ -618,7 +618,7 @@ public final class TombstoneService implements Listener {
         }
     }
 
-    private List<ItemStack> decodeItems(List<?> rows) {
+    static List<ItemStack> decodeItems(List<?> rows) {
         if (rows == null) throw new IllegalArgumentException("Tombstone item list is missing.");
         List<ItemStack> items = new ArrayList<>();
         for (Object row : rows) {
