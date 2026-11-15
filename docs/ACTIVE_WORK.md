@@ -1442,4 +1442,4 @@ Introduced SafeFileIO and migrated primary/backup file operations across configu
 
 SafeFileIO regression tests cover bounded read/write/copy behaviour, symlink rejection, size limits and same-file/hard-link alias rejection. Per-store tests already cover backup recovery and unsafe path cases. All new tests remain authored but unexecuted.
 
-GitHub Actions run 43701093622 for the current source/test head again failed before exposing any job steps or logs. No Gradle compile/test result is available. The Owner's approval to attempt clean Java 25 Gradle verification remains active, but runner allocation is currently the blocker.
+GitHub Actions run 43701201298 (attempt 2) for source/test head eb7b0d8349fc8b7c8f2a3c705886ee1246372fd2 again failed before exposing any job steps or logs. No Gradle compile/test result is available. The Owner's approval to attempt clean Java 25 Gradle verification remains active, but runner allocation is currently the blocker.
