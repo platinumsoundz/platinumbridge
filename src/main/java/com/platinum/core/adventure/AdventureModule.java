@@ -276,7 +276,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public CompanionAcquisitionService.Result claimAvailableCompanion(Player player, String catalogueId) {
         if (player == null || !player.isOnline() || !enabled("pets.enabled")
                 || companionAcquisitionService == null || catalogueId == null) {
-            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+            return previouslyClaimed ? CompanionAcquisitionService.Result.ALREADY_GRANTED
+                : CompanionAcquisitionService.Result.INVALID_EVIDENCE;
         }
         CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
         if (entry == null) return CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE;
@@ -287,6 +288,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return CompanionAcquisitionService.Result.SAVE_FAILED;
         }
 
+        boolean previouslyClaimed = false;
         if (entry.acquisitionSources().contains(CompanionAcquisitionSource.ACHIEVEMENT)) {
             for (String id : java.util.List.of("first_quest", "first_friend", "party_founder",
                     "guild_founder", "property_owner", "decorator", "challenge_first")) {
@@ -294,7 +296,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     var result = acquireCompanion(player, catalogueId,
                             new CompanionAcquisitionEvidence(CompanionAcquisitionSource.ACHIEVEMENT,
                                     id, id, System.currentTimeMillis()));
-                    if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                    if (result == CompanionAcquisitionService.Result.ALREADY_GRANTED) {
+                        previouslyClaimed = true;
+                    } else if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
                             && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
                 }
             }
@@ -316,9 +320,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (entry.acquisitionSources().contains(CompanionAcquisitionSource.EVENT)
                 && (owner.longStatistic("quests.event_participant.completed") == 1L
                 || owner.longStatistic("challenges.weekly_event.completed") == 1L)) {
-            return acquireCompanion(player, catalogueId, new CompanionAcquisitionEvidence(
+            var result = acquireCompanion(player, catalogueId, new CompanionAcquisitionEvidence(
                     CompanionAcquisitionSource.EVENT, "event_participant", "event_participant",
                     System.currentTimeMillis()));
+            if (result == CompanionAcquisitionService.Result.ALREADY_GRANTED) previouslyClaimed = true;
+            else if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                    && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
         }
         if (entry.acquisitionSources().contains(CompanionAcquisitionSource.EXPLORATION)) {
             for (org.bukkit.block.Biome biome : org.bukkit.Registry.BIOME) {
