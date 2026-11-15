@@ -292,6 +292,28 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void settlementMustMatchTheSelectedPendingOffer() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID(), otherBuyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString(), offerId = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("20.00"),
+                100L, 10_000L, 4, new ItemStack(Material.EMERALD));
+        ledger.activate(id);
+        ledger.addOffer(id, offerId, buyer, new BigDecimal("15.00"), 200L, 9_000L);
+
+        assertThrows(IllegalStateException.class, () -> ledger.beginSettlement(id, otherBuyer,
+                new BigDecimal("15.00"), new BigDecimal("0.75"), "marketplace:settle:" + id, offerId));
+        assertThrows(IllegalStateException.class, () -> ledger.beginSettlement(id, buyer,
+                new BigDecimal("14.00"), new BigDecimal("0.70"), "marketplace:settle:" + id, offerId));
+        assertThrows(IllegalStateException.class, () -> ledger.beginSettlement(id, buyer,
+                new BigDecimal("15.00"), new BigDecimal("0.75"), "wrong-transaction", offerId));
+
+        ledger.beginSettlement(id, buyer, new BigDecimal("15.00"), new BigDecimal("0.75"),
+                "marketplace:settle:" + id, offerId);
+        assertEquals(MarketplaceLedger.ListingState.SETTLING, open().listing(id).state());
+    }
+
+    @Test
     void rejectsSettlementTransactionThatDoesNotMatchItsListing() throws Exception {
         Path file = temporaryDirectory.resolve("marketplace.yml");
         UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();

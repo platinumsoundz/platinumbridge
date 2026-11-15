@@ -277,8 +277,16 @@ final class MarketplaceLedger {
         if (listing == null || listing.state() != ListingState.ACTIVE || buyer == null
                 || buyer.equals(listing.seller()) || amount == null || amount.signum() <= 0
                 || amount.scale() > 2 || fee == null || fee.signum() < 0 || fee.compareTo(amount) >= 0
-                || fee.scale() > 2 || transactionId == null || transactionId.isBlank()) {
+                || fee.scale() > 2 || !("marketplace:settle:" + id).equals(transactionId)) {
             throw new IllegalStateException("Listing is not available for settlement.");
+        }
+        if (offerId != null) {
+            if (!validId(offerId)) throw new IllegalArgumentException("Invalid settlement offer ID.");
+            Offer selected = offer(id, offerId);
+            if (selected == null || selected.state() != OfferState.PENDING
+                    || !buyer.equals(selected.buyer()) || amount.compareTo(selected.amount()) != 0) {
+                throw new IllegalStateException("Settlement does not match a pending buyer offer.");
+            }
         }
         mutate(() -> {
             String path = listingPath(id);
@@ -610,10 +618,22 @@ final class MarketplaceLedger {
                 BigDecimal amount = new BigDecimal(data.getString(settlement + "amount"));
                 BigDecimal fee = new BigDecimal(data.getString(settlement + "fee"));
                 String transaction = data.getString(settlement + "transaction");
+                String selectedOfferId = data.getString(settlement + "offer");
                 if (buyer.equals(seller) || amount.signum() <= 0 || amount.scale() > 2
                         || fee.signum() < 0 || fee.compareTo(amount) >= 0 || fee.scale() > 2
                         || !("marketplace:settle:" + id).equals(transaction)) {
                     throw new IOException("Marketplace settlement metadata is invalid: " + id);
+                }
+                if (selectedOfferId != null && !selectedOfferId.isBlank()) {
+                    if (!validId(selectedOfferId)) throw new IOException("Marketplace settlement offer ID is invalid: " + id);
+                    String selectedOfferPath = offerPath(id, selectedOfferId);
+                    UUID offerBuyer = requiredUuid(data.getString(selectedOfferPath + ".buyer"), "settlement offer buyer");
+                    BigDecimal offerAmount = new BigDecimal(data.getString(selectedOfferPath + ".amount"));
+                    OfferState offerState = OfferState.valueOf(data.getString(selectedOfferPath + ".state"));
+                    OfferState expectedState = state == ListingState.SOLD ? OfferState.ACCEPTED : OfferState.PENDING;
+                    if (!buyer.equals(offerBuyer) || amount.compareTo(offerAmount) != 0 || offerState != expectedState) {
+                        throw new IOException("Marketplace settlement does not match its selected offer: " + id);
+                    }
                 }
             }
             ConfigurationSection offers = data.getConfigurationSection(path + ".offers");

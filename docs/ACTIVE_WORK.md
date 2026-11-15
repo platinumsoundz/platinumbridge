@@ -1931,3 +1931,11 @@ CommunityStore now revalidates its primary, backup, temporary and restore paths 
 No community membership, treasury, invitation, mailbox or other transaction rules were changed. Tests remain authored but unexecuted under the source-only boundary.
 
 ---
+
+## Marketplace offer-to-settlement binding — 2026-11-15
+
+Settlement creation now requires the deterministic transaction key for the listing. When a buyer offer is being accepted, the reservation must match an existing pending offer, its buyer and exact offered amount. Restart validation now checks that the selected offer remains pending while settlement is in progress and becomes accepted after the listing is sold. This prevents a persisted settlement from claiming an unrelated or altered offer.
+
+Added source coverage for mismatched buyer, amount and transaction key, plus a valid matching-offer reservation. Tests remain unexecuted; no economy or live marketplace state was changed.
+
+---
