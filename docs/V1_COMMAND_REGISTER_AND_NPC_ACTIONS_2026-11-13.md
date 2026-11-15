@@ -153,3 +153,14 @@ The shared PlatinumCommand executor is also registered as the tab completer for 
 - /feedback review only for senders with platinum.feedback.review.
 
 Completion is a convenience, not an authorization boundary. Every command handler retains its own service/capability checks. Unknown or incomplete routes return no suggestions rather than advertising unregistered root aliases. The eight currently declared roots are /platinum, /menu, /population, /grave, /tombstones, /atlas, /feedback and /vitals. This does not create the larger proposed standalone command catalogue; those aliases remain unimplemented until their handlers and collision policy are reviewed.
+
+
+## Implemented short root aliases — 2026-11-15
+
+The following additional roots are now declared in plugin.yml and bound to the existing PlatinumCommand handlers. They do not duplicate service logic; each prepends its root name and enters the same handler used by /platinum.
+
+Player/gameplay and economy: /balance, /pay, /market, /guildbank, /trade, /companions, /progress, /xp, /level, /skills, /abilities, /ability, /survival, /event, /onboarding, /profile and /challenge.
+
+Staff/operations/developer: /moderate, /admin, /diagnostics, /health, /modules, /platform, /config, /setup, /rewards, /money, /economy, /plugins, /debug, /performance, /recovery, /dungeon-recovery, /world and /tester.
+
+Existing roots remain: /platinum, /menu, /population, /grave, /tombstones, /atlas, /feedback and /vitals. This makes 43 declared command roots in total. The short roots use Bukkit's normal command registration and do not overwrite another plugin's existing command; where a bare label is already claimed, use the namespaced form /platinum-core:<root>. All aliases route through the same existing capability and feature-gate checks. /platinum help is the central discovery page. No aliases were added for planned features without an implemented handler, and no unrestricted /help root was registered.
