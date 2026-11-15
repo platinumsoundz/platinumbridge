@@ -1,3 +1,5 @@
+> **Superseded handover — 2026-11-15:** This was the temporary repair-branch progress note. Its changes have since been merged into `feature/standalone-core` at `807329afc82a640aad16f29045f2f2d519f61917`. Do not continue work on or create another repair branch. Current status, verification boundaries and next tasks are in [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) and [Active Work](ACTIVE_WORK.md). The source is merged but remains build/test unverified.
+
 # Platinum Core V1 Reliability Repair Progress — 2026-11-15
 
 ## Scope and safety boundaries
