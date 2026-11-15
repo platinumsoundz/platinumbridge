@@ -192,4 +192,37 @@ class NativeEconomyProviderStorageTest {
         assertFalse(Files.exists(realData.resolve("economy"), java.nio.file.LinkOption.NOFOLLOW_LINKS));
     }
 
+
+    @Test
+    void leavesCorruptPrimaryUntouchedWhenNoVerifiedBackupExists() throws Exception {
+        Path directory = temporaryDirectory.resolve("no-valid-backup");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve("balances.yml");
+        String original = "balances: [corrupt-primary";
+        Files.writeString(primary, original);
+
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
+        assertEquals(original, Files.readString(primary));
+        assertFalse(Files.exists(directory.resolve("balances.yml.corrupt")));
+    }
+
+    @Test
+    void leavesBothSnapshotsUntouchedWhenPrimaryAndBackupAreInvalid() throws Exception {
+        Path directory = temporaryDirectory.resolve("both-invalid");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve("balances.yml");
+        Path backup = directory.resolve("balances.yml.bak");
+        String primaryBytes = "balances: [corrupt-primary";
+        String backupBytes = "balances: [corrupt-backup";
+        Files.writeString(primary, primaryBytes);
+        Files.writeString(backup, backupBytes);
+
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, directory));
+        assertEquals(primaryBytes, Files.readString(primary));
+        assertEquals(backupBytes, Files.readString(backup));
+        try (var files = Files.list(directory)) {
+            assertFalse(files.anyMatch(path -> path.getFileName().toString().contains(".corrupt-")));
+        }
+    }
+
 }
