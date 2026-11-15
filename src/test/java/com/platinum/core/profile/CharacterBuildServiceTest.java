@@ -46,6 +46,28 @@ class CharacterBuildServiceTest {
         assertEquals(105.0D, derived.value("stamina"), 0.0001D);
     }
 
+    @Test void customCatalogNodesAndSpecialisationsFlowThroughTheSharedBuildService() {
+        org.bukkit.configuration.file.YamlConfiguration yaml =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        yaml.set("core.progression.build.nodes.warden.cost", 1);
+        yaml.set("core.progression.build.nodes.warden.prerequisite", "endurance");
+        yaml.set("core.progression.build.nodes.warden.attributes.health", 3.0D);
+        yaml.set("core.progression.build.specialisations.guardian.attributes.health", 1.0D);
+        var catalog = CharacterBuildCatalog.fromConfig(
+                yaml.getConfigurationSection("core.progression.build"));
+        CharacterBuildService configured = new CharacterBuildService(100, 5, catalog);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(11);
+
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED,
+                configured.unlock(profile, "endurance"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED,
+                configured.unlock(profile, "warden"));
+        assertTrue(configured.selectSpecialisation(profile, "guardian"));
+        assertEquals(26.0D, configured.derivedAttributes(profile).value("health"), 0.0001D);
+        assertEquals("guardian", configured.specialisation(profile));
+    }
+
     @Test void prestigeRequiresMaximumLevelAndDoesNotResetExperience() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(99);
