@@ -3,6 +3,7 @@ package com.platinum.core.marketplace;
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.economy.EconomyTransferResult;
+import com.platinum.core.module.ModuleContext;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -41,14 +42,16 @@ public final class MarketplaceService implements Listener {
                                    BigDecimal minimumAsk, BigDecimal averageAsk, BigDecimal maximumAsk) { }
 
     private final Platinum plugin;
+    private final ModuleContext moduleContext;
     private final EconomyService economy;
     private final MarketplaceLedger ledger;
     private final NamespacedKey escrowKey;
     private final NamespacedKey deliveryKey;
     private boolean unsupportedSettlementRecoveryWarned;
 
-    public MarketplaceService(Platinum plugin, EconomyService economy) {
-        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    public MarketplaceService(ModuleContext moduleContext, EconomyService economy) {
+        this.moduleContext = Objects.requireNonNull(moduleContext, "moduleContext");
+        this.plugin = (Platinum) moduleContext.plugin();
         this.economy = Objects.requireNonNull(economy, "economy");
         try {
             this.ledger = new MarketplaceLedger(plugin.getDataFolder().toPath().resolve("marketplace/marketplace.yml"));
@@ -611,6 +614,6 @@ public final class MarketplaceService implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTask(plugin, () -> recoverPlayer(event.getPlayer()));
+        moduleContext.runTaskLater(() -> recoverPlayer(event.getPlayer()), 0L);
     }
 }
