@@ -4,7 +4,7 @@
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Authoritative development branch:** `feature/standalone-core`  
 **Source merge baseline:** `807329afc82a640aad16f29045f2f2d519f61917`  
-**Latest documentation consolidation commit:** `9df0eb6a17087ce3009e446c04fe3d394b3effe5`  
+**Documentation consolidation checkpoint before final snapshot refresh:** `9df0eb6a17087ce3009e446c04fe3d394b3effe5`  
 **Status:** Reliability repairs merged; build and test verification outstanding; overnight source-work preparation updated.
 
 ## 1. Current source baseline
