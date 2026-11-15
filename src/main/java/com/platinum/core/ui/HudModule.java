@@ -182,6 +182,10 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     public boolean isEnabled() { return enabled; }
 
+    public boolean isConfigReloadAvailable() {
+        return enabled && moduleContext != null && refreshTask != null && !refreshTask.isCancelled();
+    }
+
     private boolean featureEnabled(String featureId) {
         return plugin != null && plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().isFeatureEnabled(featureId);
