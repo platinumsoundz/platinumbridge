@@ -428,3 +428,5 @@ Character-build combat bonuses now explicitly exclude Platinum entities carrying
 
 
 - **Character-build stamina:** the derived stamina capacity now feeds the existing Survival stamina owner when the dedicated character-build gameplay gate is enabled. Capacity is bounded 100–200 and percentage-preserving when build changes; sprint drain, action costs and recovery use the same cap. Disabled/unavailable build gameplay retains 100. Regression test source is committed but unexecuted.
+
+The Survival menu and sidebar now both render stamina as a percentage of the active capacity rather than treating raw points as a percentage.
