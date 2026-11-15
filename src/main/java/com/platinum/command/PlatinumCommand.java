@@ -1057,8 +1057,18 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 }
             }
 
-            if (args.length == 1 || "status".equalsIgnoreCase(args[1])
-                    || "review".equalsIgnoreCase(args[1]) || "resume".equalsIgnoreCase(args[1])) {
+            if (args.length == 2 && "help".equalsIgnoreCase(args[1])) {
+                player.sendMessage(LEGACY_GOLD + "Platinum • Player Help");
+                player.sendMessage(LEGACY_GRAY + "These shortcuts are guides only; unavailable features may be disabled on this server.");
+                for (var topic : onboarding.helpTopics()) {
+                    player.sendMessage(LEGACY_YELLOW + topic.title() + LEGACY_GRAY + " — " + topic.description());
+                    player.sendMessage(LEGACY_DARK_GRAY + topic.command());
+                }
+                return;
+            }
+
+            if (args.length == 1 || (args.length == 2 && ("status".equalsIgnoreCase(args[1])
+                    || "review".equalsIgnoreCase(args[1]) || "resume".equalsIgnoreCase(args[1])))) {
                 player.sendMessage(LEGACY_GOLD + "Platinum • Optional Quick Start");
                 if (onboarding.isSkipped(profile)) {
                     player.sendMessage(LEGACY_GRAY + "You chose to skip the optional guide. Use /platinum onboarding review to resume it.");
@@ -1115,7 +1125,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 return;
             }
 
-            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum onboarding [status|review|complete <step-id>|skip]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum onboarding [status|review|help|complete <step-id>|skip]");
         } catch (IOException | RuntimeException failure) {
             player.sendMessage(LEGACY_RED + "Your onboarding progress could not be saved safely. Please try again later.");
             plugin.getLogger().warning("[Onboarding] Could not update progress for "
