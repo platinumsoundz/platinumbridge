@@ -1,5 +1,12 @@
 
 
+## 44. Tombstone non-directory ancestor test (2026-11-15)
+
+Added a path-safety regression proving that a regular file used as a parent component is rejected as a non-directory ancestor before a tombstone child directory can be created.
+
+Test commit: `fd41416b7ce895396d77836db31e84c51e804845`. Not executed.
+
+
 ## 43. Event Director archive path guard (2026-11-15)
 
 Corrupt-primary archival now accepts only an existing regular file or symbolic link. Directories and other non-regular objects are rejected; a symlink itself may be moved to the archive without following or modifying its target.
