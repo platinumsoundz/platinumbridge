@@ -124,4 +124,59 @@ class TombstoneStoragePathsTest {
         assertArrayEquals(original, Files.readAllBytes(outside));
     }
 
+
+    @Test
+    void measuresRegularFileWithoutFollowingSymlink() throws Exception {
+        Path record = temporaryDirectory.resolve("record.yml");
+        Files.writeString(record, "safe-record");
+        assertEquals(11L, TombstoneStoragePaths.sizeRegularFileNoFollow(record));
+
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Path linked = temporaryDirectory.resolve("linked.yml");
+        Files.writeString(outside, "external");
+        try {
+            Files.createSymbolicLink(linked, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> TombstoneStoragePaths.sizeRegularFileNoFollow(linked));
+        assertEquals("external", Files.readString(outside));
+    }
+
+    @Test
+    void copiesAndForcesRegularRecordWithoutFollowingDestinationSymlink() throws Exception {
+        Path source = temporaryDirectory.resolve("source.yml");
+        Path destination = temporaryDirectory.resolve("destination.yml");
+        byte[] expected = "verified-record".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(source, expected);
+
+        TombstoneStoragePaths.copyRegularFileNoFollow(source, destination, 128L);
+        assertArrayEquals(expected, Files.readAllBytes(destination));
+
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Path linked = temporaryDirectory.resolve("linked.yml");
+        Files.writeString(outside, "external");
+        try {
+            Files.createSymbolicLink(linked, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.copyRegularFileNoFollow(source, linked, 128L));
+        assertEquals("external", Files.readString(outside));
+    }
+
+    @Test
+    void refusesToCopyRecordAboveTheConfiguredLimit() throws Exception {
+        Path source = temporaryDirectory.resolve("source.yml");
+        Path destination = temporaryDirectory.resolve("destination.yml");
+        Files.writeString(source, "larger-than-limit");
+
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.copyRegularFileNoFollow(source, destination, 4L));
+        assertFalse(Files.exists(destination));
+    }
+
 }
