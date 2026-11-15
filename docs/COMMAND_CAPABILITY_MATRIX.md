@@ -1,0 +1,82 @@
+# Command, capability and lifecycle audit
+
+Source-only audit checkpoint: 2026-11-15. This document records static repository findings; it is not a substitute for running the plugin or testing permissions on a live server.
+
+## Command registration
+
+The current `plugin.yml` declares **43 command roots**. The startup command stage binds **43 matching roots**: no descriptor command is missing a binding, no extra binding exists, and no duplicate binding was found.
+
+- `/platinum` is the central command surface.
+- `/menu`, economy, trade, progression, moderation, diagnostics and recovery roots are bound to `PlatinumCommand`.
+- `/atlas` is handled by the separate `AtlasCommand`; it is player-only and checks the `explorer.atlas` capability.
+- `/grave` and `/tombstones` share the same player-only recovery handler.
+- `/grave review` and `/tombstones review` require the dedicated `admin.tombstones.review` capability.
+
+Command roots declared in the descriptor:
+
+```text
+platinum, menu, population, grave, tombstones, atlas, feedback, vitals,
+balance, pay, market, guildbank, trade, companions, progress, xp, level,
+skills, abilities, ability, survival, event, moderate, admin, diagnostics,
+health, modules, platform, config, setup, rewards, money, economy, plugins,
+debug, performance, onboarding, profile, challenge, recovery,
+dungeon-recovery, world, tester
+```
+
+## Permission mapping and tab completion
+
+- The descriptor contains 38 individual permission nodes (excluding the composite `platinum.moderator` parent); every node is mapped by `CapabilityService`. The existing `CapabilityPermissionCoverageTest` checks this relationship.
+- Unknown capability IDs fail closed.
+- Moderation suggestions now match the individual warn, mute/unmute, kick and temp-ban/unban permissions. A reports-review-only permission no longer exposes unrelated player-moderation actions.
+- Moderation tab completion includes online target names and bounded duration examples for mute and temporary bans. Handlers remain responsible for enforcing exact arguments and permissions.
+- Atlas suggestions are available only to players with Atlas access. Waypoint removal and compass suggestions are drawn from that player's current world/profile waypoint list.
+
+Tab completion is a convenience, not an access-control boundary. Direct command execution must continue to be validated by the handlers.
+
+## Module dependency reconciliation
+
+The startup registration stage declares **32 module IDs**. A source review of all 24 modules that override `dependencies()` found that every declared prerequisite ID exists in the startup registration list. The current graph includes dependencies such as:
+
+| Module | Required modules |
+|---|---|
+| items | content |
+| quests | profiles, combat, community, properties, spawn-village |
+| economy | audit |
+| shop | economy, items |
+| community | profiles, audit, economy |
+| properties | profiles, audit, community |
+| marketplace | economy, community |
+| forge | profiles, economy, items, audit, skills |
+| combat | profiles, ui, community |
+| survival | profiles, items, ui |
+| movement-abilities | abilities, survival, profiles, ui |
+| hud | profiles, economy, skills, ui |
+| mob-profiles | ui, hud |
+| professions | profiles, skills |
+| character-build | profiles, skills |
+
+The registry's existing dependency tests cover missing, disabled, registered-but-not-enabled, duplicate, invalid, ordering and cycle cases. This source comparison does not prove that every optional runtime integration is ready or that every module can start on a particular server.
+
+## Scheduler and module lifecycle audit
+
+A repository code search found scheduling references in 26 Java source files: 19 files contain repeating-task calls, seven contain delayed-task calls, and no direct asynchronous Bukkit scheduler call was found. Two files reference `BukkitRunnable`.
+
+Most module-owned recurring and delayed work uses `ModuleContext`, whose tasks are isolated on failure and cancelled during module shutdown. One module-scoped exception was found in `GatheringChainService`: its falling-log visual timer used the global scheduler and did not remove the visuals if the profession module stopped mid-animation. It now uses the owning `ModuleContext`, registers visual cleanup with the module, and releases both task and cleanup registration when the animation finishes or fails.
+
+Other direct task owners reviewed:
+- `UIService` and `AuditLogService` own their repeating tasks and cancel them in `close()`.
+- `TeleportCountdownService` owns per-player countdowns and cancels them on quit, competing teleport, explicit cancellation and `cancelAll()`.
+- `PlatinumMenu` and the plugin startup refresh use plugin-scoped tasks rather than module-scoped tasks; Bukkit cancels plugin tasks at plugin shutdown.
+- `GatheringChainService` was the module-scoped task moved into the module lifecycle above.
+
+The scan was based on literal scheduler API searches, not a full Java call graph. Reflection, third-party scheduling and indirect wrappers are outside its scope. The remaining direct plugin-scoped tasks should be reconsidered if those services ever gain independent unload/reload lifecycles.
+
+## Player journey source reconciliation
+
+The current menu enum has 83 pages and all 83 are covered by the central click dispatcher: 76 individual cases and seven shared category-hub routes. The action matrix includes the newer read-only Adventure status pages. Progression, skills, character-build and equipment-mastery data ownership has also been traced to profile statistics/counters and item metadata.
+
+This is static route and ownership evidence only. It does not establish that every GUI click, inventory operation, denial message, Java/Bedrock rendering, reconnect or restart journey works in-game.
+
+## Acceptance boundary
+
+No Gradle task, test suite, compilation, JAR build, Paper runtime, Java/Bedrock client, MineKeep server or deployment was run during this source pass. All tests added or modified remain unexecuted. Feature-gated systems remain disabled pending separate build and disposable-server acceptance.

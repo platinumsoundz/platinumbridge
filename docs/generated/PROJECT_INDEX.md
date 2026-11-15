@@ -2,12 +2,12 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **466**
-- Test Java files: **287**
-- Markdown documents: **327**
+- Main Java files: **468**
+- Test Java files: **289**
+- Markdown documents: **328**
 - Main resources: **4**
 - GitHub workflows: **5**
-- Configuration entries: **1460**
+- Configuration entries: **1241**
 - Reference JARs (not build dependencies): **52**
 
 ## Main source map
@@ -128,6 +128,7 @@
 | com.platinum.core.death | TombstoneClaimFlow | [src/main/java/com/platinum/core/death/TombstoneClaimFlow.java](../../src/main/java/com/platinum/core/death/TombstoneClaimFlow.java) |
 | com.platinum.core.death | TombstoneClaimState | [src/main/java/com/platinum/core/death/TombstoneClaimState.java](../../src/main/java/com/platinum/core/death/TombstoneClaimState.java) |
 | com.platinum.core.death | TombstoneInventoryCapacity | [src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java](../../src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java) |
+| com.platinum.core.death | TombstoneInventoryDelivery | [src/main/java/com/platinum/core/death/TombstoneInventoryDelivery.java](../../src/main/java/com/platinum/core/death/TombstoneInventoryDelivery.java) |
 | com.platinum.core.death | TombstoneService | [src/main/java/com/platinum/core/death/TombstoneService.java](../../src/main/java/com/platinum/core/death/TombstoneService.java) |
 | com.platinum.core.death | TombstoneStoragePaths | [src/main/java/com/platinum/core/death/TombstoneStoragePaths.java](../../src/main/java/com/platinum/core/death/TombstoneStoragePaths.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunner | [src/main/java/com/platinum/core/diagnostics/BootstrapStageRunner.java](../../src/main/java/com/platinum/core/diagnostics/BootstrapStageRunner.java) |
@@ -165,6 +166,7 @@
 | com.platinum.core.encounter | EncounterDirector | [src/main/java/com/platinum/core/encounter/EncounterDirector.java](../../src/main/java/com/platinum/core/encounter/EncounterDirector.java) |
 | com.platinum.core.encounter | EncounterRules | [src/main/java/com/platinum/core/encounter/EncounterRules.java](../../src/main/java/com/platinum/core/encounter/EncounterRules.java) |
 | com.platinum.core.explorer | AtlasCommand | [src/main/java/com/platinum/core/explorer/AtlasCommand.java](../../src/main/java/com/platinum/core/explorer/AtlasCommand.java) |
+| com.platinum.core.explorer | AtlasCommandSuggestions | [src/main/java/com/platinum/core/explorer/AtlasCommandSuggestions.java](../../src/main/java/com/platinum/core/explorer/AtlasCommandSuggestions.java) |
 | com.platinum.core.explorer | AtlasLandmark | [src/main/java/com/platinum/core/explorer/AtlasLandmark.java](../../src/main/java/com/platinum/core/explorer/AtlasLandmark.java) |
 | com.platinum.core.explorer | AtlasLandmarkCatalog | [src/main/java/com/platinum/core/explorer/AtlasLandmarkCatalog.java](../../src/main/java/com/platinum/core/explorer/AtlasLandmarkCatalog.java) |
 | com.platinum.core.explorer | AtlasLandmarkListener | [src/main/java/com/platinum/core/explorer/AtlasLandmarkListener.java](../../src/main/java/com/platinum/core/explorer/AtlasLandmarkListener.java) |
@@ -556,6 +558,7 @@
 | com.platinum.core.death | TombstoneClaimFlowTest | [src/test/java/com/platinum/core/death/TombstoneClaimFlowTest.java](../../src/test/java/com/platinum/core/death/TombstoneClaimFlowTest.java) |
 | com.platinum.core.death | TombstoneClaimStateTest | [src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java](../../src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java) |
 | com.platinum.core.death | TombstoneInventoryCapacityTest | [src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java) |
+| com.platinum.core.death | TombstoneInventoryDeliveryTest | [src/test/java/com/platinum/core/death/TombstoneInventoryDeliveryTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryDeliveryTest.java) |
 | com.platinum.core.death | TombstoneItemDecodingTest | [src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java](../../src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java) |
 | com.platinum.core.death | TombstoneRecordAccountingTest | [src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java) |
 | com.platinum.core.death | TombstoneRecordRecoveryTest | [src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java) |
@@ -585,6 +588,7 @@
 | com.platinum.core.economy | TransactionalEconomyProviderCapabilityTest | [src/test/java/com/platinum/core/economy/TransactionalEconomyProviderCapabilityTest.java](../../src/test/java/com/platinum/core/economy/TransactionalEconomyProviderCapabilityTest.java) |
 | com.platinum.core.encounter | EncounterLedgerPathSafetyTest | [src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java](../../src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java) |
 | com.platinum.core.encounter | EncounterRulesTest | [src/test/java/com/platinum/core/encounter/EncounterRulesTest.java](../../src/test/java/com/platinum/core/encounter/EncounterRulesTest.java) |
+| com.platinum.core.explorer | AtlasCommandSuggestionsTest | [src/test/java/com/platinum/core/explorer/AtlasCommandSuggestionsTest.java](../../src/test/java/com/platinum/core/explorer/AtlasCommandSuggestionsTest.java) |
 | com.platinum.core.explorer | AtlasLandmarkCatalogTest | [src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java](../../src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java) |
 | com.platinum.core.explorer | AtlasRewardLedgerTest | [src/test/java/com/platinum/core/explorer/AtlasRewardLedgerTest.java](../../src/test/java/com/platinum/core/explorer/AtlasRewardLedgerTest.java) |
 | com.platinum.core.explorer | AtlasScanBudgetTest | [src/test/java/com/platinum/core/explorer/AtlasScanBudgetTest.java](../../src/test/java/com/platinum/core/explorer/AtlasScanBudgetTest.java) |
@@ -2174,225 +2178,6 @@
 | src/main/resources/config.yml | mechanics.wall-run.enabled | true |
 | src/main/resources/config.yml | mechanics.attack.enabled | true |
 | src/main/resources/config.yml | mechanics.attack.sword-multiplier | 1.5 |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.player | "Player" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.progression | "Progress" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.world | "World" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.community | "Community" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.economy | "Economy" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.settings | "Settings" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.admin | "Admin" |
-| src/main/resources/messages/en_us.yml | messages.menu.category.current | "Current category" |
-| src/main/resources/messages/en_us.yml | messages.menu.category.switch_to | "Switch to {category}" |
-| src/main/resources/messages/en_us.yml | messages.menu.close.title | "Close Menu" |
-| src/main/resources/messages/en_us.yml | messages.menu.close.description | "Close the Platinum menu." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.profile.title | "Review your profile" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.profile.description | "Check your profile and privacy preferences." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.controls.title | "Explore your controls" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.controls.description | "Learn the menu and available player controls." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.world.title | "Explore the world" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.world.description | "Find the atlas, spawn hub and safe places." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.community.title | "Meet the community" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.community.description | "Review friends, parties, guilds and player safety." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.progression.title | "Understand progression" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.progression.description | "Review skills, professions and progression." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.safety.title | "Review safety and recovery" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.safety.description | "Learn about claims, reports and permanent tombstones." |
-| src/main/resources/plugin.yml | name | platinum-core |
-| src/main/resources/plugin.yml | version | "0.1.0-test" |
-| src/main/resources/plugin.yml | main | com.platinum.Platinum |
-| src/main/resources/plugin.yml | api-version | "26.1" |
-| src/main/resources/plugin.yml | description | "Platinum Core V1: standalone survival, gameplay, and server systems." |
-| src/main/resources/plugin.yml | permissions.platinum.explorer.atlas.description | Access the personal World Atlas and waypoint commands. |
-| src/main/resources/plugin.yml | permissions.platinum.explorer.atlas.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.vip.description | VIP cosmetics and reward eligibility only; grants no staff capabilities. |
-| src/main/resources/plugin.yml | permissions.platinum.vip.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.admin.description | Access Platinum administration tools. |
-| src/main/resources/plugin.yml | permissions.platinum.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.feedback.review.description | Review recent player feedback submissions. |
-| src/main/resources/plugin.yml | permissions.platinum.feedback.review.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.developer.description | Access validated Platinum developer tools. |
-| src/main/resources/plugin.yml | permissions.platinum.developer.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.performance.notify.description | Receive Platinum adaptive performance and server-wide adjustment notices. |
-| src/main/resources/plugin.yml | permissions.platinum.performance.notify.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.view.description | View registered Living Population NPC information. |
-| src/main/resources/plugin.yml | permissions.platinum.population.view.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.tombstone.admin.description | Review interrupted permanent tombstone claims without replaying them. |
-| src/main/resources/plugin.yml | permissions.platinum.tombstone.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.dungeons.instance.bypass.description | Staff-only bypass for managed dungeon instance teleport boundaries. |
-| src/main/resources/plugin.yml | permissions.platinum.dungeons.instance.bypass.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.interact.description | Interact with enabled Living Population services. |
-| src/main/resources/plugin.yml | permissions.platinum.population.interact.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.manage.description | Manage Living Population identities and behaviour. |
-| src/main/resources/plugin.yml | permissions.platinum.population.manage.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.spawn.description | Spawn registered Living Population NPCs. |
-| src/main/resources/plugin.yml | permissions.platinum.population.spawn.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.remove.description | Remove registered Living Population NPCs. |
-| src/main/resources/plugin.yml | permissions.platinum.population.remove.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.debug.description | View read-only Living Population diagnostics. |
-| src/main/resources/plugin.yml | permissions.platinum.population.debug.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.admin.description | Administer Living Population systems. |
-| src/main/resources/plugin.yml | permissions.platinum.population.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.welcome.description | Use the read-only friendly guide welcome service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.welcome.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.quests.description | Use the read-only friendly guide quest service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.quests.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.exploration.description | Use the read-only friendly guide exploration service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.exploration.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.dungeons.description | Use the read-only friendly guide expedition service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.dungeons.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.wolf.description | Recruit a wolf companion from a trusted friendly inhabitant. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.horse.description | Recruit a horse companion from a trusted friendly inhabitant. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.board.description | View the friendly NPC quest board. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.board.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.banker.balance.description | View a read-only Platinum account balance at a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.banker.balance.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.gather_wood.description | Accept the gather wood quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.gather_wood.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.monster_hunter.description | Accept the monster hunter quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.monster_hunter.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.angler.description | Accept the angler quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.angler.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.mine_ore.description | Accept the mine ore quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.mine_ore.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.craft_item.description | Accept the craft item quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.craft_item.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.explore_biome.description | Accept the explore biome quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.explore_biome.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.complete_dungeon.description | Accept the complete dungeon quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.complete_dungeon.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.event_participant.description | Accept the event participant quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.event_participant.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.interact_npc.description | Accept the interact npc quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.interact_npc.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.survive_night.description | Accept the survive night quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.survive_night.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.archaeology.description | Accept the archaeology quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.archaeology.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.treasure_hunter.description | Accept the treasure hunter quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.treasure_hunter.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.deliver_item.description | Accept the deliver item quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.deliver_item.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.wolf.description | Begin a wolf companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.wolf.description | Claim a wolf companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.cat.description | Begin a cat companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.cat.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.cat.description | Claim a cat companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.cat.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.horse.description | Begin a horse companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.horse.description | Claim a horse companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.parrot.description | Begin a parrot companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.parrot.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.parrot.description | Claim a parrot companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.parrot.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.description | Platinum Moderator role; grants only the listed moderation capabilities. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.reports | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.warn | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.mute | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.kick | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.tempban | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.reports.description | Review and resolve player reports without administrator or developer access. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.reports.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.warn.description | Issue and record player warnings. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.warn.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.mute.description | Apply and remove time-limited chat mutes. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.mute.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.kick.description | Kick players with a recorded reason. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.kick.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.description | Apply and remove time-limited player bans. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.default | false |
-| src/main/resources/plugin.yml | commands.platinum.description | Platinum Core player menu and command root; use /platinum admin for staff controls. |
-| src/main/resources/plugin.yml | commands.platinum.usage | /platinum help | /balance | /pay | /skills | /market | /trade | /admin |
-| src/main/resources/plugin.yml | commands.menu.description | Opens the Platinum Core main menu. |
-| src/main/resources/plugin.yml | commands.menu.usage | /menu |
-| src/main/resources/plugin.yml | commands.population.description | Manages Living Population NPCs and read-only diagnostics. |
-| src/main/resources/plugin.yml | commands.population.usage | /population [status|create|spawn] |
-| src/main/resources/plugin.yml | commands.grave.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.grave.usage | /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
-| src/main/resources/plugin.yml | commands.tombstones.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.tombstones.usage | /tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
-| src/main/resources/plugin.yml | commands.atlas.description | Opens your World Atlas and manages personal waypoints. |
-| src/main/resources/plugin.yml | commands.atlas.usage | /atlas [list|waypoint] |
-| src/main/resources/plugin.yml | commands.feedback.description | Submit positive or negative feedback to the Platinum team. |
-| src/main/resources/plugin.yml | commands.feedback.usage | /feedback [good|bad <message>|review] |
-| src/main/resources/plugin.yml | commands.vitals.description | View your current Platinum survival status. |
-| src/main/resources/plugin.yml | commands.vitals.usage | /vitals |
-| src/main/resources/plugin.yml | commands.balance.description | "View your Platinum account balance and transaction history." |
-| src/main/resources/plugin.yml | commands.balance.usage | "/balance [player] | history [1-50]" |
-| src/main/resources/plugin.yml | commands.pay.description | "Send Platinum currency to another online player." |
-| src/main/resources/plugin.yml | commands.pay.usage | "/pay <player> <amount>" |
-| src/main/resources/plugin.yml | commands.market.description | "Browse and manage the player marketplace." |
-| src/main/resources/plugin.yml | commands.market.usage | "/market [help|...]" |
-| src/main/resources/plugin.yml | commands.guildbank.description | "Manage your guild treasury." |
-| src/main/resources/plugin.yml | commands.guildbank.usage | "/guildbank balance|deposit|withdraw|status|new" |
-| src/main/resources/plugin.yml | commands.trade.description | "Request and manage player trades." |
-| src/main/resources/plugin.yml | commands.trade.usage | "/trade <player>|accept|deny|cancel" |
-| src/main/resources/plugin.yml | commands.companions.description | "Manage your companion roster." |
-| src/main/resources/plugin.yml | commands.companions.usage | "/companions [roster|inspect|summon|stable]" |
-| src/main/resources/plugin.yml | commands.progress.description | "View Platinum progression." |
-| src/main/resources/plugin.yml | commands.progress.usage | "/progress" |
-| src/main/resources/plugin.yml | commands.xp.description | "View or administer Platinum experience." |
-| src/main/resources/plugin.yml | commands.xp.usage | "/xp" |
-| src/main/resources/plugin.yml | commands.level.description | "View Platinum level." |
-| src/main/resources/plugin.yml | commands.level.usage | "/level" |
-| src/main/resources/plugin.yml | commands.skills.description | "View skills or administer skill XP." |
-| src/main/resources/plugin.yml | commands.skills.usage | "/skills [give|...]" |
-| src/main/resources/plugin.yml | commands.abilities.description | "View unlocked abilities." |
-| src/main/resources/plugin.yml | commands.abilities.usage | "/abilities" |
-| src/main/resources/plugin.yml | commands.ability.description | "Use or inspect an ability." |
-| src/main/resources/plugin.yml | commands.ability.usage | "/ability <...>" |
-| src/main/resources/plugin.yml | commands.survival.description | "View and manage survival systems." |
-| src/main/resources/plugin.yml | commands.survival.usage | "/survival [status|...]" |
-| src/main/resources/plugin.yml | commands.event.description | "View or manage Platinum events." |
-| src/main/resources/plugin.yml | commands.event.usage | "/event [status|...]" |
-| src/main/resources/plugin.yml | commands.moderate.description | "Use permission-gated moderation tools." |
-| src/main/resources/plugin.yml | commands.moderate.usage | "/moderate [reports|warn|mute|kick|tempban]" |
-| src/main/resources/plugin.yml | commands.admin.description | "Open the Platinum staff control panel." |
-| src/main/resources/plugin.yml | commands.admin.usage | "/admin" |
-| src/main/resources/plugin.yml | commands.diagnostics.description | "View Platinum diagnostic reports." |
-| src/main/resources/plugin.yml | commands.diagnostics.usage | "/diagnostics [search|...]" |
-| src/main/resources/plugin.yml | commands.health.description | "View Platinum health diagnostics." |
-| src/main/resources/plugin.yml | commands.health.usage | "/health" |
-| src/main/resources/plugin.yml | commands.modules.description | "View Platinum module readiness." |
-| src/main/resources/plugin.yml | commands.modules.usage | "/modules" |
-| src/main/resources/plugin.yml | commands.platform.description | "View platform diagnostics." |
-| src/main/resources/plugin.yml | commands.platform.usage | "/platform" |
-| src/main/resources/plugin.yml | commands.config.description | "Preview and manage Platinum configuration." |
-| src/main/resources/plugin.yml | commands.config.usage | "/config [preview|...]" |
-| src/main/resources/plugin.yml | commands.setup.description | "Preview and manage server setup." |
-| src/main/resources/plugin.yml | commands.setup.usage | "/setup [preview|wizard|...]" |
-| src/main/resources/plugin.yml | commands.rewards.description | "View reward diagnostics." |
-| src/main/resources/plugin.yml | commands.rewards.usage | "/rewards" |
-| src/main/resources/plugin.yml | commands.money.description | "Administer Platinum balances." |
-| src/main/resources/plugin.yml | commands.money.usage | "/money <player> <add|take> <amount>" |
-| src/main/resources/plugin.yml | commands.economy.description | "Inspect and reconcile the Platinum economy." |
-| src/main/resources/plugin.yml | commands.economy.usage | "/economy [status|reconcile|...]" |
-| src/main/resources/plugin.yml | commands.plugins.description | "Inspect the plugin inventory." |
-| src/main/resources/plugin.yml | commands.plugins.usage | "/plugins" |
-| src/main/resources/plugin.yml | commands.debug.description | "Open Platinum developer diagnostics." |
-| src/main/resources/plugin.yml | commands.debug.usage | "/debug" |
-| src/main/resources/plugin.yml | commands.performance.description | "View adaptive performance diagnostics." |
-| src/main/resources/plugin.yml | commands.performance.usage | "/performance" |
-| src/main/resources/plugin.yml | commands.onboarding.description | "Review or resume optional player onboarding." |
-| src/main/resources/plugin.yml | commands.onboarding.usage | "/onboarding [status|complete|skip|resume]" |
-| src/main/resources/plugin.yml | commands.profile.description | "Export or import a same-UUID player profile." |
-| src/main/resources/plugin.yml | commands.profile.usage | "/profile export|import <uuid>" |
-| src/main/resources/plugin.yml | commands.challenge.description | "Submit or moderate player challenges." |
-| src/main/resources/plugin.yml | commands.challenge.usage | "/challenge [help|...]" |
-| src/main/resources/plugin.yml | commands.recovery.description | "Inspect or reconcile recovery records." |
-| src/main/resources/plugin.yml | commands.recovery.usage | "/recovery [help|...]" |
-| src/main/resources/plugin.yml | commands.dungeon-recovery.description | "Review managed dungeon recovery state." |
-| src/main/resources/plugin.yml | commands.dungeon-recovery.usage | "/dungeon-recovery [help|...]" |
-| src/main/resources/plugin.yml | commands.world.description | "Preview managed world lifecycle state." |
-| src/main/resources/plugin.yml | commands.world.usage | "/world [help|...]" |
-| src/main/resources/plugin.yml | commands.tester.description | "Reset the owner tester profile and balance." |
-| src/main/resources/plugin.yml | commands.tester.usage | "/tester reset" |
 
 ## Documentation
 
@@ -2422,6 +2207,7 @@
 - [BRANCH_AND_PR_AUDIT_2026-11-12.md](../BRANCH_AND_PR_AUDIT_2026-11-12.md)
 - [BUILD_AND_FRESH_SERVER_PLAN.md](../BUILD_AND_FRESH_SERVER_PLAN.md)
 - [CHECKPOINT_SNAPSHOT_2026-11-10.md](../CHECKPOINT_SNAPSHOT_2026-11-10.md)
+- [COMMAND_CAPABILITY_MATRIX.md](../COMMAND_CAPABILITY_MATRIX.md)
 - [CONFIG_AND_FEATURE_MAP.md](../CONFIG_AND_FEATURE_MAP.md)
 - [CONTENT_DEFINITION_SCHEMA.md](../CONTENT_DEFINITION_SCHEMA.md)
 - [CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md](../CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md)
