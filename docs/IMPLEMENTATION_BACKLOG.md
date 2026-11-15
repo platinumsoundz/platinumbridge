@@ -1,3 +1,5 @@
+> **Population persistence follow-up — 2026-11-15:** Unsafe primaries now require a semantically valid backup before archival; schedule value equality added for snapshot round-trip checks. Commits: `66ecb3c`, `af0702b`, `bcafd21`, `5d33f15`, `8f81a73`, `d203368`. Tests unexecuted.
+
 > **NPC behaviour persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with regression tests. Commits: `d6e7e27`, `ee246b5`. Tests unexecuted.
 
 > **NPC inventory persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with tests. Commits: `7d7f284`, `57a6306`. Tests unexecuted.
