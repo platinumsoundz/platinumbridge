@@ -291,9 +291,9 @@ public final class TombstoneService implements Listener {
                 },
                 () -> {
                     try {
-                        Map<Integer, ItemStack> leftovers = actor.getInventory().addItem(
-                                transfer.stream().map(ItemStack::clone).toArray(ItemStack[]::new));
-                        if (!leftovers.isEmpty()) {
+                        boolean delivered = TombstoneInventoryDelivery.deliver(
+                                items -> actor.getInventory().addItem(items), transfer);
+                        if (!delivered) {
                             plugin.getLogger().severe("[Tombstones] Inventory delivery was incomplete for "
                                     + record.id + "; the pending claim is locked for manual review.");
                             return false;
