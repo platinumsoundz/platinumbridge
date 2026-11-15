@@ -45,7 +45,7 @@ class ModuleContextTaskLifecycleTest {
         context.runTaskLater(() -> { throw new IllegalStateException("expected test failure"); }, 1L);
         assertEquals(1, context.trackedResourceCount());
 
-        assertDoesNotThrow(() -> server.getScheduler().performTicks(1L));
+        assertDoesNotThrow(() -> server.getScheduler().performTicks(1));
         assertEquals(0, context.trackedResourceCount());
         context.close();
     }
@@ -92,7 +92,7 @@ class ModuleContextTaskLifecycleTest {
                 () -> { throw new IllegalStateException("expected repeating task failure"); }, 1L, 1L);
         assertEquals(1, context.trackedResourceCount());
 
-        assertDoesNotThrow(() -> server.getScheduler().performTicks(1L));
+        assertDoesNotThrow(() -> server.getScheduler().performTicks(1));
 
         assertTrue(task.isCancelled());
         assertEquals(0, context.trackedResourceCount());
