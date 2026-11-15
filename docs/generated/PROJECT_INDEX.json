@@ -10218,7 +10218,7 @@
     "configuration_entries": 1459,
     "github_workflows": 5,
     "main_java_files": 449,
-    "main_resources": 5,
+    "main_resources": 4,
     "markdown_documents": 324,
     "reference_jars": 52,
     "test_java_files": 268
@@ -10773,7 +10773,6 @@
   ],
   "resources": [
     "src/main/resources/config.yml",
-    "src/main/resources/messages",
     "src/main/resources/messages/en_us.yml",
     "src/main/resources/pack.mcmeta",
     "src/main/resources/plugin.yml"
