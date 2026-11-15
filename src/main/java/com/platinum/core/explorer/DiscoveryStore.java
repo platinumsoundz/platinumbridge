@@ -72,6 +72,12 @@ public final class DiscoveryStore {
         if (records.size() > DiscoveryRegistry.DEFAULT_MAX_RECORDS) {
             throw new IOException("Atlas discovery snapshot exceeds the configured record limit.");
         }
+        java.util.Set<String> uniqueKeys = new java.util.HashSet<>();
+        for (DiscoveryRecord record : records) {
+            if (record == null || !uniqueKeys.add(record.key())) {
+                throw new IOException("Atlas discovery snapshot contains a null or duplicate record.");
+            }
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         int index = 0;
         for (DiscoveryRecord record : records) {
@@ -84,7 +90,7 @@ public final class DiscoveryStore {
             yaml.set(path + ".discovered-at", record.discoveredAt().toString());
         }
 
-        persistence.save(yaml);
+        persistence.save(yaml, candidate -> parse(candidate, DiscoveryRegistry.DEFAULT_MAX_RECORDS));
     }
 
     public Path file() {
