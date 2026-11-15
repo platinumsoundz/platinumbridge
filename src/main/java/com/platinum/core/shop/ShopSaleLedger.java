@@ -102,6 +102,7 @@ final class ShopSaleLedger {
             if (rows == null || rows.isEmpty() || rows.size() > MAX_LINES) {
                 throw new IllegalStateException("Shop sale has missing or oversized inventory snapshots: " + id);
             }
+            java.util.Set<Integer> occupiedSlots = new java.util.HashSet<>();
             for (Object value : rows) {
                 if (!(value instanceof Map<?, ?> row)
                         || !(row.get("slot") instanceof Number slot)
@@ -128,11 +129,15 @@ final class ShopSaleLedger {
             if (!id.equals(data.getString(path + ".id"))
                     || data.getString(path + ".owner") == null
                     || data.getString(path + ".transaction") == null
+                    || data.getString(path + ".transaction").isBlank()
                     || data.getString(path + ".amount") == null) {
                 throw new IOException("Shop sale metadata is incomplete: " + id);
             }
             UUID.fromString(data.getString(path + ".owner"));
-            new BigDecimal(data.getString(path + ".amount"));
+            BigDecimal amount = new BigDecimal(data.getString(path + ".amount"));
+            if (amount.signum() <= 0 || amount.scale() > 2) {
+                throw new IOException("Shop sale amount is invalid: " + id);
+            }
             State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
             List<?> rows = data.getList(path + ".lines");
             if (rows == null || rows.isEmpty() || rows.size() > MAX_LINES) {
@@ -144,6 +149,7 @@ final class ShopSaleLedger {
                         || !(row.get("take") instanceof Number take)
                         || !(row.get("original") instanceof ItemStack original)
                         || slot.intValue() < 0 || slot.intValue() >= 41
+                        || !occupiedSlots.add(slot.intValue())
                         || take.intValue() < 1 || take.intValue() > original.getAmount()
                         || original.getType().isAir()) {
                     throw new IOException("Shop sale inventory snapshot is invalid: " + id);
