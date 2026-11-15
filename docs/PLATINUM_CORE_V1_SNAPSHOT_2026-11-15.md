@@ -1,5 +1,12 @@
 
 
+## 42. Economy journal legacy opening-balance compatibility test (2026-11-15)
+
+Added a regression test confirming that the first observed journal transition for an account may have a non-zero opening balance, because an earlier snapshot may predate the append-only journal. Subsequent transitions must still be contiguous. This protects upgrade compatibility without weakening gap detection within the journal history.
+
+Test commit: `97fbaffade6e5783244d264124ef531b64f8968e`. Not executed.
+
+
 ## 41. Native economy fail-closed recovery tests (2026-11-15)
 
 Added two integration tests:
