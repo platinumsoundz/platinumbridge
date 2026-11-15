@@ -667,10 +667,18 @@ public final class TombstoneService implements Listener {
                         || name.endsWith(".yml.bak.tmp") || name.contains(".yml.corrupt-")
                         || (name.endsWith(".yml.tmp") && !path.equals(temp));
             }).toList();
-            long recordCount = existing.stream()
-                    .filter(path -> path.getFileName().toString().endsWith(".yml")).count();
-            boolean creating = !Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS);
-            if (creating && recordCount >= MAX_RECORDS) {
+            java.util.Set<String> storedRecordIds = new java.util.HashSet<>();
+            for (Path path : existing) {
+                String name = path.getFileName().toString();
+                if (name.endsWith(".yml.bak")) {
+                    storedRecordIds.add(name.substring(0, name.length() - ".yml.bak".length()));
+                } else if (name.endsWith(".yml")) {
+                    storedRecordIds.add(name.substring(0, name.length() - ".yml".length()));
+                }
+            }
+            boolean creating = !Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            if (creating && storedRecordIds.size() >= MAX_RECORDS) {
                 Files.deleteIfExists(temp);
                 throw new IOException("Tombstone record count exceeds safety limit.");
             }
