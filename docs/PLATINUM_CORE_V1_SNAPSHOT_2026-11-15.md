@@ -1,5 +1,22 @@
 
 
+## 26. Moderation and reward ledger atomic persistence (2026-11-15)
+
+### ModerationStore
+
+Removed non-atomic fallbacks from primary save and backup restore. The current primary is validated before backup rotation; the backup is copied to a dedicated .bak.tmp, forced, validated, and atomically promoted. Primary and restore candidates are forced and validated before atomic replacement. Path checks include the backup temporary file and are repeated after directory creation. Added a test that a symlinked backup-temp path is rejected without modifying its external target.
+
+Commits: source `dcaf8ad12db009d9758345816b8238adcf97d255`, `8f11465a438020c63de4bac1629142e9fadf2ab0`; test `03b2fb946a8f101b1d72e726b1d7545575330d4a`.
+
+### RewardTransactionLedger
+
+Removed the non-atomic primary replacement fallback. The candidate ledger is now forced and parsed before promotion; a valid primary is copied to a separate backup temp, forced, validated, and atomically promoted. Backup-temp path safety is checked during load and save. Added a regression test for symlinked backup-temp rejection and external target preservation.
+
+Commits: source `93fbfb9c190aeb505ccfad38c8db558f9a244e6e`; test `f6572ef9a7b3cfca49a890d81539c4d38df5848c`.
+
+Tests authored only; not executed due GitHub runner allocation failure.
+
+
 ## 25. Atlas YAML persistence durability hardening (2026-11-15)
 
 `AtlasYamlPersistence` previously fell back to a non-atomic replacement when the filesystem did not support `ATOMIC_MOVE`. It now fails closed instead. Snapshot temporary files are forced before validation and promotion; backup temporary files are forced before atomic rotation. The parent path is rechecked after directory creation. A damaged primary recovered from backup is archived with a unique name using an atomic move rather than copied, avoiding an unbounded duplicate of a potentially oversized corrupt file. Atomic replacement of a symlinked primary replaces the link itself and does not follow it; symlinked backups and temp files remain rejected.
