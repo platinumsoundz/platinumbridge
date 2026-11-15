@@ -155,7 +155,7 @@ public final class ServerSetupConfigBackupStore {
             throw new IOException("Backup file exceeds its size limit");
         }
         try (DataInputStream input = new DataInputStream(
-                new BufferedInputStream(Files.newInputStream(backup)))) {
+                new BufferedInputStream(Files.newInputStream(backup, LinkOption.NOFOLLOW_LINKS)))) {
             if (input.readInt() != MAGIC || input.readInt() != VERSION) {
                 throw new IOException("Backup header or version is invalid");
             }
