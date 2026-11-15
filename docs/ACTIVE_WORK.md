@@ -1570,3 +1570,14 @@ All changes are source-only and unverified. The Adventure and pet gameplay gates
 The companion detail screen previously listed every source declared in the catalogue as though each one were a working acquisition path. It now distinguishes the currently implemented Recruitment route (and Marketplace only when genuinely enabled/priced) from Rescue, Achievement, Quest, Exploration and Event routes that still need real gameplay adapters. This avoids presenting planned functionality as usable.
 
 Source commit: `c9844b552535f7d4e48cdb5dccfcce691a80d89e`. Source-only; no tests/builds run.
+
+### Bestiary and Exploration player journals
+
+The Adventure menu no longer sends players to a chat message saying that the Bestiary and Exploration pages are read-only placeholders. When the corresponding feature is enabled, each card now opens a dedicated 54-slot journal page with the player's recorded discoveries, a useful empty state and consistent return navigation. The profile summary readers now expose up to 36 entries for the journal view rather than truncating at seven.
+
+Source commits:
+- `c608b890b99e5935af192be8029735329b277171` — journal pages and navigation.
+- `0dbe2408f45e970bac1201ec64050fddd5c35b92` — expanded profile summary lists.
+- `dbf8eced0d5ca29cdea23c5b2e991dc0b201e2fb` — corrected inventory factory calls.
+
+These are source-only player-journey improvements; discovery data remains the existing profile-backed data model. No tests/builds run.
