@@ -38,6 +38,8 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -646,7 +648,14 @@ public final class TombstoneService implements Listener {
         yaml.set("pending-actor", r.pendingActor == null ? "" : r.pendingActor.toString());
         yaml.set("items", r.items.stream().map(ItemStack::serialize).toList());
         yaml.set("pending-items", r.pendingItems.stream().map(ItemStack::serialize).toList());
-        yaml.save(temp.toFile());
+        byte[] serialized = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
+        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(serialized);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
         if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
         try (var files = Files.list(directory)) {
             List<Path> existing = files.filter(path -> {
@@ -677,7 +686,8 @@ public final class TombstoneService implements Listener {
                 throw new IOException("Tombstone storage would exceed aggregate size limit.");
             }
         }
-        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
+        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) { channel.force(true); }
         try {
             readRecord(temp, target.getFileName().toString());
         } catch (IOException invalidCandidate) {
@@ -695,7 +705,8 @@ public final class TombstoneService implements Listener {
             if (primaryIsValid) {
                 try {
                     Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    try (FileChannel channel = FileChannel.open(backupTemporary, StandardOpenOption.WRITE)) {
+                    try (FileChannel channel = FileChannel.open(backupTemporary, StandardOpenOption.WRITE,
+                            java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                         channel.force(true);
                     }
                     readRecord(backupTemporary, target.getFileName().toString());
