@@ -86,6 +86,28 @@ class DungeonRunStoreTest {
         assertEquals(originalBackup, Files.readString(backup));
     }
 
+
+    @Test
+    void refusesToOverwriteCorruptRunPrimaryBeforeLoadingBackup() throws Exception {
+        DungeonRunCoordinator coordinator = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        coordinator.create("first-run", "crypt", leader, 2, 1_000L, 600_000L);
+        DungeonRunStore writer = new DungeonRunStore(temporaryDirectory);
+        writer.save(coordinator.allRuns());
+        coordinator.create("second-run", "arena", leader, 3, 2_000L, 600_000L);
+        writer.save(coordinator.allRuns());
+
+        Path primary = temporaryDirectory.resolve("dungeons/runs.yml");
+        Path backup = temporaryDirectory.resolve("dungeons/runs.yml.bak");
+        Files.writeString(primary, "invalid: [yaml");
+        String damagedPrimary = Files.readString(primary);
+        String knownGoodBackup = Files.readString(backup);
+
+        assertThrows(IOException.class, () -> new DungeonRunStore(temporaryDirectory).save(java.util.List.of()));
+        assertEquals(damagedPrimary, Files.readString(primary));
+        assertEquals(knownGoodBackup, Files.readString(backup));
+    }
+
     @Test void refusesUnsafeOrOversizedHistory() throws Exception {
         DungeonRunStore store = new DungeonRunStore(temporaryDirectory);
         assertThrows(IOException.class, () -> store.save(java.util.Collections.nCopies(257, null)));
