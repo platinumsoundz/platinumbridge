@@ -248,4 +248,17 @@ class EconomyJournalTest {
         assertEquals(original, Files.readString(file, StandardCharsets.UTF_8));
     }
 
+
+    @Test
+    void rejectsOversizedTransactionIdentityBeforeWritingAnyJournalBytes() throws Exception {
+        Path file = temporaryDirectory.resolve("oversized-identity.log");
+        EconomyJournal journal = new EconomyJournal(file);
+        String oversizedId = "x".repeat(129);
+        EconomyJournal.Entry invalid = deposit(oversizedId, BigDecimal.ZERO, new BigDecimal("1.00"));
+
+        assertThrows(IllegalArgumentException.class, () -> journal.append(invalid));
+        assertTrue(journal.entries().isEmpty());
+        assertFalse(Files.exists(file));
+    }
+
 }
