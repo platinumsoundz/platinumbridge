@@ -783,6 +783,52 @@ core:
     base-xp-per-level: 100
     increment-per-level: 50
     maximum-level: 1000000
+    build:
+      levels-per-point: 5
+      # Definitions are additive: shipped IDs/storage keys are retained when custom nodes are added.
+      nodes:
+        endurance:
+          cost: 1
+          attributes:
+            health: 2.0
+            stamina: 5.0
+        fortitude:
+          cost: 1
+          prerequisite: endurance
+          attributes:
+            health: 2.0
+            defence: 0.02
+        precision:
+          cost: 1
+          attributes:
+            damage: 0.03
+        efficient_miner:
+          cost: 1
+          attributes:
+            mining_speed: 0.05
+        resourcefulness:
+          cost: 1
+          attributes:
+            gathering_yield: 0.03
+        trailblazer:
+          cost: 1
+          prerequisite: precision
+          attributes:
+            stamina: 10.0
+            damage: 0.02
+      specialisations:
+        vanguard:
+          attributes:
+            health: 4.0
+            defence: 0.03
+        scout:
+          attributes:
+            stamina: 15.0
+            damage: 0.02
+        artisan:
+          attributes:
+            gathering_yield: 0.05
+            mining_speed: 0.03
     # Character-build gameplay effects are enabled for V1 staging tests; balance and accept before production.
     character-build-gameplay:
       enabled: true
