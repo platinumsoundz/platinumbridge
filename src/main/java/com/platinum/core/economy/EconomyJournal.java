@@ -46,6 +46,9 @@ public final class EconomyJournal {
         Path parent = this.file.getParent();
         if (!isSafePath(this.file)) throw new IOException("Economy journal path or parent directory is unsafe.");
         if (parent != null) Files.createDirectories(parent);
+        if (!isSafePath(this.file)) {
+            throw new IOException("Economy journal path became unsafe during directory creation.");
+        }
         loadAndRepairTail();
     }
 
@@ -90,7 +93,8 @@ public final class EconomyJournal {
             throw new IOException("Economy journal reached its 64 MiB safety limit; maintenance is required before more transactions.");
         }
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
-                StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
+                StandardOpenOption.WRITE, StandardOpenOption.APPEND,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
@@ -123,7 +127,8 @@ public final class EconomyJournal {
         EconomyJournalReconciliation.validateTransitionChain(loadedEntries);
         latestBalances.putAll(EconomyJournalReconciliation.expectedFinalBalances(loadedEntries));
         if (lineStart < bytes.length) {
-            try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+            try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 channel.truncate(lineStart);
                 channel.force(true);
             }
