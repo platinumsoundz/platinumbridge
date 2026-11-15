@@ -5,7 +5,6 @@ import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -16,6 +15,7 @@ import java.nio.file.StandardOpenOption;
 import java.nio.channels.OverlappingFileLockException;
 import java.nio.channels.FileLock;
 import java.nio.channels.FileChannel;
+import java.nio.channels.Channels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -108,8 +108,10 @@ public final class ServerSetupAuditStore {
                 Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
                 boolean moved = false;
                 try {
-                    try (FileOutputStream stream = new FileOutputStream(temporary.toFile());
-                         DataOutputStream output = new DataOutputStream(new BufferedOutputStream(stream))) {
+                    try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE,
+                                 StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
+                         DataOutputStream output = new DataOutputStream(
+                                 new BufferedOutputStream(Channels.newOutputStream(channel)))) {
                         output.writeInt(MAGIC);
                         output.writeInt(VERSION);
                         output.writeInt(records.size());
@@ -123,7 +125,7 @@ public final class ServerSetupAuditStore {
                             output.writeUTF(item.detail());
                         }
                         output.flush();
-                        stream.getFD().sync();
+                        channel.force(true);
                     }
                     if (Files.size(temporary) > MAX_FILE_BYTES) {
                         throw new IOException("Audit store size limit exceeded");
