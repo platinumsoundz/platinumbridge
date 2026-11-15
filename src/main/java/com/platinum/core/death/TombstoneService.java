@@ -686,8 +686,6 @@ public final class TombstoneService implements Listener {
                 throw new IOException("Tombstone storage would exceed aggregate size limit.");
             }
         }
-        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE,
-                java.nio.file.LinkOption.NOFOLLOW_LINKS)) { channel.force(true); }
         try {
             readRecord(temp, target.getFileName().toString());
         } catch (IOException invalidCandidate) {
