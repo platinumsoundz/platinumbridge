@@ -86,6 +86,8 @@ public final class EventDirectorStore {
                     if (isValidStoreFile(file)) {
                         // Rotation failure aborts this save; both the current primary and old backup stay intact.
                         rotateBackupAtomically(backup, backupTemporary);
+                    } else {
+                        preserveCorruptPrimary();
                     }
                 }
             }
@@ -291,6 +293,16 @@ public final class EventDirectorStore {
             return true;
         } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
             return false;
+        }
+    }
+
+    private void preserveCorruptPrimary() throws IOException {
+        Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
+        if (!isSafePath(archive)) throw new IOException("Event director corrupt archive path is unsafe.");
+        try {
+            Files.move(file, archive, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged event director state is unavailable.", unsupported);
         }
     }
 
