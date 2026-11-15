@@ -1,5 +1,12 @@
 
 
+## 47. Spawn Village backup-temp path test (2026-11-15)
+
+Added a regression proving that a symlinked blueprint backup-temporary path is rejected before the primary file is created and without modifying the external symlink target.
+
+Test commit: `865fa50a336611555ff32ffe5d99f05d479c3ef8`. Not executed.
+
+
 ## 46. Native economy unsafe backup-temp preflight test (2026-11-15)
 
 Added a regression proving that a symlinked backup-temporary path is rejected during provider startup preflight, before a corrupt primary can be archived or restored. The test asserts that the corrupt primary and external symlink target remain byte-for-byte unchanged.
