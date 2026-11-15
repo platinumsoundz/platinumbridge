@@ -526,48 +526,54 @@ public final class TombstoneService implements Listener {
                     String name = path.getFileName().toString();
                     return name.endsWith(".yml") || name.endsWith(".yml.bak") || name.endsWith(".yml.tmp");
                 }).toList();
-                List<Path> paths = storageFiles.stream()
-                        .filter(path -> path.getFileName().toString().endsWith(".yml")).toList();
-                if (paths.size() > MAX_RECORDS) throw new IOException("Tombstone record count exceeds safety limit.");
+                if (storageFiles.size() > MAX_RECORDS * 3L) {
+                    throw new IOException("Tombstone storage file count exceeds safety limit.");
+                }
                 long totalBytes = 0L;
+                java.util.Set<String> recordNames = new java.util.TreeSet<>();
                 for (Path path : storageFiles) {
+                    String name = path.getFileName().toString();
                     if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
                         throw new IOException("Tombstone storage contains an unsafe record or backup path.");
                     }
                     totalBytes += Files.size(path);
-                    if (totalBytes > MAX_TOTAL_STORAGE_BYTES) throw new IOException("Tombstone storage exceeds aggregate size limit.");
+                    if (totalBytes > MAX_TOTAL_STORAGE_BYTES) {
+                        throw new IOException("Tombstone storage exceeds aggregate size limit.");
+                    }
+                    if (name.endsWith(".yml")) recordNames.add(name);
+                    else if (name.endsWith(".yml.bak")) recordNames.add(name.substring(0, name.length() - 4));
                 }
-                for (Path path : paths) {
-                    if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)
-                            || Files.size(path) > MAX_FILE_BYTES) continue;
-                    YamlConfiguration yaml = new YamlConfiguration();
-                    try { yaml.load(path.toFile()); }
-                    catch (IOException | InvalidConfigurationException invalid) {
-                        Path backup = directory.resolve(path.getFileName().toString() + ".bak");
-                        if (Files.isSymbolicLink(backup) || !Files.isRegularFile(backup)
-                                || Files.size(backup) > MAX_FILE_BYTES) {
-                            plugin.getLogger().severe("[Tombstones] Preserved unreadable record for manual inspection: " + path.getFileName());
-                            continue;
-                        }
+                if (recordNames.size() > MAX_RECORDS) {
+                    throw new IOException("Tombstone record count exceeds safety limit.");
+                }
+                for (String fileName : recordNames) {
+                    Path primary = directory.resolve(fileName);
+                    Path backup = directory.resolve(fileName + ".bak");
+                    Tombstone record = null;
+                    IOException primaryFailure = null;
+                    if (Files.exists(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                         try {
-                            yaml = new YamlConfiguration();
-                            yaml.load(backup.toFile());
-                            plugin.getLogger().warning("[Tombstones] Loaded verified-format backup for " + path.getFileName()
-                                    + "; the damaged primary was preserved.");
-                        } catch (IOException | InvalidConfigurationException backupFailure) {
-                            backupFailure.addSuppressed(invalid);
-                            plugin.getLogger().severe("[Tombstones] Primary and backup are unreadable; preserved both for manual review: "
-                                    + path.getFileName());
-                            continue;
+                            record = readRecord(primary, fileName);
+                        } catch (IOException invalidPrimary) {
+                            primaryFailure = invalidPrimary;
                         }
                     }
-                    Tombstone record = decode(yaml);
-                    String expectedFileName = record == null ? "" : record.id + ".yml";
-                    if (record != null && path.getFileName().toString().equals(expectedFileName)) {
+                    if (record == null && Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                        try {
+                            record = readRecord(backup, fileName);
+                            plugin.getLogger().warning("[Tombstones] Loaded validated backup for " + fileName
+                                    + "; the primary was missing or invalid and has been preserved.");
+                        } catch (IOException invalidBackup) {
+                            if (primaryFailure != null) invalidBackup.addSuppressed(primaryFailure);
+                            plugin.getLogger().severe("[Tombstones] Primary and backup are invalid; preserved both for manual review: "
+                                    + fileName + " (" + invalidBackup.getMessage() + ")");
+                        }
+                    }
+                    if (record != null) {
                         records.put(record.id, record);
                     } else {
-                        plugin.getLogger().severe("[Tombstones] Record identity did not match its filename; preserved for manual inspection: "
-                                + path.getFileName());
+                        plugin.getLogger().severe("[Tombstones] No valid primary or backup; preserved for manual inspection: "
+                                + fileName);
                     }
                 }
             }
@@ -576,9 +582,31 @@ public final class TombstoneService implements Listener {
         }
     }
 
+    private Tombstone readRecord(Path path, String expectedFileName) throws IOException {
+        if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
+            throw new IOException("Unsafe tombstone candidate.");
+        }
+        if (Files.size(path) > MAX_FILE_BYTES) {
+            throw new IOException("Tombstone candidate exceeds the per-record size limit.");
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(path.toFile());
+        } catch (InvalidConfigurationException invalid) {
+            throw new IOException("Invalid tombstone YAML.", invalid);
+        }
+        Tombstone record = decode(yaml);
+        if (record == null || !(record.id + ".yml").equals(expectedFileName)) {
+            throw new IOException("Tombstone data failed semantic validation or filename identity check.");
+        }
+        return record;
+    }
+
     private Tombstone decode(YamlConfiguration yaml) {
         try {
-            if (yaml.getInt("schema-version", -1) != 1) return null;
+            if (yaml.getInt("schema-version", -1) != 1
+                    || !yaml.contains("items")
+                    || yaml.getLong("created-at", 0L) <= 0L) return null;
             UUID id = UUID.fromString(yaml.getString("id", ""));
             UUID owner = UUID.fromString(yaml.getString("owner", ""));
             UUID worldId = UUID.fromString(yaml.getString("world-uuid", ""));
@@ -592,21 +620,31 @@ public final class TombstoneService implements Listener {
             r.claimPending = yaml.getBoolean("claim-pending", false);
             String actor = yaml.getString("pending-actor", "");
             if (!actor.isBlank()) r.pendingActor = UUID.fromString(actor);
-            r.pendingItems.addAll(decodeItems(yaml.getList("pending-items")));
+            if (yaml.contains("pending-items")) {
+                r.pendingItems.addAll(decodeItems(yaml.getList("pending-items")));
+            }
             if (r.pendingItems.size() > MAX_ITEMS) return null;
-            if (r.claimPending && r.pendingItems.isEmpty()) return null;
+            if (r.claimPending && (r.pendingActor == null || r.pendingItems.isEmpty())) return null;
+            if (!r.claimPending && (r.pendingActor != null || !r.pendingItems.isEmpty())) return null;
             return r;
-        } catch (RuntimeException invalid) { return null; }
+        } catch (RuntimeException invalid) {
+            return null;
+        }
     }
 
     private List<ItemStack> decodeItems(List<?> rows) {
+        if (rows == null) throw new IllegalArgumentException("Tombstone item list is missing.");
         List<ItemStack> items = new ArrayList<>();
-        if (rows == null) return items;
         for (Object row : rows) {
-            if (!(row instanceof Map<?, ?> map)) continue;
+            if (!(row instanceof Map<?, ?> map)) {
+                throw new IllegalArgumentException("Tombstone contains a malformed item entry.");
+            }
             @SuppressWarnings("unchecked") Map<String, Object> serialized = (Map<String, Object>) map;
             ItemStack item = ItemStack.deserialize(serialized);
-            if (item != null && !item.getType().isAir()) items.add(item);
+            if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
+                throw new IllegalArgumentException("Tombstone contains an invalid item entry.");
+            }
+            items.add(item);
         }
         return items;
     }
