@@ -16,11 +16,12 @@ class CompanionAcquisitionEvidenceAuthorityTest {
         CompanionAcquisitionEvidenceAuthority authority =
                 new CompanionAcquisitionEvidenceAuthority(ignored -> saves.incrementAndGet());
         var evidence = new CompanionAcquisitionEvidence(
-                CompanionAcquisitionSource.RESCUE, "rescue-42", "npc-keeper-3", 1_800_000_000_000L);
+                CompanionAcquisitionSource.RESCUE, "opaque-encounter-token", "rescue:r:encounter-42:wolf", 1_800_000_000_000L);
 
         assertTrue(authority.issue(profile, evidence));
         assertTrue(authority.issue(profile, evidence));
         assertTrue(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
+        assertFalse(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
         assertEquals(1, saves.get());
     }
 
@@ -32,7 +33,7 @@ class CompanionAcquisitionEvidenceAuthorityTest {
                     throw new IllegalStateException("save unavailable");
                 });
         var evidence = new CompanionAcquisitionEvidence(
-                CompanionAcquisitionSource.RECRUITMENT, "recruit-4", "guild-guide-1", 1_800_000_000_000L);
+                CompanionAcquisitionSource.RECRUITMENT, "npc-recruit:guide-4:wolf", "guild-guide-1", 1_800_000_000_000L);
 
         assertFalse(authority.issue(profile, evidence));
         assertFalse(authority.verify(profile, CompanionCatalogue.find("cat").orElseThrow(), evidence));
