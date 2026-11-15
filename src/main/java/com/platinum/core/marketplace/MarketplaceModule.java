@@ -21,7 +21,7 @@ public final class MarketplaceModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
-        service = new MarketplaceService(plugin, plugin.getEconomyModule().service());
+        service = new MarketplaceService(context, plugin.getEconomyModule().service());
         guildBank = new GuildBankService(plugin, plugin.getEconomyModule().service(),
                 plugin.getCommunityModule().service());
         if (!context.isFeatureEnabled("marketplace.core")) return;
