@@ -27,11 +27,8 @@ final class CommandSuggestionRules {
         if (capabilities.contains("developer.tools")) candidates.add("debug");
         if (capabilities.contains("developer.settings")) candidates.addAll(List.of(
                 "setting", "confirm", "cancel"));
-        if (capabilities.contains("developer.diagnostics")) candidates.add("diagnostics");
+        if (capabilities.contains("developer.diagnostics")) candidates.addAll(List.of("diagnostics", "performance"));
         if (capabilities.contains("admin.plugins.inspect")) candidates.add("plugins");
-        if (capabilities.contains("platinum.performance.notify")
-                || capabilities.contains("admin.panel")
-                || capabilities.contains("developer.tools")) candidates.add("performance");
         if (capabilities.contains("population.debug") || capabilities.contains("population.spawn")) {
             candidates.add("population");
         }
