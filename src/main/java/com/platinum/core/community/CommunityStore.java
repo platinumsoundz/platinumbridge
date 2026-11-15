@@ -96,7 +96,11 @@ public final class CommunityStore {
 
     private static void preserveCorruptPrimary(Path primary) throws IOException {
         if (!Files.exists(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
-        if (!isSafePath(primary)) throw new IOException("Damaged community primary path is unsafe.");
+        if (!isSafeParentPath(primary)
+                || (!Files.isSymbolicLink(primary)
+                && !Files.isRegularFile(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+            throw new IOException("Damaged community primary path is unsafe.");
+        }
         Path archive = primary.resolveSibling(primary.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
         if (!isSafePath(archive)) throw new IOException("Community corrupt archive path is unsafe.");
         try {
