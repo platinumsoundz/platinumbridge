@@ -1,5 +1,14 @@
 
 
+## 25. Atlas YAML persistence durability hardening (2026-11-15)
+
+`AtlasYamlPersistence` previously fell back to a non-atomic replacement when the filesystem did not support `ATOMIC_MOVE`. It now fails closed instead. Snapshot temporary files are forced before validation and promotion; backup temporary files are forced before atomic rotation. The parent path is rechecked after directory creation. A damaged primary recovered from backup is archived with a unique name using an atomic move rather than copied, avoiding an unbounded duplicate of a potentially oversized corrupt file. Atomic replacement of a symlinked primary replaces the link itself and does not follow it; symlinked backups and temp files remain rejected.
+
+Existing Atlas persistence tests already cover symlinked primary recovery, symlinked backup rejection, symlinked parent directories, missing-primary backup recovery, corrupt-primary backup recovery, backup preservation, and oversized primary recovery. No new tests were added in this batch; existing tests remain unexecuted due GitHub runner allocation failure.
+
+Commits: `5848ff411b570f4bea766123677de722ab42f72f`, `c37aa46f295b86f0c224b91605ed4d90400a0ac4`.
+
+
 ## 24. Spawn Village blueprint persistence and backup recovery (2026-11-15)
 
 Added `SpawnVillageBlueprintStorage` and routed the service's load, save, backup and restore operations through it. The storage layer now:
