@@ -64,6 +64,26 @@ class AtlasWaypointStoreTest {
         assertEquals(original, java.nio.file.Files.readString(file));
     }
 
+
+    @Test
+    void rejectsOversizedWaypointHistoryWithoutSilentlyDroppingRecords() throws Exception {
+        Path directory = temporary.resolve("atlas");
+        java.nio.file.Files.createDirectories(directory);
+        Path file = directory.resolve("waypoints.yml");
+        org.bukkit.configuration.file.YamlConfiguration yaml =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        for (int i = 0; i <= AtlasWaypointStore.MAXIMUM_TOTAL; i++) {
+            yaml.set(String.format(java.util.Locale.ROOT, "waypoints.%06d", i), "overflow-marker");
+        }
+        yaml.save(file);
+        String original = java.nio.file.Files.readString(file);
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+
+        assertThrows(java.io.IOException.class, store::load);
+        assertEquals(original, java.nio.file.Files.readString(file));
+        assertTrue(store.list("world", "platinum", UUID.randomUUID()).isEmpty());
+    }
+
     @Test
     void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
         UUID player = UUID.randomUUID();
