@@ -250,4 +250,26 @@ class CompanionRosterTest {
     }
 
 
+
+    @Test
+    void stablingClearsRecoveryLocationAndRetainsStableSnapshotMetadata() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "HORSE", 3);
+        CompanionRoster.markRecoverable(profile, companion.instanceId(), 1234L,
+                "minecraft:world", 10, 64, -20);
+        CompanionRecoverySnapshot snapshot = new CompanionRecoverySnapshot("equipment", "inventory", 0.75D);
+
+        ContentInstance stabled = CompanionRoster.markStabled(profile, companion.instanceId(), snapshot);
+
+        assertFalse(stabled.metadata().containsKey(CompanionRoster.RECOVERY_AT));
+        assertFalse(stabled.metadata().containsKey(CompanionRoster.HOME_WORLD));
+        assertFalse(stabled.metadata().containsKey(CompanionRoster.HOME_X));
+        assertFalse(stabled.metadata().containsKey(CompanionRoster.HOME_Y));
+        assertFalse(stabled.metadata().containsKey(CompanionRoster.HOME_Z));
+        assertEquals("equipment", stabled.metadata().get(CompanionRoster.RECOVERY_EQUIPMENT));
+        assertEquals("inventory", stabled.metadata().get(CompanionRoster.RECOVERY_INVENTORY));
+        assertEquals("0.75", stabled.metadata().get(CompanionRoster.RECOVERY_HEALTH));
+    }
+
+
 }

@@ -177,7 +177,8 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                                  BigDecimal transferFeeBurned) { }
 
     @Override
-    public String id() {        return "platinum";
+    public String id() {
+        return "platinum";
     }
 
     @Override

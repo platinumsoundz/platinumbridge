@@ -116,6 +116,7 @@ public final class EconomyService {
     public boolean supportsDurableTransferReceipts() {
         requirePrimaryThread();
         return activeProvider instanceof TransactionalEconomyProvider transactional
+                && transactional.supportsAtomicTransfers()
                 && transactional.supportsDurableTransferReceipts();
     }
 
@@ -124,6 +125,7 @@ public final class EconomyService {
                                         BigDecimal fee, UUID feeAccount, String transactionId) {
         requirePrimaryThread();
         return activeProvider instanceof TransactionalEconomyProvider transactional
+                && transactional.supportsAtomicTransfers()
                 && transactional.supportsDurableTransferReceipts()
                 && transactional.hasProcessedTransfer(sender, recipient, amount, fee, feeAccount, transactionId);
     }

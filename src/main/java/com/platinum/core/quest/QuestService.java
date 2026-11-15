@@ -537,6 +537,10 @@ public final class QuestService implements Listener {
         UUID playerId = senderPlayer.getUniqueId();
         DialogueSession session = dialogueSessions.get(playerId);
         if (session == null) return;
+
+        // While a dialogue is active, its reply belongs to the dialogue and must
+        // never leak into public chat, including expired or invalid replies.
+        event.setCancelled(true);
         if (System.currentTimeMillis() >= session.expiresAt) {
             dialogueSessions.remove(playerId, session);
             scheduleDialogueTask(playerId,
@@ -546,19 +550,26 @@ public final class QuestService implements Listener {
         String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         if (message.equalsIgnoreCase("cancel")) {
             dialogueSessions.remove(playerId, session);
-            event.setCancelled(true);
             scheduleDialogueTask(playerId,
                     () -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."));
             return;
         }
-        if (!message.matches("[1-6]")) {
-            dialogueSessions.remove(playerId, session);
+
+        DialogueGraph.Node current = dialogueNode(session.nodeId);
+        int availableChoices = current == null ? 0 : current.choices().size();
+        java.util.OptionalInt choiceIndex = DialogueChoiceRules.parse(message, availableChoices);
+        if (choiceIndex.isEmpty()) {
+            scheduleDialogueTask(playerId, () -> {
+                if (senderPlayer.isOnline()) {
+                    senderPlayer.sendMessage(LEGACY_RED + "Choose one of the listed options, or type cancel.");
+                    renderDialogue(senderPlayer, session);
+                }
+            });
             return;
         }
-        event.setCancelled(true);
         dialogueSessions.remove(playerId, session);
-        int choiceIndex = Integer.parseInt(message) - 1;
-        scheduleDialogueTask(playerId, () -> advanceDialogue(senderPlayer, session, choiceIndex));
+        scheduleDialogueTask(playerId,
+                () -> advanceDialogue(senderPlayer, session, choiceIndex.getAsInt()));
     }
     private void scheduleDialogueTask(UUID playerId, Runnable task) {
         try {
