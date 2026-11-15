@@ -418,3 +418,11 @@ The older epics remain useful for expansion, but they are not the immediate work
 
 
 - Auto-Sell Chest placement now rejects chest adjacency that would create a double chest, including an ordinary chest being placed beside an existing Auto-Sell Chest.
+
+
+## Completed V1 persistence follow-up — 2026-11-15
+
+- [x] RewardTransactionLedger primary snapshot temp writes now use a forced `FileChannel` opened with `NOFOLLOW_LINKS` before semantic validation and atomic promotion.
+- [x] Add regression coverage for a symlinked primary temp path and preservation of its external target.
+- [ ] Execute the new regression test and full Gradle test/build suite when a usable CI runner or authorised local build environment is available.
+- [ ] Continue auditing remaining storage writers for check-then-open symlink gaps and interrupted recovery transitions.
