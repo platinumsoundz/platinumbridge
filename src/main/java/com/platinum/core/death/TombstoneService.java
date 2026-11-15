@@ -678,6 +678,12 @@ public final class TombstoneService implements Listener {
             }
         }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
+        try {
+            readRecord(temp, target.getFileName().toString());
+        } catch (IOException invalidCandidate) {
+            Files.deleteIfExists(temp);
+            throw new IOException("Tombstone snapshot candidate failed validation.", invalidCandidate);
+        }
         if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             boolean primaryIsValid = false;
             try {
