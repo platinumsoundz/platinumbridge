@@ -23,7 +23,9 @@ public final class ModerationStore {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
         if (!isSafeParentPath(primaryPath) || !isSafePath(backupPath)
-                || !isSafePath(temporaryPath(primaryPath)) || !isSafePath(restoreTemporaryPath(primaryPath))) {
+                || !isSafePath(temporaryPath(primaryPath))
+                || !isSafePath(backupTemporaryPath(primaryPath))
+                || !isSafePath(restoreTemporaryPath(primaryPath))) {
             throw new IOException("Moderation storage paths are unsafe.");
         }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
@@ -57,13 +59,28 @@ public final class ModerationStore {
     public static void rotateBackup(File primary) throws IOException {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
-        if (!isSafePath(primaryPath) || !isSafePath(backupPath)) {
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath)
+                || !isSafePath(backupTemporaryPath(primaryPath))) {
             throw new IOException("Moderation primary or backup path is unsafe.");
         }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         loadFile(primaryPath);
         Files.createDirectories(backupPath.getParent());
-        Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
+        Path backupTemporary = backupTemporaryPath(primaryPath);
+        if (!isSafePath(backupTemporary)) throw new IOException("Moderation backup temporary path is unsafe.");
+        try {
+            Files.copy(primaryPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+            forceFile(backupTemporary);
+            loadFile(backupTemporary);
+            try {
+                Files.move(backupTemporary, backupPath, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic moderation backup rotation is unavailable.", unsupported);
+            }
+        } finally {
+            Files.deleteIfExists(backupTemporary);
+        }
     }
 
     /** Writes a validated replacement through a forced temporary file. */
@@ -87,7 +104,8 @@ public final class ModerationStore {
                 Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic moderation replacement is unavailable; refusing a non-atomic save.",
+                        unsupported);
             }
         } finally {
             Files.deleteIfExists(temporary);
@@ -132,6 +150,10 @@ public final class ModerationStore {
         return primary.resolveSibling(primary.getFileName() + ".tmp");
     }
 
+    private static Path backupTemporaryPath(Path primary) {
+        return primary.resolveSibling(primary.getFileName() + ".bak.tmp");
+    }
+
     private static Path restoreTemporaryPath(Path primary) {
         return primary.resolveSibling(primary.getFileName() + ".restore.tmp");
     }
@@ -164,11 +186,13 @@ public final class ModerationStore {
         Files.createDirectories(primary.getParent());
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+            forceFile(temporary);
             try {
                 Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic moderation restore is unavailable; refusing a non-atomic restore.",
+                        unsupported);
             }
         } finally {
             Files.deleteIfExists(temporary);
