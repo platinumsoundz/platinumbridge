@@ -13,13 +13,13 @@ class FeedbackCentreStorageRulesTest {
     void countsOnlyCompleteNewlineTerminatedRecords() throws Exception {
         assertEquals(0L, FeedbackCentre.countCompleteRecords(new byte[0]));
         assertEquals(2L, FeedbackCentre.countCompleteRecords(
-                "first\\nsecond\\n".getBytes(StandardCharsets.UTF_8)));
+                "first\nsecond\n".getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
     void rejectsAnIncompleteFinalFeedbackRecord() {
         assertThrows(IOException.class, () -> FeedbackCentre.countCompleteRecords(
-                "first\\npartial".getBytes(StandardCharsets.UTF_8)));
+                "first\npartial".getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test

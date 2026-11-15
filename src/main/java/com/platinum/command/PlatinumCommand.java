@@ -772,7 +772,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         if ("public".equals(action)) {
             int page = parseGravePage(player, args.length > 1 ? args[1] : null);
             if (page < 0) return;
-            var service = plugin.getTombstoneService();
+            var service = tombstoneService;
             int total = service.publicCount();
             var publicGraves = service.publicList(page);
             if (publicGraves.isEmpty()) {
@@ -828,7 +828,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         }
         int page = parseGravePage(player, args.length > 1 ? args[1] : null);
         if (page < 0) return;
-        var service = plugin.getTombstoneService();
+        var service = tombstoneService;
         int total = service.ownedCount(player.getUniqueId());
         var graves = service.list(player.getUniqueId(), false, page);
         if (graves.isEmpty()) {
