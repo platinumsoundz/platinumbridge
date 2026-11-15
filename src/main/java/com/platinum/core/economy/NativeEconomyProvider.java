@@ -39,11 +39,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     NativeEconomyProvider(JavaPlugin plugin, Path directory) throws IOException {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        directory = Objects.requireNonNull(directory, "directory");
+        directory = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
+        requireSafeDirectoryPath(directory);
         Files.createDirectories(directory);
-        if (Files.isSymbolicLink(directory) || !Files.isDirectory(directory)) {
-            throw new IOException("Native economy directory is not a safe directory.");
-        }
+        requireSafeDirectoryPath(directory);
         this.file = directory.resolve("balances.yml");
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
         requireSafePath(file);
@@ -520,7 +519,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private void preserveCorruptSnapshot() throws IOException {
         if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         requireSafePath(file);
-        if (!Files.isRegularFile(file)) throw new IOException("Native economy snapshot is not a regular file.");
+        if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Native economy snapshot is not a regular file.");
+        }
         Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
         Files.copy(file, corrupt, StandardCopyOption.REPLACE_EXISTING);
     }
@@ -589,14 +590,38 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     static void validateSnapshotFile(Path path) throws IOException {
         requireSafePath(path);
-        if (!Files.isRegularFile(path) || Files.size(path) > MAX_SNAPSHOT_BYTES) {
+        if (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                || Files.size(path) > MAX_SNAPSHOT_BYTES) {
             throw new IOException("Native economy snapshot is missing, not a regular file, or exceeds 64 MiB.");
         }
     }
 
     private static void requireSafePath(Path path) throws IOException {
-        if (Files.isSymbolicLink(path)) {
-            throw new IOException("Native economy storage path is a symbolic link: " + path.getFileName());
+        Path normalized = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
+        Path parent = normalized.getParent();
+        if (parent != null) requireSafeDirectoryPath(parent);
+        if (Files.isSymbolicLink(normalized)) {
+            throw new IOException("Native economy storage path is a symbolic link: " + normalized.getFileName());
+        }
+        if (Files.exists(normalized, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isRegularFile(normalized, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Native economy storage path is not a regular file: " + normalized.getFileName());
+        }
+    }
+
+    private static void requireSafeDirectoryPath(Path directory) throws IOException {
+        Path current = Objects.requireNonNull(directory, "directory").toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) {
+                throw new IOException("Native economy directory path contains a symbolic link: "
+                        + current.getFileName());
+            }
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Native economy directory path contains a non-directory component: "
+                        + current.getFileName());
+            }
+            current = current.getParent();
         }
     }
 
