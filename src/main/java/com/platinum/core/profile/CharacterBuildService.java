@@ -65,6 +65,10 @@ public final class CharacterBuildService {
         return specialisationBonuses;
     }
 
+    public Map<String, Integer> specialisations() {
+        return specialisations;
+    }
+
     public boolean isUnlocked(PlayerProfile profile, String nodeId) {
         Node node = requireNode(nodeId);
         return profile.longStatistic(NODE_PREFIX + node.id()) == 1L;
