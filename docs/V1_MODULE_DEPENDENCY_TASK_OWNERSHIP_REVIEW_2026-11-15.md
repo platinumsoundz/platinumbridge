@@ -14,26 +14,52 @@
 - Repeating tasks are guarded against task exceptions and cancelled after their first failure. One-shot task exceptions are recorded by the context.
 - Feature dependencies are distinct from module dependencies: a module can be enabled while an individual feature is disabled or blocked.
 
-## 2. Confirmed dependency declarations in the inspected source
+## 2. Registered module dependency inventory
 
-| Module | Declared required modules |
+The bootstrap in `Platinum.java` registers **38 first-party modules**. Their declared required-module dependencies are:
+
+| Module | Required modules |
 |---|---|
 | profiles | none |
+| abilities | none |
+| combat | profiles, ui, community |
+| content | none |
+| items | content |
+| equipment-mastery | profiles, items |
+| platform | none |
+| ui | none |
+| mob-profiles | ui, hud |
+| mob-behaviours | ui |
+| audit | none |
 | economy | audit |
 | shop | economy, items |
+| skills | none |
+| character-build | profiles, skills |
+| professions | profiles, skills |
+| hud | profiles, economy, skills, ui |
+| admin | audit |
+| sleeves | profiles |
+| placeholders | none |
+| progression-gameplay | profiles, skills |
+| survival | profiles, items, ui |
+| vitality | profiles |
+| starter-kit | none |
+| majority-sleep | none |
+| movement-abilities | abilities, survival, profiles, ui |
+| aerial-traversal | survival, profiles, ui |
+| forge | profiles, economy, items, audit, skills |
+| trade | none |
+| spawn-village | profiles, audit |
 | community | profiles, audit, economy |
-| marketplace | economy, community |
 | properties | profiles, audit, community |
 | quests | profiles, combat, community, properties, spawn-village |
-| spawn-village | profiles, audit |
-| survival | profiles, items, ui |
+| marketplace | economy, community |
 | adventure | profiles |
-| mob-profiles | ui, hud |
-| vehicles | profiles |
 | population | none |
-| trade | none |
+| vehicles | profiles |
+| explorer | none |
 
-This is a focused crosswalk, not yet a complete inventory of all registered modules. The module registry currently registers a wider set of modules in `Platinum.java`; each remaining module still needs its declaration and actual service access compared.
+This table records the declared graph, not a proof that every runtime access is correctly declared. The next pass must compare every constructor-injected reference and every direct `Platinum.get*Module()` call against this graph, including whether the use is mandatory or optional. Feature-level dependencies remain a separate graph.
 
 ## 3. Task ownership observations
 
@@ -82,4 +108,4 @@ No trade feature gate, owner policy, permission or escrow data format was change
 - Add a focused lifecycle regression test if the existing test harness can exercise context-owned delayed task cancellation without introducing a new server-mocking dependency.
 - Keep all existing gated features disabled until their separate acceptance requirements pass.
 
-**Conclusion:** The inspected module framework already provides dependency-resolved startup and context-owned cleanup. One direct scheduler bypass in the gated Trade service was corrected. This does not certify the entire module graph; the remaining modules still need a complete source crosswalk.
+**Conclusion:** The declared dependency inventory covers all 38 registered modules. The framework provides dependency-resolved startup and context-owned cleanup. One direct scheduler bypass in the gated Trade service was corrected. Runtime service-access cross-checking and a repository-wide scheduler scan remain open.
