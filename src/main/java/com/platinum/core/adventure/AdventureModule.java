@@ -320,6 +320,17 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     CompanionAcquisitionSource.EVENT, "event_participant", "event_participant",
                     System.currentTimeMillis()));
         }
+        if (entry.acquisitionSources().contains(CompanionAcquisitionSource.EXPLORATION)) {
+            for (org.bukkit.block.Biome biome : org.bukkit.Registry.BIOME) {
+                String reference = biome.getKey().getKey().toLowerCase(Locale.ROOT);
+                if (owner.longStatistic("adventure.biomes." + reference) != 1L) continue;
+                var result = acquireCompanion(player, catalogueId,
+                        new CompanionAcquisitionEvidence(CompanionAcquisitionSource.EXPLORATION,
+                                reference, reference, System.currentTimeMillis()));
+                if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                        && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
+            }
+        }
         return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
     }
 
