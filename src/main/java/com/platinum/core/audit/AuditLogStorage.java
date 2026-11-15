@@ -125,14 +125,14 @@ final class AuditLogStorage {
             throw new IOException("Audit segment has no remaining capacity: " + file.getFileName());
         }
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
-                StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
+                StandardOpenOption.WRITE, StandardOpenOption.APPEND, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(payload);
             while (buffer.hasRemaining()) {
                 if (channel.write(buffer) <= 0) throw new IOException("Audit append made no forward progress.");
             }
             channel.force(true);
         } catch (IOException failure) {
-            try (FileChannel rollback = FileChannel.open(file, StandardOpenOption.WRITE)) {
+            try (FileChannel rollback = FileChannel.open(file, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
                 rollback.truncate(originalSize);
                 rollback.force(true);
             } catch (IOException rollbackFailure) {
@@ -143,7 +143,7 @@ final class AuditLogStorage {
     }
 
     private void repairIncompleteTail(Path file) throws IOException {
-        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             long size = channel.size();
             if (size == 0L) return;
             ByteBuffer last = ByteBuffer.allocate(1);
