@@ -51,6 +51,9 @@ class DungeonRunStoreTest {
         DungeonRunCoordinator recovered = new DungeonRunCoordinator();
         assertTrue(recovered.restoreInterrupted(fallback));
         store.save(recovered.allRuns());
+        try (var files = Files.list(primary.getParent())) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("runs.yml.corrupt-")));
+        }
         assertEquals(DungeonRunCoordinator.State.INTERRUPTED,
                 store.load().getFirst().state());
     }
