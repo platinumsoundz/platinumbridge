@@ -1,3 +1,5 @@
+> **Tombstone candidate validation — 2026-11-15:** New record temp files are now forced and fully decoded/identity-checked before any backup rotation or primary replacement. Source commit `0eba756`.
+
 > **Event Director recovery — 2026-11-15:** Corrupt primary is now atomically archived before a backup-restored state is saved; added a regression assertion. Commits: `87a3742`, `0561159`. Tests unexecuted.
 
 > **Tombstone archive accounting — 2026-11-15:** Corrupt archives are included in aggregate byte/file-count limits; source commit `b3089c7`.
