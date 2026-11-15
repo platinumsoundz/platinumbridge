@@ -94,6 +94,9 @@ final class ShopOrderLedger {
             if (!data.getKeys(false).isEmpty()) throw new IOException("Shop purchase ledger has an unexpected structure.");
             return;
         }
+        if (data.getKeys(false).stream().anyMatch(key -> !key.equals("orders"))) {
+            throw new IOException("Shop purchase ledger contains unexpected root fields.");
+        }
         if (section.getKeys(false).size() > MAX_ORDERS) {
             throw new IOException("Shop purchase ledger exceeds its order limit.");
         }
