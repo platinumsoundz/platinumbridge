@@ -1,5 +1,7 @@
 package com.platinum.core.property;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -161,11 +163,9 @@ final class PropertyDataStore {
             throw new IllegalStateException("Property data is not a safe regular file: " + source);
         }
         try {
-            if (Files.size(source) > MAXIMUM_FILE_BYTES) {
-                throw new IllegalStateException("Property data exceeds the 16 MiB safety limit: " + source);
-            }
             YamlConfiguration yaml = new YamlConfiguration();
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
+                    StandardCharsets.UTF_8));
             return yaml;
         } catch (IOException | InvalidConfigurationException failure) {
             throw new IllegalStateException("Could not safely load property data from " + source, failure);
@@ -175,17 +175,7 @@ final class PropertyDataStore {
 
     private void rotateBackupAtomically(Path backup, Path backupTemporary) throws IOException {
         try {
-            try (FileChannel source = FileChannel.open(file, StandardOpenOption.READ);
-                 FileChannel destination = FileChannel.open(backupTemporary, StandardOpenOption.CREATE,
-                         StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-                ByteBuffer buffer = ByteBuffer.allocateDirect(8192);
-                while (source.read(buffer) >= 0) {
-                    buffer.flip();
-                    while (buffer.hasRemaining()) destination.write(buffer);
-                    buffer.clear();
-                }
-                destination.force(true);
-            }
+            SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, MAXIMUM_FILE_BYTES);
             read(backupTemporary);
             try {
                 Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
