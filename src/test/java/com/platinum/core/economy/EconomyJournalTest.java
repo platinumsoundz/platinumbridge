@@ -261,4 +261,22 @@ class EconomyJournalTest {
         assertFalse(Files.exists(file));
     }
 
+
+    @Test
+    void malformedUtf8TransactionIdentityFailsClosed() throws Exception {
+        Path file = temporaryDirectory.resolve("malformed-utf8.log");
+        String encodedId = java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(new byte[] { (byte) 0xC3, 0x28 });
+        String payload = "1|" + encodedId
+                + "|00000000-0000-0000-0000-000000000001|1.00|D|0.00|1.00";
+        String checksum = java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(payload.getBytes(StandardCharsets.UTF_8)));
+        String journalBytes = payload + "|" + checksum + "\n";
+        Files.writeString(file, journalBytes, StandardCharsets.UTF_8);
+
+        assertThrows(IOException.class, () -> new EconomyJournal(file));
+        assertEquals(journalBytes, Files.readString(file, StandardCharsets.UTF_8));
+    }
+
 }
