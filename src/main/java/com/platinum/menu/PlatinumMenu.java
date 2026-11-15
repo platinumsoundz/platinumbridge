@@ -4851,7 +4851,7 @@ public final class PlatinumMenu implements Listener {
                 legacy(NamedTextColor.GRAY, "") + "Drink clean water to recover."));
         inventory.setItem(12, button(staminaEnabled ? Material.SUGAR : Material.GRAY_STAINED_GLASS_PANE,
                 legacy(NamedTextColor.YELLOW, "") + "Stamina",
-                staminaEnabled ? legacy(NamedTextColor.GRAY, "") + "Stamina: " + survival == null ? Math.round(profile.statistic("survival.stamina")) + "%" : survival.staminaPercent(profile) + "%"
+                staminaEnabled ? legacy(NamedTextColor.GRAY, "") + "Stamina: " + (survival == null ? Math.round(profile.statistic("survival.stamina")) : survival.staminaPercent(profile)) + "%"
                         : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
                 legacy(NamedTextColor.GRAY, "") + "Sprinting consumes stamina."));
         inventory.setItem(14, button(temperatureEnabled ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
