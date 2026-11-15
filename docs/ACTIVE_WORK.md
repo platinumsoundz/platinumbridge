@@ -1673,3 +1673,5 @@ The sidebar stamina bar now uses the same capacity-aware percentage as the Survi
 The companion catalogue now checks the live Population interaction/companion and Adventure/Pets feature gates before labelling NPC rescue as available; otherwise it clearly shows that route as disabled by server settings. This prevents the catalogue from promising an NPC service that is not enabled.
 
 The rescue service's class-level documentation now calls these owner-bound, expiring claim windows rather than implying a physical encounter is spawned.
+
+The RPG World Settings help now also states that Distance/Depth source switches require the separate mob Level Scaling feature to affect mob levels.
