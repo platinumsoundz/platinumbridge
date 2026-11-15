@@ -1,5 +1,7 @@
 package com.platinum.core.dungeon;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -79,8 +81,7 @@ public final class DungeonInstanceReturnStore {
         try {
             // Stage and validate the recovery candidate before moving the
             // damaged primary out of the way.
-            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
-            force(temporary);
+            SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAXIMUM_FILE_BYTES);
             decode(temporary);
 
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
@@ -176,8 +177,7 @@ public final class DungeonInstanceReturnStore {
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(file)) throw new IOException("Existing return-point store is unsafe.");
                 decode(file);
-                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                force(backupTemporary);
+                SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, MAXIMUM_FILE_BYTES);
                 decode(backupTemporary);
                 atomicMove(backupTemporary, backup);
             } else if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
@@ -198,7 +198,8 @@ public final class DungeonInstanceReturnStore {
             throw new IOException("Dungeon return-point file is unsafe or oversized.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        try { yaml.load(source.toFile()); }
+        try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
+                java.nio.charset.StandardCharsets.UTF_8)); }
         catch (InvalidConfigurationException invalid) {
             throw new IOException("Dungeon return-point YAML is invalid.", invalid);
         }
