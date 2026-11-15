@@ -1,3 +1,5 @@
+> **Event Director archive guard — 2026-11-15:** Corrupt-primary archive now accepts only regular files or symlinks, never directories/non-regular objects. Source commit `454e7f6`.
+
 > **Journal compatibility test — 2026-11-15:** Added coverage for non-zero opening balances from pre-journal snapshots; later transitions must remain contiguous. Test commit `97fbaff`. Not run.
 
 > **Economy recovery fail-closed tests — 2026-11-15:** Added tests for corrupt primary with no backup and for both snapshots invalid; both original files must remain byte-for-byte unchanged. Commits: `0ca1c54`, `f8ef929`. Tests unexecuted.
