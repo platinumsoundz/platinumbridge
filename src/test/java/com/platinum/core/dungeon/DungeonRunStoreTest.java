@@ -58,6 +58,34 @@ class DungeonRunStoreTest {
                 store.load().getFirst().state());
     }
 
+
+    @Test
+    void refusesBackupOnlySaveUntilValidatedHistoryIsLoaded() throws Exception {
+        DungeonRunCoordinator coordinator = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        coordinator.create("first-run", "crypt", leader, 2, 1_000L, 600_000L);
+        DungeonRunStore writer = new DungeonRunStore(temporaryDirectory);
+        writer.save(coordinator.allRuns());
+        coordinator.create("second-run", "arena", leader, 3, 2_000L, 600_000L);
+        writer.save(coordinator.allRuns());
+
+        Path primary = temporaryDirectory.resolve("dungeons").resolve("runs.yml");
+        Path backup = temporaryDirectory.resolve("dungeons").resolve("runs.yml.bak");
+        String originalBackup = Files.readString(backup);
+        Files.delete(primary);
+
+        DungeonRunStore recovery = new DungeonRunStore(temporaryDirectory);
+        assertThrows(IOException.class, () -> recovery.save(java.util.List.of()));
+        assertEquals(originalBackup, Files.readString(backup));
+        assertFalse(Files.exists(primary));
+
+        var restored = recovery.load();
+        assertEquals(1, restored.size());
+        recovery.save(restored);
+        assertTrue(Files.exists(primary));
+        assertEquals(originalBackup, Files.readString(backup));
+    }
+
     @Test void refusesUnsafeOrOversizedHistory() throws Exception {
         DungeonRunStore store = new DungeonRunStore(temporaryDirectory);
         assertThrows(IOException.class, () -> store.save(java.util.Collections.nCopies(257, null)));
