@@ -3952,7 +3952,7 @@ public final class PlatinumMenu implements Listener {
                     legacy(NamedTextColor.YELLOW, "") + RPG_WORLD_LABELS[i] + ": "
                             + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
-                    "Reserved scaling and weather gates do not activate unfinished mechanics."));
+                    "Mob scaling sources affect newly profiled mobs; flight weather options remain reserved until their gameplay adapters are accepted."));
         }
         inventory.setItem(22, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Adventure & Vehicles",
                 "Configure the native bestiary, companions, exploration, activities, garage and racing."));
