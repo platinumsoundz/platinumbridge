@@ -376,7 +376,8 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     private void recoverJournal() throws IOException {
         int recoveredCount = 0;
-        for (EconomyJournal.Entry entry : journal.entries()) {
+        List<EconomyJournal.Entry> entries = journal.entries();
+        for (EconomyJournal.Entry entry : entries) {
             String path = transactionPath(entry.transactionId());
             if (data.contains(path + ".id")) {
                 if (!entry.transactionId().equals(data.getString(path + ".id"))
@@ -434,6 +435,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             writeTransaction(entry);
             recoveredCount++;
         }
+        // Transaction metadata alone is not enough: a valid-looking snapshot
+        // could still contain a stale or manually altered balance. Reconcile
+        // the final value of every journal-touched account before startup.
+        EconomyJournalReconciliation.validateFinalBalances(entries, this::balance);
         if (recoveredCount > 0) {
             try {
                 persist();
