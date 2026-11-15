@@ -1,5 +1,14 @@
 
 
+## 21. Economy journal append-time chain enforcement (2026-11-15)
+
+The journal now maintains the latest durable balance for each account. Before appending a new record, it verifies that each account's `balanceBefore` equals the latest journaled `balanceAfter`; a non-contiguous transition is rejected before any journal bytes are written. Atomic transfer records validate every participating account. During startup, the complete loaded history is checked for continuity before an incomplete final line is repaired, ensuring malformed history cannot be silently truncated past.
+
+Added regression tests for append-time rejection with byte-for-byte file preservation and recovery failure for individually checksummed but non-contiguous records.
+
+Source commit: `e6bbe55a42f356b2814080c7ff2f3b8c59474a43`. Test commit: `d72e6fcaf594a4e9b603e9206095a4089b8503bf`. Tests authored only; no build/test execution due GitHub runner assignment failure.
+
+
 ## 20. Economy transition-chain and concurrent mutation verification groundwork (2026-11-15)
 
 Added `EconomyJournalReconciliation.validateTransitionChain`. Before applying or skipping any journal entry during startup, the provider now validates that each account's next `balanceBefore` equals its previous journaled `balanceAfter`. Transfer entries validate every participant account. This detects non-contiguous histories that could otherwise be hidden by a snapshot containing matching transaction metadata and a matching final balance.
