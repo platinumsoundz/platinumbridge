@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
 
+# Keep this workflow lightweight so runner allocation can be distinguished from Gradle/build failures.
 concurrency:
   group: runner-diagnostic-${{ github.ref }}
   cancel-in-progress: true
