@@ -84,4 +84,16 @@ public final class PopulationSchedule {
         return window == null || window.routeIndex() < 0
                 ? Optional.empty() : Optional.of(window.routeIndex());
     }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof PopulationSchedule schedule)) return false;
+        return defaultAction == schedule.defaultAction && windows.equals(schedule.windows);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(defaultAction, windows);
+    }
 }
