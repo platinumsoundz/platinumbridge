@@ -423,3 +423,5 @@ The following source-level increments supersede earlier gap notes where they con
 - **Companion rescue UX:** Friendly NPC service menus now show Begin Rescue only after Village Protector completion and when the family is not owned and no matching rescue window is active; Claim Rescue appears only while the exact owner-bound 15-minute window remains valid. Click handlers continue to recheck eligibility.
 
 The racing page now also shows configured marker materials and the player's current race stage/elapsed time when a race is in progress.
+
+Character-build combat bonuses now explicitly exclude Platinum entities carrying the persisted `boss` rank as well as the four named vanilla boss types.
