@@ -126,3 +126,14 @@ Added `completeCorruptionPreventsTornTailRepairAndPreservesOriginalBytes` to `Ec
 - Test authored only; not executed.
 - No production economy data or journal was accessed or modified.
 - Native provider integration/restart tests and safe compaction remain outstanding.
+
+
+## 11. Economy journal strict text decoding — 2026-11-15
+
+The journal previously used Java's default UTF-8 string constructor for Base64-decoded transaction IDs and transfer-change payloads. That decoder replaces malformed byte sequences. The journal now uses a strict UTF-8 decoder configured to report malformed/unmappable input and rejects it as invalid journal data.
+
+- Source commit: `9c840f6fa754f0ea1c7e4a50bb3da1e8c9ec287d`.
+- Regression test commit: `05e85a8711b184638d1e6e01e879f0eaa63d6e05`.
+- Test constructs a checksum-valid record containing malformed UTF-8, expects recovery to fail closed, and confirms the file remains byte-for-byte unchanged.
+- Tests were authored only; no build or test execution was performed.
+- This hardening does not alter journal format, transaction semantics, replay rules or compaction. Safe checkpoint/compaction remains a separate design task.
