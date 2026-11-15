@@ -14,9 +14,6 @@ import org.bukkit.entity.Player;
  * PvP and named vanilla boss encounters retain their existing damage rules.
  */
 public final class CharacterBuildDamageModifier implements CombatModifier {
-    private static final double MAX_OUTGOING_MULTIPLIER = 1.15D;
-    private static final double MAX_DEFENCE_REDUCTION = 0.10D;
-
     private final Platinum plugin;
 
     public CharacterBuildDamageModifier(Platinum plugin) {
@@ -35,8 +32,8 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
                 && !isBoss(context.target().getType())) {
             CharacterStatProvider.Snapshot stats = stats(player);
             if (stats != null) {
-                double multiplier = bounded(stats.valueOrBase("damage"), 1.0D, MAX_OUTGOING_MULTIPLIER);
-                return CombatDamageRules.normalize(currentDamage * multiplier, currentDamage);
+                return CharacterBuildCombatRules.outgoingDamage(
+                        currentDamage, stats.valueOrBase("damage"));
             }
         }
 
@@ -44,8 +41,8 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
                 && attacker != null && !isBoss(attacker.getType())) {
             CharacterStatProvider.Snapshot stats = stats(player);
             if (stats != null) {
-                double reduction = bounded(stats.valueOrBase("defence"), 0.0D, MAX_DEFENCE_REDUCTION);
-                return CombatDamageRules.normalize(currentDamage * (1.0D - reduction), currentDamage);
+                return CharacterBuildCombatRules.incomingMobDamage(
+                        currentDamage, stats.valueOrBase("defence"));
             }
         }
         return currentDamage;
@@ -73,8 +70,4 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
                 || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN;
     }
 
-    private static double bounded(double value, double minimum, double maximum) {
-        if (!Double.isFinite(value)) return minimum;
-        return Math.max(minimum, Math.min(maximum, value));
-    }
 }
