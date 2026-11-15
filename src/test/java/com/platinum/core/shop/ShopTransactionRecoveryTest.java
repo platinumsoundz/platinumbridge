@@ -87,6 +87,61 @@ class ShopTransactionRecoveryTest {
                 new ShopSaleLedger(file).salesFor(owner).getFirst().state());
     }
 
+
+    @Test
+    void purchaseLedgerRecoversSemanticallyInvalidYamlFromValidatedBackup() throws Exception {
+        Path file = temporaryDirectory.resolve("semantic-orders.yml");
+        UUID owner = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        ShopOrderLedger ledger = new ShopOrderLedger(file);
+        ledger.create(id, owner, "shop:" + id, new BigDecimal("12.50"),
+                new ItemStack(Material.DIAMOND, 3));
+        ledger.setState(id, ShopOrderLedger.State.PAID);
+
+        String damaged = "orders:\\n  " + id + ":\\n    id: " + id
+                + "\\n    owner: invalid-uuid\\n    transaction: shop:" + id
+                + "\\n    price: '12.50'\\n    state: PAID\\n";
+        java.nio.file.Files.writeString(file, damaged);
+
+        ShopOrderLedger recovered = new ShopOrderLedger(file);
+        assertEquals(ShopOrderLedger.State.PREPARED, recovered.ordersFor(owner).getFirst().state());
+        recovered.setState(id, ShopOrderLedger.State.PAID);
+        assertEquals(ShopOrderLedger.State.PAID,
+                new ShopOrderLedger(file).ordersFor(owner).getFirst().state());
+        try (var files = java.nio.file.Files.list(temporaryDirectory)) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("semantic-orders.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
+    @Test
+    void saleLedgerRecoversSemanticallyInvalidYamlFromValidatedBackup() throws Exception {
+        Path file = temporaryDirectory.resolve("semantic-sales.yml");
+        UUID owner = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        ShopSaleLedger ledger = new ShopSaleLedger(file);
+        ledger.create(id, owner, "market:sell:" + id, new BigDecimal("4.00"),
+                List.of(new ShopSaleLedger.Line(9, new ItemStack(Material.OAK_LOG, 16), 7)));
+        ledger.setState(id, ShopSaleLedger.State.APPLIED);
+
+        String damaged = "sales:\\n  " + id + ":\\n    id: " + id
+                + "\\n    owner: invalid-uuid\\n    transaction: market:sell:" + id
+                + "\\n    amount: '4.00'\\n    state: APPLIED\\n    lines: []\\n";
+        java.nio.file.Files.writeString(file, damaged);
+
+        ShopSaleLedger recovered = new ShopSaleLedger(file);
+        assertEquals(ShopSaleLedger.State.PREPARED, recovered.salesFor(owner).getFirst().state());
+        recovered.setState(id, ShopSaleLedger.State.APPLIED);
+        assertEquals(ShopSaleLedger.State.APPLIED,
+                new ShopSaleLedger(file).salesFor(owner).getFirst().state());
+        try (var files = java.nio.file.Files.list(temporaryDirectory)) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("semantic-sales.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
     @Test
     void saleLedgerRejectsCompletingBeforeInventoryApplication() throws Exception {
         Path file = temporaryDirectory.resolve("invalid-sales.yml");
