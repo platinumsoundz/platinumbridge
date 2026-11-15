@@ -454,8 +454,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     + LEGACY_GRAY + " — Read-only diagnostics and inventory");
         }
         if (allows(sender, "admin.economy.manage") || allows(sender, "admin.economy.inspect")) {
-            sender.sendMessage(LEGACY_YELLOW + "/money | /economy"
-                    + LEGACY_GRAY + " — Economy administration and reconciliation");
+            sender.sendMessage(LEGACY_YELLOW + "/money | /economy reconcile | /economy compact"
+                    + LEGACY_GRAY + " — Economy administration, reconciliation and safe compaction");
         }
         if (allows(sender, "admin.tombstones.review")) {
             sender.sendMessage(LEGACY_YELLOW + "/grave review [uuid]"
@@ -516,6 +516,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     }
                     case "moderate" -> allows(sender, "moderator.reports.review")
                             ? matching(args[1], List.of("help", "reports", "warn", "mute", "kick", "tempban"))
+                            : List.of();
+                    case "economy" -> allows(sender, "admin.economy.reconcile")
+                            ? matching(args[1], List.of("analytics", "reconcile", "compact"))
                             : List.of();
                     case "config" -> allows(sender, "admin.config")
                             ? matching(args[1], List.of("preview", "status", "apply", "rollback"))
@@ -1906,9 +1909,29 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.economy.reconcile")) return;
+        if (args.length == 2 && "compact".equalsIgnoreCase(args[1])) {
+            try {
+                var result = plugin.getEconomyModule().service().compactJournal();
+                sender.sendMessage(LEGACY_GOLD + "Platinum Economy • Journal Compaction");
+                sender.sendMessage(LEGACY_GREEN + "Preserved unique transactions: " + result.transactionCount());
+                sender.sendMessage(LEGACY_WHITE + "Journal bytes: " + result.bytesBefore()
+                        + " → " + result.bytesAfter() + " • saved " + result.bytesSaved() + " bytes");
+                sender.sendMessage(LEGACY_GRAY + "All unique transaction receipts were retained.");
+                if (plugin.getAuditModule() != null) {
+                    plugin.getAuditModule().audit().record(sender.getName(),
+                            sender instanceof Player actor ? actor.getUniqueId() : null,
+                            "economy.journal.compact", "native-journal", "SUCCESS",
+                            "transactions=" + result.transactionCount() + ", bytes-saved=" + result.bytesSaved());
+                }
+            } catch (java.io.IOException | RuntimeException failure) {
+                sender.sendMessage(LEGACY_RED + "Economy journal compaction failed safely. The original journal was retained.");
+                plugin.getLogger().warning("[Economy] Journal compaction failed: " + failure.getMessage());
+            }
+            return;
+        }
         if (args.length != 2 || !("reconcile".equalsIgnoreCase(args[1])
                 || "analytics".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum economy reconcile|analytics");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /economy reconcile|analytics|compact");
             return;
         }
         try {
