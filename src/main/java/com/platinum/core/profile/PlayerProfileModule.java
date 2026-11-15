@@ -11,20 +11,24 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.permissions.PermissionAttachment;
-import org.bukkit.Bukkit;
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import org.bukkit.configuration.file.YamlConfiguration;
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.AtomicMoveNotSupportedException;
 
 /**
@@ -251,33 +255,101 @@ public final class PlayerProfileModule implements PlatinumModule {
     }
 
     private YamlConfiguration loadTesterState(Path path) throws IOException {
-        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
-            if (Files.isSymbolicLink(path) || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-                    || Files.size(path) > 8192L) throw new IOException("Tester state file is unsafe.");
-            YamlConfiguration yaml = new YamlConfiguration();
-            try { yaml.load(path.toFile()); }
-            catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-                throw new IOException("Tester state file is invalid.", invalid);
-            }
-            return yaml;
+        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return new YamlConfiguration();
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.loadFromString(new String(readTesterStateNoFollow(path), StandardCharsets.UTF_8));
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new IOException("Tester state file is invalid.", invalid);
         }
-        return new YamlConfiguration();
+        return yaml;
+    }
+
+    private byte[] readTesterStateNoFollow(Path path) throws IOException {
+        if (!safeTesterFile(path)) throw new IOException("Tester state file is not a safe regular file.");
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = channel.size();
+            if (initialSize > 8192L) throw new IOException("Tester state file exceeds its size limit.");
+            ByteArrayOutputStream output = new ByteArrayOutputStream((int) initialSize);
+            ByteBuffer buffer = ByteBuffer.allocate(4096);
+            long total = 0L;
+            while (true) {
+                int read = channel.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > 8192L) throw new IOException("Tester state file exceeds its size limit.");
+                buffer.flip();
+                byte[] chunk = new byte[buffer.remaining()];
+                buffer.get(chunk);
+                output.write(chunk);
+                buffer.clear();
+            }
+            if (total != initialSize || channel.size() != initialSize) {
+                throw new IOException("Tester state file changed while it was being read.");
+            }
+            return output.toByteArray();
+        }
     }
 
     private void saveTesterState(Path path, YamlConfiguration yaml) throws IOException {
+        Path parent = path.toAbsolutePath().normalize().getParent();
+        if (parent == null || !safeTesterDirectory(parent)) {
+            throw new IOException("Tester state directory is unsafe.");
+        }
+        Files.createDirectories(parent);
+        if (!safeTesterDirectory(parent)) throw new IOException("Tester state directory became unsafe.");
         Path temporary = path.resolveSibling(path.getFileName() + ".tmp");
-        if (Files.isSymbolicLink(path) || Files.isSymbolicLink(temporary)) {
+        if (!safeTesterFileIfPresent(path) || !safeTesterFileIfPresent(temporary)) {
             throw new IOException("Tester state path is unsafe.");
         }
-        yaml.save(temporary.toFile());
+        byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
+        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
         try {
-            Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.deleteIfExists(temporary);
-            throw new IOException("Atomic tester state write is unavailable.", unsupported);
+            YamlConfiguration candidate = new YamlConfiguration();
+            try {
+                candidate.loadFromString(new String(readTesterStateNoFollow(temporary), StandardCharsets.UTF_8));
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new IOException("Tester state candidate failed YAML validation.", invalid);
+            }
+            if (!yaml.getString("owner-uuid", "").equals(candidate.getString("owner-uuid", ""))) {
+                throw new IOException("Tester state candidate did not preserve its owner identity.");
+            }
+            try {
+                Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic tester state write is unavailable.", unsupported);
+            }
         } finally {
             Files.deleteIfExists(temporary);
         }
+    }
+
+    private static boolean safeTesterFileIfPresent(Path path) {
+        if (!safeTesterDirectory(path.toAbsolutePath().normalize().getParent())) return false;
+        return !Files.exists(path, LinkOption.NOFOLLOW_LINKS)
+                || (Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(path));
+    }
+
+    private static boolean safeTesterFile(Path path) {
+        return safeTesterFileIfPresent(path)
+                && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static boolean safeTesterDirectory(Path directory) {
+        Path current = directory;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     public UUID ownerId() { return ownerId; }
