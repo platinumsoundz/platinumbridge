@@ -22,6 +22,18 @@ class PopulationScheduleTest {
         assertEquals(PopulationSchedule.Action.ROAM, schedule.actionAt(24_000));
     }
 
+
+    @Test
+    void schedulesUseValueEqualityForReloadedPersistenceSnapshots() {
+        var first = new PopulationSchedule(PopulationSchedule.Action.REST, List.of(
+                new PopulationSchedule.Window(0, 6_000, PopulationSchedule.Action.PATROL, 1)));
+        var reloaded = new PopulationSchedule(PopulationSchedule.Action.REST, List.of(
+                new PopulationSchedule.Window(0, 6_000, PopulationSchedule.Action.PATROL, 1)));
+
+        assertEquals(first, reloaded);
+        assertEquals(first.hashCode(), reloaded.hashCode());
+    }
+
     @Test
     void sortsWindowsAndRejectsOverlapsOrInvalidTimes() {
         var schedule = new PopulationSchedule(PopulationSchedule.Action.IDLE, List.of(
