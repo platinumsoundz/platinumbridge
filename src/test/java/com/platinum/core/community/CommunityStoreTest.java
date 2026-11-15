@@ -53,6 +53,10 @@ class CommunityStoreTest {
         YamlConfiguration loaded = CommunityStore.load(primary);
 
         assertEquals("Recovered", loaded.getString("guilds.example.name"));
+        try (var files = Files.list(directory)) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("community.yml.corrupt-")));
+        }
         assertEquals("Recovered", CommunityStore.load(primary).getString("guilds.example.name"));
     }
 
