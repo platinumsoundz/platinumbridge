@@ -47,4 +47,16 @@ class PopulationExtractionJournalTest {
                         "minecraft:overworld", 1, 64, 0, "minecraft:stone",
                         List.of(new ItemStack(Material.COBBLESTONE)), 1_800_000_000_001L)));
     }
+
+    @Test
+    void rejectsMalformedUtf8AndPreservesTheExtractionJournal() throws Exception {
+        Path file = directory.resolve("malformed-extractions.yml");
+        byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', ':', ' ', '1', (byte) 0xC3 };
+        Files.write(file, malformed);
+
+        assertThrows(java.io.IOException.class, () -> new PopulationExtractionJournal(file));
+        assertArrayEquals(malformed, Files.readAllBytes(file));
+    }
+
+
 }

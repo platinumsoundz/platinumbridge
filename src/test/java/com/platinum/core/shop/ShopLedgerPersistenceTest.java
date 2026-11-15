@@ -179,4 +179,16 @@ class ShopLedgerPersistenceTest {
         assertThrows(java.io.IOException.class, () -> store("orders").load());
         assertEquals("state: [broken", Files.readString(primary));
     }
+
+    @Test
+    void rejectsMalformedUtf8AndPreservesTheShopLedgerPrimary() throws Exception {
+        Path primary = temporaryDirectory.resolve("malformed-orders.yml");
+        byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', ':', ' ', '1', (byte) 0xC3 };
+        Files.write(primary, malformed);
+
+        assertThrows(java.io.IOException.class, () -> store("malformed-orders").load());
+        assertArrayEquals(malformed, Files.readAllBytes(primary));
+    }
+
+
 }

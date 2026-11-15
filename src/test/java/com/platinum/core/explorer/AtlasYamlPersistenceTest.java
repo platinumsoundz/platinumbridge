@@ -161,4 +161,18 @@ class AtlasYamlPersistenceTest {
                 Logger.getLogger("atlas-yaml-test"));
         assertEquals("good", bounded.load().getString("value"));
     }
+
+    @Test
+    void rejectsMalformedUtf8PrimaryAndPreservesItsOriginalBytes() throws Exception {
+        Path primary = temporaryDirectory.resolve("malformed-atlas.yml");
+        byte[] malformed = new byte[] { 'v', 'a', 'l', 'u', 'e', ':', ' ', 'o', 'k', (byte) 0xC3 };
+        Files.write(primary, malformed);
+
+        AtlasYamlPersistence persistence = new AtlasYamlPersistence(primary, 1024, "waypoints",
+                Logger.getLogger("atlas-yaml-test"));
+        assertThrows(java.io.IOException.class, persistence::load);
+        assertArrayEquals(malformed, Files.readAllBytes(primary));
+    }
+
+
 }
