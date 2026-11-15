@@ -468,7 +468,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void refreshHealthNameplateAfterDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Monster monster)) return;
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+        moduleContext.runTaskLater(() -> {
             if (monster.isValid() && !monster.isDead()) updateNameplate(monster);
         }, 1L);
     }
