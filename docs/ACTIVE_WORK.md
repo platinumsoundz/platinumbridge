@@ -1,3 +1,12 @@
+## V2-07B23 player help directory — 2026-11-15
+
+- Added an immutable, read-only help-topic catalogue and `/platinum onboarding help` covering the main menu, progression, companions, Atlas, death recovery, feedback and optional quick start. Uses existing player-facing command aliases and explicitly notes feature availability may vary.
+- Added source tests for stable topic IDs, command routes and lookup; tightened status argument handling. No profile, inventory, permission, economy, teleport or config state is changed.
+- Tests authored but NOT EXECUTED. No build, compile, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. Starter-kit ledger, information points, portal/server selector and reversible NPC hub templates remain open.
+- Report: `+reportPath+`.
+
+---
+
 ## V2-08 P2-04 strict configuration validation follow-up — 2026-11-15
 
 CharacterBuildCatalog now rejects misspelled definition keys, non-integer node costs, non-string prerequisites, wrong attributes-section types, unknown attributes, out-of-range/non-finite bonuses, missing prerequisites and prerequisite cycles. Added a focused malformed-config test class. The catalogue remains additive and preserves the shipped profile IDs/storage codes. Tests remain authored but unrun; no build, compile, CI, JAR or runtime work was performed.
