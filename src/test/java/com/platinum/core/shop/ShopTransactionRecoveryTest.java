@@ -142,6 +142,32 @@ class ShopTransactionRecoveryTest {
         }
     }
 
+
+    @Test
+    void saleSchemaRejectsFractionalAndDuplicateInventorySlots() {
+        String id = UUID.randomUUID().toString();
+        YamlConfiguration fractional = validSaleYaml(id, List.of(Map.of(
+                "slot", 1.5D, "take", 1, "original", new ItemStack(Material.OAK_LOG, 4))));
+        assertThrows(java.io.IOException.class, () -> ShopSaleLedger.validate(fractional));
+
+        YamlConfiguration duplicate = validSaleYaml(id, List.of(
+                Map.of("slot", 1, "take", 1, "original", new ItemStack(Material.OAK_LOG, 4)),
+                Map.of("slot", 1, "take", 1, "original", new ItemStack(Material.BREAD, 2))));
+        assertThrows(java.io.IOException.class, () -> ShopSaleLedger.validate(duplicate));
+    }
+
+    private static YamlConfiguration validSaleYaml(String id, List<?> lines) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        String base = "sales." + id;
+        yaml.set(base + ".id", id);
+        yaml.set(base + ".owner", UUID.randomUUID().toString());
+        yaml.set(base + ".transaction", "market:sell:" + id);
+        yaml.set(base + ".amount", "4.00");
+        yaml.set(base + ".state", ShopSaleLedger.State.PREPARED.name());
+        yaml.set(base + ".lines", lines);
+        return yaml;
+    }
+
     @Test
     void saleLedgerRejectsCompletingBeforeInventoryApplication() throws Exception {
         Path file = temporaryDirectory.resolve("invalid-sales.yml");
