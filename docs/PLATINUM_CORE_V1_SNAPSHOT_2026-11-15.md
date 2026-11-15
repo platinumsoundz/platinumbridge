@@ -2,7 +2,7 @@
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
 
-Latest source checkpoint: `493c223725bc37f4b60d9c01a45f2bba0e1a38d9` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
+Latest source checkpoint: `84a8e9fd1cd99a6e7ae6fb515f763887a2ff6d8a` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
 
 Continue source-only through the remaining player progression/reward, command/menu, persistence and module-readiness work. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
 
@@ -927,3 +927,20 @@ The Owner's instruction remains source-only: continue through approved V1 reliab
 - No build, test execution, compilation, CI result, JAR, Paper runtime, player/client acceptance or live-server result is claimed.
 
 **Next source priority:** continue Batch 1.2 with safe service-level tombstone failure/restart seams, then finish the remaining persistence and menu/player-journey source audits. Keep the exact verification boundary above.
+
+
+
+## Shared persistence strict UTF-8 closeout — 2026-11-15
+
+The shared `SafeFileIO` layer now exposes a strict UTF-8 decoder that rejects malformed or unmappable byte sequences instead of silently replacing them. The decoder is used by PopulationExtractionJournal, AtlasYamlPersistence (covering Atlas reward/discovery/waypoint stores), ShopLedgerPersistence (covering shop order/sale ledgers), and PlayerProfileStore, including its embedded onboarding-step identifiers and profile snapshot validation.
+
+Regression tests were added for the shared decoder, malformed extraction-journal bytes, malformed Atlas and shop-ledger snapshots, and malformed player-profile snapshots. Tests remain authored only and have not been run.
+
+Source commits:
+- `faf7b772ec78e5804f6e128fc4215270774c5779` — strict UTF-8 across shared persistence readers.
+- `7c3ffce7c75eec2268b81d27689e62d35704ab8b` — strict PlayerProfileStore decoding and shared decoder test.
+- `5e7559d3064f1ea97844ffcb7cccae3d0125c49a` — malformed-byte store regression tests.
+- `e46c134d9212f084b6650aca4ec275fd33c1f560` — extraction journal test import correction.
+- `84a8e9fd1cd99a6e7ae6fb515f763887a2ff6d8a` — PlayerProfileStore malformed-byte preservation test.
+
+The source change does not alter YAML schemas or existing profile/journal formats. No player data, live files, or server state was accessed or modified.
