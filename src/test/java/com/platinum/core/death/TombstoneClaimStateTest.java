@@ -27,9 +27,14 @@ class TombstoneClaimStateTest {
     }
 
     @Test
-    void rejectsNullAndOversizedPendingPayloads() {
-        assertFalse(TombstoneClaimState.isValid(true, ACTOR, null, 45));
+    void enforcesTheExactMaximumPendingItemCount() {
+        assertTrue(TombstoneClaimState.isValid(true, ACTOR, java.util.Collections.nCopies(45, "item"), 45));
         assertFalse(TombstoneClaimState.isValid(true, ACTOR, java.util.Collections.nCopies(46, "item"), 45));
+    }
+
+    @Test
+    void rejectsNullAndInvalidCapacityInputs() {
+        assertFalse(TombstoneClaimState.isValid(true, ACTOR, null, 45));
         assertFalse(TombstoneClaimState.isValid(false, null, List.of(), 0));
     }
 }
