@@ -2,6 +2,7 @@ package com.platinum.core.economy;
 
 import com.platinum.core.transaction.TransactionId;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -104,15 +105,48 @@ public final class EconomyJournal {
         return true;
     }
 
+
+    private byte[] readJournalSnapshotNoFollow() throws IOException {
+        if (!isSafePath(file) || !Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Economy journal path is not a safe regular file.");
+        }
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = channel.size();
+            if (initialSize > MAX_FILE_BYTES) {
+                throw new IOException("Economy journal exceeds the 64 MiB safety limit.");
+            }
+            ByteArrayOutputStream output = new ByteArrayOutputStream((int) initialSize);
+            ByteBuffer buffer = ByteBuffer.allocate(16 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = channel.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > MAX_FILE_BYTES) {
+                    throw new IOException("Economy journal exceeds the 64 MiB safety limit.");
+                }
+                buffer.flip();
+                byte[] chunk = new byte[buffer.remaining()];
+                buffer.get(chunk);
+                output.write(chunk);
+                buffer.clear();
+            }
+            if (total != initialSize || channel.size() != initialSize) {
+                throw new IOException("Economy journal changed while it was being read.");
+            }
+            return output.toByteArray();
+        }
+    }
+
     private void loadAndRepairTail() throws IOException {
         if (!isSafePath(file)) throw new IOException("Economy journal path or parent directory is unsafe.");
         if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         if (!isSafeRegularFile(file)) {
             throw new IOException("Economy journal path is not a safe regular file.");
         }
-        long size = Files.size(file);
-        if (size > MAX_FILE_BYTES) throw new IOException("Economy journal exceeds the 64 MiB safety limit.");
-        byte[] bytes = Files.readAllBytes(file);
+        byte[] bytes = readJournalSnapshotNoFollow();
         int lineStart = 0;
         for (int i = 0; i < bytes.length; i++) {
             if (bytes[i] != '\n') continue;
