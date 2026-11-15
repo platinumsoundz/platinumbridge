@@ -13,6 +13,35 @@ import static org.junit.jupiter.api.Assertions.*;
 class PopulationNpcLifeRepositoryTest {
     @TempDir Path directory;
 
+
+    @Test
+    void archivesDamagedLifeStatePrimaryAfterValidatedBackupRecovery() throws Exception {
+        PopulationNpcLifeRepository repository = new PopulationNpcLifeRepository(
+                directory, Logger.getLogger("population-life-test"));
+        UUID firstId = UUID.randomUUID();
+        UUID secondId = UUID.randomUUID();
+        long now = 1_800_000_000_000L;
+        PopulationNpcLifeState first = PopulationNpcLifeState.defeated(firstId, now, 60_000L,
+                "minecraft:overworld", 1, 64, 2, "Killed by Zombie");
+        PopulationNpcLifeState second = PopulationNpcLifeState.defeated(secondId, now, 60_000L,
+                "minecraft:overworld", 3, 64, 4, "Killed by Skeleton");
+        repository.saveAll(java.util.List.of(first));
+        repository.saveAll(java.util.List.of(first, second));
+        Path primary = directory.resolve("population/life-states.yml");
+        String damaged = "schema-version: [broken\\n";
+        java.nio.file.Files.writeString(primary, damaged);
+
+        assertEquals(first, repository.loadAll().get(firstId));
+        repository.saveAll(java.util.List.of(first));
+
+        assertEquals(first, repository.loadAll().get(firstId));
+        try (var files = java.nio.file.Files.list(primary.getParent())) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("life-states.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
     @Test
     void persistsAndReloadsPendingAndReviewStates() throws Exception {
         PopulationNpcLifeRepository repository = new PopulationNpcLifeRepository(
