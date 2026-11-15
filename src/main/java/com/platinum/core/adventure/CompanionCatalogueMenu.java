@@ -147,6 +147,8 @@ public final class CompanionCatalogueMenu implements Listener {
         holder.inventory = inventory;
         Material[] icons = {Material.BONE, Material.STRING, Material.SADDLE, Material.FEATHER};
         int[] slots = {10, 12, 14, 16};
+        inventory.setItem(4, infoItem(Material.BOOK, "Recruit a companion",
+                "Tame a supported wolf, cat, horse or parrot, stand nearby, then use /platinum companions recruit."));
         List<CompanionCatalogueEntry> entries = CompanionCatalogue.entries();
         for (int i = 0; i < entries.size(); i++) {
             CompanionCatalogueEntry entry = entries.get(i);
