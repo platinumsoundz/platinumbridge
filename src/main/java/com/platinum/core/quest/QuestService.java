@@ -6,6 +6,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 
 import com.platinum.Platinum;
+import com.platinum.core.module.ModuleContext;
 import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.content.ContentId;
@@ -143,15 +144,14 @@ public final class QuestService implements Listener {
     private static final String LEGACY_RED = "§c";
 
     private final Platinum plugin;
+    private final ModuleContext moduleContext;
     private final PlayerProfileModule profiles;
     private final PlayerChallengeGovernance playerChallenges;
-    public QuestService(Platinum plugin, PlayerProfileModule profiles) {
-        this(plugin, profiles, null);
-    }
-    public QuestService(Platinum plugin, PlayerProfileModule profiles,
+    public QuestService(ModuleContext moduleContext, PlayerProfileModule profiles,
                         PlayerChallengeGovernance playerChallenges) {
-        this.plugin = plugin;
-        this.profiles = profiles;
+        this.moduleContext = java.util.Objects.requireNonNull(moduleContext, "moduleContext");
+        this.plugin = (Platinum) moduleContext.plugin();
+        this.profiles = java.util.Objects.requireNonNull(profiles, "profiles");
         this.playerChallenges = playerChallenges;
     }
     private List<Challenge> challengeDefinitions() {
@@ -501,7 +501,7 @@ public final class QuestService implements Listener {
         DialogueSession session = new DialogueSession();
         dialogueSessions.put(player.getUniqueId(), session);
         renderDialogue(player, session);
-        Bukkit.getScheduler().runTaskLater(plugin,
+        moduleContext.runTaskLater(
                 () -> dialogueSessions.remove(player.getUniqueId(), session), 600L);
     }
     private void renderDialogue(Player player, DialogueSession session) {
@@ -540,15 +540,15 @@ public final class QuestService implements Listener {
         if (session == null) return;
         if (System.currentTimeMillis() >= session.expiresAt) {
             dialogueSessions.remove(playerId, session);
-            Bukkit.getScheduler().runTask(plugin,
-                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "The conversation has expired."));
+            moduleContext.runTaskLater(
+                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "The conversation has expired."), 0L);
             return;
         }
         String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         if (message.equalsIgnoreCase("cancel")) {
             dialogueSessions.remove(playerId, session);
             event.setCancelled(true);
-            Bukkit.getScheduler().runTask(plugin, () -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."));
+            moduleContext.runTaskLater(() -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."), 0L);
             return;
         }
         if (!message.matches("[1-6]")) {
@@ -558,7 +558,7 @@ public final class QuestService implements Listener {
         event.setCancelled(true);
         dialogueSessions.remove(playerId, session);
         int choiceIndex = Integer.parseInt(message) - 1;
-        Bukkit.getScheduler().runTask(plugin, () -> advanceDialogue(senderPlayer, session, choiceIndex));
+        moduleContext.runTaskLater(() -> advanceDialogue(senderPlayer, session, choiceIndex), 0L);
     }
     private void advanceDialogue(Player player, DialogueSession session, int choiceIndex) {
         if (!player.isOnline() || System.currentTimeMillis() >= session.expiresAt) {
