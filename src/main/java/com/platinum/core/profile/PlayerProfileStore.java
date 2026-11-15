@@ -62,7 +62,8 @@ public final class PlayerProfileStore {
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
         if (!isSafeParentPath(file)
-                || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))) {
+                || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))
+                || !isSafePath(profileDirectory.resolve(playerId + ".yml.bak.tmp"))) {
             throw new IOException("Profile storage paths are unsafe for " + playerId);
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -391,7 +392,9 @@ public final class PlayerProfileStore {
         Path target = profilePath(profile.playerId());
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
-        if (!isSafeParentPath(target) || !isSafePath(temporary) || !isSafePath(backup)) {
+        Path backupTemporary = profileDirectory.resolve(profile.playerId() + ".yml.bak.tmp");
+        if (!isSafeParentPath(target) || !isSafePath(temporary) || !isSafePath(backup)
+                || !isSafePath(backupTemporary)) {
             throw new IOException("Profile storage paths are unsafe for " + profile.playerId());
         }
         String serialized = yaml.saveToString();
@@ -402,6 +405,10 @@ public final class PlayerProfileStore {
         if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(temporary)) {
             throw new IOException("Refusing to write through an unsafe profile temporary path: " + temporary);
+        }
+        if (Files.exists(backupTemporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(backupTemporary)) {
+            throw new IOException("Refusing to write through an unsafe profile backup temporary path: " + backupTemporary);
         }
         if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(target) && !isSafeRegularFile(backup)) {
@@ -421,13 +428,21 @@ public final class PlayerProfileStore {
             }
             if (isSafeRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
-                    Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backup);
-                    if (!isValidProfileFile(backup, profile.playerId())) {
-                        throw new IOException("Profile backup failed validation before replacement: " + backup);
+                    Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemporary);
+                    if (!isValidProfileFile(backupTemporary, profile.playerId())) {
+                        throw new IOException("Profile backup candidate failed validation: " + backupTemporary);
+                    }
+                    try {
+                        Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
+                                StandardCopyOption.ATOMIC_MOVE);
+                    } catch (AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic profile backup rotation is unavailable.", unsupported);
                     }
                 } else if (!isValidProfileFile(backup, profile.playerId())) {
                     throw new IOException("Refusing to replace an invalid profile without a known-good backup: " + target);
+                } else {
+                    preserveCorruptPrimary(target);
                 }
             }
             try {
@@ -438,6 +453,7 @@ public final class PlayerProfileStore {
             }
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
             throw failure;
         }
     }
@@ -549,9 +565,11 @@ public final class PlayerProfileStore {
         Path target = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
         Path temporary = profileDirectory.resolve(playerId + ".yml.tmp");
+        Path backupTemporary = profileDirectory.resolve(playerId + ".yml.bak.tmp");
         if (source.equals(target.toAbsolutePath().normalize())
                 || source.equals(backup.toAbsolutePath().normalize())
-                || !isSafePath(target) || !isSafePath(backup) || !isSafePath(temporary)) {
+                || !isSafePath(target) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary)) {
             throw new IOException("Profile import source or destination paths are unsafe.");
         }
         if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
@@ -689,6 +707,17 @@ public final class PlayerProfileStore {
         deleted |= Files.deleteIfExists(backup);
         deleted |= Files.deleteIfExists(temporary);
         return deleted;
+    }
+
+    private static void preserveCorruptPrimary(Path target) throws IOException {
+        Path preserved = target.resolveSibling(target.getFileName()
+                + ".corrupt-" + java.util.UUID.randomUUID());
+        if (!isSafePath(preserved)) throw new IOException("Damaged profile preservation path is unsafe.");
+        try {
+            Files.move(target, preserved, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged profile data is unavailable.", unsupported);
+        }
     }
 
     private Path profilePath(UUID playerId) {
