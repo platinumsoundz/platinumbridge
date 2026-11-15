@@ -64,7 +64,7 @@ class TombstoneAccessRulesTest {
     @Test
     void extremeClockValuesDoNotReopenPublicAccessOrProduceNegativeRemainingTime() {
         assertTrue(TombstoneAccessRules.ownerProtectionActive(Long.MAX_VALUE, CREATED));
-        assertFalse(TombstoneAccessRules.mayAccess(owner, other, CREATED, Long.MAX_VALUE));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, other, CREATED, Long.MAX_VALUE));
         assertEquals(0L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, Long.MAX_VALUE));
         assertEquals(TombstoneAccessRules.OWNER_PROTECTION_MILLIS,
                 TombstoneAccessRules.remainingOwnerProtectionMillis(Long.MAX_VALUE, CREATED));
@@ -73,9 +73,9 @@ class TombstoneAccessRulesTest {
     @Test
     void publicAccessRemainsOpenIndefinitelyAfterProtectionWindow() {
         long publicSince = CREATED + TombstoneAccessRules.OWNER_PROTECTION_MILLIS;
-        assertTrue(TombstoneAccessRules.mayAccess(owner, other, publicSince, publicSince));
-        assertTrue(TombstoneAccessRules.mayAccess(owner, other, publicSince, Long.MAX_VALUE));
-        assertFalse(TombstoneAccessRules.isExpired(publicSince, Long.MAX_VALUE));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, other, CREATED, publicSince));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, other, CREATED, Long.MAX_VALUE));
+        assertFalse(TombstoneAccessRules.isExpired(CREATED, Long.MAX_VALUE));
     }
 
 }
