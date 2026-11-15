@@ -135,7 +135,7 @@ public final class PopulationBuiltInActions {
         return acquisitionResult(result, family);
     }
 
-    private static String rescueEncounterId(UUID npcId, String family) {
+    static String rescueEncounterId(UUID npcId, String family) {
         UUID stable = UUID.nameUUIDFromBytes((npcId + ":" + family)
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return "r:" + stable;
