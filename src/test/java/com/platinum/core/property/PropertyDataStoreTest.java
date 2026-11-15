@@ -160,6 +160,19 @@ class PropertyDataStoreTest {
                 .getString("claims.example.owner"));
     }
 
+
+    @Test
+    void refusesToSaveOverBackupOnlyPropertyHistoryBeforeLoading() throws Exception {
+        Path primary = temporaryDirectory.resolve("properties.yml");
+        Path backup = temporaryDirectory.resolve("properties.yml.bak");
+        Files.writeString(backup, data("known-good").saveToString());
+        String originalBackup = Files.readString(backup);
+
+        assertThrows(java.io.IOException.class, () -> store().save(data("replacement")));
+        assertFalse(Files.exists(primary));
+        assertEquals(originalBackup, Files.readString(backup));
+    }
+
     @Test
     void backupRotationOccursOnlyAfterAValidPrimaryHasBeenLoaded() throws Exception {
         Path primary = temporaryDirectory.resolve("properties.yml");
