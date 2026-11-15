@@ -8,10 +8,10 @@ version = '0.1.0-test'
 dependencies {
     // Compile against the same Paper API generation used by PlatinumSurvival.
     // Paper 26.1+ uses the versioned build format rather than the old SNAPSHOT scheme.
-    compileOnly "io.papermc.paper:paper-api:26.1.2.build.74-stable"
+    compileOnly "io.papermc.paper:paper-api:26.1.2.build.72-stable"
 
     // Profile persistence tests exercise Bukkit's YAML configuration implementation.
-    testImplementation "io.papermc.paper:paper-api:26.1.2.build.74-stable"
+    testImplementation "io.papermc.paper:paper-api:26.1.2.build.72-stable"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
