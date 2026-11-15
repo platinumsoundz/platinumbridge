@@ -24,6 +24,23 @@ class PlayerOnboardingServiceTest {
     }
 
     @Test
+    void snapshotRestoresOnlyOnboardingProgressAfterFailedSave() {
+        PlayerOnboardingService service = new PlayerOnboardingService();
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        service.complete(profile, "profile.review", 1_700_000_000_000L);
+        var before = service.snapshot(profile);
+
+        service.complete(profile, "controls.review", 1_700_000_000_001L);
+        service.skip(profile, 1_700_000_000_002L);
+        service.restore(profile, before);
+
+        assertTrue(profile.isOnboardingStepComplete("guide.profile.review"));
+        assertFalse(profile.isOnboardingStepComplete("guide.controls.review"));
+        assertFalse(service.isSkipped(profile));
+        assertEquals(1, profile.onboardingVersion());
+    }
+
+    @Test
     void skipIsAnExplicitPersistedChoiceAndDoesNotInventCompletedSteps() {
         PlayerOnboardingService service = new PlayerOnboardingService();
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
