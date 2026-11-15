@@ -170,6 +170,20 @@ class ShopTransactionRecoveryTest {
     }
 
     @Test
+    void purchaseAndSaleLedgersRejectNonCanonicalUuidIdentifiers() throws Exception {
+        UUID owner = UUID.randomUUID();
+        String malformed = "------------------------------------";
+        ShopOrderLedger orders = new ShopOrderLedger(temporaryDirectory.resolve("strict-orders.yml"));
+        ShopSaleLedger sales = new ShopSaleLedger(temporaryDirectory.resolve("strict-sales.yml"));
+
+        assertThrows(IllegalArgumentException.class, () -> orders.create(malformed, owner,
+                "shop:" + malformed, BigDecimal.ONE, new ItemStack(Material.IRON_INGOT)));
+        assertThrows(IllegalArgumentException.class, () -> sales.create(malformed, owner,
+                "market:sell:" + malformed, BigDecimal.ONE,
+                List.of(new ShopSaleLedger.Line(0, new ItemStack(Material.OAK_LOG), 1))));
+    }
+
+    @Test
     void saleLedgerRejectsCompletingBeforeInventoryApplication() throws Exception {
         Path file = temporaryDirectory.resolve("invalid-sales.yml");
         UUID owner = UUID.randomUUID();

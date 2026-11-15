@@ -182,7 +182,12 @@ final class ShopSaleLedger {
     }
 
     private static boolean validId(String id) {
-        return id != null && id.matches("[a-fA-F0-9-]{36}");
+        if (id == null) return false;
+        try {
+            return UUID.fromString(id).toString().equalsIgnoreCase(id);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
     private static String path(String id) {

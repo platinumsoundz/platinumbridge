@@ -129,10 +129,19 @@ final class ShopOrderLedger {
     }
 
     private static String path(String id) {
-        if (id == null || !id.matches("[a-fA-F0-9-]{36}")) {
+        if (!isCanonicalUuid(id)) {
             throw new IllegalArgumentException("Invalid shop order ID.");
         }
         return "orders." + id;
+    }
+
+    private static boolean isCanonicalUuid(String value) {
+        if (value == null) return false;
+        try {
+            return UUID.fromString(value).toString().equalsIgnoreCase(value);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
     /**

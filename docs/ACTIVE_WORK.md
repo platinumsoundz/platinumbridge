@@ -1907,3 +1907,11 @@ Added semantic ledger validation for canonical session/offer UUIDs, distinct par
 Tests are authored only; no Gradle/build/test execution. Runtime trade acceptance and feature gates remain unchanged.
 
 ---
+
+## Shop transaction identity validation — 2026-11-15
+
+Purchase and marketplace-sale ledgers now require canonical UUID identifiers instead of accepting any 36-character mixture of hexadecimal characters and hyphens. This rejects malformed but superficially UUID-shaped paths before they can be persisted or loaded. Added a source test covering both ledgers.
+
+Tests remain unexecuted under the source-only restriction. No transaction behaviour, pricing, feature gates or live services were changed.
+
+---
