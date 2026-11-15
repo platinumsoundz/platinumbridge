@@ -1,3 +1,5 @@
+> **Economy startup path-preflight test — 2026-11-15:** Added a regression proving that an unsafe symlinked backup-temp path is rejected before startup recovery archives or replaces a corrupt primary; the primary and external symlink target remain byte-for-byte unchanged. Test commit `26eb573b4503e1a80c954d35467e9b29985da7ea`. Not executed.
+
 > **Spawn Village path test expansion — 2026-11-15:** Added coverage proving a regular file used as a parent component is rejected before the blueprint storage directory can be created. Test commit `e204bab7ddb11452b702077f7e57a7a3a175d668`. Not executed.
 
 > **Tombstone path test expansion — 2026-11-15:** Added a regression proving that a regular file used as a parent component is rejected as a non-directory ancestor before any child path can be created. Test commit `fd41416b7ce895396d77836db31e84c51e804845`. Not executed.
