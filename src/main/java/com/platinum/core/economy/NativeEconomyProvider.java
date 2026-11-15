@@ -570,18 +570,22 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                         + "preserving it and keeping the verified backup.");
             }
             if (previousValid) {
-                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                forceFile(backupTemporary);
-                validateSnapshotFile(backupTemporary);
-                YamlConfiguration backupCandidate = new YamlConfiguration();
                 try {
-                    backupCandidate.load(backupTemporary.toFile());
-                    validateConfiguration(backupCandidate);
-                } catch (InvalidConfigurationException invalidBackupCandidate) {
-                    throw new IOException("Native economy backup candidate failed YAML validation.",
-                            invalidBackupCandidate);
+                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemporary);
+                    validateSnapshotFile(backupTemporary);
+                    YamlConfiguration backupCandidate = new YamlConfiguration();
+                    try {
+                        backupCandidate.load(backupTemporary.toFile());
+                        validateConfiguration(backupCandidate);
+                    } catch (InvalidConfigurationException invalidBackupCandidate) {
+                        throw new IOException("Native economy backup candidate failed YAML validation.",
+                                invalidBackupCandidate);
+                    }
+                    moveReplace(backupTemporary, backup);
+                } finally {
+                    Files.deleteIfExists(backupTemporary);
                 }
-                moveReplace(backupTemporary, backup);
             }
         }
 
