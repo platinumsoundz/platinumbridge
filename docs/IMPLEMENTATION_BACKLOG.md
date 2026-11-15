@@ -1,3 +1,5 @@
+> **Atomic config no-follow writes — 2026-11-15:** Temporary config bytes are now written via a forced NOFOLLOW_LINKS FileChannel and strictly parsed before promotion. Commit `11a219e`. Tests unexecuted.
+
 > **Property backup-only protection — 2026-11-15:** Recovery backup is revalidated before save; new temp is validated before damaged-primary archival; backup-only saves require load() first. Added regression test. Commits: `a5240b5`, `1032c15`. Tests unexecuted.
 
 > **Persistence validation follow-ups — 2026-11-15:** Population identity archives now reject directories/special files. Shop sale snapshots reject fractional/duplicate inventory slots and quantities; tests added. Commits: `7597734`, `caa8b89`, `d845d8e`, `c1e08de`, `dd41c7c`, `0c597fb`, `ad20f1b`. Tests unexecuted.
