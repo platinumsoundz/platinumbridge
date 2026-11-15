@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -225,4 +228,76 @@ class TombstoneServiceLoadSaveTest {
         assertEquals(ACTOR, restarted.list(OWNER, false).get(0).pendingActor());
         assertEquals(1, restarted.list(OWNER, false).get(0).itemStacks());
     }
+
+    private void enableTombstones() {
+        plugin.getConfig().set("core.death-recovery.enabled", true);
+        plugin.getConfig().set("core.death-recovery.tombstones.enabled", true);
+    }
+
+    private List<ItemStack> deathDrops() {
+        return new java.util.ArrayList<>(List.of(
+                new ItemStack(Material.DIAMOND, 3),
+                new ItemStack(Material.EMERALD, 2)));
+    }
+
+    private int count(Player player, Material material) {
+        int total = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item != null && item.getType() == material) total += item.getAmount();
+        }
+        return total;
+    }
+
+    @Test
+    void capturesDeathDropsThenClaimsAndPersistsTheReceiptAcrossRestart() throws Exception {
+        enableTombstones();
+        Player owner = MockBukkit.getMock().addPlayer("Owner");
+        List<ItemStack> drops = deathDrops();
+        TombstoneService service = newService();
+
+        assertTrue(service.captureDeath(owner, drops));
+        assertTrue(drops.isEmpty());
+        UUID id = service.list(owner.getUniqueId(), false).getFirst().id();
+        service.claim(owner, id, List.of(0, 1));
+
+        assertEquals(3, count(owner, Material.DIAMOND));
+        assertEquals(2, count(owner, Material.EMERALD));
+
+        TombstoneService restarted = newService();
+        TombstoneService.Summary receipt = restarted.list(owner.getUniqueId(), false).getFirst();
+        assertEquals(id, receipt.id());
+        assertFalse(receipt.claimPending());
+        assertEquals(0, receipt.itemStacks());
+        assertTrue(restarted.recoveryQueue().isEmpty());
+    }
+
+    @Test
+    void partialInventoryInsertionRemainsLockedAfterRestartAndIsNeverReplayed() throws Exception {
+        enableTombstones();
+        Player owner = MockBukkit.getMock().addPlayer("Owner");
+        List<ItemStack> drops = deathDrops();
+        TombstoneService service = new TombstoneService(plugin, directory, (actor, items) -> {
+            actor.getInventory().addItem(items[0]);
+            Map<Integer, ItemStack> leftovers = new HashMap<>();
+            leftovers.put(1, items[1].clone());
+            return leftovers;
+        });
+
+        assertTrue(service.captureDeath(owner, drops));
+        assertTrue(drops.isEmpty());
+        UUID id = service.list(owner.getUniqueId(), false).getFirst().id();
+        service.claim(owner, id, List.of(0, 1));
+
+        assertEquals(3, count(owner, Material.DIAMOND));
+        assertEquals(0, count(owner, Material.EMERALD));
+
+        TombstoneService restarted = newService();
+        assertEquals(1, restarted.recoveryQueue().size());
+        assertEquals(id, restarted.recoveryQueue().getFirst().id());
+        assertTrue(restarted.publicList().isEmpty());
+        assertFalse(restarted.open(owner, id));
+        assertEquals(3, count(owner, Material.DIAMOND));
+        assertEquals(0, count(owner, Material.EMERALD));
+    }
+
 }

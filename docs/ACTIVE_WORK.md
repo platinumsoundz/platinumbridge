@@ -1,3 +1,10 @@
+## Tombstone death-capture to claim/restart service path — 2026-11-15
+
+Refactored the Bukkit death listener to delegate eligible drop capture to a package-private service method used by the event handler itself. Service tests call that same capture path with mutable death-drop lists, assert drops are cleared only after durable save, execute the real claim transaction into a MockBukkit player inventory, and construct a fresh service to verify the persisted receipt. A second case injects partial inventory insertion and proves the pending claim stays locked after restart without automatic replay.
+
+This exercises the service-level death-drop capture path, not a synthetic PlayerDeathEvent or Paper world/chest behaviour. Actual Paper death-event ordering, marker placement, disconnect timing and third-party protection compatibility remain acceptance work. Tests are authored only and not executed.
+
+---
 ## Tombstone command boundary hardening — 2026-11-15
 
 Closed a concrete command-path issue found during the argument/tab-completion review: Tombstone ID suggestions previously called `getTombstoneService()` directly, which could throw when the optional service had not initialised. Suggestions now fail closed. `/grave` and `/tombstones` also reject excess arguments, require an exact UUID argument for `open`, and use the shared null-safe capability helper for staff review.

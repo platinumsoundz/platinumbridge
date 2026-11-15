@@ -66,20 +66,29 @@ public final class TombstoneService implements Listener {
     private final Platinum plugin;
     private final Path directory;
     private final NamespacedKey markerKey;
-    private final Map<UUID, Tombstone> records = new HashMap<>();
+    private final Map<UUID, Tombstone> records = new HashMap<>();    private final ClaimInventoryAdder claimInventoryAdder;
 
-    public TombstoneService(Platinum plugin) {
-        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"));
+    /** Narrow inventory boundary for reproducible partial/uncertain claim tests. */
+    @FunctionalInterface
+    interface ClaimInventoryAdder {
+        Map<Integer, ItemStack> add(Player actor, ItemStack... items);
     }
 
-    /**
-     * Test seam: constructs a service against an explicit storage directory
-     * so load/save behaviour can be exercised without touching the plugin
-     * data folder. Production behaviour is otherwise unchanged.
-     */
+    public TombstoneService(Platinum plugin) {
+        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"),
+                (actor, items) -> actor.getInventory().addItem(items));
+    }
+
+    /** Test seam for an explicit storage directory; production behaviour is unchanged. */
     TombstoneService(Platinum plugin, Path directory) {
+        this(plugin, directory, (actor, items) -> actor.getInventory().addItem(items));
+    }
+
+    /** Test seam for controlled inventory outcomes at the real claim boundary. */
+    TombstoneService(Platinum plugin, Path directory, ClaimInventoryAdder claimInventoryAdder) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.directory = Objects.requireNonNull(directory, "directory");
+        this.claimInventoryAdder = Objects.requireNonNull(claimInventoryAdder, "claimInventoryAdder");
         // Keep the existing persistent-data namespace stable across the
         // plugin descriptor rename; old world markers must remain readable.
         this.markerKey = com.platinum.core.persistence.PersistentDataKeys.key("tombstone_id");
@@ -135,35 +144,48 @@ public final class TombstoneService implements Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                 || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
+        captureDeath(event.getEntity(), event.getDrops());
+    }
+
+    /**
+     * Captures eligible drops through the same durable path used by the Bukkit
+     * death listener. Package scope permits service-level failure and restart
+     * tests without manufacturing a Paper event implementation.
+     */
+    boolean captureDeath(Player player, List<ItemStack> eventDrops) {
+        if (player == null || eventDrops == null
+                || !plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return false;
         NamespacedKey menuItemKey = com.platinum.core.persistence.PersistentDataKeys.key("menu_item");
         if (records.size() >= MAX_RECORDS) {
             plugin.getLogger().severe("[Tombstones] Record cap reached; vanilla death drops were left untouched.");
-            return;
+            return false;
         }
-        List<ItemStack> drops = event.getDrops().stream()
+        List<ItemStack> drops = eventDrops.stream()
                 .filter(Objects::nonNull).filter(item -> !item.getType().isAir())
                 .filter(item -> item.getItemMeta() == null
                         || !item.getItemMeta().getPersistentDataContainer().has(menuItemKey, PersistentDataType.BYTE))
                 .map(ItemStack::clone).toList();
-        if (drops.isEmpty() || drops.size() > MAX_ITEMS) return;
-        Player player = event.getEntity();
+        if (drops.isEmpty() || drops.size() > MAX_ITEMS) return false;
         Location death = player.getLocation().clone();
+        World deathWorld = death.getWorld();
+        if (deathWorld == null) return false;
         UUID id = UUID.randomUUID();
         String cause = readableCause(player);
         Tombstone record = new Tombstone(id, player.getUniqueId(), player.getName(), System.currentTimeMillis(),
-                cause, death.getWorld().getUID(), death.getWorld().getName(),
+                cause, deathWorld.getUID(), deathWorld.getName(),
                 death.getBlockX(), death.getBlockY(), death.getBlockZ(), drops);
         try {
             save(record);
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().severe("[Tombstones] Could not durably secure death drops for "
                     + player.getUniqueId() + "; vanilla drops were left untouched: " + failure.getMessage());
-            return;
+            return false;
         }
         records.put(id, record);
         // Clear only after the durable copy is committed. If persistence fails,
         // vanilla drops remain the only recoverable copy.
-        event.getDrops().clear();
+        eventDrops.clear();
         try { placeMarker(record, death); }
         catch (RuntimeException markerFailure) {
             plugin.getLogger().warning("[Tombstones] Durable tombstone " + id
@@ -171,6 +193,7 @@ public final class TombstoneService implements Listener {
         }
         player.sendMessage("Your items have been secured in tombstone " + id
                 + ". Only you can access it for 10 minutes; it remains until claimed.");
+        return true;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -248,7 +271,16 @@ public final class TombstoneService implements Listener {
         claim(player, record, List.of(slot));
     }
 
-    private void claim(Player actor, Tombstone record, List<Integer> requestedIndexes) {
+    void claim(Player actor, UUID tombstoneId, List<Integer> requestedIndexes) {
+        Tombstone record = records.get(tombstoneId);
+        if (record == null) {
+            actor.sendMessage("That tombstone could not be found.");
+            return;
+        }
+        claim(actor, record, requestedIndexes);
+    }
+
+    void claim(Player actor, Tombstone record, List<Integer> requestedIndexes) {
         if (!TombstoneAccessRules.mayAccess(record.owner, actor.getUniqueId(),
                 record.createdAt, System.currentTimeMillis())) {
             actor.sendMessage("The owner-only protection window is still active.");
@@ -292,7 +324,7 @@ public final class TombstoneService implements Listener {
                 () -> {
                     try {
                         boolean delivered = TombstoneInventoryDelivery.deliver(
-                                items -> actor.getInventory().addItem(items), transfer);
+                                items -> claimInventoryAdder.add(actor, items), transfer);
                         if (!delivered) {
                             plugin.getLogger().severe("[Tombstones] Inventory delivery was incomplete for "
                                     + record.id + "; the pending claim is locked for manual review.");
