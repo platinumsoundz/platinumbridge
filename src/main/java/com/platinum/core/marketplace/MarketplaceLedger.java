@@ -176,30 +176,44 @@ final class MarketplaceLedger {
     }
 
     private void restoreBackup(Path backup) throws IOException {
-        // Preserve a damaged primary for later forensic inspection before restoring
-        // the validated backup over it. Never overwrite the backup itself here.
-        if (isSafeRegularFile(file)) {
-            Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
-            if (!isSafePath(archive)) {
-                throw new IOException("Marketplace corrupt archive path is unsafe.");
-            }
-            try {
-                Files.move(file, archive, StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                throw new IOException("Atomic preservation of the damaged marketplace ledger is unavailable.", unsupported);
-            }
-        }
+        // Stage, force and validate the recovery candidate before touching the
+        // primary. The verified backup remains intact throughout restoration.
         Path temporary = restoreTemporaryPath();
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(file) || !isSafeRegularFile(backup) || !isSafePath(temporary)) {
             throw new IOException("Marketplace restore paths are unsafe.");
         }
-        Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
         try {
-            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+            forceFile(temporary);
+            loadAndValidate(temporary);
+
+            // Preserve a damaged primary only after the replacement candidate
+            // is independently readable and valid.
+            if (isSafeRegularFile(file)) {
+                Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+                if (!isSafePath(archive)) {
+                    throw new IOException("Marketplace corrupt archive path is unsafe.");
+                }
+                try {
+                    Files.move(file, archive, StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic preservation of the damaged marketplace ledger is unavailable.", unsupported);
+                }
+            }
+            try {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
                 throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
-            } finally {
+            }
+        } finally {
             Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path,
+                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            channel.force(true);
         }
     }
 
