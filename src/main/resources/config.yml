@@ -1,4 +1,7 @@
 # PlatinumBridge Core Modules
+# Implemented V1 gameplay defaults are enabled for owner-directed staging tests.
+# This is not production acceptance; future/incomplete systems remain gated.
+# Existing server config.yml files are preserved and are not overwritten by saveDefaultConfig.
 core:
   network:
     # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
