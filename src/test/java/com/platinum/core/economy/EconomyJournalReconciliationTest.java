@@ -88,4 +88,28 @@ class EconomyJournalReconciliationTest {
     private static BigDecimal money(String value) {
         return new BigDecimal(value);
     }
+
+    @Test
+    void rejectsNonContiguousTransitionsEvenWhenTheFinalBalanceCouldMatch() {
+        List<EconomyJournal.Entry> entries = List.of(
+                deposit("first", ACCOUNT_A, "0.00", "1.00"),
+                deposit("second", ACCOUNT_A, "0.00", "1.00"));
+
+        assertThrows(IOException.class,
+                () -> EconomyJournalReconciliation.validateTransitionChain(entries));
+    }
+
+    @Test
+    void validatesContinuousTransitionsAcrossAllAccountsInTransfers() {
+        List<EconomyJournal.Entry> entries = List.of(
+                deposit("a1", ACCOUNT_A, "0.00", "10.00"),
+                EconomyJournal.Entry.transfer("t1", money("4.00"), List.of(
+                        new EconomyJournal.AccountChange(ACCOUNT_A, money("10.00"), money("6.00")),
+                        new EconomyJournal.AccountChange(ACCOUNT_B, money("0.00"), money("3.00")),
+                        new EconomyJournal.AccountChange(ACCOUNT_FEE, money("0.00"), money("1.00")))),
+                deposit("b2", ACCOUNT_B, "3.00", "8.00"));
+
+        assertDoesNotThrow(() -> EconomyJournalReconciliation.validateTransitionChain(entries));
+    }
+
 }
