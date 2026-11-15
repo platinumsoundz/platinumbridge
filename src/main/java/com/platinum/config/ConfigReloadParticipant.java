@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public interface ConfigReloadParticipant {
     /** Stable lowercase identifier used in diagnostics. */
-    String id();
+    String participantId();
 
     /** Returns true only for configuration paths owned by this service. */
     boolean owns(String path);
