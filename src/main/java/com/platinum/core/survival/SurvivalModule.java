@@ -365,7 +365,7 @@ public final class SurvivalModule implements PlatinumModule {
     public void disable() {
         saveEventDirectorState();
         cleanupAllEventMobs();
-        cleanupAllSupplyDrops();
+        cleanupAllSupplyDrops(true);
         clearAllEventDirectorBars();
         medicalStationTasks.values().forEach(BukkitTask::cancel);
         medicalStationTasks.clear();
@@ -1123,13 +1123,19 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
     private void cleanupAllSupplyDrops() {
+        cleanupAllSupplyDrops(false);
+    }
+
+    private void cleanupAllSupplyDrops(boolean preserveActiveEvents) {
         if (eventDropKey == null) return;
-        Set<String> retainedEventIds = eventDirector.snapshots().stream()
-                .filter(snapshot -> snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP)
-                .filter(snapshot -> snapshot.status() == EventDirectorService.Status.WARNING
-                        || snapshot.status() == EventDirectorService.Status.ACTIVE)
-                .map(snapshot -> snapshot.plan().id().toString())
-                .collect(java.util.stream.Collectors.toSet());
+        Set<String> retainedEventIds = preserveActiveEvents
+                ? eventDirector.snapshots().stream()
+                    .filter(snapshot -> snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP)
+                    .filter(snapshot -> snapshot.status() == EventDirectorService.Status.WARNING
+                            || snapshot.status() == EventDirectorService.Status.ACTIVE)
+                    .map(snapshot -> snapshot.plan().id().toString())
+                    .collect(java.util.stream.Collectors.toSet())
+                : Set.of();
         for (World world : Bukkit.getWorlds()) for (Item item : world.getEntitiesByClass(Item.class)) {
             String eventId = item.getPersistentDataContainer().get(
                     eventDropKey, org.bukkit.persistence.PersistentDataType.STRING);
@@ -1291,6 +1297,7 @@ public final class SurvivalModule implements PlatinumModule {
         if (!isFeatureEnabled("world-events")) {
             cleanupAllEventMobs();
             cleanupAllSupplyDrops();
+            supplyDropSpawnAttempted.clear();
             clearAllEventDirectorBars();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 clearEventBar(player, "event:blood-moon");
@@ -1313,6 +1320,7 @@ public final class SurvivalModule implements PlatinumModule {
         } else {
             cleanupAllEventMobs();
             cleanupAllSupplyDrops();
+            supplyDropSpawnAttempted.clear();
             clearAllEventDirectorBars();
         }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
