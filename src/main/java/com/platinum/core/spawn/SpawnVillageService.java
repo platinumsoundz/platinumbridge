@@ -760,7 +760,7 @@ public final class SpawnVillageService implements Listener {
     }
     private void cancelApply(UUID actorId){
         ApplyJob job=applyJobs.remove(actorId);if(job==null)return;
-        if(job.task!=null)job.task.cancel();
+        if(job.task!=null){moduleContext.cancelTask(job.task);job.task=null;}
         int reverted=rollback(job.applied);
         job.actor.sendMessage("§eVillage apply cancelled; reverted "+reverted+" block change(s).");
         audit(job.actor,"spawn_village.blueprint.apply","version:"+job.version,"CANCELLED","reverted:"+reverted);
