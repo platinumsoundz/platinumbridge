@@ -1,3 +1,15 @@
+## Test harness and tombstone recovery follow-up — 2026-11-15
+
+- Latest local user-run result before this pass: `1374 tests completed, 70 failed, 8 skipped`; production and test compilation succeeded. The preceding run had 73 failures.
+- Aligned both Paper API test/compile dependencies to `26.1.2.build.72-stable`, the exact API build reported by MockBukkit 4.115.0. This addresses the confirmed API 74 vs API 72 mismatch.
+- Corrected tombstone item-row validation to accept Bukkit's serialized `Material` enum representation as well as string material names; malformed rows still fail closed. Made the MockBukkit-managed test plugin non-final and made owner-protection deadline arithmetic overflow-safe.
+- Changed MockBukkitExtension to shut down only servers it starts, preventing extension-managed test servers from leaking into later manually-managed MockBukkit tests. Applied the extension to population inventory/extraction tests and trade escrow tests that use Bukkit item registries without their own server setup.
+- Corrected two test fixtures: companion stabling now simulates successful reattachment before stabling, rescue evidence is bound to the wolf catalogue family, and the permanent tombstone repository uses a valid serialized item payload rather than arbitrary bytes.
+- Source/test commits in this pass: `534be832`, `c8b4de31`, `193e963d`, `ea78b1bc`, `8d033f38`, `7ffd8e38`, `7a473d47`, `141ca33d`, `e1732a70`, `9ce7097c`, `3eef1669`, `e4f0ff36`, `c1818251`, `3c59d49d`, `11419eba`, `7f9a6a72`.
+- All changes are source/test/documentation only. No Gradle build, tests, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. The next local run is required to validate this pass.
+
+---
+
 ## Tombstone item decoder input validation — 2026-11-15
 
 - Hardened tombstone item-row decoding so missing, malformed, non-string-keyed, or non-positive item rows are rejected as a clear `IllegalArgumentException` before calling Bukkit's deserializer. This avoids leaking a null-pointer exception from malformed YAML into recovery handling.
