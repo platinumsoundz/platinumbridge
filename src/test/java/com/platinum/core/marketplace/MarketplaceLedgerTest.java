@@ -206,11 +206,15 @@ class MarketplaceLedgerTest {
         ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
                 100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT));
         ledger.activate(id);
+        Path backup = file.resolveSibling("marketplace.yml.bak");
+        String verifiedBackup = Files.readString(backup);
         Files.writeString(file, "listings: [this is not valid yaml");
         MarketplaceLedger recovered = new MarketplaceLedger(file);
         assertEquals(MarketplaceLedger.ListingState.ACTIVE, recovered.listing(id).state());
-        assertTrue(Files.readString(file).contains("ACTIVE"),
-                "validated backup should reflect the latest committed state and be restored before future writes");
+        assertEquals(verifiedBackup, Files.readString(file),
+                "restored primary must match the independently validated backup candidate");
+        assertEquals(verifiedBackup, Files.readString(backup),
+                "recovery must never modify the known-good backup");
     }
 
     @Test
