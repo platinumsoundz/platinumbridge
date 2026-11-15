@@ -219,9 +219,16 @@ public final class CompanionCatalogueMenu implements Listener {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text("Family: " + entry.family().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY));
         lore.add(Component.text("Acquisition routes:", NamedTextColor.YELLOW));
-        entry.acquisitionSources().stream().sorted()
-                .forEach(source -> lore.add(Component.text("• "
-                        + source.name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY)));
+        entry.acquisitionSources().stream().sorted().forEach(source -> {
+            boolean available = switch (source) {
+                case RECRUITMENT -> true;
+                case MARKETPLACE -> entry.marketplaceEnabled();
+                case RESCUE, ACHIEVEMENT, QUEST, EXPLORATION, EVENT -> false;
+            };
+            lore.add(Component.text("• " + source.name().toLowerCase(java.util.Locale.ROOT)
+                    + (available ? " — available" : " — planned"),
+                    available ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY));
+        });
         lore.add(Component.text(entry.marketplaceEnabled()
                 ? "Marketplace price: " + entry.marketplacePrice() + " Platinum currency"
                 : "Marketplace: not available yet (disabled or no price configured)", NamedTextColor.YELLOW));
