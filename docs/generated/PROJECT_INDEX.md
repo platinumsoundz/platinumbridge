@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **449**
-- Test Java files: **268**
+- Main Java files: **450**
+- Test Java files: **270**
 - Markdown documents: **324**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -123,6 +123,7 @@
 | com.platinum.core.content | ContentRegistry | [src/main/java/com/platinum/core/content/ContentRegistry.java](../../src/main/java/com/platinum/core/content/ContentRegistry.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistry | [src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java](../../src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java) |
 | com.platinum.core.death | TombstoneAccessRules | [src/main/java/com/platinum/core/death/TombstoneAccessRules.java](../../src/main/java/com/platinum/core/death/TombstoneAccessRules.java) |
+| com.platinum.core.death | TombstoneClaimState | [src/main/java/com/platinum/core/death/TombstoneClaimState.java](../../src/main/java/com/platinum/core/death/TombstoneClaimState.java) |
 | com.platinum.core.death | TombstoneInventoryCapacity | [src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java](../../src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java) |
 | com.platinum.core.death | TombstoneService | [src/main/java/com/platinum/core/death/TombstoneService.java](../../src/main/java/com/platinum/core/death/TombstoneService.java) |
 | com.platinum.core.death | TombstoneStoragePaths | [src/main/java/com/platinum/core/death/TombstoneStoragePaths.java](../../src/main/java/com/platinum/core/death/TombstoneStoragePaths.java) |
@@ -534,7 +535,9 @@
 | com.platinum.core.content | ContentRegistryTest | [src/test/java/com/platinum/core/content/ContentRegistryTest.java](../../src/test/java/com/platinum/core/content/ContentRegistryTest.java) |
 | com.platinum.core.content | LegacyContentIdentityRegistryTest | [src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java](../../src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java) |
 | com.platinum.core.death | TombstoneAccessRulesTest | [src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java](../../src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java) |
+| com.platinum.core.death | TombstoneClaimStateTest | [src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java](../../src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java) |
 | com.platinum.core.death | TombstoneInventoryCapacityTest | [src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java](../../src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java) |
+| com.platinum.core.death | TombstoneItemDecodingTest | [src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java](../../src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java) |
 | com.platinum.core.death | TombstoneRecordAccountingTest | [src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java) |
 | com.platinum.core.death | TombstoneStoragePathsTest | [src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java](../../src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunnerTest | [src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java](../../src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java) |
