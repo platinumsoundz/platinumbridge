@@ -81,21 +81,21 @@ public final class TombstoneService implements Listener {
                           String worldName, int x, int y, int z, int itemStacks,
                           boolean claimPending, UUID pendingActor) { }
 
-    private static final class Tombstone {
-        private final UUID id;
-        private final UUID owner;
-        private final String ownerName;
-        private final long createdAt;
-        private final String cause;
-        private final UUID worldId;
-        private final String worldName;
-        private final int x, y, z;
-        private final List<ItemStack> items;
-        private boolean claimPending;
-        private UUID pendingActor;
-        private final List<ItemStack> pendingItems = new ArrayList<>();
+    static final class Tombstone {
+        final UUID id;
+        final UUID owner;
+        final String ownerName;
+        final long createdAt;
+        final String cause;
+        final UUID worldId;
+        final String worldName;
+        final int x, y, z;
+        final List<ItemStack> items;
+        boolean claimPending;
+        UUID pendingActor;
+        final List<ItemStack> pendingItems = new ArrayList<>();
 
-        private Tombstone(UUID id, UUID owner, String ownerName, long createdAt, String cause,
+        Tombstone(UUID id, UUID owner, String ownerName, long createdAt, String cause,
                           UUID worldId, String worldName, int x, int y, int z,
                           List<ItemStack> items) {
             this.id = id; this.owner = owner;
@@ -574,7 +574,7 @@ public final class TombstoneService implements Listener {
         }
     }
 
-    private Tombstone readRecord(Path path, String expectedFileName) throws IOException {
+    static Tombstone readRecord(Path path, String expectedFileName) throws IOException {
         byte[] snapshot = TombstoneStoragePaths.readRegularFileNoFollow(path, MAX_FILE_BYTES);
         YamlConfiguration yaml = new YamlConfiguration();
         try {
@@ -589,7 +589,7 @@ public final class TombstoneService implements Listener {
         return record;
     }
 
-    private Tombstone decode(YamlConfiguration yaml) {
+    static Tombstone decode(YamlConfiguration yaml) {
         try {
             if (yaml.getInt("schema-version", -1) != 1
                     || !yaml.contains("items")
