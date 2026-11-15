@@ -50,11 +50,13 @@ public final class CompanionAcquisitionEvidenceAuthority {
         Objects.requireNonNull(evidence, "evidence");
         if (evidence.source() != CompanionAcquisitionSource.RECRUITMENT
                 && evidence.source() != CompanionAcquisitionSource.RESCUE) return false;
-        // A trusted receipt is still scoped to the exact catalogue family. This
-        // prevents a valid rescue/recruitment proof for one family being replayed
-        // through another family’s grant path by a future server-side adapter.
+        // Recruitment identifies its family in evidenceId; rescue identifies it
+        // in referenceId because evidenceId is the opaque, server-issued encounter
+        // token. Bind both formats to the requested catalogue family.
+        String familyBinding = evidence.source() == CompanionAcquisitionSource.RESCUE
+                ? evidence.referenceId() : evidence.evidenceId();
         if (!entry.acquisitionSources().contains(evidence.source())
-                || !evidence.evidenceId().endsWith(":" + entry.catalogueId())) return false;
+                || !familyBinding.endsWith(":" + entry.catalogueId())) return false;
         return owner.longStatistic(key(evidence)) == 1L;
     }
 
