@@ -1,3 +1,11 @@
+## Marketplace restore compile correction — 2026-11-15
+
+- The next local Termux compile reduced the reported errors to one checked-exception mismatch in `MarketplaceLedger.restoreBackup`: `loadAndValidate(temporary)` can throw `InvalidConfigurationException`, while the restore method exposes `IOException` to its callers.
+- The restore candidate is still copied and validated before any primary-file replacement. Invalid YAML is now wrapped as an `IOException` with its cause preserved, keeping the existing fail-closed recovery contract and public exception boundary.
+- Source-only correction committed as `2a3adabf7fff7e95db7806b535a5327b37c42096`. No build, tests, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. Please rerun the local clean test build and share the next output.
+
+---
+
 ## Compile repair — 2026-11-15
 
 - Addressed all ten reported `compileJava` errors: disambiguated config reload participant identity (`participantId()`), corrected the SurvivalModule stamina-capacity context reference, restored the companion menu click route through the canonical catalogue, renamed the EventDirectorStore pattern variable, and added the TombstoneTransactionJournal loaded-state guard.
