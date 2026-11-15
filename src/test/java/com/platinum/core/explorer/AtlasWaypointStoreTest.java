@@ -123,6 +123,28 @@ class AtlasWaypointStoreTest {
         }
     }
 
+
+    @Test
+    void refusesToSaveOverBackupOnlyHistoryUntilItHasBeenLoaded() throws Exception {
+        UUID player = UUID.randomUUID();
+        AtlasWaypointStore first = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        first.add(new AtlasWaypoint("world", "platinum", player, "first",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+        first.add(new AtlasWaypoint("world", "platinum", player, "second",
+                3, 64, 4, 0, 0, Instant.EPOCH));
+        Path primary = temporary.resolve("atlas/waypoints.yml");
+        Path backup = temporary.resolve("atlas/waypoints.yml.bak");
+        String originalBackup = java.nio.file.Files.readString(backup);
+        java.nio.file.Files.delete(primary);
+
+        AtlasWaypointStore notLoaded = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        assertThrows(java.io.IOException.class, () -> notLoaded.add(
+                new AtlasWaypoint("world", "platinum", player, "third",
+                        5, 64, 6, 0, 0, Instant.EPOCH)));
+        assertEquals(originalBackup, java.nio.file.Files.readString(backup));
+        assertFalse(java.nio.file.Files.exists(primary));
+    }
+
     @Test
     void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
         UUID player = UUID.randomUUID();
