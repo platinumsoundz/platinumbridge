@@ -16,6 +16,56 @@ import static org.junit.jupiter.api.Assertions.*;
 class PopulationNpcInventoryRepositoryTest {
     @TempDir Path directory;
 
+
+    @Test
+    void archivesDamagedInventoryPrimaryAfterValidatedBackupRecovery() throws Exception {
+        PopulationNpcInventoryRepository repository = new PopulationNpcInventoryRepository(
+                directory, Logger.getLogger("population-inventory-test"));
+        UUID firstId = UUID.randomUUID(), secondId = UUID.randomUUID();
+        PopulationNpcInventoryRecord first = PopulationNpcInventoryRecord.fromItems(firstId,
+                1_800_000_000_000L, List.of(new ItemStack(Material.IRON_INGOT, 12)));
+        PopulationNpcInventoryRecord second = PopulationNpcInventoryRecord.fromItems(secondId,
+                1_800_000_000_100L, List.of(new ItemStack(Material.BREAD, 4)));
+        repository.saveAll(List.of(first));
+        repository.saveAll(List.of(first, second));
+        Path primary = directory.resolve("population/inventories.yml");
+        String damaged = "schema-version: [broken\\n";
+        java.nio.file.Files.writeString(primary, damaged);
+
+        assertTrue(repository.loadAll().containsKey(firstId));
+        repository.saveAll(List.of(first));
+
+        assertTrue(repository.loadAll().containsKey(firstId));
+        try (var files = java.nio.file.Files.list(primary.getParent())) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("inventories.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, java.nio.file.Files.readString(archive));
+        }
+    }
+
+    @Test
+    void refusesToOverwriteBackupOnlyInventoryHistoryBeforeLoading() throws Exception {
+        PopulationNpcInventoryRepository firstRepository = new PopulationNpcInventoryRepository(
+                directory, Logger.getLogger("population-inventory-test"));
+        UUID firstId = UUID.randomUUID(), secondId = UUID.randomUUID();
+        PopulationNpcInventoryRecord first = PopulationNpcInventoryRecord.fromItems(firstId,
+                1_800_000_000_000L, List.of(new ItemStack(Material.IRON_INGOT, 12)));
+        PopulationNpcInventoryRecord second = PopulationNpcInventoryRecord.fromItems(secondId,
+                1_800_000_000_100L, List.of(new ItemStack(Material.BREAD, 4)));
+        firstRepository.saveAll(List.of(first));
+        firstRepository.saveAll(List.of(first, second));
+        Path primary = directory.resolve("population/inventories.yml");
+        Path backup = directory.resolve("population/inventories.yml.bak");
+        String originalBackup = java.nio.file.Files.readString(backup);
+        java.nio.file.Files.delete(primary);
+
+        PopulationNpcInventoryRepository notLoaded = new PopulationNpcInventoryRepository(
+                directory, Logger.getLogger("population-inventory-test"));
+        assertThrows(java.io.IOException.class, () -> notLoaded.saveAll(List.of(second)));
+        assertEquals(originalBackup, java.nio.file.Files.readString(backup));
+        assertFalse(java.nio.file.Files.exists(primary));
+    }
+
     @Test
     void persistsAndReloadsInventorySnapshots() throws Exception {
         PopulationNpcInventoryRepository repository = new PopulationNpcInventoryRepository(
