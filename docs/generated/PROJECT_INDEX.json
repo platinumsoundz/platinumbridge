@@ -8552,14 +8552,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u25c6\""
+      "value": "\"◆\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u2502\""
+      "value": "\"│\""
     },
     {
       "file": "src/main/resources/config.yml",
@@ -10217,11 +10217,11 @@
   "counts": {
     "configuration_entries": 1459,
     "github_workflows": 5,
-    "main_java_files": 449,
+    "main_java_files": 450,
     "main_resources": 4,
     "markdown_documents": 324,
     "reference_jars": 52,
-    "test_java_files": 268
+    "test_java_files": 270
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -11733,6 +11733,11 @@
       "file": "TombstoneAccessRules",
       "package": "com.platinum.core.death",
       "path": "src/main/java/com/platinum/core/death/TombstoneAccessRules.java"
+    },
+    {
+      "file": "TombstoneClaimState",
+      "package": "com.platinum.core.death",
+      "path": "src/main/java/com/platinum/core/death/TombstoneClaimState.java"
     },
     {
       "file": "TombstoneInventoryCapacity",
@@ -13767,9 +13772,19 @@
       "path": "src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java"
     },
     {
+      "file": "TombstoneClaimStateTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneClaimStateTest.java"
+    },
+    {
       "file": "TombstoneInventoryCapacityTest",
       "package": "com.platinum.core.death",
       "path": "src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java"
+    },
+    {
+      "file": "TombstoneItemDecodingTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneItemDecodingTest.java"
     },
     {
       "file": "TombstoneRecordAccountingTest",
