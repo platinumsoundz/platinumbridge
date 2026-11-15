@@ -1,3 +1,5 @@
+> **Dungeon return-point recovery — 2026-11-15:** Restore candidate is now forced and decoded before a damaged primary is archived; verified backup retained. Added byte-for-byte recovery assertions. Commits: `7c0d5bb`/`7a5a218`. Tests not executed.
+
 > **Marketplace/Community recovery candidate verification — 2026-11-15:** Backup restores are now copied to a temp file, forced, parsed and validated before any damaged primary is archived; the validated backup is retained. Regression assertions verify primary/backup byte equality after restore. Commits: Marketplace `f8daf07`/`f7ba279`; Community `8f51ac0`/`e7afb2e`. Tests not executed.
 
 > **Dungeon corrupt-primary save guard — 2026-11-15:** Run and lease stores now require validated backup recovery before saving over a corrupt primary. Regression tests preserve both original files when recovery was skipped. Commits: `80d7e8f`, `38b6d52`, `ed2396e`, `0d42fab`. Tests unexecuted.
