@@ -1,3 +1,5 @@
+> **Tombstone path safety — 2026-11-15:** Added ancestor-wide no-follow validation for tombstone directories and record/backup/temp paths. Tests cover symlinked ancestors/files and non-regular record targets. Commits: `61bc975`, `87200d4`, `f090cb2`. Tests authored, not executed due runner startup failure.
+
 > **Economy storage path hardening — 2026-11-15:** Added ancestor-wide symlink/non-directory checks before native economy directory creation and no-follow snapshot file validation. Test confirms a symlinked parent is rejected without creating files under its target. Commits: `cc67956`, `07a220b`. Tests authored, not run due GitHub runner startup failure.
 
 > **Journal chain enforcement — 2026-11-15:** Journal append now rejects non-contiguous account before-balances before disk write; recovery validates full history before tail repair. Tests cover no-write rejection and persisted chain corruption. Commits: `e6bbe55`, `d72e6fc`. Tests authored, not executed due runner startup blocker.
