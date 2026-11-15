@@ -1,5 +1,22 @@
 
 
+## 39. Marketplace and Community recovery candidate verification (2026-11-15)
+
+### MarketplaceLedger
+
+Backup restoration now copies the validated backup to the dedicated restore temp file, forces the candidate, parses and validates it independently, and only then archives a damaged regular primary and atomically promotes the candidate. The backup is never used as the write target. The restore temp is cleaned on all paths. Regression coverage now asserts the restored primary matches the known-good backup byte-for-byte and that the backup remains unchanged.
+
+Commits: source `f8daf072d762a03bbbbd9e6119f053c706b7e7e3`; test `f7ba2796028b459ba43b6cd0dd5a0bde4b5e59e7`.
+
+### CommunityStore
+
+Community backup restoration now forces and parses the copied restore candidate before moving aside an existing primary. Damaged-primary archival occurs inside the restore operation only after candidate verification, so a failed copy or validation no longer moves the primary away prematurely. The known-good backup remains unchanged, and the restore temp is removed in a finally block. Regression coverage verifies byte-for-byte primary/backup equality after recovery.
+
+Commits: source `8f51ac06ff04c26b778f1005e757d361edf22d88`; test `e7afb2e8afd8725884c1eefa77bf600a8c2dcbf4`.
+
+Tests authored only; execution remains pending.
+
+
 ## 61. Dungeon corrupt-primary save recovery guard (2026-11-15)
 
 DungeonRunStore and DungeonInstanceLeaseStore now require the validated backup to have been loaded through their load methods before a save may replace a corrupt primary. Merely finding a valid backup is no longer sufficient: a fresh store with an empty/partial in-memory list cannot archive the damaged primary and replace it with incomplete state. After load() successfully recovers the backup, save() may archive the corrupt primary and promote the recovered state while preserving the backup.
