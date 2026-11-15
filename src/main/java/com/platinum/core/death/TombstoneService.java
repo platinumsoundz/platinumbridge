@@ -501,9 +501,10 @@ public final class TombstoneService implements Listener {
             try (var files = Files.list(directory)) {
                 List<Path> storageFiles = files.filter(path -> {
                     String name = path.getFileName().toString();
-                    return name.endsWith(".yml") || name.endsWith(".yml.bak") || name.endsWith(".yml.tmp");
+                    return name.endsWith(".yml") || name.endsWith(".yml.bak")
+                            || name.endsWith(".yml.tmp") || name.endsWith(".yml.bak.tmp");
                 }).toList();
-                if (storageFiles.size() > MAX_RECORDS * 3L) {
+                if (storageFiles.size() > MAX_RECORDS * 4L) {
                     throw new IOException("Tombstone storage file count exceeds safety limit.");
                 }
                 long totalBytes = 0L;
@@ -629,9 +630,11 @@ public final class TombstoneService implements Listener {
         Path target = directory.resolve(r.id + ".yml");
         Path temp = directory.resolve(r.id + ".yml.tmp");
         Path backup = directory.resolve(r.id + ".yml.bak");
+        Path backupTemporary = directory.resolve(r.id + ".yml.bak.tmp");
         TombstoneStoragePaths.requireSafeFile(target);
         TombstoneStoragePaths.requireSafeFile(temp);
         TombstoneStoragePaths.requireSafeFile(backup);
+        TombstoneStoragePaths.requireSafeFile(backupTemporary);
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", 1); yaml.set("id", r.id.toString());
         yaml.set("owner", r.owner.toString()); yaml.set("owner-name", r.ownerName);
@@ -648,6 +651,7 @@ public final class TombstoneService implements Listener {
             List<Path> existing = files.filter(path -> {
                 String name = path.getFileName().toString();
                 return name.endsWith(".yml") || name.endsWith(".yml.bak")
+                        || name.endsWith(".yml.bak.tmp")
                         || (name.endsWith(".yml.tmp") && !path.equals(temp));
             }).toList();
             long recordCount = existing.stream()
@@ -683,10 +687,27 @@ public final class TombstoneService implements Listener {
                 primaryIsValid = false;
             }
             if (primaryIsValid) {
-                Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-            } else if (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                Files.deleteIfExists(temp);
-                throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
+                try {
+                    Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    try (FileChannel channel = FileChannel.open(backupTemporary, StandardOpenOption.WRITE)) {
+                        channel.force(true);
+                    }
+                    readRecord(backupTemporary, target.getFileName().toString());
+                    try {
+                        Files.move(backupTemporary, backup, StandardCopyOption.ATOMIC_MOVE,
+                                StandardCopyOption.REPLACE_EXISTING);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic tombstone backup rotation is unavailable.", unsupported);
+                    }
+                } finally {
+                    Files.deleteIfExists(backupTemporary);
+                }
+            } else {
+                if (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    Files.deleteIfExists(temp);
+                    throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
+                }
+                readRecord(backup, target.getFileName().toString());
             }
             // If the primary is corrupt but a backup exists, preserve that
             // last-known-good backup while replacing the damaged primary.
