@@ -399,3 +399,10 @@ The following source-level increments supersede earlier gap notes where they con
 - **Bestiary and Exploration:** dedicated journal pages are present and reachable from the Adventure hub. Their menu descriptions now reflect the implemented destinations.
 - **Character builds:** the derived stat provider now has an opt-in PvE combat adapter. Outgoing damage is capped at 1.15x and mob damage reduction at 10%; PvP and the Ender Dragon, Wither, Warden and Elder Guardian are excluded. The feature gate defaults off. Pure policy regression tests are authored but not run.
 - **Verification:** the user explicitly deferred all tests, Gradle builds, GitHub Actions and JAR creation until later. Nothing in this addendum is build- or runtime-verified; no live server, player data, deployment, merge or release was changed.
+
+
+## Further player-facing source continuation — 2026-11-15
+
+- **World Activities:** the Adventure menu now opens a dedicated Wildlife Survey page with current target, saved player progress, completion state and remaining duration (or next-survey wait). The activity engine and rewards are unchanged.
+- **Companion NPC rescue:** begin/claim actions are registered for wolf, cat, horse and parrot and remain gated by the Population companion feature plus Adventure/Pets configuration and the completed Village Protector quest. The interaction opens a 15-minute claim window; it does not spawn a separate physical rescue encounter. This distinction is now explicit in code and player messaging.
+- **Verification remains deferred:** the user instructed that no tests, Gradle builds, GitHub Actions or JARs be run until later. The newly added rescue-action registration test is source-only and unexecuted.
