@@ -102,7 +102,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     @Override
-    public String id() {
+    public String participantId() {
         return "hud-refresh";
     }
 
