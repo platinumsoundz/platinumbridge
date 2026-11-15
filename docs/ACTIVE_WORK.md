@@ -1,3 +1,5 @@
+> **Tombstone path test expansion — 2026-11-15:** Added a regression proving that a regular file used as a parent component is rejected as a non-directory ancestor before any child path can be created. Test commit `fd41416b7ce895396d77836db31e84c51e804845`. Not executed.
+
 > **Event Director archive path guard — 2026-11-15:** Corrupt-primary archival now only moves an existing regular file or symbolic link; it refuses directories and other non-regular objects, while still moving a symlink itself without following its target. Source commit `454e7f6ba6f6c0a74451658642f963820817e5ab`. No new test added.
 
 > **Economy journal legacy opening balance coverage — 2026-11-15:** Added a regression test confirming that the first journal entry for an account may begin from a non-zero balance already captured in a pre-journal snapshot; continuity is enforced from subsequent entries. This preserves upgrade compatibility while still detecting gaps. Test commit `97fbaffade6e5783244d264124ef531b64f8968e`. Not executed.
