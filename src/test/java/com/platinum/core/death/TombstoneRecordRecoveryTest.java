@@ -1,0 +1,102 @@
+package com.platinum.core.death;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TombstoneRecordRecoveryTest {
+    @TempDir Path directory;
+    private static final UUID OWNER = UUID.fromString("10000000-0000-4000-8000-000000000001");
+    private static final UUID ACTOR = UUID.fromString("20000000-0000-4000-8000-000000000002");
+
+    @BeforeEach void setUp() { MockBukkit.mock(); }
+    @AfterEach void tearDown() { if (MockBukkit.isMocked()) MockBukkit.unmock(); }
+
+    private YamlConfiguration record(UUID id, boolean pending, UUID actor,
+                                     List<ItemStack> items, List<ItemStack> pendingItems) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", 1);
+        yaml.set("id", id.toString());
+        yaml.set("owner", OWNER.toString());
+        yaml.set("owner-name", "Owner");
+        yaml.set("created-at", 1_800_000_000_000L);
+        yaml.set("cause", "Test");
+        yaml.set("world-uuid", "30000000-0000-4000-8000-000000000003");
+        yaml.set("world-name", "world");
+        yaml.set("x", 10);
+        yaml.set("y", 64);
+        yaml.set("z", -5);
+        yaml.set("claim-pending", pending);
+        yaml.set("pending-actor", actor == null ? "" : actor.toString());
+        yaml.set("items", items.stream().map(ItemStack::serialize).toList());
+        yaml.set("pending-items", pendingItems.stream().map(ItemStack::serialize).toList());
+        return yaml;
+    }
+
+    @Test
+    void loadsVerifiedBackupSnapshotWithMatchingRecordIdentity() throws Exception {
+        UUID id = UUID.fromString("40000000-0000-4000-8000-000000000004");
+        Path backup = directory.resolve(id + ".yml.bak");
+        Files.writeString(backup, record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 3)), List.of()).saveToString());
+
+        TombstoneService.Tombstone loaded = TombstoneService.readRecord(backup, id + ".yml");
+        assertEquals(id, loaded.id);
+        assertEquals(OWNER, loaded.owner);
+        assertEquals(3, loaded.items.get(0).getAmount());
+        assertFalse(loaded.claimPending);
+        assertNull(loaded.pendingActor);
+        assertTrue(loaded.pendingItems.isEmpty());
+    }
+
+    @Test
+    void restoresInterruptedClaimIntentForManualReviewWithoutReplayingIt() throws Exception {
+        UUID id = UUID.fromString("50000000-0000-4000-8000-000000000005");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, true, ACTOR,
+                List.of(new ItemStack(Material.EMERALD, 2)),
+                List.of(new ItemStack(Material.DIAMOND, 4))).saveToString());
+
+        TombstoneService.Tombstone loaded = TombstoneService.readRecord(primary, id + ".yml");
+        assertTrue(loaded.claimPending);
+        assertEquals(ACTOR, loaded.pendingActor);
+        assertEquals(2, loaded.items.get(0).getAmount());
+        assertEquals(Material.DIAMOND, loaded.pendingItems.get(0).getType());
+        assertEquals(4, loaded.pendingItems.get(0).getAmount());
+    }
+
+    @Test
+    void rejectsInterruptedClaimWithoutARecordedActor() throws Exception {
+        UUID id = UUID.fromString("60000000-0000-4000-8000-000000000006");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, true, null,
+                List.of(new ItemStack(Material.EMERALD, 1)),
+                List.of(new ItemStack(Material.DIAMOND, 1))).saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
+    @Test
+    void rejectsARecordWhoseEmbeddedIdentityDoesNotMatchItsFilename() throws Exception {
+        UUID id = UUID.fromString("70000000-0000-4000-8000-000000000007");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of()).saveToString());
+
+        assertThrows(IOException.class,
+                () -> TombstoneService.readRecord(primary, UUID.randomUUID() + ".yml"));
+    }
+}
