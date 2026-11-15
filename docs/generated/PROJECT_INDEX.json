@@ -8552,14 +8552,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"◆\""
+      "value": "\"\u25c6\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"│\""
+      "value": "\"\u2502\""
     },
     {
       "file": "src/main/resources/config.yml",
