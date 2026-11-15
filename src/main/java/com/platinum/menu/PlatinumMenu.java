@@ -1347,7 +1347,7 @@ public final class PlatinumMenu implements Listener {
                 && plugin.getConfig().getBoolean("core.adventure.enabled", false);
         if (slot == 10) {
             if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)) {
-                unavailable(player, "The Bestiary is disabled on this server profile.");
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "The Bestiary is disabled on this server profile.");
             } else {
                 player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
             }
@@ -1355,7 +1355,7 @@ public final class PlatinumMenu implements Listener {
         }
         if (slot == 12) {
             if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)) {
-                unavailable(player, "Exploration discovery tracking is disabled on this server profile.");
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Exploration discovery tracking is disabled on this server profile.");
             } else {
                 player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
             }
@@ -1367,7 +1367,7 @@ public final class PlatinumMenu implements Listener {
         }
         if (slot == 16) {
             if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.activities.enabled", false)) {
-                unavailable(player, "World activities are disabled on this server profile.");
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "World activities are disabled on this server profile.");
             } else {
                 player.sendMessage(legacy(NamedTextColor.GRAY, "") + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
             }
