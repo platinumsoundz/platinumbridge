@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **465**
-- Test Java files: **286**
+- Main Java files: **466**
+- Test Java files: **287**
 - Markdown documents: **327**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -434,6 +434,7 @@
 | com.platinum.core.tombstone | TombstoneTransactionJournal | [src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java](../../src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java) |
 | com.platinum.core.trade | PlayerTradeService | [src/main/java/com/platinum/core/trade/PlayerTradeService.java](../../src/main/java/com/platinum/core/trade/PlayerTradeService.java) |
 | com.platinum.core.trade | TradeModule | [src/main/java/com/platinum/core/trade/TradeModule.java](../../src/main/java/com/platinum/core/trade/TradeModule.java) |
+| com.platinum.core.transaction | MarkedInventoryReceipt | [src/main/java/com/platinum/core/transaction/MarkedInventoryReceipt.java](../../src/main/java/com/platinum/core/transaction/MarkedInventoryReceipt.java) |
 | com.platinum.core.transaction | TransactionId | [src/main/java/com/platinum/core/transaction/TransactionId.java](../../src/main/java/com/platinum/core/transaction/TransactionId.java) |
 | com.platinum.core.ui | HudModule | [src/main/java/com/platinum/core/ui/HudModule.java](../../src/main/java/com/platinum/core/ui/HudModule.java) |
 | com.platinum.core.ui | UIChannel | [src/main/java/com/platinum/core/ui/UIChannel.java](../../src/main/java/com/platinum/core/ui/UIChannel.java) |
@@ -748,6 +749,7 @@
 | com.platinum.core.tombstone | TombstoneTransactionJournalTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java) |
 | com.platinum.core.tombstone | TombstoneTransactionTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java) |
 | com.platinum.core.trade | PlayerTradeConfigTest | [src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java](../../src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java) |
+| com.platinum.core.transaction | MarkedInventoryReceiptTest | [src/test/java/com/platinum/core/transaction/MarkedInventoryReceiptTest.java](../../src/test/java/com/platinum/core/transaction/MarkedInventoryReceiptTest.java) |
 | com.platinum.core.transaction | TransactionIdTest | [src/test/java/com/platinum/core/transaction/TransactionIdTest.java](../../src/test/java/com/platinum/core/transaction/TransactionIdTest.java) |
 | com.platinum.core.ui | HudModuleTest | [src/test/java/com/platinum/core/ui/HudModuleTest.java](../../src/test/java/com/platinum/core/ui/HudModuleTest.java) |
 | com.platinum.core.ui | UIRequestRulesTest | [src/test/java/com/platinum/core/ui/UIRequestRulesTest.java](../../src/test/java/com/platinum/core/ui/UIRequestRulesTest.java) |

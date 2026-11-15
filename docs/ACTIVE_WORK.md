@@ -1,3 +1,22 @@
+## Consolidated one-pass V1 source closeout — 2026-11-15
+
+Development remained on `feature/standalone-core`; no merge from `master` was required. Source-only commits in this pass:
+- `57ceb007e82d118a3a77a25c499cbfd238543fe7` — valid MockBukkit plugin harness and additional tombstone recovery cases.
+- `b7eb81c6a44752653aadef5cace99332733b94d2` — exact torn-tail preservation assertion and refreshed source index.
+- `3b1b47a6bbe451921b26d71ee3d496f8751c740a` — hard-link-safe tombstone temp writes and backup copies.
+- `8aada8e4ecbcf44e8ad09378484b6fb059c11d35` — shared receipt validation for Shop, Marketplace Mailbox and Trade.
+- `61bc72bd4c080fef48749a904707fbc6fb34e9ee` — distinguish complete, partial and conflicting marked deliveries.
+- `daf8308064eecf9f602a697f79b3b39f8250ad36` — remove superseded marker checks.
+- `2622d457625ad5c8b79e01b71405c27a5c3354b5` — reconcile all 83 menu pages and the progression/equipment source map.
+
+Source work closed in this pass: tombstone storage/test-harness hardening; exact torn-tail regression coverage for the append-only economy journal; partial inventory delivery/receipt handling across Shop, Marketplace Mailbox and Trade; static menu dispatch reconciliation (83/83); progression/profile/equipment data-ownership trace; and project-index refresh.
+
+Still open and not safe to claim complete from source-only work: full tombstone death/claim/restart harness with actual inventory-transfer failure injection; synchronous storage-impact measurement; third-party protection compatibility; exhaustive repository-wide scheduler/helper and module dependency scan; complete command argument/capability/console/tab-completion audit; remaining Community/Property/Marketplace/Shop/Trade transaction fault injection; and live reconnect/restart, Paper, Java/Bedrock and player-journey acceptance. Player Vitality, Tombstones, Trade, Vehicles and other gated features remain disabled pending separate acceptance.
+
+Verification boundary: no Gradle/test execution, compilation, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. The push for `57ceb007` automatically started two workflows; both failed before any job step because GitHub assigned no runner. Later commits carried the skip-workflow marker and created no additional Actions runs. All authored tests remain unexecuted.
+
+---
+
 ## Player journey static source reconciliation — 2026-11-15
 
 The current `PlatinumMenu.MenuPage` enum has 83 pages. A direct comparison of enum constants against the central `switch (holder.page)` found all 83 dispatched: 76 individual page cases plus the shared seven-category `handleCategoryClick` branch. The action matrix was updated with the four newer Adventure status pages (Bestiary, Exploration, Activities and Vehicle Racing), each intentionally read-only apart from its return route.

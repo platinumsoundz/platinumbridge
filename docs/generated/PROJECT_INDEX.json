@@ -10224,11 +10224,11 @@
   "counts": {
     "configuration_entries": 1460,
     "github_workflows": 5,
-    "main_java_files": 465,
+    "main_java_files": 466,
     "main_resources": 4,
     "markdown_documents": 327,
     "reference_jars": 52,
-    "test_java_files": 286
+    "test_java_files": 287
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -13304,6 +13304,11 @@
       "path": "src/main/java/com/platinum/core/trade/TradeModule.java"
     },
     {
+      "file": "MarkedInventoryReceipt",
+      "package": "com.platinum.core.transaction",
+      "path": "src/main/java/com/platinum/core/transaction/MarkedInventoryReceipt.java"
+    },
+    {
       "file": "TransactionId",
       "package": "com.platinum.core.transaction",
       "path": "src/main/java/com/platinum/core/transaction/TransactionId.java"
@@ -14849,6 +14854,11 @@
       "file": "PlayerTradeConfigTest",
       "package": "com.platinum.core.trade",
       "path": "src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java"
+    },
+    {
+      "file": "MarkedInventoryReceiptTest",
+      "package": "com.platinum.core.transaction",
+      "path": "src/test/java/com/platinum/core/transaction/MarkedInventoryReceiptTest.java"
     },
     {
       "file": "TransactionIdTest",
