@@ -96,10 +96,13 @@ public final class VehicleModule implements PlatinumModule, Listener {
             PlayerProfile profile = profile(player);
             long completed = Math.max(0L, profile.longStatistic("adventure.racing.completed"));
             long best = Math.max(0L, profile.longStatistic("adventure.racing.best-ms"));
+            String start = material("core.vehicles.racing.start-marker", Material.GOLD_BLOCK).name();
+            String checkpoint = material("core.vehicles.racing.checkpoint-marker", Material.EMERALD_BLOCK).name();
+            String finish = material("core.vehicles.racing.finish-marker", Material.DIAMOND_BLOCK).name();
             return java.util.List.of(
                     "Completed races: " + completed,
                     "Personal best: " + (best > 0L ? formatTime(best) : "No recorded time yet"),
-                    "Course order: Gold start → Emerald checkpoint → Diamond finish",
+                    "Course order: " + start + " → " + checkpoint + " → " + finish,
                     "Race using your own deployed starter minecart.");
         } catch (RuntimeException unavailable) {
             return java.util.List.of("Your saved racing record is temporarily unavailable.",
