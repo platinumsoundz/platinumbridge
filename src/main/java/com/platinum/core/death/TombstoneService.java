@@ -528,7 +528,7 @@ public final class TombstoneService implements Listener {
                 for (Path path : storageFiles) {
                     String name = path.getFileName().toString();
                     TombstoneStoragePaths.requireSafeFile(path);
-                    totalBytes += Files.size(path);
+                    totalBytes += TombstoneStoragePaths.sizeRegularFileNoFollow(path);
                     if (totalBytes > MAX_TOTAL_STORAGE_BYTES) {
                         throw new IOException("Tombstone storage exceeds aggregate size limit.");
                     }
@@ -669,7 +669,7 @@ public final class TombstoneService implements Listener {
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
         }
-        if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
+        if (TombstoneStoragePaths.sizeRegularFileNoFollow(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
         try (var files = Files.list(directory)) {
             List<Path> existing = files.filter(path -> {
                 String name = path.getFileName().toString();
@@ -684,7 +684,7 @@ public final class TombstoneService implements Listener {
                 Files.deleteIfExists(temp);
                 throw new IOException("Tombstone record count exceeds safety limit.");
             }
-            long total = Files.size(temp);
+            long total = TombstoneStoragePaths.sizeRegularFileNoFollow(temp);
             for (Path path : existing) {
                 try {
                     TombstoneStoragePaths.requireSafeFile(path);
@@ -692,7 +692,7 @@ public final class TombstoneService implements Listener {
                     Files.deleteIfExists(temp);
                     throw unsafePath;
                 }
-                total += Files.size(path);
+                total += TombstoneStoragePaths.sizeRegularFileNoFollow(path);
             }
             if (total > MAX_TOTAL_STORAGE_BYTES) {
                 Files.deleteIfExists(temp);
