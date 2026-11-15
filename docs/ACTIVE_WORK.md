@@ -1643,3 +1643,6 @@ Added a player-facing Checkpoint Racing entry to Adventure & Vehicles when the v
 The Wildlife Survey header now also checks its expiry timestamp, so an expired target is not shown as active while the next scheduler tick is pending.
 
 The companion catalogue's Rescue route label was updated to reflect the connected Friendly Living Population NPC path: complete Village Protector, then use a friendly inhabitant's Begin Rescue / Claim Rescue actions. The interaction grants a 15-minute claim window rather than spawning a physical rescue scene.
+
+
+Companion NPC rescue menu refinement: the Friendly inhabitant service list now hides rescue actions until the Village Protector quest is completed, hides Begin while that exact NPC/family claim window is active, and shows Claim only during the valid 15-minute window. Already-owned families are hidden. The active-window check remains owner-bound and uses the exact stable NPC/family encounter identity; all action handlers still revalidate at click time.
