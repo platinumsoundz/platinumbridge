@@ -391,4 +391,19 @@ class EconomyJournalTest {
         assertEquals(originalOutside, Files.readString(outside));
     }
 
+
+    @Test
+    void compactionRefusesToDropTransactionsAppendedByAnotherJournalInstance() throws Exception {
+        Path file = temporaryDirectory.resolve("compact-concurrent-writer.log");
+        EconomyJournal original = new EconomyJournal(file);
+        original.append(deposit("first", BigDecimal.ZERO, new BigDecimal("2.00")));
+        EconomyJournal externalWriter = new EconomyJournal(file);
+        externalWriter.append(deposit("second", new BigDecimal("2.00"), new BigDecimal("3.00")));
+        String bytesBefore = Files.readString(file, StandardCharsets.UTF_8);
+
+        assertThrows(IOException.class, original::compact);
+        assertEquals(bytesBefore, Files.readString(file, StandardCharsets.UTF_8));
+        assertEquals(2, new EconomyJournal(file).entries().size());
+    }
+
 }
