@@ -17,7 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -60,7 +59,7 @@ public final class CompanionPurchaseJournal {
                     Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt");
                     if (Files.exists(corrupt, LinkOption.NOFOLLOW_LINKS)) {
                         if (!safeRegularFile(corrupt)) throw new IOException("Corrupt journal preservation path is unsafe.");
-                        corrupt = file.resolveSibling(file.getFileName() + ".corrupt." + System.currentTimeMillis());
+                        corrupt = file.resolveSibling(file.getFileName() + ".corrupt." + UUID.randomUUID());
                     }
                     Files.move(file, corrupt, StandardCopyOption.ATOMIC_MOVE);
                     load(backup);
@@ -196,8 +195,8 @@ public final class CompanionPurchaseJournal {
 
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
-        writeNewNoFollow(temporary, bytes);
         try {
+            writeNewNoFollow(temporary, bytes);
             if (!decode(temporary).equals(next)) {
                 throw new IOException("Temporary companion purchase journal failed semantic validation.");
             }

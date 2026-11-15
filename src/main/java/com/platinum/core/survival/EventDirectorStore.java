@@ -57,6 +57,10 @@ public final class EventDirectorStore {
             throw new IOException("Event director file exceeds 4 MiB.");
         }
         Files.createDirectories(file.getParent());
+        if (!isSafeParentPath(file) || !isSafePath(temporary) || !isSafePath(backup)
+                || !isSafePath(backupTemporary)) {
+            throw new IOException("Event director storage paths became unsafe after directory creation.");
+        }
         try {
             writeForcedNewNoFollow(temporary, snapshot.getBytes(StandardCharsets.UTF_8));
             if (!isValidStoreFile(temporary)) throw new IOException("Temporary event director snapshot failed validation.");
