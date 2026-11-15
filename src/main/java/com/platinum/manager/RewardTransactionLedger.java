@@ -256,6 +256,8 @@ public final class RewardTransactionLedger {
                     moveAtomically(backupTemporary, backup);
                 } else if (!isValidLedgerFile(backup)) {
                     throw new IOException("Refusing to replace an invalid reward ledger without a known-good backup.");
+                } else {
+                    preserveInvalidPrimary();
                 }
             }
             moveAtomically(temporary, file);
@@ -275,6 +277,16 @@ public final class RewardTransactionLedger {
         }
     }
 
+
+    private void preserveInvalidPrimary() throws IOException {
+        Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + java.util.UUID.randomUUID());
+        if (!isSafePath(archive)) throw new IOException("Reward ledger archive path is unsafe.");
+        try {
+            Files.move(file, archive, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of the damaged reward ledger is unavailable.", unsupported);
+        }
+    }
 
     private Path backupPath() {
         return file.resolveSibling(file.getFileName() + ".bak");
