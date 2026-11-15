@@ -535,12 +535,13 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     case "guildbank" -> matching(args[1], List.of(
                             "help", "balance", "deposit", "withdraw", "confirm", "cancel", "status", "new"));
                     case "companions" -> matching(args[1], List.of(
-                            "help", "catalogue", "roster", "inspect", "summon", "stable"));
+                            "help", "catalogue", "roster", "inspect", "summon", "stable",
+                            "rename", "release", "stance", "attack"));
                     case "onboarding" -> matching(args[1], List.of(
                             "status", "complete", "skip", "resume", "review"));
                     case "profile" -> {
                         List<String> options = new ArrayList<>(List.of("export"));
-                        if (allows(sender, "admin.panel")) options.add("import");
+                        if (allows(sender, "admin.progression.manage")) options.add("import");
                         yield matching(args[1], options);
                     }
                     case "skills" -> allows(sender, "admin.skills.manage")
@@ -553,7 +554,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         yield matching(args[1], options);
                     }
                     case "moderate" -> allows(sender, "moderator.reports.review")
-                            ? matching(args[1], List.of("help", "reports", "warn", "mute", "unmute", "kick", "tempban", "unban"))
+                            ? matching(args[1], List.of("help", "warn", "mute", "unmute", "kick", "tempban", "unban"))
                             : List.of();
                     case "economy" -> allows(sender, "admin.economy.reconcile")
                             ? matching(args[1], List.of("analytics", "reconcile", "compact"))
