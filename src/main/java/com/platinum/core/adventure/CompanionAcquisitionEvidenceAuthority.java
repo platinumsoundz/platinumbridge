@@ -48,9 +48,14 @@ public final class CompanionAcquisitionEvidenceAuthority {
         Objects.requireNonNull(owner, "owner");
         Objects.requireNonNull(entry, "entry");
         Objects.requireNonNull(evidence, "evidence");
-        return (evidence.source() == CompanionAcquisitionSource.RECRUITMENT
-                || evidence.source() == CompanionAcquisitionSource.RESCUE)
-                && owner.longStatistic(key(evidence)) == 1L;
+        if (evidence.source() != CompanionAcquisitionSource.RECRUITMENT
+                && evidence.source() != CompanionAcquisitionSource.RESCUE) return false;
+        // A trusted receipt is still scoped to the exact catalogue family. This
+        // prevents a valid rescue/recruitment proof for one family being replayed
+        // through another family’s grant path by a future server-side adapter.
+        if (!entry.acquisitionSources().contains(evidence.source())
+                || !evidence.evidenceId().endsWith(":" + entry.catalogueId())) return false;
+        return owner.longStatistic(key(evidence)) == 1L;
     }
 
     private static String key(CompanionAcquisitionEvidence evidence) {
