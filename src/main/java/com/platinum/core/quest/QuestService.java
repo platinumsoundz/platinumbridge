@@ -539,15 +539,16 @@ public final class QuestService implements Listener {
         if (session == null) return;
         if (System.currentTimeMillis() >= session.expiresAt) {
             dialogueSessions.remove(playerId, session);
-            moduleContext.runTaskLater(
-                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "The conversation has expired."), 0L);
+            scheduleDialogueTask(playerId,
+                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "The conversation has expired."));
             return;
         }
         String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         if (message.equalsIgnoreCase("cancel")) {
             dialogueSessions.remove(playerId, session);
             event.setCancelled(true);
-            moduleContext.runTaskLater(() -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."), 0L);
+            scheduleDialogueTask(playerId,
+                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."));
             return;
         }
         if (!message.matches("[1-6]")) {
@@ -557,8 +558,20 @@ public final class QuestService implements Listener {
         event.setCancelled(true);
         dialogueSessions.remove(playerId, session);
         int choiceIndex = Integer.parseInt(message) - 1;
-        moduleContext.runTaskLater(() -> advanceDialogue(senderPlayer, session, choiceIndex), 0L);
+        scheduleDialogueTask(playerId, () -> advanceDialogue(senderPlayer, session, choiceIndex));
     }
+    private void scheduleDialogueTask(UUID playerId, Runnable task) {
+        try {
+            if (moduleContext == null || !plugin.isEnabled()) {
+                dialogueSessions.remove(playerId);
+                return;
+            }
+            moduleContext.runTaskLater(task, 0L);
+        } catch (RuntimeException shuttingDown) {
+            dialogueSessions.remove(playerId);
+        }
+    }
+
     private void advanceDialogue(Player player, DialogueSession session, int choiceIndex) {
         if (!player.isOnline() || System.currentTimeMillis() >= session.expiresAt) {
             player.sendMessage(LEGACY_GRAY + "The conversation has expired.");

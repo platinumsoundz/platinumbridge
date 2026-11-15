@@ -247,8 +247,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         try {
             return companionEvidenceAuthority.issue(profile(player), evidence);
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }    }
-    public CompanionAcquisitionService.Result acquireCompanion(
+            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }    }    public CompanionAcquisitionService.Result acquireCompanion(
             Player player, String catalogueId, CompanionAcquisitionEvidence evidence) {
         if (player == null || catalogueId == null || evidence == null
                 || !enabled("pets.enabled") || companionAcquisitionService == null) {
@@ -497,8 +496,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         applyCompanionName(candidate, recruited);        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
                 NamedTextColor.GREEN));        return true;
     }
-    public void openCompanionCatalogue(Player player) {
-        if (player == null) return;
+    public void openCompanionCatalogue(Player player) {        if (player == null) return;
         if (!enabled("pets.enabled") || companionCatalogueMenu == null) {
             player.sendMessage(Component.text("The companion catalogue is currently disabled.", NamedTextColor.YELLOW));
             return;
@@ -747,8 +745,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private void rollbackCompanionRecoveryIfAlive(Tameable tameable, UUID ownerId, UUID instanceId) {
         if (tameable == null || !tameable.isValid() || tameable.isDead()) return;        PlayerProfile ownerProfile = null;
         com.platinum.core.content.ContentInstance previous = null;
-        long previousActive = 0L;
-        try {
+        long previousActive = 0L;        try {
             ownerProfile = profile(ownerId);
             previous = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
             if (previous == null || !CompanionRoster.State.RECOVERING.name().equalsIgnoreCase(
@@ -898,7 +895,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         return null;
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCompanionInteract(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         if (!player.isSneaking() || !(event.getRightClicked() instanceof Tameable tameable)) return;
@@ -997,8 +994,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     || !owner.getUniqueId().toString().equals(                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) continue;
             String rawInstance = tameable.getPersistentDataContainer()
                     .get(petInstanceKey, PersistentDataType.STRING);
-            if (rawInstance == null) continue;
-            try {
+            if (rawInstance == null) continue;            try {
                 UUID instanceId = UUID.fromString(rawInstance);
                 var record = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
                 if (record == null
@@ -1247,8 +1243,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return profile(player).contentInstances().values().stream()
                     .filter(CompanionRoster::isCompanion)
                     .sorted(java.util.Comparator.comparing(instance -> instance.instanceId().toString()))
-                    .toList();
-        } catch (RuntimeException failure) { return java.util.List.of(); }
+                    .toList();        } catch (RuntimeException failure) { return java.util.List.of(); }
     }
 
     private void renameCompanion(Player player, Tameable tameable, EquipmentSlot hand,
@@ -1497,8 +1492,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 ownerProfile.updateContentInstance(previous);
                 throw failure;
             }
-            if (tameable instanceof Sittable sittable) {
-                sittable.setSitting(stance == CompanionStance.STAY);
+            if (tameable instanceof Sittable sittable) {                sittable.setSitting(stance == CompanionStance.STAY);
             }
             if (stance != CompanionStance.DEFEND && tameable instanceof org.bukkit.entity.Mob mob) {
                 mob.setTarget(null);
@@ -1747,8 +1741,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         // Do not teleport a rider to force a dismount: nearby protected-region
         // boundaries and other plugins' teleport policies are authoritative.
         // The rider can move the mount onto safe ground and dismount normally.
-        event.setCancelled(true);
-        rider.sendMessage(Component.text("Move your mount onto safe, loaded ground before dismounting.", NamedTextColor.YELLOW));
+        event.setCancelled(true);        rider.sendMessage(Component.text("Move your mount onto safe, loaded ground before dismounting.", NamedTextColor.YELLOW));
     }
 
     private boolean restoreCompanionMarker(Tameable tameable) {
