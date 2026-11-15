@@ -231,7 +231,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         var ownerId = item.getOwner();
         var location = item.getLocation().clone();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!plugin.isEnabled() || item.isValid()) return;
+            if (closed || !plugin.isEnabled() || item.isValid()) return;
             String message = "A dropped item despawned naturally near "
                     + location.getBlockX() + ", " + location.getBlockY() + ", "
                     + location.getBlockZ() + ". Platinum did not remove it.";
