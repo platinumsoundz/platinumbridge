@@ -60,7 +60,7 @@ public final class OwnerIdentityService {
 
         Optional<UUID> discovered = discoverEarliestProfile();
         if (discovered.isEmpty()) {
-            logger.warning("[Owner] No reliable first-join record was found. Owner remains unassigned; no joining player will be selected automatically.");
+            logger.info("[Owner] No validated player profile exists yet; owner discovery will retry after the first profile is saved.");
             return Optional.empty();
         }
         persist(discovered.get());
