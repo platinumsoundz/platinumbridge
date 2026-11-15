@@ -120,9 +120,16 @@ final class ShopLedgerPersistence {
             YamlConfiguration candidate = read(temporary);
             validator.validate(candidate);
 
-            if (recoveredFromBackup && damagedPrimary) {
-                preserveDamagedPrimary();
-                // Never rotate the damaged primary over the verified recovery copy.
+            if (recoveredFromBackup) {
+                if (!isSafeRegularFile(backup)) {
+                    throw new IOException(label + " recovery backup became unsafe before save.");
+                }
+                YamlConfiguration verifiedRecovery = read(backup);
+                validator.validate(verifiedRecovery);
+                if (damagedPrimary) {
+                    preserveDamagedPrimary();
+                    // Never rotate the damaged primary over the verified recovery copy.
+                }
             } else if (isSafeRegularFile(file)) {
                 boolean currentValid = false;
                 try {
