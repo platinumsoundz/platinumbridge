@@ -1,5 +1,16 @@
 
 
+## 60. Dungeon return-point backup-only save guard (2026-11-15)
+
+DungeonInstanceReturnStore now fails closed if save is attempted while the primary is missing and a backup exists. Its load() path already validates and atomically repairs the primary from the backup; save is permitted only after that recovery has happened. This prevents a newly constructed store with an empty in-memory map from replacing backup-only player return anchors.
+
+Return-point temporary snapshots are now written through a forced NOFOLLOW_LINKS FileChannel, and storage paths are rechecked after parent-directory creation.
+
+Added regression coverage for backup-only save refusal, primary repair during load, subsequent record insertion and restart persistence.
+
+Commits: source `1923b46fde657e681ec28a30a084d39daad99c8d`; test `af55c0e3c82f44768916c399bdd2f8cdf4961969`. Tests not run.
+
+
 ## 59. Dungeon instance backup-only save guard (2026-11-15)
 
 DungeonInstanceLeaseStore now records whether load() recovered the registry from a validated backup. If the primary is missing while a backup exists, save() fails closed until that recovery has happened. After recovery, saving preserves the validated backup and writes the current orphaned-lease state as the new primary. This prevents a fresh store from replacing recoverable lease history with an incomplete list.
