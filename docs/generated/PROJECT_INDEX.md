@@ -5,7 +5,7 @@
 - Main Java files: **449**
 - Test Java files: **268**
 - Markdown documents: **324**
-- Main resources: **5**
+- Main resources: **4**
 - GitHub workflows: **5**
 - Configuration entries: **1459**
 - Reference JARs (not build dependencies): **52**
@@ -2687,7 +2687,6 @@
 
 ### Main resources
 - src/main/resources/config.yml
-- src/main/resources/messages
 - src/main/resources/messages/en_us.yml
 - src/main/resources/pack.mcmeta
 - src/main/resources/plugin.yml
