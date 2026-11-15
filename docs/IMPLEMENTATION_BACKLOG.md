@@ -1,3 +1,5 @@
+> **NPC life-state persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with tests. Commits: `0e2c5d6`, `df68782`, `fcbef11`. Tests unexecuted.
+
 > **Living Population identity persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival, and backup-only save guard added with regression tests. Commits: `9c412cc`, `707ed1a`, `9cd58a6`. Tests unexecuted.
 
 > **Atlas backup-only guard — 2026-11-15:** Saving now requires backup-only history to be loaded and validated first; prevents accidental overwrite from an uninitialized store. Regression test added. Commits: `3dedfbe`, `31805d5`. Tests unexecuted.
