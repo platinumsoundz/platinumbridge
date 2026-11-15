@@ -1923,3 +1923,11 @@ Marketplace ledger loading now requires canonical UUIDs for listing, offer, rece
 Added source tests for malformed persisted listing IDs, unexpected root sections and a settlement transaction ID that does not match its listing. Tests remain unexecuted; no settlement logic, economy state, feature gates or live services were changed.
 
 ---
+
+## Community persistence path rechecks — 2026-11-15
+
+CommunityStore now revalidates its primary, backup, temporary and restore paths immediately after creating missing parent directories, before any write or backup restoration. This closes the gap where a directory path could become unsafe between the initial path check and directory creation. Added a nested-directory save and backup-restore regression test.
+
+No community membership, treasury, invitation, mailbox or other transaction rules were changed. Tests remain authored but unexecuted under the source-only boundary.
+
+---

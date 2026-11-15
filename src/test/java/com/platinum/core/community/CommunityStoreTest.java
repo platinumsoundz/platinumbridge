@@ -171,6 +171,20 @@ class CommunityStoreTest {
     }
 
     @Test
+    void saveAndRestoreRecheckPathsAfterCreatingParentDirectories() throws Exception {
+        Path parent = directory.resolve("nested-community");
+        File primary = parent.resolve("community.yml").toFile();
+        YamlConfiguration replacement = new YamlConfiguration();
+        replacement.set("guilds.example.name", "New");
+        CommunityStore.save(primary, replacement);
+        assertEquals("New", CommunityStore.load(primary).getString("guilds.example.name"));
+
+        Files.delete(primary.toPath());
+        assertEquals("New", CommunityStore.load(primary).getString("guilds.example.name"));
+        assertTrue(Files.isRegularFile(primary.toPath()));
+    }
+
+    @Test
     void emptyMissingStoreLoadsAsNewConfiguration() throws Exception {
         assertTrue(CommunityStore.load(file("community.yml")).getKeys(false).isEmpty());
     }

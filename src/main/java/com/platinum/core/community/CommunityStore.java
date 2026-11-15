@@ -85,6 +85,11 @@ public final class CommunityStore {
             throw new IOException("Community storage paths are unsafe.");
         }
         Files.createDirectories(primaryPath.getParent());
+        if (!isSafeParentPath(primaryPath) || !isSafePath(primaryPath)
+                || !isSafePath(backupPath) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary) || !isSafePath(restoreTemporary)) {
+            throw new IOException("Community storage paths became unsafe after directory creation.");
+        }
         byte[] bytes = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) {
             throw new IOException("Community data exceeds its 16 MiB safety limit.");
@@ -205,6 +210,9 @@ public final class CommunityStore {
             throw new IOException("Community restore paths are unsafe.");
         }
         Files.createDirectories(primary.getParent());
+        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Community restore paths became unsafe after directory creation.");
+        }
         assertSafeWritePath(temporary);
         try {
             SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAX_FILE_BYTES);
