@@ -1,3 +1,5 @@
+> **Property backup-only protection — 2026-11-15:** Recovery backup is revalidated before save; new temp is validated before damaged-primary archival; backup-only saves require load() first. Added regression test. Commits: `a5240b5`, `1032c15`. Tests unexecuted.
+
 > **Persistence validation follow-ups — 2026-11-15:** Population identity archives now reject directories/special files. Shop sale snapshots reject fractional/duplicate inventory slots and quantities; tests added. Commits: `7597734`, `caa8b89`, `d845d8e`, `c1e08de`, `dd41c7c`, `0c597fb`, `ad20f1b`. Tests unexecuted.
 
 > **Atomic config backup rotation — 2026-11-15:** Config backups now rotate through a forced, validated temp with atomic promotion and symlink checks. Added regression coverage. Commits: `5202a4e`, `b89aac3`. Tests unexecuted.
