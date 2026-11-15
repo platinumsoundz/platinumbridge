@@ -23,6 +23,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.Action;
@@ -247,8 +248,7 @@ public final class QuestService implements Listener {
                 p.longStatistic("achievements."+entry.getKey())==1,
                 p.longStatistic("titles.selected."+entry.getKey())==1)).toList();
     }
-    public boolean selectTitle(Player player,String id){
-        if(!TITLES.containsKey(id))return false;
+    public boolean selectTitle(Player player,String id){        if(!TITLES.containsKey(id))return false;
         PlayerProfile p=profile(player);
         if(p.longStatistic("achievements."+id)!=1)return false;
         boolean clearing=p.longStatistic("titles.selected."+id)==1;
@@ -477,13 +477,13 @@ public final class QuestService implements Listener {
         }
         return true;
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event){
         Material type=event.getBlock().getType();
         if(type.name().endsWith("_LOG")||type.name().endsWith("_WOOD")||type.name().endsWith("_STEM"))
             advance(event.getPlayer(),"gather_wood");
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
         if (!(event.getRightClicked() instanceof Villager) || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
@@ -497,8 +497,7 @@ public final class QuestService implements Listener {
         if (dialogueSessions.size() >= MAXIMUM_DIALOGUE_SESSIONS) {
             player.sendMessage(LEGACY_GRAY + "The village guide is busy. Try again shortly.");
             return;
-        }
-        DialogueSession session = new DialogueSession();
+        }        DialogueSession session = new DialogueSession();
         dialogueSessions.put(player.getUniqueId(), session);
         renderDialogue(player, session);
         moduleContext.runTaskLater(
@@ -531,7 +530,7 @@ public final class QuestService implements Listener {
         DialogueGraph.Node node = dialogueNode(id);
         return node == null ? "The conversation has ended." : node.text();
     }
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDialogueChat(AsyncChatEvent event) {
         if (event.isCancelled()) return;
         Player senderPlayer = event.getPlayer();
@@ -604,11 +603,11 @@ public final class QuestService implements Listener {
         advance(player, "target_hit");
     }
 
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
         if (event.getWhoClicked() instanceof Player player) advance(player, "craft_item");
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBrushSuspiciousBlock(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
                 || event.getItem() == null || event.getItem().getType() != Material.BRUSH) return;
@@ -636,7 +635,7 @@ public final class QuestService implements Listener {
             plugin.getLogger().warning("Archaeology objective could not be saved: " + failure.getMessage());
         }
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTreasureChestDiscover(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
         Material type = event.getClickedBlock().getType();
@@ -747,8 +746,7 @@ public final class QuestService implements Listener {
             return false;
         }
 
-        if (reward != null && reward.committed()) {
-            Bukkit.getPluginManager().callEvent(new PlatinumChallengeCompletedEvent(
+        if (reward != null && reward.committed()) {            Bukkit.getPluginManager().callEvent(new PlatinumChallengeCompletedEvent(
                     player, challenge.id(), challenge.title(), challenge.period(), challenge.rewardXp()));
             player.sendMessage(LEGACY_GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
             notifyAchievement(player, reward.stagedValue());
@@ -772,14 +770,14 @@ public final class QuestService implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMineOre(BlockBreakEvent event) {
         Material material = event.getBlock().getType();
         if (material.name().endsWith("_ORE") || material == Material.ANCIENT_DEBRIS) {
             advance(event.getPlayer(), "mine_ore");
         }
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBiomeDiscover(PlayerMoveEvent event) {
         if (event.getTo() == null || event.getFrom().getWorld() != event.getTo().getWorld()
                 || (event.getFrom().getBlockX() == event.getTo().getBlockX()
@@ -810,12 +808,12 @@ public final class QuestService implements Listener {
         if(event.getEntity().getKiller()!=null&&event.getEntity() instanceof Monster)
             advance(event.getEntity().getKiller(),"monster_hunter");
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event){
         if(event.getState()==PlayerFishEvent.State.CAUGHT_FISH)advance(event.getPlayer(),"angler");
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDungeonArcheryHit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Projectile projectile)
                 || !(projectile instanceof Arrow)

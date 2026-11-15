@@ -248,7 +248,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return companionEvidenceAuthority.issue(profile(player), evidence);
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }    }
-
     public CompanionAcquisitionService.Result acquireCompanion(
             Player player, String catalogueId, CompanionAcquisitionEvidence evidence) {
         if (player == null || catalogueId == null || evidence == null
@@ -498,7 +497,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
         applyCompanionName(candidate, recruited);        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
                 NamedTextColor.GREEN));        return true;
     }
-
     public void openCompanionCatalogue(Player player) {
         if (player == null) return;
         if (!enabled("pets.enabled") || companionCatalogueMenu == null) {
@@ -747,8 +745,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         return true;
     }
     private void rollbackCompanionRecoveryIfAlive(Tameable tameable, UUID ownerId, UUID instanceId) {
-        if (tameable == null || !tameable.isValid() || tameable.isDead()) return;
-        PlayerProfile ownerProfile = null;
+        if (tameable == null || !tameable.isValid() || tameable.isDead()) return;        PlayerProfile ownerProfile = null;
         com.platinum.core.content.ContentInstance previous = null;
         long previousActive = 0L;
         try {
@@ -997,8 +994,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         for (Entity nearby : owner.getNearbyEntities(16.0D, 8.0D, 16.0D)) {            if (!(nearby instanceof Tameable tameable)
                     || !(nearby instanceof org.bukkit.entity.Mob mob)
                     || !isRegisteredCompanion(tameable)
-                    || !owner.getUniqueId().toString().equals(
-                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) continue;
+                    || !owner.getUniqueId().toString().equals(                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) continue;
             String rawInstance = tameable.getPersistentDataContainer()
                     .get(petInstanceKey, PersistentDataType.STRING);
             if (rawInstance == null) continue;
@@ -1102,7 +1098,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBiomeEnter(PlayerMoveEvent event) {
         if (!enabled("exploration.enabled") || event.getTo() == null) return;
         if (event.getFrom().getWorld() != event.getTo().getWorld()
@@ -1247,8 +1243,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         } catch (RuntimeException failure) { return 0; }
     }
 
-    public java.util.List<com.platinum.core.content.ContentInstance> companionRosterInstances(Player player) {
-        try {
+    public java.util.List<com.platinum.core.content.ContentInstance> companionRosterInstances(Player player) {        try {
             return profile(player).contentInstances().values().stream()
                     .filter(CompanionRoster::isCompanion)
                     .sorted(java.util.Comparator.comparing(instance -> instance.instanceId().toString()))
@@ -1497,8 +1492,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     || !player.getUniqueId().toString().equals(
                             tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) return false;
             CompanionRoster.setStance(ownerProfile, instanceId, stance);
-            try {
-                save(ownerProfile);
+            try {                save(ownerProfile);
             } catch (RuntimeException failure) {
                 ownerProfile.updateContentInstance(previous);
                 throw failure;
@@ -1747,8 +1741,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Player rider)
                 || !(event.getDismounted() instanceof Tameable tameable)
                 || !isRegisteredCompanion(tameable)) return;
-        Location current = rider.getLocation();
-        boolean currentLoaded = current.getWorld() != null && current.getWorld().isChunkLoaded(
+        Location current = rider.getLocation();        boolean currentLoaded = current.getWorld() != null && current.getWorld().isChunkLoaded(
                 current.getBlockX() >> 4, current.getBlockZ() >> 4);
         if (MountTraversalRules.mayDismount(currentLoaded, safeCompanionLocation(current))) return;
         // Do not teleport a rider to force a dismount: nearby protected-region
