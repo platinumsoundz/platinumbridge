@@ -214,4 +214,40 @@ class CompanionRosterTest {
         assertFalse(restored.metadata().containsKey(CompanionRoster.HOME_WORLD));
     }
 
+
+    @Test
+    void stablingPreservesRecoverySnapshotUntilTheCompanionIsRetrieved() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "HORSE", 3);
+        CompanionRecoverySnapshot snapshot =
+                new CompanionRecoverySnapshot("horse-equipment", "horse-inventory", 0.65D);
+
+        ContentInstance stabled = CompanionRoster.markStabled(profile, companion.instanceId(), snapshot);
+
+        assertEquals("stabled", stabled.metadata().get(CompanionRoster.STATE));
+        assertEquals("horse-equipment", stabled.metadata().get(CompanionRoster.RECOVERY_EQUIPMENT));
+        assertEquals("horse-inventory", stabled.metadata().get(CompanionRoster.RECOVERY_INVENTORY));
+        assertEquals("0.65", stabled.metadata().get(CompanionRoster.RECOVERY_HEALTH));
+        assertEquals(0, CompanionRoster.activeCount(profile));
+
+        ContentInstance retrieved = CompanionRoster.reattach(profile, companion.instanceId(), UUID.randomUUID());
+        assertEquals("active", retrieved.metadata().get(CompanionRoster.STATE));
+        assertFalse(retrieved.metadata().containsKey(CompanionRoster.RECOVERY_EQUIPMENT));
+        assertFalse(retrieved.metadata().containsKey(CompanionRoster.RECOVERY_INVENTORY));
+        assertFalse(retrieved.metadata().containsKey(CompanionRoster.RECOVERY_HEALTH));
+        assertEquals(1, CompanionRoster.activeCount(profile));
+    }
+
+    @Test
+    void onlyActiveCompanionsCanBeStabled() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.RECOVERING);
+
+        assertThrows(IllegalStateException.class, () -> CompanionRoster.markStabled(
+                profile, companion.instanceId(),
+                new CompanionRecoverySnapshot("", "", 0.5D)));
+    }
+
+
 }

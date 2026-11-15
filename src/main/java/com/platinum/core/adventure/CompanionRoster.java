@@ -189,6 +189,32 @@ public final class CompanionRoster {
         return profile.contentInstance(instanceId).filter(CompanionRoster::isCompanion);
     }
 
+    public static ContentInstance markStabled(PlayerProfile profile, UUID instanceId,
+                                                CompanionRecoverySnapshot snapshot) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(instanceId, "instanceId");
+        Objects.requireNonNull(snapshot, "snapshot");
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        if (!State.ACTIVE.name().equalsIgnoreCase(
+                existing.metadata().getOrDefault(STATE, State.ACTIVE.name()))) {
+            throw new IllegalStateException("Only active companions can be stabled.");
+        }
+        Map<String, String> metadata = new LinkedHashMap<>(existing.metadata());
+        metadata.put(STATE, State.STABLED.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.remove(RECOVERY_AT);
+        metadata.remove(HOME_WORLD);
+        metadata.remove(HOME_X);
+        metadata.remove(HOME_Y);
+        metadata.remove(HOME_Z);
+        metadata.putAll(snapshot.toMetadata());
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                existing.level(), existing.experience(), existing.customName(),
+                existing.attributes(), metadata);
+        profile.updateContentInstance(updated);
+        return updated;
+    }
+
     public static ContentInstance setState(PlayerProfile profile, UUID instanceId, State state) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(state, "state");

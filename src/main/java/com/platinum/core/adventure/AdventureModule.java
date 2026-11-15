@@ -247,8 +247,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         try {
             return companionEvidenceAuthority.issue(profile(player), evidence);
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }
-    }
+            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }    }
 
     public CompanionAcquisitionService.Result acquireCompanion(
             Player player, String catalogueId, CompanionAcquisitionEvidence evidence) {
@@ -497,8 +496,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         double fraction = maximum > 0.0D ? candidate.getHealth() / maximum : 1.0D;
         data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,                Math.max(0.05D, Math.min(1.0D, fraction)));
         applyCompanionName(candidate, recruited);        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
-                NamedTextColor.GREEN));
-        return true;
+                NamedTextColor.GREEN));        return true;
     }
 
     public void openCompanionCatalogue(Player player) {
@@ -748,7 +746,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
             throw failure;        }
         return true;
     }
-
     private void rollbackCompanionRecoveryIfAlive(Tameable tameable, UUID ownerId, UUID instanceId) {
         if (tameable == null || !tameable.isValid() || tameable.isDead()) return;
         PlayerProfile ownerProfile = null;
@@ -997,8 +994,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             ownerProfile = profile(owner);        } catch (RuntimeException unavailable) {
             return;
         }
-        for (Entity nearby : owner.getNearbyEntities(16.0D, 8.0D, 16.0D)) {
-            if (!(nearby instanceof Tameable tameable)
+        for (Entity nearby : owner.getNearbyEntities(16.0D, 8.0D, 16.0D)) {            if (!(nearby instanceof Tameable tameable)
                     || !(nearby instanceof org.bukkit.entity.Mob mob)
                     || !isRegisteredCompanion(tameable)
                     || !owner.getUniqueId().toString().equals(
@@ -1247,8 +1243,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public int ownedPetCount(Player player) {
         try {
             PlayerProfile profile = profile(player);
-            return (int) Math.min(Integer.MAX_VALUE,
-                    Math.max(profile.longStatistic("adventure.pets.active"), CompanionRoster.activeCount(profile)));
+            return (int) Math.min(Integer.MAX_VALUE,                    Math.max(profile.longStatistic("adventure.pets.active"), CompanionRoster.activeCount(profile)));
         } catch (RuntimeException failure) { return 0; }
     }
 
@@ -1317,29 +1312,52 @@ public final class AdventureModule implements PlatinumModule, Listener {
             player.sendMessage(Component.text("This older companion has no saved roster identity yet and cannot be stabled safely.", NamedTextColor.YELLOW));
             return;
         }
-        PlayerProfile profile = null;
+        PlayerProfile ownerProfile = null;
+        com.platinum.core.content.ContentInstance previous = null;
         long previousActive = 0L;
+        boolean profileMutated = false;
         try {
-            profile = profile(player);
-            previousActive = profile.longStatistic("adventure.pets.active");
+            ownerProfile = profile(player);
+            previousActive = ownerProfile.longStatistic("adventure.pets.active");
             UUID instanceId = UUID.fromString(rawInstance);
-            CompanionRoster.setState(profile, instanceId, CompanionRoster.State.STABLED);
-            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+            previous = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (previous == null || !player.getUniqueId().toString().equals(
+                    tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))
+                    || tameable.getOwner() == null
+                    || !player.getUniqueId().equals(tameable.getOwner().getUniqueId())) {
+                player.sendMessage(Component.text("This companion could not be matched to your saved roster.", NamedTextColor.RED));
+                return;
+            }
+            var maximumHealth = tameable.getAttribute(Attribute.MAX_HEALTH);
+            double maximum = maximumHealth == null ? 0.0D : maximumHealth.getValue();
+            double healthFraction = Double.isFinite(maximum) && maximum > 0.0D
+                    ? Math.max(0.05D, Math.min(1.0D, tameable.getHealth() / maximum)) : 0.5D;
+            CompanionRecoverySnapshot snapshot = CompanionRecoverySnapshot.capture(tameable, healthFraction);
+            CompanionRoster.markStabled(ownerProfile, instanceId, snapshot);
+            ownerProfile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(ownerProfile));
+            profileMutated = true;
             try {
-                save(profile);
+                save(ownerProfile);
             } catch (RuntimeException failure) {
-                CompanionRoster.setState(profile, instanceId, CompanionRoster.State.ACTIVE);
-                profile.setLongStatistic("adventure.pets.active", previousActive);
+                ownerProfile.updateContentInstance(previous);
+                ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
+                profileMutated = false;
                 throw failure;
             }
             tameable.remove();
-            player.sendMessage(Component.text("Companion safely stabled. Open Adventure → Companions to retrieve it.", NamedTextColor.GREEN));
+            player.sendMessage(Component.text("Companion safely stabled with its equipment, inventory and health preserved. Open Adventure → Companions to retrieve it.", NamedTextColor.GREEN));
         } catch (RuntimeException failure) {
-            player.sendMessage(Component.text("The companion could not be stabled because its roster record could not be saved.", NamedTextColor.RED));
+            if (profileMutated && ownerProfile != null && previous != null) {
+                ownerProfile.updateContentInstance(previous);
+                ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
+                try { save(ownerProfile); } catch (RuntimeException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
+            player.sendMessage(Component.text("The companion could not be stabled because its roster snapshot could not be saved.", NamedTextColor.RED));
             plugin.getLogger().warning("Companion stable operation failed: " + failure.getMessage());
         }
     }
-
 
     public java.util.List<CompanionRosterSummary> companionRoster(Player player) {
         if (player == null || !enabled("pets.enabled")) return java.util.List.of();
@@ -1497,8 +1515,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 try { save(ownerProfile); } catch (RuntimeException rollbackFailure) {
                     failure.addSuppressed(rollbackFailure);
                 }
-            }
-            plugin.getLogger().warning("Companion stance update failed safely: " + failure.getMessage());
+            }            plugin.getLogger().warning("Companion stance update failed safely: " + failure.getMessage());
             return false;
         }
     }
@@ -1581,13 +1598,16 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     public boolean retrieveCompanion(Player player, UUID instanceId) {
-        if (!enabled("pets.enabled") || !enabled("pets.stable.enabled")) return false;
+        if (player == null || instanceId == null || !enabled("pets.enabled")
+                || !enabled("pets.stable.enabled")) return false;
         PlayerProfile profile = null;
         com.platinum.core.content.ContentInstance original = null;
         Tameable spawned = null;
         long previousActive = 0L;
+        boolean profileMutated = false;
         try {
             profile = profile(player);
+            previousActive = profile.longStatistic("adventure.pets.active");
             original = CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
             if (original == null || !CompanionRoster.State.STABLED.name().equalsIgnoreCase(
                     original.metadata().getOrDefault(CompanionRoster.STATE, ""))) {
@@ -1618,10 +1638,17 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 player.sendMessage(Component.text("There is no safe, loaded space nearby to retrieve your companion, or you are already mounted.", NamedTextColor.RED));
                 return false;
             }
-            var entity = destination.getWorld().spawnEntity(destination, type);
+            CompanionRecoverySnapshot snapshot = null;
+            if (original.metadata().containsKey(CompanionRoster.RECOVERY_EQUIPMENT)
+                    || original.metadata().containsKey(CompanionRoster.RECOVERY_INVENTORY)
+                    || original.metadata().containsKey(CompanionRoster.RECOVERY_HEALTH)) {
+                snapshot = CompanionRecoverySnapshot.fromMetadata(original.metadata());
+            }
+            Entity entity = destination.getWorld().spawnEntity(destination, type);
             if (!(entity instanceof Tameable tameable)) {
                 entity.remove();
-                player.sendMessage(Component.text("This companion type is no longer supported.", NamedTextColor.RED));                return false;
+                player.sendMessage(Component.text("This companion type is no longer supported.", NamedTextColor.RED));
+                return false;
             }
             spawned = tameable;
             tameable.setOwner(player);
@@ -1630,23 +1657,41 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
             data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
+            if (snapshot != null) {
+                snapshot.restore(tameable);
+                data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, snapshot.healthFraction());
+            } else {
+                var maximumHealth = tameable.getAttribute(Attribute.MAX_HEALTH);
+                double maximum = maximumHealth == null ? 0.0D : maximumHealth.getValue();
+                double fraction = Double.isFinite(maximum) && maximum > 0.0D
+                        ? Math.max(0.05D, Math.min(1.0D, tameable.getHealth() / maximum)) : 1.0D;
+                data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, fraction);
+            }
             applyCompanionName(tameable, original);
-            previousActive = profile.longStatistic("adventure.pets.active");
             CompanionRoster.reattach(profile, instanceId, tameable.getUniqueId());
             profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
+            profileMutated = true;
             try {
                 save(profile);
             } catch (RuntimeException failure) {
                 profile.updateContentInstance(original);
                 profile.setLongStatistic("adventure.pets.active", previousActive);
+                profileMutated = false;
                 tameable.remove();
                 throw failure;
             }
-            player.sendMessage(Component.text("Your companion has been retrieved safely.", NamedTextColor.GREEN));
+            player.sendMessage(Component.text("Your companion has been retrieved safely with its saved equipment and health.", NamedTextColor.GREEN));
             return true;
         } catch (RuntimeException failure) {
             if (spawned != null && spawned.isValid()) spawned.remove();
-            player.sendMessage(Component.text("Your companion could not be retrieved. Your stable record has been kept.", NamedTextColor.RED));
+            if (profileMutated && profile != null && original != null) {
+                profile.updateContentInstance(original);
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                try { save(profile); } catch (RuntimeException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
+            player.sendMessage(Component.text("Your companion could not be retrieved. Its stable record and stored items have been kept.", NamedTextColor.RED));
             plugin.getLogger().warning("Companion retrieval failed safely: " + failure.getMessage());
             return false;
         }
@@ -1747,8 +1792,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 ownerProfile.setLongStatistic("adventure.pets.active",
                         Math.max(previousActive, CompanionRoster.activeCount(ownerProfile)));
                 try {
-                    save(ownerProfile);
-                } catch (RuntimeException saveFailure) {
+                    save(ownerProfile);                } catch (RuntimeException saveFailure) {
                     CompanionRoster.remove(ownerProfile, record.instanceId());
                     ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
                     throw saveFailure;
