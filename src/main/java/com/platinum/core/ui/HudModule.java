@@ -1,6 +1,8 @@
 package com.platinum.core.ui;
 
 import com.platinum.Platinum;
+import com.platinum.config.ConfigReloadParticipant;
+import org.bukkit.configuration.ConfigurationSection;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.InterfaceProfile;
 import org.bukkit.Bukkit;
@@ -32,18 +34,20 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.Set;
 
 /**
  * First-party HUD foundation. Platinum only attaches a scoreboard when the
  * player is still using the server main scoreboard; external scoreboards are
  * respected and the Platinum HUD is skipped for that player.
  */
-public final class HudModule implements com.platinum.core.module.PlatinumModule, Listener {
+public final class HudModule implements com.platinum.core.module.PlatinumModule, ConfigReloadParticipant, Listener {
     private final Map<UUID, Scoreboard> ownedBoards = new HashMap<>();
     private final Map<UUID, String> lastFrames = new HashMap<>();
     private Platinum plugin;
     private com.platinum.core.module.ModuleContext moduleContext;
     private BukkitTask refreshTask;
+    private long refreshIntervalTicks = 20L;
     private boolean enabled;
     private NamespacedKey sidebarPreferenceKey;
     private NamespacedKey nameplatePreferenceKey;
@@ -92,8 +96,73 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (!enabled) return;
         context.registerListener(this);
         for (Player player : Bukkit.getOnlinePlayers()) attach(player);
-        long interval = Math.max(10L, plugin.getConfig().getLong("core.hud.update-interval-ticks", 20L));
-        refreshTask = context.runTaskTimer(this::refreshAll, interval, interval);
+        refreshIntervalTicks = effectiveRefreshInterval(
+                plugin.getConfig().getLong("core.hud.update-interval-ticks", 20L));
+        refreshTask = context.runTaskTimer(this::refreshAll, refreshIntervalTicks, refreshIntervalTicks);
+    }
+
+    @Override
+    public String id() {
+        return "hud-refresh";
+    }
+
+    @Override
+    public boolean owns(String path) {
+        return "core.hud.update-interval-ticks".equals(path);
+    }
+
+    @Override
+    public PreparedChange prepare(ConfigurationSection current, ConfigurationSection candidate,
+                                  Set<String> changedPaths) {
+        if (!changedPaths.contains("core.hud.update-interval-ticks") || !enabled || moduleContext == null) {
+            throw new IllegalStateException("HUD refresh interval cannot be prepared while the HUD module is unavailable.");
+        }
+        long previous = refreshIntervalTicks;
+        long requested = effectiveRefreshInterval(candidate.getLong("core.hud.update-interval-ticks", 20L));
+        return new PreparedChange() {
+            private boolean applied;
+
+            @Override
+            public void apply() {
+                if (requested != previous && !replaceRefreshInterval(requested)) {
+                    throw new IllegalStateException("HUD refresh task could not be replaced.");
+                }
+                applied = true;
+            }
+
+            @Override
+            public void rollback() {
+                if (!applied) return;
+                if (requested != previous && !replaceRefreshInterval(previous)) {
+                    throw new IllegalStateException("HUD refresh task could not be restored.");
+                }
+                applied = false;
+            }
+
+            @Override
+            public boolean verify() {
+                return refreshIntervalTicks == requested && refreshTask != null && !refreshTask.isCancelled();
+            }
+        };
+    }
+
+    private static long effectiveRefreshInterval(long requested) {
+        return Math.max(10L, Math.min(1_200L, requested));
+    }
+
+    private boolean replaceRefreshInterval(long interval) {
+        if (!enabled || moduleContext == null) return false;
+        final BukkitTask replacement;
+        try {
+            replacement = moduleContext.runTaskTimer(this::refreshAll, interval, interval);
+        } catch (RuntimeException | LinkageError failure) {
+            return false;
+        }
+        BukkitTask previous = refreshTask;
+        refreshTask = replacement;
+        refreshIntervalTicks = interval;
+        if (previous != null) moduleContext.cancelTask(previous);
+        return true;
     }
 
     @EventHandler public void onJoin(PlayerJoinEvent event) {
