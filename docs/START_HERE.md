@@ -1,3 +1,5 @@
+> **Latest handover — 2026-11-15:** Start from [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md). Active branch: `feature/standalone-core`; merge baseline: `807329afc82a640aad16f29045f2f2d519f61917`. Do not create extra working branches. Reliability changes are merged but build verification remains unverified because the GitHub Actions build/test workflow failed without a confirmed successful Gradle run. Overnight source work should continue directly on this branch with coherent commits, updated docs and one final report. Owner discovery remains first-player based with owner-configurable UUID. No build/JAR, MineKeep/live-server operation, deployment or release until the relevant gate is explicitly reopened.
+
 # PlatinumBridge — Project Start Guide
 
 ## Extended development sessions — 2026-11-14
