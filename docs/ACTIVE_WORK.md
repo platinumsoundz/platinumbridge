@@ -1,3 +1,35 @@
+## V1 continuation checkpoint — 2026-11-15 (session handoff)
+
+This checkpoint consolidates the latest V1 continuation work and establishes the next execution order. The authoritative repository remains `platinumsoundz/PlatinumBridge`, branch `feature/standalone-core`. Do not move work to `master`, start V2 feature batches, or make live-server changes as part of this V1 closeout.
+
+### Work carried forward
+- Shared persistence hardening has been applied across configuration, profile, community/moderation, marketplace, property, shop, Atlas, population/NPC, dungeon, Guild Bank, Forge, reward-transaction and setup stores. `SafeFileIO` and bounded/no-follow file operations are in place; regression tests are authored but not yet executed.
+- Tombstone record recovery validation has additional negative tests for item-count limits, malformed pending actor UUIDs, oversized pending payloads, orphaned pending state and unsupported schema versions.
+- Tombstone storage copies reject normalized-path and filesystem-identity aliases, including hard links, before truncating a destination; regression tests preserve and compare original bytes.
+- Tombstone claim completion now treats the successfully saved final receipt as the transaction boundary. Post-commit marker cleanup errors are logged separately and cannot roll a committed claim back into an in-memory pending state.
+- Category-menu active icons now respect Tombstone Recovery, Kingdom Hub and Player Marketplace feature/config dependencies.
+- The economy journal remains append-only. Checkpoint/compaction is design-only; retain the existing 64 MiB guard. Do not compact or rewrite live journal history in this closeout.
+
+### Verification truth
+- Source and test changes are committed, but the latest persistence/tombstone/menu additions are **not build- or test-verified**.
+- The latest recorded Actions attempt, run `43701201298` (attempt 2), failed before exposing job steps/logs. This is a runner/job-start failure, not evidence of a Java compile/test failure or success.
+- Do not claim a passing Gradle build, passing tests, JAR acceptance or Paper runtime acceptance until actual logs/reports prove them.
+- Tombstone Recovery remains disabled pending verification and disposable-Paper acceptance. Interrupted claims remain manual-review only; never auto-replay them.
+- No JAR installation, MineKeep/live-server file/config/world/player-data changes, deployment, merge or release was performed.
+
+### Next work — execute in this order
+1. **Establish a usable Java 25 Gradle verification path.** Inspect workflow/runner configuration and the failing Actions run; fix only the CI runner/job-start problem or use the already-approved owner-run clean Java 25 Gradle path. Then run `clean test build` and preserve the complete test/build reports. Do not infer success from a queued run.
+2. **Close TombstoneService service-level tests.** Add deterministic failure-injection coverage for startup/loadAll recovery, restart decoding, inventory transfer failure, receipt-save failure, marker-cleanup failure after receipt commit, duplicate/re-entrant claim attempts, owner-only first ten minutes, public access thereafter, and permanent record retention. Keep interrupted/ambiguous claims manual-review only.
+3. **Finish persistence and transaction audit.** Review remaining writers/readers for no-follow bounded I/O, backup rotation/recovery, atomic promotion, semantic validation, backup-only save guards, same-file aliases, cleanup and failure propagation. Add focused tests only where a concrete gap is found.
+4. **Complete player-facing readiness audits.** Reconcile every menu destination and icon against its actual feature/config/permission gate; audit command routing, aliases, argument suggestions, help text, permissions and disabled-feature behaviour. Add focused regression tests.
+5. **Rebuild indexes and readiness evidence.** Regenerate project indexes after source/docs/tests settle; reconcile README, ACTIVE_WORK, release-readiness and V1 snapshot so their status agrees with actual evidence.
+6. **Disposable Paper acceptance only after the clean build/tests pass.** Verify startup/shutdown, persistence/restart, permissions/commands, economy, player vitality and tombstone lifecycle on a disposable server. Capture results and inspect the final JAR. Keep MineKeep/live server untouched.
+7. **Produce the V1 acceptance report.** Separate source completeness, build/test evidence, disposable-Paper acceptance and release authorization. Do not merge/release/deploy without separate explicit approval.
+
+### Scope and approval boundary
+Continue source, test and documentation work on `feature/standalone-core` under the existing V1 closeout approval. No destructive journal compaction, live player-data migration, JAR installation, MineKeep changes, deployment, merge or release is included. Preserve disabled feature gates until their acceptance criteria pass.
+
+---
 ## Category-menu feature-gate alignment — 2026-11-15
 
 Aligned category-menu icon visibility with the same readiness requirements enforced by click handlers: Tombstone Recovery is hidden when the death-recovery/tombstone feature gate is off; Kingdom Hub now requires both its module and `core.spawn-village.enabled`; and Player Marketplace now requires both marketplace and economy modules before showing an active icon. Existing click-time checks remain in place for configuration changes while a menu is open.
