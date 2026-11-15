@@ -114,7 +114,10 @@ public final class EconomyJournal {
      */
     public synchronized CompactionResult compact() throws IOException {
         if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            return new CompactionResult(entries.size(), 0L, 0L);
+            if (!entries.isEmpty()) {
+                throw new IOException("Economy journal disappeared after transactions were loaded; refusing compaction.");
+            }
+            return new CompactionResult(0, 0L, 0L);
         }
         EconomyJournal current = new EconomyJournal(file);
         List<Entry> snapshot = List.copyOf(entries.values());
