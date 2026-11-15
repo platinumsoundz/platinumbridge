@@ -46,15 +46,20 @@ public final class AtomicConfigStore {
                             unsupported);
                 }
             }
-            if (configuration.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
-                    > MAXIMUM_FILE_BYTES) {
+            byte[] bytes = configuration.saveToString()
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (bytes.length > MAXIMUM_FILE_BYTES) {
                 throw new IOException("Config exceeds the 8 MiB safety limit.");
             }
-            configuration.save(temporary.toFile());
-            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
-                throw new IOException("Config exceeds the 8 MiB safety limit.");
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                    java.nio.file.StandardOpenOption.WRITE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                var buffer = java.nio.ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
             }
-            forceFile(temporary);
             loadStrict(temporary);
             try {
                 Files.move(temporary, targetPath, StandardCopyOption.REPLACE_EXISTING,
@@ -106,7 +111,7 @@ public final class AtomicConfigStore {
 
     private static void forceFile(Path path) throws IOException {
         try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE)) {
+                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             channel.force(true);
         }
     }
