@@ -55,7 +55,7 @@ public final class ServerSetupApprovalStore {
         }
 
         try (DataInputStream input = new DataInputStream(
-                new BufferedInputStream(Files.newInputStream(file)))) {
+                new BufferedInputStream(Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)))) {
             if (input.readInt() != FILE_MAGIC) {
                 throw new IOException("Approval store header is invalid");
             }
