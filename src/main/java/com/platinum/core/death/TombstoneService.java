@@ -575,13 +575,10 @@ public final class TombstoneService implements Listener {
     }
 
     private Tombstone readRecord(Path path, String expectedFileName) throws IOException {
-        TombstoneStoragePaths.requireSafeFile(path);
-        if (Files.size(path) > MAX_FILE_BYTES) {
-            throw new IOException("Tombstone candidate exceeds the per-record size limit.");
-        }
+        byte[] snapshot = TombstoneStoragePaths.readRegularFileNoFollow(path, MAX_FILE_BYTES);
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(path.toFile());
+            yaml.loadFromString(new String(snapshot, StandardCharsets.UTF_8));
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid tombstone YAML.", invalid);
         }
