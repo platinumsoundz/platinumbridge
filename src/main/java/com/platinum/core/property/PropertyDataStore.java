@@ -84,6 +84,7 @@ final class PropertyDataStore {
             throw new IOException("Property storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
+        if (!isSafeParentPath(file)) throw new IOException("Property storage parent became unsafe.");
         byte[] snapshot = updated.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (snapshot.length > MAXIMUM_FILE_BYTES) {
             throw new IOException("Property data exceeds the 16 MiB safety limit.");
@@ -107,10 +108,15 @@ final class PropertyDataStore {
         }
 
         if (isSafeRegularFile(file) && recoveredFromBackup) {
-            if (damagedPrimary) {
+            if (damagedPrimary && isSafeRegularFile(file)) {
                 Path preserved = file.resolveSibling(file.getFileName()
-                        + ".corrupt-" + System.currentTimeMillis());
-                Files.copy(file, preserved);
+                        + ".corrupt-" + java.util.UUID.randomUUID());
+                if (!isSafePath(preserved)) throw new IOException("Property corrupt archive path is unsafe.");
+                try {
+                    Files.move(file, preserved, StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic preservation of damaged property data is unavailable.", unsupported);
+                }
             }
             // Keep the known-good backup: the current primary was not trusted.
         } else if (isSafeRegularFile(file)) {
@@ -124,6 +130,7 @@ final class PropertyDataStore {
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
+            read(temporary);
             try {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
