@@ -63,6 +63,11 @@ final class MarketplaceLedger {
             throw new IOException("Marketplace storage paths are unsafe.");
         }
         Files.createDirectories(this.file.getParent());
+        if (!isSafeParentPath(this.file) || !isSafePath(this.file)
+                || !isSafePath(backup) || !isSafePath(temporaryPath())
+                || !isSafePath(backupTemporaryPath()) || !isSafePath(restoreTemporaryPath())) {
+            throw new IOException("Marketplace storage paths became unsafe after directory creation.");
+        }
         boolean primaryPresent = Files.exists(this.file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
 
@@ -175,7 +180,14 @@ final class MarketplaceLedger {
         // the validated backup over it. Never overwrite the backup itself here.
         if (isSafeRegularFile(file)) {
             Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
-            Files.copy(file, archive);
+            if (!isSafePath(archive)) {
+                throw new IOException("Marketplace corrupt archive path is unsafe.");
+            }
+            try {
+                Files.move(file, archive, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic preservation of the damaged marketplace ledger is unavailable.", unsupported);
+            }
         }
         Path temporary = restoreTemporaryPath();
         if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
