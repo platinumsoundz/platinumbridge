@@ -427,3 +427,6 @@ The current process requires a complete backup of a disposable test server befor
 
 
 > **Execution restriction reaffirmed — 2026-11-15 (latest instruction):** The Owner subsequently directed that all tests, Gradle builds, GitHub Actions runs and JAR creation be deferred until later. This latest instruction overrides any earlier attempt/authorisation mentioned above. The ongoing work is source and documentation only; do not start verification or packaging until the Owner explicitly asks. The branch remains unverified and release status remains **NOT READY**.
+
+
+> **Source continuation addendum — 2026-11-15:** Subsequent source-only work added bounded character-build PvE damage and Survival stamina-capacity consumers, player-facing Wildlife Survey and checkpoint-racing pages, state-aware companion NPC rescue actions, and mob distance/depth source-gate corrections. Regression-test source was added for the new pure policies. Per the latest Owner instruction, none of these tests have been run and no Gradle build, Actions run or JAR has been produced. All relevant feature flags remain disabled by default. Release status remains **UNVERIFIED / NOT READY**.
