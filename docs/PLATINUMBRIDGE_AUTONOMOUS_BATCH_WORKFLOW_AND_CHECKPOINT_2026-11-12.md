@@ -1,3 +1,5 @@
+> **Historical workflow notice — superseded 2026-11-15:** This checkpoint describes a prior branch and permission state. Do not resume on the branch named below. Current work is on `feature/standalone-core` only; no new working branches are to be created. Use [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md), [Active Work](ACTIVE_WORK.md) and [Overnight Source-Build Roadmap](OVERNIGHT_BUILD_ROADMAP_2026-11-14.md) for the current source-work order and safety gates. The historical contents below are retained for audit traceability, not as current execution instructions.
+
 # PlatinumBridge — Autonomous Batch Workflow and Master Checkpoint
 
 **Date:** 2026-11-12  
