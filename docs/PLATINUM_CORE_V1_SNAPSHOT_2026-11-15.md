@@ -1,5 +1,14 @@
 
 
+## 40. Dungeon return-point recovery candidate verification (2026-11-15)
+
+`DungeonInstanceReturnStore` now stages a backup recovery into its dedicated temporary file, forces the copied candidate, and decodes/validates it before archiving an existing damaged primary. Only after successful validation does it atomically promote the candidate and force the resulting primary. The verified backup remains unchanged, and the temporary candidate is cleaned on every exit path.
+
+Regression coverage now checks that the repaired primary exactly matches the verified backup bytes and that the backup itself remains unchanged.
+
+Commits: source `7c0d5bb206370eaf0ca89b1a700ad60dde2a7f24`; test `7a5a2187aba0c17390a2b6dd6fd47989a525e96e`. Tests authored only; execution pending.
+
+
 ## 39. Marketplace and Community recovery candidate verification (2026-11-15)
 
 ### MarketplaceLedger
