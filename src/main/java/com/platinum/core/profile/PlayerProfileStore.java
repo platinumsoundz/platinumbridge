@@ -416,7 +416,8 @@ public final class PlayerProfileStore {
         }
         try {
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 ByteBuffer buffer = ByteBuffer.wrap(serializedBytes);
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
