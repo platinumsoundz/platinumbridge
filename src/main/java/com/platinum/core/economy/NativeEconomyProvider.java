@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class NativeEconomyProvider implements TransactionalEconomyProvider {
 
     private static final BigDecimal MAX_BALANCE = new BigDecimal("1000000000000.00");
-    private static final long MAX_SNAPSHOT_BYTES = 64L * 1024L * 1024L;
+    static final long MAX_SNAPSHOT_BYTES = 64L * 1024L * 1024L;
     private final JavaPlugin plugin;
     private final Path file;
     private final YamlConfiguration data = new YamlConfiguration();
@@ -577,7 +577,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         }
     }
 
-    private void validateSnapshotFile(Path path) throws IOException {
+    static void validateSnapshotFile(Path path) throws IOException {
         requireSafePath(path);
         if (!Files.isRegularFile(path) || Files.size(path) > MAX_SNAPSHOT_BYTES) {
             throw new IOException("Native economy snapshot is missing, not a regular file, or exceeds 64 MiB.");
