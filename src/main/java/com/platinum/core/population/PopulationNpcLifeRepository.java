@@ -28,6 +28,8 @@ public final class PopulationNpcLifeRepository {
 
     private final Path directory;
     private final Logger logger;
+    private boolean recoveredFromBackup;
+    private boolean damagedPrimary;
 
     public PopulationNpcLifeRepository(JavaPlugin plugin) {
         this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(), plugin.getLogger());
@@ -46,19 +48,30 @@ public final class PopulationNpcLifeRepository {
         requireSafe(backup);
         boolean hasPrimary = exists(primary);
         boolean hasBackup = exists(backup);
-        if (!hasPrimary && !hasBackup) return Map.of();
+        if (!hasPrimary && !hasBackup) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+            return Map.of();
+        }
         IOException primaryFailure = null;
         if (hasPrimary) {
-            try { return read(primary); }
-            catch (IOException failure) {
+            try {
+                Map<UUID, PopulationNpcLifeState> loaded = read(primary);
+                recoveredFromBackup = false;
+                damagedPrimary = false;
+                return loaded;
+            } catch (IOException failure) {
                 primaryFailure = failure;
                 logger.warning("NPC life-state data is invalid; checking backup: " + failure.getMessage());
             }
         }
         if (hasBackup) {
             try {
+                Map<UUID, PopulationNpcLifeState> restored = read(backup);
+                recoveredFromBackup = true;
+                damagedPrimary = hasPrimary;
                 logger.warning("Loaded last known-good NPC life-state backup.");
-                return read(backup);
+                return restored;
             } catch (IOException backupFailure) {
                 if (primaryFailure != null) backupFailure.addSuppressed(primaryFailure);
                 throw new IOException("Both NPC life-state files are invalid; no defeat data was discarded.", backupFailure);
@@ -99,25 +112,78 @@ public final class PopulationNpcLifeRepository {
         Path target = primary();
         Path temp = temporary();
         Path backup = backup();
+        Path backupTemp = backupTemporary();
         requireSafe(target);
         requireSafe(temp);
         requireSafe(backup);
+        requireSafe(backupTemp);
+        if (!exists(target) && exists(backup) && !recoveredFromBackup) {
+            throw new IOException("NPC life-state primary is missing while a backup exists; load recovery before saving.");
+        }
         try {
-            Files.write(temp, bytes);
-            try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+            try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
-            if (exists(target) && safeFile(target)) {
-                if (isValid(target)) Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-                else if (!isValid(backup)) throw new IOException("Refusing to replace invalid life-state data without a valid backup.");
-            } else if (exists(target)) {
-                throw new IOException("NPC life-state primary path is unsafe.");
+            if (!read(temp).equals(unique)) {
+                throw new IOException("Temporary NPC life-state snapshot failed semantic validation.");
             }
-            if (exists(backup) && !safeFile(backup)) throw new IOException("NPC life-state backup path is unsafe.");
+            if (exists(backup) && !safeFile(backup)) {
+                throw new IOException("NPC life-state backup path is unsafe.");
+            }
+            if (recoveredFromBackup) {
+                if (!safeFile(backup) || !isValid(backup)) {
+                    throw new IOException("NPC life-state recovery backup became invalid before save.");
+                }
+                if (damagedPrimary && exists(target)) archiveDamagedPrimary(target);
+            } else if (safeFile(target)) {
+                if (isValid(target)) {
+                    Files.copy(target, backupTemp, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backupTemp);
+                    if (!read(backupTemp).equals(read(target))) {
+                        throw new IOException("NPC life-state backup candidate failed validation.");
+                    }
+                    Files.move(backupTemp, backup, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
+                } else if (isValid(backup)) {
+                    archiveDamagedPrimary(target);
+                } else {
+                    throw new IOException("Refusing to replace invalid life-state data without a valid backup.");
+                }
+            } else if (exists(target)) {
+                if (!safeFile(backup)) throw new IOException("NPC life-state primary is unsafe without a valid backup.");
+                archiveDamagedPrimary(target);
+            }
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException failure) {
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic NPC life-state persistence is unavailable.", unsupported);
+        } finally {
             Files.deleteIfExists(temp);
-            throw failure;
+            Files.deleteIfExists(backupTemp);
+        }
+    }
+
+    private void archiveDamagedPrimary(Path target) throws IOException {
+        if (!Files.isSymbolicLink(target) && !safeFile(target)) {
+            throw new IOException("Damaged NPC life-state primary cannot be safely archived.");
+        }
+        Path archive = target.resolveSibling(target.getFileName()
+                + ".corrupt-" + java.util.UUID.randomUUID());
+        requireSafe(archive);
+        try {
+            Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of damaged NPC life-state data is unavailable.", unsupported);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            channel.force(true);
         }
     }
 
@@ -175,6 +241,7 @@ public final class PopulationNpcLifeRepository {
     private Path primary() { return directory.resolve("life-states.yml"); }
     private Path backup() { return directory.resolve("life-states.yml.bak"); }
     private Path temporary() { return directory.resolve("life-states.yml.tmp"); }
+    private Path backupTemporary() { return directory.resolve("life-states.yml.bak.tmp"); }
 
     private static String required(String value, String field) {
         if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing " + field + ".");
