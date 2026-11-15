@@ -71,4 +71,25 @@ class DungeonInstanceLeaseStoreTest {
         }
         assertThrows(IOException.class, () -> new DungeonInstanceLeaseStore(temporary).load(Set.of("crypt")));
     }
+
+    @Test
+    void repairsCorruptPrimaryFromBackupAndPreservesDamagedRegistry() throws Exception {
+        DungeonInstanceLeaseStore store = new DungeonInstanceLeaseStore(temporary);
+        store.save(List.of(lease(DungeonInstanceLeaseRules.State.IN_USE)), Set.of("crypt"));
+        store.save(List.of(lease(DungeonInstanceLeaseRules.State.RELEASING)), Set.of("crypt"));
+        Path primary = temporary.resolve("dungeons").resolve("instances.yml");
+        Files.writeString(primary, "schema: [broken");
+
+        List<DungeonInstanceLeaseRules.Lease> recovered = store.load(Set.of("crypt"));
+        assertEquals(DungeonInstanceLeaseRules.State.ORPHANED, recovered.getFirst().state());
+        store.save(recovered, Set.of("crypt"));
+
+        try (var files = Files.list(primary.getParent())) {
+            assertTrue(files.anyMatch(path -> path.getFileName().toString()
+                    .startsWith("instances.yml.corrupt-")));
+        }
+        assertEquals(DungeonInstanceLeaseRules.State.ORPHANED,
+                store.load(Set.of("crypt")).getFirst().state());
+    }
+
 }
