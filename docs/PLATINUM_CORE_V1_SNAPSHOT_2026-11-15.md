@@ -1,5 +1,14 @@
 
 
+## 61. Dungeon corrupt-primary save recovery guard (2026-11-15)
+
+DungeonRunStore and DungeonInstanceLeaseStore now require the validated backup to have been loaded through their load methods before a save may replace a corrupt primary. Merely finding a valid backup is no longer sufficient: a fresh store with an empty/partial in-memory list cannot archive the damaged primary and replace it with incomplete state. After load() successfully recovers the backup, save() may archive the corrupt primary and promote the recovered state while preserving the backup.
+
+Added regression tests for both stores proving that a save attempted before recovery leaves the corrupt primary and known-good backup byte-for-byte unchanged.
+
+Commits: run store `80d7e8f7858971639be241b76db4b6cf8ffd6d11`, lease store `38b6d5270e8f0ac82d874e26ca4e3a9caefc4f79`; tests `ed2396e35430e325e4676a41de0c8fdaf292a11c`, `0d42fabd551087cad356dacf4805070f2e5fee4d`. Tests not run.
+
+
 ## 60. Dungeon return-point backup-only save guard (2026-11-15)
 
 DungeonInstanceReturnStore now fails closed if save is attempted while the primary is missing and a backup exists. Its load() path already validates and atomically repairs the primary from the backup; save is permitted only after that recovery has happened. This prevents a newly constructed store with an empty in-memory map from replacing backup-only player return anchors.
