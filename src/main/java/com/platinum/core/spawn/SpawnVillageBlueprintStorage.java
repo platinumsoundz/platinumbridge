@@ -124,8 +124,15 @@ final class SpawnVillageBlueprintStorage {
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Spawn-village blueprint YAML is invalid.", invalid);
         }
+        if (yaml.contains("latest-version") && !yaml.isInt("latest-version")) {
+            throw new IOException("Spawn-village blueprint latest-version is not an integer.");
+        }
         int latest = yaml.getInt("latest-version", 0);
         if (latest < 0) throw new IOException("Spawn-village blueprint has a negative latest version.");
+        if (latest == 0 && yaml.getConfigurationSection("versions") != null
+                && !yaml.getConfigurationSection("versions").getKeys(false).isEmpty()) {
+            throw new IOException("Spawn-village blueprint has versions but no valid latest-version.");
+        }
         if (latest > 0) {
             if (yaml.getConfigurationSection("versions." + latest) == null
                     || yaml.getMapList("versions." + latest + ".blocks").isEmpty()) {
