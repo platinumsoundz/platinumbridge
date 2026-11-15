@@ -25,7 +25,6 @@ import java.util.Objects;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.HashSet;
 
 /** Owns safe loading, validation and saving of Platinum configuration. */
 public final class ConfigurationEngine {
