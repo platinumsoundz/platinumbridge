@@ -16,14 +16,21 @@ import java.util.Objects;
  * never be mistaken for a completed durable delivery.
  */
 public final class MarkedInventoryReceipt {
+    public enum Status { NONE, COMPLETE, PARTIAL, CONFLICT }
+
     private MarkedInventoryReceipt() { }
 
     public static boolean containsComplete(Inventory inventory, NamespacedKey markerKey,
                                            String receiptId, ItemStack expected) {
+        return inspect(inventory, markerKey, receiptId, expected) == Status.COMPLETE;
+    }
+
+    public static Status inspect(Inventory inventory, NamespacedKey markerKey,
+                                 String receiptId, ItemStack expected) {
         Objects.requireNonNull(inventory, "inventory");
         Objects.requireNonNull(markerKey, "markerKey");
         if (receiptId == null || receiptId.isBlank() || expected == null
-                || expected.getType().isAir() || expected.getAmount() <= 0) return false;
+                || expected.getType().isAir() || expected.getAmount() <= 0) return Status.CONFLICT;
 
         ItemStack expectedItem = expected.clone();
         ItemMeta expectedMeta = expectedItem.getItemMeta();
@@ -45,12 +52,13 @@ public final class MarkedInventoryReceipt {
             ItemMeta meta = unmarked.getItemMeta();
             meta.getPersistentDataContainer().remove(markerKey);
             unmarked.setItemMeta(meta);
-            if (!unmarked.isSimilar(expectedItem)) return false;
+            if (!unmarked.isSimilar(expectedItem)) return Status.CONFLICT;
 
             markedAmount += current.getAmount();
-            if (markedAmount > expected.getAmount()) return false;
+            if (markedAmount > expected.getAmount()) return Status.CONFLICT;
         }
-        return found && markedAmount == expected.getAmount();
+        if (!found) return Status.NONE;
+        return markedAmount == expected.getAmount() ? Status.COMPLETE : Status.PARTIAL;
     }
 
     /** Removes only fragments bearing this exact receipt marker. */

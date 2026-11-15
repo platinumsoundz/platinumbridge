@@ -41,7 +41,7 @@ class MarkedInventoryReceiptTest {
         Inventory inventory = Bukkit.createInventory(null, 9);
         inventory.setItem(0, marked(Material.DIAMOND, 3, "order-1"));
 
-        assertTrue(MarkedInventoryReceipt.containsComplete(
+        assertEquals(MarkedInventoryReceipt.Status.COMPLETE, MarkedInventoryReceipt.inspect(
                 inventory, markerKey, "order-1", new ItemStack(Material.DIAMOND, 3)));
     }
 
@@ -50,7 +50,7 @@ class MarkedInventoryReceiptTest {
         Inventory inventory = Bukkit.createInventory(null, 9);
         inventory.setItem(0, marked(Material.DIAMOND, 2, "order-2"));
 
-        assertFalse(MarkedInventoryReceipt.containsComplete(
+        assertEquals(MarkedInventoryReceipt.Status.PARTIAL, MarkedInventoryReceipt.inspect(
                 inventory, markerKey, "order-2", new ItemStack(Material.DIAMOND, 3)));
     }
 
@@ -60,7 +60,7 @@ class MarkedInventoryReceiptTest {
         inventory.setItem(0, marked(Material.DIAMOND, 64, "order-3"));
         inventory.setItem(1, marked(Material.DIAMOND, 16, "order-3"));
 
-        assertTrue(MarkedInventoryReceipt.containsComplete(
+        assertEquals(MarkedInventoryReceipt.Status.COMPLETE, MarkedInventoryReceipt.inspect(
                 inventory, markerKey, "order-3", new ItemStack(Material.DIAMOND, 80)));
     }
 
@@ -68,14 +68,23 @@ class MarkedInventoryReceiptTest {
     void rejectsWrongItemAndExcessDuplicateFragments() {
         Inventory wrongItem = Bukkit.createInventory(null, 9);
         wrongItem.setItem(0, marked(Material.EMERALD, 3, "order-4"));
-        assertFalse(MarkedInventoryReceipt.containsComplete(
+        assertEquals(MarkedInventoryReceipt.Status.CONFLICT, MarkedInventoryReceipt.inspect(
                 wrongItem, markerKey, "order-4", new ItemStack(Material.DIAMOND, 3)));
 
         Inventory duplicate = Bukkit.createInventory(null, 9);
         duplicate.setItem(0, marked(Material.DIAMOND, 3, "order-5"));
         duplicate.setItem(1, marked(Material.DIAMOND, 1, "order-5"));
-        assertFalse(MarkedInventoryReceipt.containsComplete(
+        assertEquals(MarkedInventoryReceipt.Status.CONFLICT, MarkedInventoryReceipt.inspect(
                 duplicate, markerKey, "order-5", new ItemStack(Material.DIAMOND, 3)));
+    }
+
+    @Test
+    void reportsNoReceiptWhenNoMarkedItemsExist() {
+        Inventory inventory = Bukkit.createInventory(null, 9);
+        inventory.setItem(0, new ItemStack(Material.DIAMOND, 3));
+
+        assertEquals(MarkedInventoryReceipt.Status.NONE, MarkedInventoryReceipt.inspect(
+                inventory, markerKey, "order-7", new ItemStack(Material.DIAMOND, 3)));
     }
 
     @Test

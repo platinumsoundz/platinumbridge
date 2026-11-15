@@ -602,12 +602,18 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         clearResolvedTradeEscrowMarkers(player);
         cleanupCommittedSourceItems(player);
         for (TradeEscrowLedger.Offer offer : escrow.pendingFor(player.getUniqueId())) {
-            if (MarkedInventoryReceipt.containsComplete(
-                    player.getInventory(), deliveryKey, offer.id(), offer.item())) {
+            MarkedInventoryReceipt.Status receipt = MarkedInventoryReceipt.inspect(
+                    player.getInventory(), deliveryKey, offer.id(), offer.item());
+            if (receipt == MarkedInventoryReceipt.Status.COMPLETE) {
                 markTradeDelivered(offer.id(), player);
                 continue;
             }
-            if (hasDeliveryMarker(player, offer.id())) {
+            if (receipt == MarkedInventoryReceipt.Status.CONFLICT) {
+                plugin.getLogger().severe("[Trade] Delivery receipt " + offer.id()
+                        + " conflicts with its stored item snapshot; manual review is required.");
+                continue;
+            }
+            if (receipt == MarkedInventoryReceipt.Status.PARTIAL) {
                 try {
                     removeItem(player, deliveryKey, offer.id());
                 } catch (RuntimeException cleanupFailure) {

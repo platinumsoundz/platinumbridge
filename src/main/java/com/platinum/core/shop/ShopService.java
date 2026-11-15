@@ -482,13 +482,20 @@ public final class ShopService implements Listener {
                         + " has no recoverable item snapshot. Manual review required.");
                 continue;
             }
-            if (MarkedInventoryReceipt.containsComplete(player.getInventory(), deliveryKey, order.id(), item)) {
+            MarkedInventoryReceipt.Status receipt = MarkedInventoryReceipt.inspect(
+                    player.getInventory(), deliveryKey, order.id(), item);
+            if (receipt == MarkedInventoryReceipt.Status.COMPLETE) {
                 if (setOrderState(order.id(), ShopOrderLedger.State.DELIVERED)) {
                     removeDeliveryMarker(player, order.id());
                 }
                 continue;
             }
-            if (hasDeliveryMarker(player, order.id())) {
+            if (receipt == MarkedInventoryReceipt.Status.CONFLICT) {
+                plugin.getLogger().severe("[Shop] Delivery receipt " + order.id()
+                        + " conflicts with its stored item snapshot; manual review is required.");
+                continue;
+            }
+            if (receipt == MarkedInventoryReceipt.Status.PARTIAL) {
                 try {
                     MarkedInventoryReceipt.removeMarked(player.getInventory(), deliveryKey, order.id());
                 } catch (RuntimeException cleanupFailure) {

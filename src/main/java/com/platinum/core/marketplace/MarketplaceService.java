@@ -279,11 +279,18 @@ public final class MarketplaceService implements Listener {
         for (MarketplaceLedger.Parcel parcel : ledger.pendingParcels(player.getUniqueId())) {
             ItemStack item = parcel.item();
             if (item == null) continue;
-            if (MarkedInventoryReceipt.containsComplete(player.getInventory(), deliveryKey, parcel.id(), item)) {
+            MarkedInventoryReceipt.Status receipt = MarkedInventoryReceipt.inspect(
+                    player.getInventory(), deliveryKey, parcel.id(), item);
+            if (receipt == MarkedInventoryReceipt.Status.COMPLETE) {
                 markDelivered(player, parcel.id());
                 continue;
             }
-            if (hasDeliveryMarker(player, parcel.id())) {
+            if (receipt == MarkedInventoryReceipt.Status.CONFLICT) {
+                plugin.getLogger().severe("[Marketplace] Mailbox receipt " + parcel.id()
+                        + " conflicts with its stored item snapshot; manual review is required.");
+                continue;
+            }
+            if (receipt == MarkedInventoryReceipt.Status.PARTIAL) {
                 try {
                     removeMarkedItem(player, deliveryKey, parcel.id(), false);
                 } catch (RuntimeException cleanupFailure) {

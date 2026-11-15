@@ -1,3 +1,11 @@
+## Receipt conflict handling — 2026-11-15
+
+Refined the shared marked-delivery helper to distinguish `NONE`, `COMPLETE`, `PARTIAL` and `CONFLICT`. Shop, Marketplace Mailbox and Trade now retry only genuinely partial deliveries. A marker whose item type/metadata or aggregate quantity conflicts with the durable item snapshot is retained for manual review instead of being deleted or treated as a completed delivery. This avoids losing a player-modified marked item while also preventing partial insertion from being accepted as a full receipt.
+
+Added a no-marker regression case and explicit outcome assertions. Tests remain authored only and unexecuted.
+
+---
+
 ## Receipt-verified partial inventory delivery recovery — 2026-11-15
 
 Added shared `MarkedInventoryReceipt` validation for Shop, Marketplace Mailbox and Player Trade. A receipt marker is now accepted as proof of delivery only when all marked inventory fragments together match the complete expected item stack. Partial insertions are removed before retry; if cleanup itself fails, the durable order/parcel/offer remains pending and the marker is rechecked on the next recovery pass rather than being mistaken for a completed delivery.
