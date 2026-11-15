@@ -153,9 +153,22 @@ public final class DungeonInstanceReturnStore {
             throw new IOException("Dungeon return-point path is unsafe.");
         }
         Files.createDirectories(file.getParent());
+        if (!safePath(file) || !safePath(backup) || !safePath(temporary) || !safePath(backupTemporary)) {
+            throw new IOException("Dungeon return-point paths became unsafe after directory creation.");
+        }
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                && Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Dungeon return-point primary is missing while a backup exists; load recovery before saving.");
+        }
         try {
-            yaml.save(temporary.toFile());
-            force(temporary);
+            byte[] snapshot = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (snapshot.length > MAXIMUM_FILE_BYTES) throw new IOException("Dungeon return-point snapshot exceeds its size limit.");
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(snapshot);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             decode(temporary);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(file)) throw new IOException("Existing return-point store is unsafe.");
