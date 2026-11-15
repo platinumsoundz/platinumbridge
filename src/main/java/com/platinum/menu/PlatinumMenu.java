@@ -3089,25 +3089,57 @@ public final class PlatinumMenu implements Listener {
         inventory.setItem(16,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
-    private void handlePropertyFurnitureClick(Player player,int slot){
-        if(slot==26){openProperty(player,0);return;}
-        try{
-            var service=plugin.getPropertyModule().service();boolean success=false;
-            if(slot==10)success=service.beginFurniturePlacement(player,"chair");
-            else if(slot==12)success=service.beginFurniturePlacement(player,"table");
-            else if(slot==14)success=service.beginFurniturePlacement(player,"lamp");
-            else if(slot==16)success=service.removeNearestFurniture(player);
-            if(success&&(slot==10||slot==12||slot==14)){
-                player.closeInventory();
-                player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Selected furniture. Right-click a block inside your property to place it.");
+    private void handlePropertyFurnitureClick(Player player, int slot) {
+        if (slot == 26) { openProperty(player, 0); return; }
+        try {
+            var service = plugin.getPropertyModule().service();
+            String style = switch (slot) {
+                case 10 -> "chair";
+                case 12 -> "table";
+                case 14 -> "lamp";
+                default -> null;
+            };
+            if (style != null) {
+                Material required = switch (style) {
+                    case "chair" -> Material.OAK_STAIRS;
+                    case "table" -> Material.OAK_SLAB;
+                    case "lamp" -> Material.LANTERN;
+                    default -> throw new IllegalStateException("Unsupported furniture style.");
+                };
+                if (player.getInventory().first(required) < 0) {
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                            + "Carry at least one " + required.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
+                            + " before selecting this furniture.");
+                    openPropertyFurniture(player);
+                    return;
+                }
+                if (service.beginFurniturePlacement(player, style)) {
+                    player.closeInventory();
+                    player.sendMessage(legacy(NamedTextColor.GREEN, "")
+                            + "Furniture selected. Right-click an empty block inside a property where you have build permission.");
+                    return;
+                }
+                player.sendMessage(legacy(NamedTextColor.RED, "")
+                        + "Furniture selection could not start. Check that the matching item is still in your inventory.");
+                openPropertyFurniture(player);
                 return;
             }
-            player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Property furniture updated.":legacy(NamedTextColor.RED, "")+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
-            openPropertyFurniture(player);
-        }catch(RuntimeException storageFailure){
+            if (slot == 16) {
+                if (!player.isSneaking()) {
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                            + "Sneak while close to furniture inside a property where you have build permission, then select Remove Nearby Furniture.");
+                } else if (!service.removeNearestFurniture(player)) {
+                    player.sendMessage(legacy(NamedTextColor.RED, "")
+                            + "No removable Platinum furniture was found within reach, or you do not have build permission there.");
+                } else {
+                    player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Property furniture collected.");
+                }
+                openPropertyFurniture(player);
+            }
+        } catch (RuntimeException storageFailure) {
             player.sendMessage(legacy(NamedTextColor.RED, "")
-                    +"Property data is unavailable. No furniture change was made; the area remains protected.");
-            openProperty(player,0);
+                    + "Property data is unavailable. No furniture change was made; the area remains protected.");
+            openProperty(player, 0);
         }
     }
 
