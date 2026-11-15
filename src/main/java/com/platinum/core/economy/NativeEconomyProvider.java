@@ -53,12 +53,15 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 data.load(file.toFile());
                 validateSnapshot();
             } catch (IOException | InvalidConfigurationException invalid) {
-                preserveCorruptSnapshot();
                 if (!Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                     throw new IOException("Native economy balances are invalid and no backup exists.", invalid);
                 }
                 try {
                     validateSnapshotFile(backup);
+                    YamlConfiguration verifiedBackup = new YamlConfiguration();
+                    verifiedBackup.load(backup.toFile());
+                    validateConfiguration(verifiedBackup);
+                    preserveCorruptSnapshot();
                     data.load(backup.toFile());
                     validateSnapshot();
                     writeSnapshot(false);
@@ -523,7 +526,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             throw new IOException("Native economy snapshot is not a regular file.");
         }
         Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
-        Files.copy(file, corrupt, StandardCopyOption.REPLACE_EXISTING);
+        requireSafePath(corrupt);
+        try {
+            Files.move(file, corrupt, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of the damaged economy snapshot is unavailable.", unsupported);
+        }
     }
 
     /**
@@ -546,10 +554,20 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 previous.load(file.toFile());
                 validateConfiguration(previous);
             } catch (IOException | InvalidConfigurationException invalidPrevious) {
+                try {
+                    validateSnapshotFile(backup);
+                    YamlConfiguration verifiedBackup = new YamlConfiguration();
+                    verifiedBackup.load(backup.toFile());
+                    validateConfiguration(verifiedBackup);
+                } catch (IOException | InvalidConfigurationException invalidBackup) {
+                    invalidBackup.addSuppressed(invalidPrevious);
+                    throw new IOException("Invalid economy primary has no verified backup; refusing replacement.",
+                            invalidBackup);
+                }
                 previousValid = false;
                 preserveCorruptSnapshot();
                 plugin.getLogger().warning("[Economy] Existing balance snapshot was invalid; "
-                        + "preserving it and keeping the previous backup.");
+                        + "preserving it and keeping the verified backup.");
             }
             if (previousValid) {
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
@@ -564,6 +582,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 throw new IOException("Native economy snapshot exceeds the 64 MiB safety limit.");
             }
             forceFile(temporary);
+            validateSnapshotFile(temporary);
+            YamlConfiguration candidate = new YamlConfiguration();
+            candidate.load(temporary.toFile());
+            validateConfiguration(candidate);
             moveReplace(temporary, file);
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
