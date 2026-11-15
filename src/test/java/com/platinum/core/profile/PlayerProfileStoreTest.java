@@ -702,4 +702,20 @@ class PlayerProfileStoreTest {
         assertEquals(external, Files.readString(outside));
     }
 
+
+    @Test
+    void rejectsMalformedUtf8ProfileAndPreservesTheOriginalBytes() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve(playerId + ".yml");
+        byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', '-', 'v', 'e', 'r', 's', 'i', 'o', 'n',
+                ':', ' ', '1', (byte) 0xC3 };
+        Files.write(primary, malformed);
+
+        assertThrows(IOException.class, () -> store().load(playerId));
+        assertArrayEquals(malformed, Files.readAllBytes(primary));
+    }
+
+
 }
