@@ -1,3 +1,5 @@
+> **Atlas semantic recovery — 2026-11-15:** Atlas waypoint/discovery persistence now validates domain schemas on primary, backup and replacement snapshots, and recovers semantic corruption only from a validated backup. Added integration tests and exact archive checks. See active work/snapshot for commits. Tests unexecuted.
+
 > **Shop ledger recovery tests — 2026-11-15:** Added end-to-end purchase/sale tests for syntactically valid but semantically invalid primary snapshots, validated backup recovery, subsequent state transitions and exact damaged-byte archives. Commit `45bcdee`. Tests unexecuted.
 
 > **Shop ledger semantic recovery — 2026-11-15:** Persistence now validates ledger schema on primary, backup and replacement snapshots; semantic corruption can recover only from a semantically valid backup. Atomic temp/backup promotion and corrupt-primary archival are enforced. Shop sale data now validates transaction, amount, unique slots and root structure. Regression tests added. See active work/snapshot for commit SHAs. Tests unexecuted.
