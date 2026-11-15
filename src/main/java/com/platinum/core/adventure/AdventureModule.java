@@ -276,8 +276,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public CompanionAcquisitionService.Result claimAvailableCompanion(Player player, String catalogueId) {
         if (player == null || !player.isOnline() || !enabled("pets.enabled")
                 || companionAcquisitionService == null || catalogueId == null) {
-            return previouslyClaimed ? CompanionAcquisitionService.Result.ALREADY_GRANTED
-                : CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
         }
         CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
         if (entry == null) return CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE;
@@ -312,7 +311,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     var result = acquireCompanion(player, catalogueId,
                             new CompanionAcquisitionEvidence(CompanionAcquisitionSource.QUEST,
                                     id, id, System.currentTimeMillis()));
-                    if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                    if (result == CompanionAcquisitionService.Result.ALREADY_GRANTED) {
+                        previouslyClaimed = true;
+                    } else if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
                             && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
                 }
             }
@@ -334,7 +335,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 var result = acquireCompanion(player, catalogueId,
                         new CompanionAcquisitionEvidence(CompanionAcquisitionSource.EXPLORATION,
                                 reference, reference, System.currentTimeMillis()));
-                if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                if (result == CompanionAcquisitionService.Result.ALREADY_GRANTED) {
+                    previouslyClaimed = true;
+                } else if (result != CompanionAcquisitionService.Result.INVALID_EVIDENCE
                         && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
             }
         }
