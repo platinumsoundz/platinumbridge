@@ -1,3 +1,11 @@
+## Tombstone item decoder input validation — 2026-11-15
+
+- Hardened tombstone item-row decoding so missing, malformed, non-string-keyed, or non-positive item rows are rejected as a clear `IllegalArgumentException` before calling Bukkit's deserializer. This avoids leaking a null-pointer exception from malformed YAML into recovery handling.
+- Existing serialized item validation and fail-closed behaviour remain intact.
+- Source commit: `e235dcaebcf6927144c9f4b64d6456c9be6d4968`. No build or tests were run.
+
+---
+
 ## Fail-closed configuration and trade defaults — 2026-11-15
 
 - Corrected invalid-value fallbacks for optional Adventure, dungeon/arena, event-director/flood and trade-verification switches so malformed values resolve to disabled rather than enabling unfinished or unverified gameplay.
