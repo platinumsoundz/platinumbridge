@@ -26,6 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -253,6 +254,64 @@ class NativeEconomyProviderStorageTest {
         try (var files = Files.list(directory)) {
             assertFalse(files.anyMatch(path -> path.getFileName().toString().contains(".corrupt-")));
         }
+    }
+
+
+    @Test
+    void journalAppendFailureLeavesBalancesAndExternalSymlinkTargetUntouched() throws Exception {
+        Path directory = temporaryDirectory.resolve("journal-append-failure");
+        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000031");
+        Path outside = directory.resolve("outside.log");
+        Path journal = directory.resolve("transactions.log");
+        Files.writeString(outside, "external journal target");
+        try {
+            Files.createSymbolicLink(journal, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IllegalStateException.class,
+                () -> provider.transact(account, new BigDecimal("9.00"), "append-failure", true));
+        assertEquals(new BigDecimal("0.00"), provider.balance(account));
+        assertFalse(provider.hasProcessedTransaction("append-failure"));
+        assertEquals("external journal target", Files.readString(outside));
+    }
+
+    @Test
+    void journalCommitSurvivesSnapshotFailureAndReconcilesAfterUnsafeTempIsRemoved() throws Exception {
+        Path directory = temporaryDirectory.resolve("snapshot-failure");
+        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
+        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000032");
+        Path outside = directory.resolve("outside.tmp");
+        Path temporary = directory.resolve("balances.yml.tmp");
+        Files.writeString(outside, "external snapshot target");
+        try {
+            Files.createSymbolicLink(temporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        EconomyTransactionOutcome outcome = provider.transact(
+                account, new BigDecimal("7.00"), "snapshot-failure", true);
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED, outcome.status());
+        assertEquals(new BigDecimal("7.00"), provider.balance(account));
+        assertTrue(provider.hasProcessedTransaction("snapshot-failure"));
+        assertEquals("external snapshot target", Files.readString(outside));
+        assertFalse(Files.exists(directory.resolve("balances.yml")));
+
+        NativeEconomyProvider recoveredWhileBlocked = new NativeEconomyProvider(plugin, directory);
+        assertEquals(new BigDecimal("7.00"), recoveredWhileBlocked.balance(account));
+        assertTrue(recoveredWhileBlocked.hasProcessedTransaction("snapshot-failure"));
+        assertEquals("external snapshot target", Files.readString(outside));
+
+        Files.delete(temporary);
+        NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
+        assertEquals(new BigDecimal("7.00"), recovered.balance(account));
+        assertTrue(recovered.hasProcessedTransaction("snapshot-failure"));
+        assertTrue(Files.isRegularFile(directory.resolve("balances.yml")));
     }
 
 }
