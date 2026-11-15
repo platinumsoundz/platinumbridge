@@ -289,9 +289,6 @@ public final class TombstoneService implements Listener {
         record.pendingItems.clear();
         try {
             save(record);
-            if (record.items.isEmpty()) removeMarker(record);
-            actor.sendMessage("Tombstone items claimed. The tombstone record is retained permanently.");
-            actor.closeInventory();
         } catch (IOException | RuntimeException failure) {
             // Restore the in-memory pending payload to match the last durable
             // record. It is deliberately not replayed after restart.
@@ -301,7 +298,22 @@ public final class TombstoneService implements Listener {
             transfer.forEach(item -> record.pendingItems.add(item.clone()));
             actor.sendMessage("Items were transferred, but the final receipt could not be saved. Keep your inventory unchanged and contact an administrator for reconciliation.");
             plugin.getLogger().severe("[Tombstones] Final claim receipt failed for " + record.id + ": " + failure.getMessage());
+            return;
         }
+
+        // The receipt is now durable. Marker cleanup and player messaging are
+        // presentation work, not part of the item-transfer transaction: their
+        // failure must never turn a committed claim back into a pending claim.
+        if (record.items.isEmpty()) {
+            try {
+                removeMarker(record);
+            } catch (RuntimeException markerFailure) {
+                plugin.getLogger().warning("[Tombstones] Claim receipt is committed, but marker cleanup failed for "
+                        + record.id + ": " + markerFailure.getMessage());
+            }
+        }
+        actor.sendMessage("Tombstone items claimed. The tombstone record is retained permanently.");
+        actor.closeInventory();
     }
 
     public List<Summary> list(UUID owner, boolean includePublic) {
