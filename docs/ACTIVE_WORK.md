@@ -1,3 +1,11 @@
+## V2-04E2 service-owned configuration reload — 2026-11-15
+
+Implemented the service-owned reload lifecycle on `feature/standalone-core`. Added `ConfigReloadParticipant` with prepare/apply/rollback/verify stages; `ConfigurationEngine` now requires exactly one owner for each SERVICE_RELOAD path, prepares all owners before swapping active config, verifies after apply, and rolls back attempted participants in reverse order before restoring the prior in-memory config on failure. HUD refresh interval is the first registered service-owned setting; the replacement task is scheduled before the prior task is released. Added contract/policy tests and the V2-04E2 report.
+
+This is source-only. Tests are authored but NOT EXECUTED. No build, compile, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. Unknown and unowned settings remain restart-required/blocked; the protected setup reload path is unchanged.
+
+---
+
 ## Command argument and marketplace completion pass — 2026-11-15
 
 Continued the command argument audit. The skills handler now rejects excess tokens on its player-inspection path. Marketplace analytics and reconciliation require exact argument counts, and the `/platinum market` root now suggests supported player actions plus staff-only analytics/reconcile actions for senders with the marketplace-management capability.
