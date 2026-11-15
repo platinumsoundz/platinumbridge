@@ -21,8 +21,8 @@ public final class StaminaCapacityRules {
         return Math.max(0.0D, Math.min(next, bounded / previous * next));
     }
 
-    public static int percent(double current, double capacity) {
-        double maximum = capacity(capacity);
+    public static int percent(double current, double capacityValue) {
+        double maximum = capacity(capacityValue);
         if (!Double.isFinite(current)) return 0;
         return (int) Math.round(Math.max(0.0D, Math.min(maximum, current)) / maximum * 100.0D);
     }
