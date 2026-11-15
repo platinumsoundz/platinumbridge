@@ -1,3 +1,5 @@
+> **Living Population identity persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival, and backup-only save guard added with regression tests. Commits: `9c412cc`, `707ed1a`, `9cd58a6`. Tests unexecuted.
+
 > **Atlas backup-only guard — 2026-11-15:** Saving now requires backup-only history to be loaded and validated first; prevents accidental overwrite from an uninitialized store. Regression test added. Commits: `3dedfbe`, `31805d5`. Tests unexecuted.
 
 > **Atlas semantic recovery — 2026-11-15:** Atlas waypoint/discovery persistence now validates domain schemas on primary, backup and replacement snapshots, and recovers semantic corruption only from a validated backup. Added integration tests and exact archive checks. See active work/snapshot for commits. Tests unexecuted.
