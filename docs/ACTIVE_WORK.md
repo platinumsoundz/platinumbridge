@@ -1608,3 +1608,6 @@ Updated the Adventure hub descriptions so Bestiary and Exploration correctly ope
 ## Character build menu gate alignment — 2026-11-15
 
 The Character Build screen now uses the dedicated `character-build.gameplay` feature state when deciding whether to expose derived gameplay bonuses, instead of treating the mere presence of the Character Build module as proof that bonuses are active. Build choices remain inspectable/editable while the gameplay adapter is gated off; the stat provider returns neutral base values until the feature is enabled after acceptance.
+
+
+Companion claim UI follow-up: the catalogue action now describes all supported profile-earned sources (achievements, quests, events and biome discoveries), and distinguishes a previously claimed reward from an unavailable proof. Source commits: result handling `6c623ae625cd8257262674fb15f490ad323911b5`; claim wording `f6251db899b76d9aa38cc887968bf3cc1670ab0b`. No tests or builds were run.
