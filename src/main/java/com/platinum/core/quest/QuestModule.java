@@ -43,7 +43,7 @@ public final class QuestModule implements PlatinumModule {
             plugin.getLogger().severe("[Challenges] Player-created challenge moderation storage is unavailable; submissions and approvals are disabled: "
                     + failure.getMessage());
         }
-        service=new QuestService(plugin,plugin.getPlayerProfileModule(),challengeGovernance);
+        service=new QuestService(context,plugin.getPlayerProfileModule(),challengeGovernance);
         dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath());
         dungeonInstanceReturnStore = new DungeonInstanceReturnStore(plugin.getDataFolder().toPath());
         try {
