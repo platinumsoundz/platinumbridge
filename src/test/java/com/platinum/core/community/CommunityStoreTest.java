@@ -81,6 +81,21 @@ class CommunityStoreTest {
         assertEquals("Known good", CommunityStore.load(backup).getString("guilds.example.name"));
     }
 
+
+    @Test
+    void rotatesOnlyValidatedPrimaryThroughForcedTemporaryBackup() throws Exception {
+        File primary = file("community.yml");
+        File backup = file("community.yml.bak");
+        writeYaml(primary, "guilds.example.name", "Current");
+        writeYaml(backup, "guilds.example.name", "Older");
+
+        CommunityStore.rotateBackup(primary);
+
+        assertEquals("Current", CommunityStore.load(backup).getString("guilds.example.name"));
+        assertFalse(file("community.yml.bak.tmp").exists());
+        assertEquals("Current", CommunityStore.load(primary).getString("guilds.example.name"));
+    }
+
     @Test
     void refusesToOverwriteWhenBothCopiesAreInvalid() throws Exception {
         File primary = file("community.yml");
