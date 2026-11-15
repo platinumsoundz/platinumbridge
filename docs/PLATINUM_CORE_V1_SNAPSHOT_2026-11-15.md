@@ -1,5 +1,14 @@
 
 
+## 33. Native economy damaged-primary preservation (2026-11-15)
+
+Native economy recovery now verifies the backup snapshot (including YAML and balance validation) before moving a corrupt primary to a unique `.corrupt-UUID` archive. If no verified backup exists, the original primary is left in place and startup fails closed. Runtime snapshot writes apply the same rule: a corrupt primary is only archived when a verified backup exists, and the backup remains untouched. This avoids unbounded copying of oversized corrupt files and prevents a failed recovery from silently discarding the only primary copy.
+
+Before atomic promotion, newly serialized snapshot candidates are forced, checked against the size/path limits, parsed back as YAML and balance-validated. Added an integration-test assertion that a damaged primary is archived during verified backup recovery.
+
+Commits: source `befcf907178468cf1cb1f10d47507dfc7d25afcc`, follow-up `667f9fa41d8c619e30728afe0bb4fc073ddc56b6`; test `339e049ad8c38a07049670eb57583f843d705e7a`. Tests authored only; not executed.
+
+
 ## 32. Property and profile store backup durability (2026-11-15)
 
 ### PropertyDataStore
