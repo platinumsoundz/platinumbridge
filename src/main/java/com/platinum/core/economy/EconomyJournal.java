@@ -8,6 +8,8 @@ import java.math.RoundingMode;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -206,7 +208,7 @@ public final class EconomyJournal {
     }
 
     private static List<AccountChange> decodeChanges(String encoded) {
-        String raw = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
+        String raw = strictUtf8(Base64.getUrlDecoder().decode(encoded));
         List<AccountChange> changes = new ArrayList<>();
         for (String part : raw.split(";", -1)) {
             String[] fields = part.split(",", -1);
@@ -218,7 +220,24 @@ public final class EconomyJournal {
     }
 
     private static String decodeId(String encoded) {
-        return new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
+        return strictUtf8(Base64.getUrlDecoder().decode(encoded));
+    }
+
+    /**
+     * Journal fields are identity-bearing data. Replacement characters from a
+     * malformed UTF-8 sequence could collapse distinct byte sequences into the
+     * same transaction identity, so reject malformed input instead of repairing it.
+     */
+    private static String strictUtf8(byte[] bytes) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString();
+        } catch (CharacterCodingException malformed) {
+            throw new IllegalArgumentException("Economy journal contains malformed UTF-8.", malformed);
+        }
     }
 
     private static void validate(Entry entry) {
