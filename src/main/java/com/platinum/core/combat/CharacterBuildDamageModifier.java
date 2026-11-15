@@ -29,7 +29,7 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
 
         Entity attacker = context.attacker();
         if (attacker instanceof Player player && !(context.target() instanceof Player)
-                && !isBoss(context.target().getType())) {
+                && !isBoss(context.target())) {
             CharacterStatProvider.Snapshot stats = stats(player);
             if (stats != null) {
                 return CharacterBuildCombatRules.outgoingDamage(
@@ -38,7 +38,7 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
         }
 
         if (context.target() instanceof Player player && !(attacker instanceof Player)
-                && attacker != null && !isBoss(attacker.getType())) {
+                && attacker != null && !isBoss(attacker)) {
             CharacterStatProvider.Snapshot stats = stats(player);
             if (stats != null) {
                 return CharacterBuildCombatRules.incomingMobDamage(
@@ -65,9 +65,15 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
                 && registry.isFeatureEnabled("character-build.gameplay");
     }
 
-    private static boolean isBoss(EntityType type) {
-        return type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
-                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN;
+    private boolean isBoss(Entity entity) {
+        EntityType type = entity.getType();
+        if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
+                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN) return true;
+        if (entity instanceof org.bukkit.entity.LivingEntity living
+                && plugin.getMobProfileModule() != null) {
+            return "boss".equalsIgnoreCase(plugin.getMobProfileModule().rank(living));
+        }
+        return false;
     }
 
 }
