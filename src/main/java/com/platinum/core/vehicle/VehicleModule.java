@@ -99,9 +99,17 @@ public final class VehicleModule implements PlatinumModule, Listener {
             String start = material("core.vehicles.racing.start-marker", Material.GOLD_BLOCK).name();
             String checkpoint = material("core.vehicles.racing.checkpoint-marker", Material.EMERALD_BLOCK).name();
             String finish = material("core.vehicles.racing.finish-marker", Material.DIAMOND_BLOCK).name();
+            RaceState current = races.get(player.getUniqueId());
+            String currentStatus = current == null ? "No race currently in progress"
+                    : current.stage() == RaceCourseRules.Stage.STARTED
+                    ? "Race started — reach the checkpoint"
+                    : "Checkpoint reached — reach the finish";
+            if (current != null) currentStatus += " (" + formatTime(Math.max(0L,
+                    System.currentTimeMillis() - current.startedAt())) + " elapsed)";
             return java.util.List.of(
                     "Completed races: " + completed,
                     "Personal best: " + (best > 0L ? formatTime(best) : "No recorded time yet"),
+                    "Current race: " + currentStatus,
                     "Course order: " + start + " → " + checkpoint + " → " + finish,
                     "Race using your own deployed starter minecart.");
         } catch (RuntimeException unavailable) {
