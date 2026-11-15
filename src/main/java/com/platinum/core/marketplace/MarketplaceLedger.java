@@ -1,5 +1,7 @@
 package com.platinum.core.marketplace;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -125,7 +127,8 @@ final class MarketplaceLedger {
         if (Files.size(source) > MAX_FILE_BYTES) {
             throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
         }
-        data.load(source.toFile());
+        data.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES),
+                java.nio.charset.StandardCharsets.UTF_8));
         validate();
     }
 
@@ -183,8 +186,7 @@ final class MarketplaceLedger {
             throw new IOException("Marketplace restore paths are unsafe.");
         }
         try {
-            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(temporary);
+            SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAX_FILE_BYTES);
             loadAndValidate(temporary);
 
             // Preserve a damaged primary only after the replacement candidate
@@ -207,13 +209,6 @@ final class MarketplaceLedger {
             }
         } finally {
             Files.deleteIfExists(temporary);
-        }
-    }
-
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
         }
     }
 
