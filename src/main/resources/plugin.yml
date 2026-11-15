@@ -187,3 +187,108 @@ commands:
   vitals:
     description: View your current Platinum survival status.
     usage: /vitals
+  balance:
+    description: "View your Platinum account balance and transaction history."
+    usage: "/balance [player] | history [1-50]"
+  pay:
+    description: "Send Platinum currency to another online player."
+    usage: "/pay <player> <amount>"
+  market:
+    description: "Browse and manage the player marketplace."
+    usage: "/market [help|...]"
+  guildbank:
+    description: "Manage your guild treasury."
+    usage: "/guildbank balance|deposit|withdraw|status|new"
+  trade:
+    description: "Request and manage player trades."
+    usage: "/trade <player>|accept|deny|cancel"
+  companions:
+    description: "Manage your companion roster."
+    usage: "/companions [roster|inspect|summon|stable]"
+  progress:
+    description: "View Platinum progression."
+    usage: "/progress"
+  xp:
+    description: "View or administer Platinum experience."
+    usage: "/xp"
+  level:
+    description: "View Platinum level."
+    usage: "/level"
+  skills:
+    description: "View skills or administer skill XP."
+    usage: "/skills [give|...]"
+  abilities:
+    description: "View unlocked abilities."
+    usage: "/abilities"
+  ability:
+    description: "Use or inspect an ability."
+    usage: "/ability <...>"
+  survival:
+    description: "View and manage survival systems."
+    usage: "/survival [status|...]"
+  event:
+    description: "View or manage Platinum events."
+    usage: "/event [status|...]"
+  moderate:
+    description: "Use permission-gated moderation tools."
+    usage: "/moderate [reports|warn|mute|kick|tempban]"
+  admin:
+    description: "Open the Platinum staff control panel."
+    usage: "/admin"
+  diagnostics:
+    description: "View Platinum diagnostic reports."
+    usage: "/diagnostics [search|...]"
+  health:
+    description: "View Platinum health diagnostics."
+    usage: "/health"
+  modules:
+    description: "View Platinum module readiness."
+    usage: "/modules"
+  platform:
+    description: "View platform diagnostics."
+    usage: "/platform"
+  config:
+    description: "Preview and manage Platinum configuration."
+    usage: "/config [preview|...]"
+  setup:
+    description: "Preview and manage server setup."
+    usage: "/setup [preview|wizard|...]"
+  rewards:
+    description: "View reward diagnostics."
+    usage: "/rewards"
+  money:
+    description: "Administer Platinum balances."
+    usage: "/money <player> <add|take> <amount>"
+  economy:
+    description: "Inspect and reconcile the Platinum economy."
+    usage: "/economy [status|reconcile|...]"
+  plugins:
+    description: "Inspect the plugin inventory."
+    usage: "/plugins"
+  debug:
+    description: "Open Platinum developer diagnostics."
+    usage: "/debug"
+  performance:
+    description: "View adaptive performance diagnostics."
+    usage: "/performance"
+  onboarding:
+    description: "Review or resume optional player onboarding."
+    usage: "/onboarding [status|complete|skip|resume]"
+  profile:
+    description: "Export or import a same-UUID player profile."
+    usage: "/profile export|import <uuid>"
+  challenge:
+    description: "Submit or moderate player challenges."
+    usage: "/challenge [help|...]"
+  recovery:
+    description: "Inspect or reconcile recovery records."
+    usage: "/recovery [help|...]"
+  dungeon-recovery:
+    description: "Review managed dungeon recovery state."
+    usage: "/dungeon-recovery [help|...]"
+  world:
+    description: "Preview managed world lifecycle state."
+    usage: "/world [help|...]"
+  tester:
+    description: "Reset the owner tester profile and balance."
+    usage: "/tester reset"
