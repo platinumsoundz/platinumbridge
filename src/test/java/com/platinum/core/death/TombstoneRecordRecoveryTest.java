@@ -99,4 +99,13 @@ class TombstoneRecordRecoveryTest {
         assertThrows(IOException.class,
                 () -> TombstoneService.readRecord(primary, UUID.randomUUID() + ".yml"));
     }
+
+    @Test
+    void rejectsMalformedYamlWithoutTreatingItAsAnEmptyTombstone() throws Exception {
+        UUID id = UUID.fromString("80000000-0000-4000-8000-000000000008");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, "schema-version: [unterminated");
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
 }
