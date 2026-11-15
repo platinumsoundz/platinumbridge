@@ -379,7 +379,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             currentData.remove(petOwnerKey);
             currentData.remove(petInstanceKey);
             currentData.remove(petRecoveryHealthKey);
-        });
+        }, 0L);
     }
 
     @EventHandler
