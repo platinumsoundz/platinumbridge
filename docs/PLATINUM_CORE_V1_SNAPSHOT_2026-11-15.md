@@ -116,3 +116,13 @@ Historical batch reports and dated audits are retained for traceability. They ar
 - Tests were authored, not executed. No Gradle, CI, JAR, Paper runtime, MineKeep, deployment, release or live-data operation was performed.
 - The service-level tombstone storage/claim/restart harness remains outstanding. These focused policy/journal tests do not close Batch 1.2.
 - Next source priorities remain tombstone storage/claim failure coverage, native economy provider recovery, safe journal checkpoint/compaction design, then module/persistence audits.
+
+
+## 10. Economy journal corruption-preservation regression — 2026-11-15
+
+Added `completeCorruptionPreventsTornTailRepairAndPreservesOriginalBytes` to `EconomyJournalTest`. It constructs a journal containing a checksum-corrupt complete record followed by an incomplete tail, asserts recovery fails closed, and asserts the original bytes remain unchanged. This protects the rule that tail repair is not allowed to mutate a journal after earlier complete corruption has been detected.
+
+- Commit: `4fe581065dd05b6a96754625b6e5cdfbfd4fde60`.
+- Test authored only; not executed.
+- No production economy data or journal was accessed or modified.
+- Native provider integration/restart tests and safe compaction remain outstanding.
