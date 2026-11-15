@@ -38,18 +38,19 @@ final class SpawnVillageBlueprintStorage {
         try {
             return loadValidated(primary);
         } catch (IOException primaryFailure) {
-            preserve(primary, ".corrupt-" + UUID.randomUUID());
             if (!backupExists) {
                 throw new IOException("Spawn-village blueprint is corrupt and no backup exists.", primaryFailure);
             }
+            YamlConfiguration recovered;
             try {
-                YamlConfiguration recovered = loadValidated(backup);
-                restore(backup, primary);
-                return recovered;
+                recovered = loadValidated(backup);
             } catch (IOException backupFailure) {
                 backupFailure.addSuppressed(primaryFailure);
                 throw new IOException("Spawn-village primary and backup blueprints are invalid.", backupFailure);
             }
+            preserve(primary, ".corrupt-" + UUID.randomUUID());
+            restore(backup, primary);
+            return recovered;
         }
     }
 
@@ -147,8 +148,11 @@ final class SpawnVillageBlueprintStorage {
         requireSafeFile(source);
         Path preserved = source.resolveSibling(source.getFileName() + suffix);
         requireSafeFile(preserved);
-        Files.copy(source, preserved, StandardCopyOption.REPLACE_EXISTING);
-        forceFile(preserved);
+        try {
+            Files.move(source, preserved, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic preservation of the previous blueprint is unavailable.", unsupported);
+        }
     }
 
     private static Path sibling(Path source, String suffix) {
