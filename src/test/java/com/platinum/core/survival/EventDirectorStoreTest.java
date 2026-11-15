@@ -143,4 +143,65 @@ class EventDirectorStoreTest {
         assertFalse(store.loadInto(restored));
         assertTrue(restored.snapshots().isEmpty());
     }
+
+    @Test
+    void rejectsSymlinkedPrimaryTemporaryPathWithoutTouchingOutsideTarget() throws Exception {
+        EventDirectorService original = new EventDirectorService();
+        original.schedule(plan(UUID.randomUUID()));
+        EventDirectorStore store = new EventDirectorStore(temporary);
+        store.save(original);
+
+        Path temporaryPath = temporary.resolve("events").resolve("director.yml.tmp");
+        Path outside = temporary.resolve("outside-event-temp.yml");
+        Files.writeString(outside, "outside data must remain unchanged");
+        try {
+            Files.createSymbolicLink(temporaryPath, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(java.io.IOException.class, () -> store.save(original));
+        assertEquals("outside data must remain unchanged", Files.readString(outside));
+    }
+
+    @Test
+    void replacesStaleHardLinkedTemporaryWithoutTruncatingItsExternalTarget() throws Exception {
+        EventDirectorService original = new EventDirectorService();
+        original.schedule(plan(UUID.randomUUID()));
+        EventDirectorStore store = new EventDirectorStore(temporary);
+        store.save(original);
+
+        Path temporaryPath = temporary.resolve("events").resolve("director.yml.tmp");
+        Path outside = temporary.resolve("outside-event-hardlink.yml");
+        byte[] originalBytes = "external data must remain unchanged".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(outside, originalBytes);
+        try {
+            Files.createLink(temporaryPath, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        original.cancel(original.snapshot().get(0).plan().id());
+        store.save(original);
+
+        assertArrayEquals(originalBytes, Files.readAllBytes(outside));
+        assertTrue(Files.isRegularFile(temporary.resolve("events").resolve("director.yml")));
+    }
+
+    @Test
+    void rejectsMalformedUtf8PrimaryWithoutChangingItsBytes() throws Exception {
+        Path directory = temporary.resolve("events");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve("director.yml");
+        byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', ':', ' ', '1', (byte) 0xC3 };
+        Files.write(primary, malformed);
+
+        assertThrows(java.io.IOException.class,
+                () -> new EventDirectorStore(temporary).loadInto(new EventDirectorService()));
+        assertArrayEquals(malformed, Files.readAllBytes(primary));
+    }
+
+
 }

@@ -5,6 +5,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,8 +58,7 @@ public final class EventDirectorStore {
         }
         Files.createDirectories(file.getParent());
         try {
-            yaml.save(temporary.toFile());
-            force(temporary);
+            writeForcedNewNoFollow(temporary, snapshot.getBytes(StandardCharsets.UTF_8));
             if (!isValidStoreFile(temporary)) throw new IOException("Temporary event director snapshot failed validation.");
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && !isSafeRegularFile(backup)) {
@@ -184,13 +187,19 @@ public final class EventDirectorStore {
 
     private static List<EventDirectorService.PersistedEvent> decode(Path source)
             throws IOException, InvalidConfigurationException {
-        if (!isSafeRegularFile(source)) {
-            throw new IOException("Event director path is not a safe regular file.");
+        byte[] bytes = com.platinum.core.persistence.SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES);
+        if (bytes.length < 1) throw new IOException("Event director file size is invalid.");
+        final String text;
+        try {
+            text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Event director file contains malformed UTF-8.", malformed);
         }
-        long size = Files.size(source);
-        if (size < 1L || size > MAX_FILE_BYTES) throw new IOException("Event director file size is invalid.");
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(source.toFile());
+        yaml.loadFromString(text);
         if (yaml.getInt("schema", -1) != SCHEMA) throw new IOException("Unsupported event director schema.");
         List<?> rows = yaml.getList("events");
         if (rows == null || rows.size() > MAX_EVENTS) throw new IOException("Event list is missing or oversized.");
@@ -313,8 +322,7 @@ public final class EventDirectorStore {
 
     private void rotateBackupAtomically(Path backup, Path backupTemporary) throws IOException {
         try {
-            Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-            force(backupTemporary);
+            writeForcedCopyNewNoFollow(file, backupTemporary);
             if (!isValidStoreFile(backupTemporary)) {
                 throw new IOException("Temporary event director backup failed validation.");
             }
@@ -327,6 +335,55 @@ public final class EventDirectorStore {
         } finally {
             Files.deleteIfExists(backupTemporary);
         }
+    }
+
+    private static void writeForcedNewNoFollow(Path destination, byte[] bytes) throws IOException {
+        prepareNewTemporary(destination);
+        try (FileChannel channel = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
+    private static void writeForcedCopyNewNoFollow(Path source, Path destination) throws IOException {
+        prepareNewTemporary(destination);
+        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS);
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = input.size();
+            if (initialSize < 1L || initialSize > MAX_FILE_BYTES) {
+                throw new IOException("Event director backup source size is invalid.");
+            }
+            ByteBuffer buffer = ByteBuffer.allocate(8192);
+            long total = 0L;
+            while (true) {
+                int read = input.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > MAX_FILE_BYTES) throw new IOException("Event director backup exceeds its size limit.");
+                buffer.flip();
+                while (buffer.hasRemaining()) output.write(buffer);
+                buffer.clear();
+            }
+            if (total != initialSize || input.size() != initialSize) {
+                throw new IOException("Event director primary changed while its backup was copied.");
+            }
+            output.force(true);
+        }
+    }
+
+    private static void prepareNewTemporary(Path path) throws IOException {
+        if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (!isSafeRegularFile(path)) throw new IOException("Event director temporary path is unsafe.");
+            // Unlink an old regular file (including a hard-link alias) rather
+            // than opening it with TRUNCATE_EXISTING.
+            Files.delete(path);
+        }
+        if (!isSafeParentPath(path)) throw new IOException("Event director temporary parent path is unsafe.");
     }
 
     private Path temporaryPath() {
