@@ -82,6 +82,23 @@ class ModuleContextTaskLifecycleTest {
         context.close();
     }
 
+
+    @Test
+    void explicitlyUntrackedCompletedResourceIsNotClosedAgainAtShutdown() {
+        MockBukkit.mock();
+        JavaPlugin plugin = MockBukkit.createMockPlugin();
+        ModuleContext context = new ModuleContext(plugin, "test-module");
+        AtomicInteger closes = new AtomicInteger();
+        AutoCloseable resource = closes::incrementAndGet;
+
+        context.track(resource);
+        assertTrue(context.untrack(resource));
+        assertFalse(context.untrack(resource));
+        context.close();
+
+        assertEquals(0, closes.get());
+    }
+
     @Test
     void repeatingTaskFailureCancelsAndReleasesItsCleanupRegistration() {
         ServerMock server = MockBukkit.mock();

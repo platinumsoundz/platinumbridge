@@ -8,6 +8,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -16,7 +17,7 @@ import java.time.Instant;
 import java.util.List;
 
 /** Player Atlas journal and personal waypoint commands. */
-public final class AtlasCommand implements CommandExecutor {
+public final class AtlasCommand implements CommandExecutor, TabCompleter {
     private static String legacyColor(NamedTextColor color) {
         String serialized = LegacyComponentSerializer.legacySection()
                 .serialize(Component.text(" ", color));
@@ -55,6 +56,35 @@ public final class AtlasCommand implements CommandExecutor {
             player.sendMessage(legacyColor(NamedTextColor.RED) + "The World Atlas is currently unavailable.");
         }
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!(sender instanceof Player player) || plugin.getCapabilityService() == null
+                || !plugin.getCapabilityService().allows(player, "explorer.atlas")) {
+            return List.of();
+        }
+        if (args.length == 1) {
+            return AtlasCommandSuggestions.filter(args[0], AtlasCommandSuggestions.rootActions());
+        }
+        if (args.length == 2 && "waypoint".equalsIgnoreCase(args[0])) {
+            return AtlasCommandSuggestions.filter(args[1], AtlasCommandSuggestions.waypointActions());
+        }
+        if (args.length == 3 && "waypoint".equalsIgnoreCase(args[0])
+                && ("remove".equalsIgnoreCase(args[1]) || "compass".equalsIgnoreCase(args[1]))) {
+            try {
+                ExplorerModule explorer = plugin.getExplorerModule();
+                if (explorer == null) return List.of();
+                WorldProfileContext context = plugin.getWorldProfileContext(player);
+                List<String> names = explorer.waypointStore().list(
+                        context.worldName(), context.profile().id(), player.getUniqueId())
+                        .stream().map(AtlasWaypoint::name).toList();
+                return AtlasCommandSuggestions.filter(args[2], names);
+            } catch (RuntimeException unavailable) {
+                return List.of();
+            }
+        }
+        return List.of();
     }
 
     private void showJournal(Player player, ExplorerModule explorer, WorldProfileContext context) {

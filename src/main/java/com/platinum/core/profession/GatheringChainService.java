@@ -183,30 +183,58 @@ public final class GatheringChainService implements Listener {
         int maximumTicks = 40;
         int[] age = {0};
         BukkitTask[] task = new BukkitTask[1];
-        task[0] = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
-            age[0]++;
-            for (BlockDisplay display : displays) {
-                if (!display.isValid()) continue;
-                org.bukkit.Location location = display.getLocation();
-                if (age[0] >= maximumTicks || location.getWorld() == null
-                        || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4,
-                                location.getBlockZ() >> 4)) {
-                    display.remove();
-                    continue;
+        AutoCloseable visualCleanup = context.track(() -> removeFallingVisuals(displays));
+        task[0] = context.runTaskTimer(() -> {
+            try {
+                age[0]++;
+                for (BlockDisplay display : displays) {
+                    if (!display.isValid()) continue;
+                    org.bukkit.Location location = display.getLocation();
+                    if (age[0] >= maximumTicks || location.getWorld() == null
+                            || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4,
+                                    location.getBlockZ() >> 4)) {
+                        display.remove();
+                        continue;
+                    }
+                    Block below = location.getWorld().getBlockAt(
+                            location.getBlockX(), location.getBlockY() - 1, location.getBlockZ());
+                    if (below.getType().isSolid()) {
+                        display.remove();
+                    } else {
+                        display.teleport(location.subtract(0.0D, 0.25D, 0.0D));
+                    }
                 }
-                Block below = location.getWorld().getBlockAt(
-                        location.getBlockX(), location.getBlockY() - 1, location.getBlockZ());
-                if (below.getType().isSolid()) {
-                    display.remove();
-                } else {
-                    display.teleport(location.subtract(0.0D, 0.25D, 0.0D));
+                if (age[0] >= maximumTicks || displays.stream().noneMatch(BlockDisplay::isValid)) {
+                    finishFallingVisuals(visualCleanup, task[0]);
                 }
-            }
-            if (age[0] >= maximumTicks || displays.stream().noneMatch(BlockDisplay::isValid)) {
-                displays.forEach(display -> { if (display.isValid()) display.remove(); });
-                task[0].cancel();
+            } catch (RuntimeException | LinkageError failure) {
+                finishFallingVisuals(visualCleanup, task[0]);
+                throw failure;
             }
         }, 1L, 1L);
+    }
+
+    private void finishFallingVisuals(AutoCloseable cleanup, BukkitTask task) {
+        try {
+            cleanup.close();
+        } catch (Exception failure) {
+            plugin.getLogger().fine("[Gathering] Could not remove every falling-log visual: "
+                    + failure.getMessage());
+        } finally {
+            context.untrack(cleanup);
+            context.cancelTask(task);
+        }
+    }
+
+    private void removeFallingVisuals(List<BlockDisplay> displays) {
+        for (BlockDisplay display : displays) {
+            try {
+                if (display.isValid()) display.remove();
+            } catch (RuntimeException failure) {
+                plugin.getLogger().fine("[Gathering] Falling-log visual cleanup was incomplete: "
+                        + failure.getMessage());
+            }
+        }
     }
 
     /**

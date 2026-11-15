@@ -23,7 +23,10 @@ final class CommandSuggestionRules {
         if (capabilities.contains("admin.shop.manage")) candidates.add("shop");
         if (capabilities.contains("admin.rewards")) candidates.add("rewards");
         if (capabilities.contains("admin.events.manage")) candidates.add("event");
-        if (capabilities.contains("moderator.reports.review")) candidates.add("moderate");
+        if (capabilities.contains("moderator.players.warn")
+                || capabilities.contains("moderator.players.mute")
+                || capabilities.contains("moderator.players.kick")
+                || capabilities.contains("moderator.players.tempban")) candidates.add("moderate");
         if (capabilities.contains("developer.tools")) candidates.add("debug");
         if (capabilities.contains("developer.settings")) candidates.addAll(List.of(
                 "setting", "confirm", "cancel"));
@@ -33,6 +36,20 @@ final class CommandSuggestionRules {
             candidates.add("population");
         }
         return candidates.stream().distinct().toList();
+    }
+
+    static List<String> moderationActions(java.util.Set<String> capabilities) {
+        List<String> actions = new ArrayList<>();
+        boolean canWarn = capabilities.contains("moderator.players.warn");
+        boolean canMute = capabilities.contains("moderator.players.mute");
+        boolean canKick = capabilities.contains("moderator.players.kick");
+        boolean canTempban = capabilities.contains("moderator.players.tempban");
+        if (canWarn || canMute || canKick || canTempban) actions.add("help");
+        if (canWarn) actions.add("warn");
+        if (canMute) actions.addAll(List.of("mute", "unmute"));
+        if (canKick) actions.add("kick");
+        if (canTempban) actions.addAll(List.of("tempban", "unban"));
+        return List.copyOf(actions);
     }
 
     static List<String> feedbackActions(boolean canReview) {

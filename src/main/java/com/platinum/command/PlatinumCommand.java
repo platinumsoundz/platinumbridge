@@ -506,7 +506,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 for (String capability : List.of("admin.panel", "admin.config", "admin.health",
                         "admin.modules", "admin.platform", "admin.economy.manage",
                         "admin.economy.reconcile", "admin.shop.manage", "admin.rewards",
-                        "admin.events.manage", "moderator.reports.review", "developer.tools",
+                        "admin.events.manage", "moderator.players.warn", "moderator.players.mute",
+                        "moderator.players.kick", "moderator.players.tempban", "developer.tools",
                         "developer.settings", "developer.diagnostics", "admin.plugins.inspect",
                         "population.debug", "population.spawn")) {
                     if (allows(sender, capability)) availableCapabilities.add(capability);
@@ -554,9 +555,14 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         if (allows(sender, "population.spawn")) options.addAll(List.of("create", "spawn"));
                         yield matching(args[1], options);
                     }
-                    case "moderate" -> allows(sender, "moderator.reports.review")
-                            ? matching(args[1], List.of("help", "warn", "mute", "unmute", "kick", "tempban", "unban"))
-                            : List.of();
+                    case "moderate" -> {
+                        java.util.Set<String> moderationCapabilities = new java.util.HashSet<>();
+                        for (String capability : List.of("moderator.players.warn", "moderator.players.mute",
+                                "moderator.players.kick", "moderator.players.tempban")) {
+                            if (allows(sender, capability)) moderationCapabilities.add(capability);
+                        }
+                        yield matching(args[1], CommandSuggestionRules.moderationActions(moderationCapabilities));
+                    }
                     case "economy" -> allows(sender, "admin.economy.reconcile")
                             ? matching(args[1], List.of("analytics", "reconcile"))
                             : List.of();
@@ -573,6 +579,19 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             if (args.length == 3 && "balance".equalsIgnoreCase(args[0])
                     && "history".equalsIgnoreCase(args[1])) {
                 return matching(args[2], List.of("10", "20", "50"));
+            }
+            if (args.length == 3 && "moderate".equalsIgnoreCase(args[0])
+                    && List.of("warn", "mute", "kick", "tempban")
+                            .contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
+                return onlinePlayerNames(args[2]);
+            }
+            if (args.length == 4 && "moderate".equalsIgnoreCase(args[0])) {
+                if ("mute".equalsIgnoreCase(args[1])) {
+                    return matching(args[3], List.of("10", "30", "60", "1440", "10080"));
+                }
+                if ("tempban".equalsIgnoreCase(args[1])) {
+                    return matching(args[3], List.of("1", "6", "24", "168", "720"));
+                }
             }
             return List.of();
         }

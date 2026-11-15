@@ -245,6 +245,15 @@ public final class ModuleContext implements AutoCloseable {
         return resource;
     }
 
+    /**
+     * Removes a previously tracked resource after its owner has completed
+     * cleanup. This does not close the resource; callers must close it first.
+     */
+    public synchronized boolean untrack(AutoCloseable resource) {
+        if (resource == null) return false;
+        return resources.remove(resource);
+    }
+
     private static String safeFailureMessage(Throwable failure) {
         String message = failure.getMessage();
         return message == null || message.isBlank()

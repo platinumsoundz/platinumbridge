@@ -52,9 +52,17 @@ class CommandSuggestionRulesTest {
         assertFalse(developer.contains("admin"));
 
         List<String> moderator = CommandSuggestionRules.platinumRoots(
-                Set.of("moderator.reports.review"));
+                Set.of("moderator.players.warn"));
         assertTrue(moderator.contains("moderate"));
         assertFalse(moderator.contains("admin"));
+        assertFalse(CommandSuggestionRules.platinumRoots(
+                Set.of("moderator.reports.review")).contains("moderate"));
+        assertEquals(List.of("help", "warn"),
+                CommandSuggestionRules.moderationActions(Set.of("moderator.players.warn")));
+        assertEquals(List.of("help", "mute", "unmute", "tempban", "unban"),
+                CommandSuggestionRules.moderationActions(Set.of(
+                        "moderator.players.mute", "moderator.players.tempban")));
+        assertEquals(List.of(), CommandSuggestionRules.moderationActions(Set.of()));
     }
 
     @Test
