@@ -1,3 +1,5 @@
+> **Atlas discovery validation — 2026-11-15:** Non-section discovery entries now fail closed rather than being silently dropped. Added preservation regression test. Commits: `c63f86f`, `61b9bfb`. Tests unexecuted.
+
 > **Atlas waypoint overflow — 2026-11-15:** Oversized waypoint histories now fail closed rather than truncating and risking data loss. Added a 100,001-record regression test. Commits: `f64c59d`, `40e464f`. Tests unexecuted.
 
 > **Marketplace recovery hardening — 2026-11-15:** Storage paths are rechecked after directory creation and damaged primary preservation now uses atomic move. Existing archive test covers exact bytes. Commit `e1e04c3`. Verification pending.
