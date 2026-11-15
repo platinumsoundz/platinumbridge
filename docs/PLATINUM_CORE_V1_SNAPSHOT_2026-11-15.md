@@ -712,7 +712,7 @@ The overnight session should:
 - Do not claim tests were executed unless they were actually run. Do not claim build/runtime/feature verification without the corresponding evidence.
 - Finish with one consolidated report rather than a stream of per-batch updates.
 
-The current overnight permission is source, tests-as-authored, review and documentation work on the single active branch. Build/JAR verification remains a separate gate until explicitly reopened. Live MineKeep changes remain prohibited.
+The current overnight permission includes source, test and documentation work plus a clean Java 25 Gradle build/test attempt when a usable runner is available. Live MineKeep changes, JAR installation, deployment, release and player-data changes remain prohibited without separate approval.
 
 ## 6. Documentation refresh completed
 
@@ -801,3 +801,37 @@ A focused persistence audit found that RewardTransactionLedger checked its tempo
 - No live economy data, player data, MineKeep state, deployment or release was touched.
 
 Next: continue the remaining persistence-path audit and economy provider failure/restart coverage. Keep journal compaction design-only until its generation/checkpoint protocol has dedicated copy-only recovery tests.
+
+
+## 43. Profile persistence no-follow read and copy hardening (2026-11-15)
+
+PlayerProfileStore now reads profile primary, backup, export and import snapshots through bounded FileChannel reads opened with NOFOLLOW_LINKS. The bytes that pass validation are the same bytes parsed by the caller; reads reject unsafe/non-regular paths, oversized content and file-size changes during the read. Profile backup rotation now copies through a bounded no-follow source/destination channel and forces the candidate before semantic validation and atomic promotion.
+
+Legacy profile compatibility is preserved: historical profiles without an embedded player-uuid remain valid when the file path identifies the expected UUID. Import/export snapshots still require an exact UUID match.
+
+Regression coverage was added for symlinked import sources, symlinked backup temporary paths and legacy profiles without embedded UUID metadata. Tests are authored only; execution remains pending.
+
+## 44. Tombstone interrupted-claim validation coverage (2026-11-15)
+
+Extracted the persisted claim-intent invariants into TombstoneClaimState, used by the tombstone record decoder. Added tests for complete/incomplete pending intents, orphaned payloads, null payloads and the exact 45-item boundary. TombstoneService.decodeItems is now package-visible for focused tests, with coverage for valid serialized stacks, malformed rows, air and non-positive item amounts.
+
+This improves pure validation coverage but does not replace service-level storage/restart/claim failure-injection tests. Tombstone feature gates remain disabled. Tests are authored only; not executed.
+
+## 45. Menu and command discoverability corrections (2026-11-15)
+
+- Disabled Forge upgrades now appear as labelled, non-interactive blueprint entries instead of empty slots. The existing disabled state remains enforced by the click handler.
+- Adventure, companion and vehicle status cards now use explicit future/disabled markers rather than disappearing because the generic button helper intentionally omits grey glass.
+- /pay <player> tab completion now routes through the same second-argument suggestion branch as other /platinum commands; a previously unreachable completion branch was removed.
+- Natural dropped-item despawn notices remain disabled by default; queued optional notices now stop if the performance service has shut down.
+
+These are source-level UX corrections. Menu click behaviour and command completion still require Paper acceptance.
+
+## 46. Economy journal maintenance policy reaffirmed (2026-11-15)
+
+The current v1 journal remains append-only. The existing 64 MiB safety limit and read-only journal summary remain in place. No compaction command or in-place compaction implementation is exposed: the current v1 journal format does not yet have the generation/sequence/checkpoint manifest needed to prove that balance snapshots, transaction IDs and receipt history remain recoverable across a rewrite. See V1_ECONOMY_JOURNAL_CHECKPOINT_COMPACTION_DESIGN_2026-11-15.md. Do not compact or truncate the current journal.
+
+## 47. Build gate and runner status (2026-11-15)
+
+The Owner has now authorised the V1 source/test/documentation closeout and a clean Java 25 Gradle clean test build when a usable runner is available. This does not authorise a MineKeep install, live-server change, JAR deployment, release or player-data migration.
+
+The latest GitHub Actions runs for the current branch continue to fail before any job steps are exposed. The build and index jobs have no step summaries or downloadable job logs; the build has therefore not been shown to reach Gradle. The source and newly authored tests remain UNVERIFIED. Continue source-level work, then retry the clean build/test workflow when runner allocation becomes available. Never report a test as passed unless its report is available.
