@@ -53,15 +53,22 @@ public final class ServerSetupConfigBackupStore {
                 || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Configuration source must be a regular, non-symbolic-link file");
         }
-        long size = Files.size(source);
-        if (size <= 0 || size > MAX_CONFIG_BYTES) {
-            throw new IOException("Configuration source size is invalid");
+        var before = Files.readAttributes(source,
+                java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        long size = before.size();
+        if (!before.isRegularFile() || size <= 0 || size > MAX_CONFIG_BYTES) {
+            throw new IOException("Configuration source size or file type is invalid");
         }
         byte[] bytes;
-        try (var input = Files.newInputStream(source)) {
+        try (var input = Files.newInputStream(source, LinkOption.NOFOLLOW_LINKS)) {
             bytes = input.readNBytes((int) MAX_CONFIG_BYTES + 1);
         }
-        if (bytes.length != size || bytes.length > MAX_CONFIG_BYTES) {
+        var after = Files.readAttributes(source,
+                java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (bytes.length != size || bytes.length > MAX_CONFIG_BYTES
+                || !after.isRegularFile() || after.size() != before.size()
+                || after.lastModifiedTime().toMillis() != before.lastModifiedTime().toMillis()
+                || (before.fileKey() != null && !before.fileKey().equals(after.fileKey()))) {
             throw new IOException("Configuration source changed or exceeded its size limit while being read");
         }
         return createBackupFromBytes(source, bytes);
