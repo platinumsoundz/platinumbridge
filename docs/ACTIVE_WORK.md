@@ -1650,3 +1650,5 @@ Companion NPC rescue menu refinement: the Friendly inhabitant service list now h
 The default config now documents the independent gate required for Friendly NPC companion services: Population interactions/companions must be enabled alongside Adventure and Pets. All remain disabled by default.
 
 The racing record page now reads the operator-configured start, checkpoint and finish marker materials rather than hard-coding the default Gold/Emerald/Diamond blocks.
+
+The racing record page also includes the player's current race stage and elapsed time when a race is underway.
