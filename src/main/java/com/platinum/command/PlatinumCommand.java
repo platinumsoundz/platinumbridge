@@ -437,8 +437,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 + LEGACY_GRAY + " — Send player feedback");
         if (allows(sender, "admin.panel")) {
             sender.sendMessage(LEGACY_GOLD + "Staff");
-            sender.sendMessage(LEGACY_YELLOW + "/admin | /moderate"
-                    + LEGACY_GRAY + " — Staff and moderation tools");
+            sender.sendMessage(LEGACY_YELLOW + "/admin" + LEGACY_GRAY + " — Open the staff control panel");
+        }
+        if (allows(sender, "moderator.reports.review")) {
+            sender.sendMessage(LEGACY_YELLOW + "/moderate" + LEGACY_GRAY + " — Permission-gated moderation tools");
         }
         if (allows(sender, "admin.config")) {
             sender.sendMessage(LEGACY_YELLOW + "/config | /setup"
