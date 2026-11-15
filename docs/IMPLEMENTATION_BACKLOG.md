@@ -1,3 +1,5 @@
+> **CI verification limitation — 2026-11-15:** Latest observed build workflow failed before any job steps ran (no runner assigned; run [43693040904](https://github.com/platinumsoundz/platinumbridge/actions/runs/43693040904)). This is not a code-level test result. Later persistence commits were intentionally marked `[skip ci]` and remain unverified until a runner is available.
+
 > **Moderation recovery — 2026-11-15:** Restore candidate is now forced and parsed before damaged-primary archival; regression test checks primary/backup byte equality. Commits: `16db1ca`/`1aba040`. Tests unexecuted.
 
 > **Dungeon return-point recovery — 2026-11-15:** Restore candidate is now forced and decoded before a damaged primary is archived; verified backup retained. Added byte-for-byte recovery assertions. Commits: `7c0d5bb`/`7a5a218`. Tests not executed.
