@@ -1,5 +1,22 @@
 
 
+## 32. Property and profile store backup durability (2026-11-15)
+
+### PropertyDataStore
+
+Damaged regular primary snapshots are now moved atomically to unique `.corrupt-UUID` archives rather than copied. Replacement YAML is parsed and validated from the forced temporary file before atomic promotion, and the parent path is rechecked after directory creation. The existing recovery test now asserts that the archived damaged bytes are preserved exactly.
+
+Commits: source `04b181acffe27cb93dee57d1a16d1cd38ba2d650`; test `79d6243d87f5492d67931e7680129d8b733f75e8`.
+
+### PlayerProfileStore
+
+Profile backup rotation now uses a dedicated `.yml.bak.tmp` candidate for normal saves and imports. The candidate is forced, validated against the expected player UUID, and atomically promoted to the backup. Corrupt regular primaries are archived using a unique UUID name and atomic move before a recovered profile is written. The backup temp path is included in safety checks during load, save and import.
+
+Commits: source `dcf330fcbd3016de28b3738ddab266cb3d32fd0b`; import backup update `52d380d7bd7b0d26ae01937b75c2056fdee00874`.
+
+Existing tests remain unexecuted due GitHub runner allocation failure.
+
+
 ## 31. Dungeon persistence corrupt-primary archival (2026-11-15)
 
 Added atomic archival of damaged primary files before backup-based recovery writes in three durable dungeon stores:
