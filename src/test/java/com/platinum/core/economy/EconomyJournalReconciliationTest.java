@@ -112,4 +112,14 @@ class EconomyJournalReconciliationTest {
         assertDoesNotThrow(() -> EconomyJournalReconciliation.validateTransitionChain(entries));
     }
 
+
+    @Test
+    void acceptsNonZeroOpeningBalanceForFirstObservedJournalTransition() {
+        List<EconomyJournal.Entry> entries = List.of(
+                deposit("legacy-opening", ACCOUNT_A, "42.00", "43.00"),
+                deposit("next", ACCOUNT_A, "43.00", "44.00"));
+
+        assertDoesNotThrow(() -> EconomyJournalReconciliation.validateTransitionChain(entries));
+    }
+
 }
