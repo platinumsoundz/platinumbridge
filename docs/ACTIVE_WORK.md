@@ -1614,3 +1614,6 @@ Companion claim UI follow-up: the catalogue action now describes all supported p
 
 
 Companion claim idempotency follow-up: claim attempts now continue checking other valid profile proofs after encountering an already-consumed proof, and return a distinct already-claimed result only when no other eligible proof grants the family. This preserves one-time reward semantics without prematurely ignoring another eligible source. Source commits: first implementation `66c3d61f66133dbb33479f6ff9aebb92d3fe1e3a`; corrected fail-closed handling `d0d344eccc1a6711db9132f373fd1f735c736585`; final prior-claim result `6cafbe5a6516dd4bdc92208dc269240674a681e5`. Not tested or built.
+
+
+Final static review of companion claims corrected retry behaviour: consumed evidence no longer prevents checking other eligible achievement, quest, event or biome proofs, while duplicate grants remain idempotent. The early-return path remains fail-closed when the owner/profile or service is unavailable. Latest source commit: `6cafbe5a6516dd4bdc92208dc269240674a681e5`. This correction is not compiled or tested.
