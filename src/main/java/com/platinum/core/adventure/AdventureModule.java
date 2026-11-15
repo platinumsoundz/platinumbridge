@@ -304,7 +304,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
         if (entry.acquisitionSources().contains(CompanionAcquisitionSource.QUEST)) {
             for (String id : java.util.List.of("gather_wood", "monster_hunter", "angler", "mine_ore",
-                    "craft_item", "explore_biome", "complete_dungeon", "boss_hunter",
+                    "craft_item", "explore_biome", "complete_dungeon",
                     "event_participant", "interact_npc", "survive_night", "archaeology",
                     "treasure_hunter", "deliver_item")) {
                 if (owner.longStatistic("quests." + id + ".completed") == 1L) {
