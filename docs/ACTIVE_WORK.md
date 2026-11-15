@@ -1,3 +1,11 @@
+## Compile repair — 2026-11-15
+
+- Addressed all ten reported `compileJava` errors: disambiguated config reload participant identity (`participantId()`), corrected the SurvivalModule stamina-capacity context reference, restored the companion menu click route through the canonical catalogue, renamed the EventDirectorStore pattern variable, and added the TombstoneTransactionJournal loaded-state guard.
+- Added/updated focused source tests for the reload-participant contract and journal pre-load guard. Source fixes only; no build/test/CI/JAR/runtime/live-server/deployment/merge/release performed by this pass. Please rerun the local clean test build and share any new output.
+- Report: `docs/PLATINUMBRIDGE_COMPILE_REPAIR_2026-11-15.md`.
+
+---
+
 ## V2-07B23 player help directory — 2026-11-15
 
 - Added an immutable, read-only help-topic catalogue and `/platinum onboarding help` covering the main menu, progression, companions, Atlas, death recovery, feedback and optional quick start. Uses existing player-facing command aliases and explicitly notes feature availability may vary.
