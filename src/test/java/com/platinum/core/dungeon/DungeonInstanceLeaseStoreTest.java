@@ -55,6 +55,29 @@ class DungeonInstanceLeaseStoreTest {
         assertThrows(IOException.class, () -> store.save(List.of(first, second), Set.of("crypt")));
     }
 
+
+    @Test
+    void refusesBackupOnlyRegistrySaveUntilValidatedRecoveryLoad() throws Exception {
+        DungeonInstanceLeaseStore writer = new DungeonInstanceLeaseStore(temporary);
+        writer.save(List.of(lease(DungeonInstanceLeaseRules.State.IN_USE)), Set.of("crypt"));
+        writer.save(List.of(lease(DungeonInstanceLeaseRules.State.RELEASING)), Set.of("crypt"));
+        Path primary = temporary.resolve("dungeons/instances.yml");
+        Path backup = temporary.resolve("dungeons/instances.yml.bak");
+        String originalBackup = Files.readString(backup);
+        Files.delete(primary);
+
+        DungeonInstanceLeaseStore recovery = new DungeonInstanceLeaseStore(temporary);
+        assertThrows(IOException.class, () -> recovery.save(List.of(), Set.of("crypt")));
+        assertEquals(originalBackup, Files.readString(backup));
+        assertFalse(Files.exists(primary));
+
+        List<DungeonInstanceLeaseRules.Lease> restored = recovery.load(Set.of("crypt"));
+        assertEquals(DungeonInstanceLeaseRules.State.ORPHANED, restored.getFirst().state());
+        recovery.save(restored, Set.of("crypt"));
+        assertTrue(Files.exists(primary));
+        assertEquals(originalBackup, Files.readString(backup));
+    }
+
     @Test
     void rejectsSymbolicLinkRegistryWhenSupported() throws IOException {
         Path directory = temporary.resolve("dungeons");
