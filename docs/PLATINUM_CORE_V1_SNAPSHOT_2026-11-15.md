@@ -1,5 +1,14 @@
 
 
+## 23. Tombstone storage path ancestor validation (2026-11-15)
+
+Added `TombstoneStoragePaths` and applied it to tombstone loading, record reads and saves. The helper rejects symbolic links anywhere in the normalized directory ancestry, non-directory path components, symlinked record/backup/temp paths, and existing non-regular files. Directory ancestry is checked before and after directory creation so a symlinked plugin-data ancestor is rejected before creating the tombstone child directory.
+
+Added path tests for safe missing directories, symlinked directory ancestors, symlinked record ancestors/files and directory paths where a regular record file is expected.
+
+Commits: helper `61bc9756fce7bb2e341c0272f191ed5aeebf6299`; service integration `87200d40a7819ea468d9ac48639022b6f39b916a`; tests `f090cb2c83f67e48fb07153efac041083a37f0fb`. Tests authored only; not executed.
+
+
 ## 22. Native economy storage ancestor validation (2026-11-15)
 
 The provider previously checked whether the final economy directory or file path itself was a symbolic link, but did not reject a symbolic link in an ancestor directory. It now validates the complete normalized directory ancestry before creating the economy directory, repeats the check after creation, and validates parent directories for snapshot, backup and temporary paths. Snapshot checks use no-follow regular-file validation.
