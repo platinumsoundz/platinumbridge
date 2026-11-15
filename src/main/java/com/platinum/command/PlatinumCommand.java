@@ -453,9 +453,12 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             sender.sendMessage(LEGACY_YELLOW + "/debug | /diagnostics | /plugins | /performance"
                     + LEGACY_GRAY + " — Read-only diagnostics and inventory");
         }
-        if (allows(sender, "admin.economy.manage") || allows(sender, "admin.economy.inspect")) {
-            sender.sendMessage(LEGACY_YELLOW + "/money | /economy reconcile | /economy compact"
-                    + LEGACY_GRAY + " — Economy administration, reconciliation and safe compaction");
+        if (allows(sender, "admin.economy.manage")) {
+            sender.sendMessage(LEGACY_YELLOW + "/money" + LEGACY_GRAY + " — Administer test or player balances");
+        }
+        if (allows(sender, "admin.economy.reconcile")) {
+            sender.sendMessage(LEGACY_YELLOW + "/economy analytics | reconcile | compact"
+                    + LEGACY_GRAY + " — Inspect, reconcile and safely compact the transaction journal");
         }
         if (allows(sender, "admin.tombstones.review")) {
             sender.sendMessage(LEGACY_YELLOW + "/grave review [uuid]"
@@ -469,14 +472,19 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         String root = command.getName().toLowerCase(java.util.Locale.ROOT);
         if ("platinum".equals(root)) {
             if (args.length == 1) {
-                List<String> candidates = CommandSuggestionRules.platinumRoots(
-                        allows(sender, "admin.panel"),
-                        allows(sender, "developer.tools"),
-                        allows(sender, "developer.diagnostics"),
-                        allows(sender, "moderator.reports.review"),
-                        allows(sender, "admin.events.manage"),
-                        allows(sender, "population.debug"),
-                        allows(sender, "population.spawn"));
+                java.util.Set<String> availableCapabilities = new java.util.HashSet<>();
+                for (String capability : List.of("admin.panel", "admin.config", "admin.health",
+                        "admin.modules", "admin.platform", "admin.economy.manage",
+                        "admin.economy.reconcile", "admin.shop.manage", "admin.rewards",
+                        "admin.events.manage", "moderator.reports.review", "developer.tools",
+                        "developer.settings", "developer.diagnostics", "admin.plugins.inspect",
+                        "population.debug", "population.spawn")) {
+                    if (allows(sender, capability)) availableCapabilities.add(capability);
+                }
+                if (sender.hasPermission("platinum.performance.notify")) {
+                    availableCapabilities.add("platinum.performance.notify");
+                }
+                List<String> candidates = CommandSuggestionRules.platinumRoots(availableCapabilities);
                 return matching(args[0], candidates);
             }
             if (args.length == 2) {
