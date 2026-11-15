@@ -1,3 +1,5 @@
+> **Service scheduler ownership — 2026-11-15:** Corrected direct Bukkit scheduler bypasses in five module-owned services by routing delayed/sync work through ModuleContext. Details and commits: `docs/V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md` (commit `5a3e59ccda89ef166cc21f3e307daaf200764ecb`). Targeted scan only; not a complete 446-file scheduler search. CI runner startup blocker remains; no build/test result available.
+
 > **Module audit update — 2026-11-15:** Scheduler call sites in all 38 module entry classes route through `ModuleContext`; direct scheduler bypasses in service/helper classes outside those entry classes remain to be scanned. Optional service lookups were reviewed; no new required dependency edge identified. See `V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md`, commit `4fc5723e8fde23254519d79acddac38bb3d3a881`.
 >
 > **Verification blocker:** Recent GitHub Actions runs fail before steps/runner assignment (`runner_id: 0`, no logs). This does not establish source compile/test failure; build verification remains pending runner availability.
