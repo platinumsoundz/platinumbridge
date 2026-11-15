@@ -189,8 +189,8 @@ final class ShopLedgerPersistence {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES),
-                    java.nio.charset.StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(
+                    SafeFileIO.readRegularFileNoFollow(source, MAXIMUM_FILE_BYTES)));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " contains invalid YAML: " + source, invalid);

@@ -3,6 +3,9 @@ package com.platinum.core.persistence;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -39,6 +42,18 @@ public final class SafeFileIO {
                 throw new IOException("Storage source changed while it was being read.");
             }
             return output.toByteArray();
+        }
+    }
+
+    public static String decodeUtf8Strict(byte[] bytes) throws IOException {
+        if (bytes == null) throw new IOException("Storage text payload is missing.");
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Storage text contains malformed UTF-8.", malformed);
         }
     }
 

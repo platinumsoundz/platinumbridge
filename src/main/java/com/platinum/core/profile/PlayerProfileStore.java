@@ -457,7 +457,7 @@ public final class PlayerProfileStore {
         try {
             byte[] bytes = readRegularFileNoFollow(file, MAX_FILE_BYTES);
             YamlConfiguration existing = new YamlConfiguration();
-            existing.loadFromString(new String(bytes, StandardCharsets.UTF_8));
+            existing.loadFromString(SafeFileIO.decodeUtf8Strict(bytes));
             String storedId = existing.getString("player-uuid");
             int schema = existing.getInt("schema-version", 0);
             return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
@@ -619,7 +619,7 @@ public final class PlayerProfileStore {
     private static YamlConfiguration loadYamlNoFollow(Path file)
             throws IOException, InvalidConfigurationException {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.loadFromString(new String(readRegularFileNoFollow(file, MAX_FILE_BYTES), StandardCharsets.UTF_8));
+        yaml.loadFromString(SafeFileIO.decodeUtf8Strict(readRegularFileNoFollow(file, MAX_FILE_BYTES)));
         return yaml;
     }
 

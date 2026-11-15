@@ -130,7 +130,7 @@ public final class PopulationExtractionJournal {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES), StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES)));
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Extraction journal YAML is invalid.", invalid);
         }

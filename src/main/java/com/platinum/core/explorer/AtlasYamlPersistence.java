@@ -190,8 +190,8 @@ final class AtlasYamlPersistence {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, maximumBytes),
-                    java.nio.charset.StandardCharsets.UTF_8));
+            yaml.loadFromString(SafeFileIO.decodeUtf8Strict(
+                    SafeFileIO.readRegularFileNoFollow(source, maximumBytes)));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " file contains invalid YAML: " + source, invalid);
