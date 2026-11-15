@@ -170,4 +170,22 @@ class NativeEconomyProviderStorageTest {
         assertEquals(16, recovered.journalSummary().transactionCount());
     }
 
+
+    @Test
+    void rejectsSymlinkedStorageAncestorBeforeCreatingEconomyDirectory() throws Exception {
+        Path realData = temporaryDirectory.resolve("real-data");
+        Files.createDirectory(realData);
+        Path linkedData = temporaryDirectory.resolve("linked-data");
+        try {
+            Files.createSymbolicLink(linkedData, realData.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        Path requestedDirectory = linkedData.resolve("economy");
+        assertThrows(IOException.class, () -> new NativeEconomyProvider(plugin, requestedDirectory));
+        assertFalse(Files.exists(realData.resolve("economy"), java.nio.file.LinkOption.NOFOLLOW_LINKS));
+    }
+
 }
