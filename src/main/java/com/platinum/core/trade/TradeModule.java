@@ -31,7 +31,7 @@ public final class TradeModule implements PlatinumModule {
                     "Persistent escrow has not yet passed staging restart and duplication acceptance.");
             return;
         }
-        service = new PlayerTradeService(context.plugin());
+        service = new PlayerTradeService(context);
         context.registerListener(service);
         context.runTaskTimer(service::expireInvitations, 20L, 20L);
         context.runTaskTimer(service::recoverOnlinePlayers, 1_200L, 1_200L);
