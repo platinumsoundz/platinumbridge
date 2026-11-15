@@ -388,6 +388,8 @@ public final class PlatinumMenu implements Listener {
             case PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB -> handleCategoryClick(player, holder.page, slot);
             case ATLAS -> handleAtlasClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
+            case BESTIARY -> { if (slot == 49) openAdventure(player); }
+            case EXPLORATION -> { if (slot == 49) openAdventure(player); }
             case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
@@ -1249,6 +1251,66 @@ public final class PlatinumMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openBestiary(Player player) {
+        var adventure = plugin.getAdventureModule();
+        if (adventure == null || !moduleEnabled("adventure")
+                || !plugin.getConfig().getBoolean("core.adventure.enabled", false)
+                || !plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)) {
+            unavailable(player, "The Bestiary is disabled on this server profile.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.BESTIARY,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Bestiary Journal", 54);
+        List<String> entries = adventure.bestiarySummary(player);
+        inventory.setItem(4, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "Creature Discoveries",
+                "Recorded discoveries: " + adventure.bestiaryDiscoveries(player),
+                "Counts are saved to your player profile."));
+        if (entries.isEmpty()) {
+            inventory.setItem(22, button(Material.BOOK,
+                    legacy(NamedTextColor.GRAY, "") + "No discoveries yet",
+                    "Defeat creatures to begin filling your Bestiary."));
+        } else {
+            for (int index = 0; index < Math.min(36, entries.size()); index++) {
+                inventory.setItem(9 + index, button(Material.ZOMBIE_HEAD,
+                        legacy(NamedTextColor.GREEN, "") + entries.get(index),
+                        "Recorded creature activity"));
+            }
+        }
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void openExploration(Player player) {
+        var adventure = plugin.getAdventureModule();
+        if (adventure == null || !moduleEnabled("adventure")
+                || !plugin.getConfig().getBoolean("core.adventure.enabled", false)
+                || !plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)) {
+            unavailable(player, "Exploration discovery tracking is disabled on this server profile.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.EXPLORATION,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Exploration Journal", 54);
+        List<String> entries = adventure.explorationSummary(player);
+        inventory.setItem(4, button(Material.FILLED_MAP,
+                legacy(NamedTextColor.AQUA, "") + "Biome Discoveries",
+                "Recorded biomes: " + adventure.biomeDiscoveries(player),
+                "First discoveries are saved to your player profile."));
+        if (entries.isEmpty()) {
+            inventory.setItem(22, button(Material.MAP,
+                    legacy(NamedTextColor.GRAY, "") + "No biomes discovered yet",
+                    "Explore new biomes to add them to your journal."));
+        } else {
+            for (int index = 0; index < Math.min(36, entries.size()); index++) {
+                inventory.setItem(9 + index, button(Material.GRASS_BLOCK,
+                        legacy(NamedTextColor.GREEN, "") + entries.get(index),
+                        "Discovered biome"));
+            }
+        }
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
     private void openCompanions(Player player) { openCompanions(player, 0); }
 
     /**
@@ -1286,7 +1348,7 @@ public final class PlatinumMenu implements Listener {
             if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)) {
                 player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "The Bestiary is disabled on this server profile.");
             } else {
-                player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
+                openBestiary(player);
             }
             return;
         }
@@ -1294,7 +1356,7 @@ public final class PlatinumMenu implements Listener {
             if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)) {
                 player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Exploration discovery tracking is disabled on this server profile.");
             } else {
-                player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
+                openExploration(player);
             }
             return;
         }
@@ -5864,7 +5926,7 @@ public final class PlatinumMenu implements Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
