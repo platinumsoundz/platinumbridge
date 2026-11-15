@@ -86,32 +86,23 @@ public final class PlayerProfileStore {
             }
         }
 
-        if (Files.size(file) > MAX_FILE_BYTES) {
-            if (file.equals(backup) || !isSafeRegularFile(backup)
-                    || Files.size(backup) > MAX_FILE_BYTES) {
-                throw new IOException("Profile file exceeds the 16 MiB safety limit and no bounded backup is available: " + file);
-            }
-            file = backup;
-            logger.warning("Primary profile exceeded the 16 MiB safety limit; loading the bounded backup for " + playerId);
-        }
-
-        YamlConfiguration yaml = new YamlConfiguration();
+        YamlConfiguration yaml;
         try {
-            yaml.load(file.toFile());
-        } catch (IOException | InvalidConfigurationException exception) {
-            if (file.equals(backup) || !isSafeRegularFile(backup)
-                    || Files.size(backup) > MAX_FILE_BYTES) {
-                throw new IOException("Profile file could not be read safely and no backup is available: " + file, exception);
+            yaml = loadYamlNoFollow(file);
+        } catch (IOException | InvalidConfigurationException primaryFailure) {
+            if (file.equals(backup) || !isSafeRegularFile(backup)) {
+                throw new IOException("Profile file could not be read safely and no backup is available: " + file,
+                        primaryFailure);
             }
             try {
-                yaml = new YamlConfiguration();
-                yaml.load(backup.toFile());
+                yaml = loadYamlNoFollow(backup);
                 file = backup;
                 logger.warning("Loaded the last known-good backup for profile " + playerId
                         + "; the damaged primary file was preserved for inspection.");
             } catch (IOException | InvalidConfigurationException backupFailure) {
-                backupFailure.addSuppressed(exception);
-                throw new IOException("Both primary and backup profile files are invalid for " + playerId, backupFailure);
+                backupFailure.addSuppressed(primaryFailure);
+                throw new IOException("Both primary and backup profile files are invalid for " + playerId,
+                        backupFailure);
             }
         }
         String storedId = yaml.getString("player-uuid");
@@ -463,22 +454,11 @@ public final class PlayerProfileStore {
     }
 
     static boolean isValidProfileFile(Path file, UUID expectedPlayerId) {
-        if (!isSafeRegularFile(file)) return false;
         try {
-            if (Files.size(file) > MAX_FILE_BYTES) return false;
+            return isValidProfileSnapshot(readRegularFileNoFollow(file, MAX_FILE_BYTES), expectedPlayerId);
         } catch (IOException unavailable) {
             return false;
         }
-        YamlConfiguration existing = new YamlConfiguration();
-        try {
-            existing.load(file.toFile());
-        } catch (IOException | InvalidConfigurationException invalid) {
-            return false;
-        }
-        String storedId = existing.getString("player-uuid");
-        int schema = existing.getInt("schema-version", 0);
-        return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
-                && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
     }
 
     public boolean exists(UUID playerId) {
@@ -512,7 +492,7 @@ public final class PlayerProfileStore {
         if (!isSafePath(destination) || !isSafePath(temporary)) {
             throw new IOException("Profile export file paths are unsafe.");
         }
-        byte[] bytes = Files.readAllBytes(source);
+        byte[] bytes = readRegularFileNoFollow(source, MAX_FILE_BYTES);
         if (!isValidProfileSnapshot(bytes, playerId)) {
             throw new IOException("Profile export snapshot failed UUID/schema validation.");
         }
@@ -520,7 +500,7 @@ public final class PlayerProfileStore {
             if (Files.size(destination) > MAX_FILE_BYTES) {
                 throw new IOException("Existing profile export exceeds the 16 MiB limit.");
             }
-            byte[] existingExport = Files.readAllBytes(destination);
+            byte[] existingExport = readRegularFileNoFollow(destination, MAX_FILE_BYTES);
             if (!isValidProfileSnapshot(existingExport, playerId)) {
                 throw new IOException("Existing profile export is damaged; refusing to overwrite it.");
             }
@@ -557,7 +537,7 @@ public final class PlayerProfileStore {
         if (!isSafeRegularFile(source) || Files.size(source) > MAX_FILE_BYTES) {
             throw new IOException("Profile import is not a safe bounded file.");
         }
-        byte[] bytes = Files.readAllBytes(source);
+        byte[] bytes = readRegularFileNoFollow(source, MAX_FILE_BYTES);
         if (!isValidProfileSnapshot(bytes, playerId)) {
             throw new IOException("Profile import must contain valid YAML/schema and exactly match the target player UUID.");
         }
@@ -628,6 +608,52 @@ public final class PlayerProfileStore {
         ProfileLoadResult verified = loadWithStatus(playerId);
         if (verified.origin() != ProfileLoadResult.Origin.PRIMARY) {
             throw new IOException("Imported profile did not pass the normal primary-load path; preserve the backup for manual review.");
+        }
+    }
+
+    private static YamlConfiguration loadYamlNoFollow(Path file)
+            throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(new String(readRegularFileNoFollow(file, MAX_FILE_BYTES), StandardCharsets.UTF_8));
+        return yaml;
+    }
+
+    /**
+     * Reads a bounded profile snapshot through a channel opened without following
+     * the final path component. The returned bytes are the exact bytes validated
+     * and parsed by the caller.
+     */
+    private static byte[] readRegularFileNoFollow(Path file, long maximumBytes) throws IOException {
+        if (maximumBytes < 0L || maximumBytes > Integer.MAX_VALUE || !isSafeRegularFile(file)) {
+            throw new IOException("Profile snapshot is not a safe bounded regular file: " + file);
+        }
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = channel.size();
+            if (initialSize > maximumBytes) {
+                throw new IOException("Profile snapshot exceeds its configured size limit: " + file);
+            }
+            java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream((int) initialSize);
+            ByteBuffer buffer = ByteBuffer.allocate(8 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = channel.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > maximumBytes) {
+                    throw new IOException("Profile snapshot exceeds its configured size limit: " + file);
+                }
+                buffer.flip();
+                byte[] chunk = new byte[buffer.remaining()];
+                buffer.get(chunk);
+                output.write(chunk);
+                buffer.clear();
+            }
+            if (total != initialSize || channel.size() != initialSize) {
+                throw new IOException("Profile snapshot changed while it was being read: " + file);
+            }
+            return output.toByteArray();
         }
     }
 
