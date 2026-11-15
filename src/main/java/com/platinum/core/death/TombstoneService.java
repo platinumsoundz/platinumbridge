@@ -66,7 +66,8 @@ public final class TombstoneService implements Listener {
     private final Platinum plugin;
     private final Path directory;
     private final NamespacedKey markerKey;
-    private final Map<UUID, Tombstone> records = new HashMap<>();    private final ClaimInventoryAdder claimInventoryAdder;
+    private final Map<UUID, Tombstone> records = new HashMap<>();
+    private final ClaimInventoryAdder claimInventoryAdder;
 
     /** Narrow inventory boundary for reproducible partial/uncertain claim tests. */
     @FunctionalInterface
