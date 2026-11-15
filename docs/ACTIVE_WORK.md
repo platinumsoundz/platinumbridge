@@ -1654,3 +1654,5 @@ The racing record page now reads the operator-configured start, checkpoint and f
 The racing record page also includes the player's current race stage and elapsed time when a race is underway.
 
 The RPG World Settings help text now distinguishes implemented mob scaling sources from the still-reserved flight weather toggles, instead of describing all scaling/weather controls as unfinished.
+
+Character-build PvE combat protection now also excludes entities marked with Platinum's persisted `boss` mob rank, in addition to the Ender Dragon, Wither, Warden and Elder Guardian. This prevents the build bonus adapter from scaling authored Platinum boss encounters.
