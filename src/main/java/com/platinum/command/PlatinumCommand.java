@@ -1046,7 +1046,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
             if (args.length == 2 && ("review".equalsIgnoreCase(args[1])
                     || "resume".equalsIgnoreCase(args[1]))) {
-                if (onboarding.resume(profile)) profiles.save(player.getUniqueId());
+                var before = onboarding.snapshot(profile);
+                if (onboarding.resume(profile)) {
+                    try {
+                        profiles.save(player.getUniqueId());
+                    } catch (IOException failure) {
+                        onboarding.restore(profile, before);
+                        throw failure;
+                    }
+                }
             }
 
             if (args.length == 1 || "status".equalsIgnoreCase(args[1])
@@ -1072,8 +1080,14 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             }
 
             if ("skip".equalsIgnoreCase(args[1]) && args.length == 2) {
+                var before = onboarding.snapshot(profile);
                 boolean changed = onboarding.skip(profile, System.currentTimeMillis());
-                profiles.save(player.getUniqueId());
+                try {
+                    profiles.save(player.getUniqueId());
+                } catch (IOException failure) {
+                    onboarding.restore(profile, before);
+                    throw failure;
+                }
                 player.sendMessage(changed
                         ? LEGACY_GREEN + "Optional onboarding skipped. Use /platinum onboarding review if you want to resume it."
                         : LEGACY_GRAY + "You have already skipped the optional guide.");
@@ -1086,8 +1100,14 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     player.sendMessage(LEGACY_RED + "Unknown onboarding step. Use /platinum onboarding to see the step IDs.");
                     return;
                 }
+                var before = onboarding.snapshot(profile);
                 boolean changed = onboarding.complete(profile, step.id(), System.currentTimeMillis());
-                profiles.save(player.getUniqueId());
+                try {
+                    profiles.save(player.getUniqueId());
+                } catch (IOException failure) {
+                    onboarding.restore(profile, before);
+                    throw failure;
+                }
                 player.sendMessage(changed
                         ? LEGACY_GREEN + "Completed: "
                                 + onboardingText(player, step.titleKey())
