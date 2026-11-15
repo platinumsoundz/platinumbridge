@@ -1,3 +1,5 @@
+> **Dungeon store recovery preservation — 2026-11-15:** DungeonRunStore, DungeonInstanceLeaseStore and DungeonInstanceReturnStore now atomically archive damaged primaries before validated backup repair. Added recovery assertions. Commits: Run `276867e`/`fc734df`; Lease `fefe030`/`7f053dd`; Return-point `323991c`/`bd47acb`. Tests unexecuted.
+
 > **Community/moderation recovery preservation — 2026-11-15:** Both stores now preserve corrupt primary files under unique archive names before backup restore; symlink primaries are moved as links, never followed. Tests cover archive presence and symlink recovery. Commits: Community `4b9b856`, `e335b4a`, `f597c66`; Moderation `3234c5e`, `12e596a`, `4b27571`, `068d4e1`. Tests not executed.
 
 > **Tombstone recovery preservation — 2026-11-15:** Validates primary identity, preserves corrupt primary to a unique archive via atomic move, and retains the verified backup before writing a recovered record. Source commit `a84b4dd`. Test/build verification remains pending.
