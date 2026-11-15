@@ -76,16 +76,19 @@ public final class DungeonInstanceReturnStore {
         if (!safePath(temporary) || !safeRegularFile(backup)) {
             throw new IOException("Dungeon return-point backup cannot safely repair the primary store.");
         }
-        if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-            if (!safeRegularFile(file)) throw new IOException("Damaged dungeon return-point primary is unsafe.");
-            Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
-            if (!safePath(archive)) throw new IOException("Dungeon return-point corrupt archive path is unsafe.");
-            atomicMove(file, archive);
-        }
-        Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
         try {
+            // Stage and validate the recovery candidate before moving the
+            // damaged primary out of the way.
+            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
             force(temporary);
             decode(temporary);
+
+            if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+                if (!safeRegularFile(file)) throw new IOException("Damaged dungeon return-point primary is unsafe.");
+                Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+                if (!safePath(archive)) throw new IOException("Dungeon return-point corrupt archive path is unsafe.");
+                atomicMove(file, archive);
+            }
             atomicMove(temporary, file);
             force(file);
         } finally {
