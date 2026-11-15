@@ -1591,3 +1591,10 @@ Source commits: module gate `da8aae9430e856e22b571464bf8101e7235c3670`; modifier
 
 
 Character-build combat policy was subsequently extracted into a pure bounded rules class with regression tests for the 15% outgoing cap, 10% PvE defence cap, invalid stat fallbacks and central damage ceiling. Test source is committed but deliberately unexecuted under the current instruction to defer all builds and tests. Commits: rules `f67f38be8e908c9d575aee1b084e6922e5acb62e`, modifier refactor `01569e28f9d8575a51807cdf23d0226dd9d1be6b`, tests `341f0ea2c3ff37dad5db286eb082e1867fec8ab1`.
+
+
+## Companion acquisition claim routes — 2026-11-15
+
+Connected the Companions catalogue to server-verified profile claims. Players can now use the catalogue's claim action to attempt eligible achievements, completed quests, completed event participation, and (for catalogue families that permit it) recorded biome discoveries. The player chooses only the companion family; the server rebuilds the evidence from Platinum-owned profile completion flags and the existing acquisition verifier checks it again before granting a stabled roster entry. The catalogue now distinguishes profile-verified claim routes from the still-unconnected trusted rescue encounter route. Recruitment and transactional marketplace paths remain separate.
+
+Source commits: claim service `8bcc33e40fd13673ba8fdec0019e48d176a3938d`; catalogue claim action `872d7ebbacae3563423b78c0df4a126fcec8baf0`; biome discovery `2bb7f3dd3f50daf556f7d921502c9979b52fa6ca`; route labels `b690acc4714ed35e18790f384e2c75e5719012ec`. These changes are source-only and unverified. Companion gameplay remains disabled by default; no tests/builds or server actions were run.
