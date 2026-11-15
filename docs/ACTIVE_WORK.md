@@ -1688,5 +1688,6 @@ Source commits:
 - `30812feaad17d23b9f29be06925c926849f6daac` — corrected rescue binding to use its trusted family-bearing reference ID.
 - `72e570cc4dfb616e610cb9b0f2da0c12d956c276` — added family-bound evidence regression coverage.
 - `17dcd25745b5f49f9c8bc262c4d5e6e3cf74cd5e` — corrected and finalized the test assertions.
+- `0bd3c1b9dc2a09964877c724cb37930b65220b09` — added a direct recruitment cross-family replay regression test.
 
 Tests were added/updated but deliberately not executed. No Gradle build, GitHub Actions run, JAR creation, deployment, feature-gate activation, MineKeep/server operation, or changes to `master` were performed. Companion gameplay and Population interactions remain disabled by default pending the existing staging/acceptance process.
