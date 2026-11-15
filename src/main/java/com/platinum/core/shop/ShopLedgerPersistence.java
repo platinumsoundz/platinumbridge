@@ -117,8 +117,8 @@ final class ShopLedgerPersistence {
             if (snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAXIMUM_FILE_BYTES) {
                 throw new IOException(label + " exceeds the 32 MiB safety limit.");
             }
-            yaml.save(temporary.toFile());
-            forceFile(temporary);
+            SafeFileIO.writeRegularFileNoFollow(temporary,
+                    snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8), MAXIMUM_FILE_BYTES);
             YamlConfiguration candidate = read(temporary);
             validator.validate(candidate);
 
