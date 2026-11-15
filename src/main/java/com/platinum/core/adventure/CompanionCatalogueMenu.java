@@ -109,6 +109,27 @@ public final class CompanionCatalogueMenu implements Listener {
                     openRoster(player, holder.page);
                 }
                 case "cancel-release" -> openOwnedDetails(player, parseUuid(rawInstance));
+                case "claim-available" -> {
+                    if (rawCatalogue != null) {
+                        CompanionAcquisitionService.Result result = plugin.getAdventureModule()
+                                .claimAvailableCompanion(player, rawCatalogue);
+                        switch (result) {
+                            case GRANTED -> player.sendMessage(Component.text(
+                                    "Your completed Platinum achievement or quest earned you a companion. It is waiting in your stable.",
+                                    NamedTextColor.GREEN));
+                            case ALREADY_OWNED -> player.sendMessage(Component.text(
+                                    "You already own this companion family.", NamedTextColor.YELLOW));
+                            case OWNERSHIP_LIMIT -> player.sendMessage(Component.text(
+                                    "Your companion roster is full.", NamedTextColor.YELLOW));
+                            case SAVE_FAILED -> player.sendMessage(Component.text(
+                                    "The companion could not be saved safely. Nothing was granted.", NamedTextColor.RED));
+                            default -> player.sendMessage(Component.text(
+                                    "No eligible completed achievement, quest or event reward was found for this companion.",
+                                    NamedTextColor.YELLOW));
+                        }
+                        openCatalogueDetails(player, rawCatalogue);
+                    }
+                }
                 case "purchase" -> openPurchaseConfirmation(player, rawCatalogue);
                 case "confirm-purchase" -> {
                     if (rawCatalogue != null) {
@@ -232,10 +253,18 @@ public final class CompanionCatalogueMenu implements Listener {
         lore.add(Component.text(entry.marketplaceEnabled()
                 ? "Marketplace price: " + entry.marketplacePrice() + " Platinum currency"
                 : "Marketplace: not available yet (disabled or no price configured)", NamedTextColor.YELLOW));
+        lore.add(Component.text("Claim button checks your saved achievements, quests and event completions.", NamedTextColor.YELLOW));
         lore.add(Component.text("Wild creature taming does not register a Platinum companion.", NamedTextColor.DARK_GRAY));
         profileMeta.lore(lore);
         profile.setItemMeta(profileMeta);
         inventory.setItem(13, profile);
+        if (entry.acquisitionSources().stream().anyMatch(source ->
+                source == CompanionAcquisitionSource.ACHIEVEMENT
+                        || source == CompanionAcquisitionSource.QUEST
+                        || source == CompanionAcquisitionSource.EVENT)) {
+            inventory.setItem(11, catalogueActionItem(Material.WRITABLE_BOOK,
+                    "Claim completed achievement / quest reward", "claim-available", catalogueId));
+        }
         if (entry.marketplaceEnabled()) {
             inventory.setItem(15, catalogueActionItem(Material.EMERALD, "Purchase for "
                     + entry.marketplacePrice() + " Platinum", "purchase", catalogueId));
