@@ -72,10 +72,14 @@ class DungeonInstanceReturnStoreTest {
         store.put(point(firstPlayer));
         store.put(point(secondPlayer));
         Path primary = temporary.resolve("dungeons").resolve("return-points.yml");
+        Path backup = temporary.resolve("dungeons").resolve("return-points.yml.bak");
+        String verifiedBackup = Files.readString(backup);
         Files.writeString(primary, "schema: [broken");
         var recovered = new DungeonInstanceReturnStore(temporary).load();
         assertEquals(1, recovered.size());
         assertEquals(firstPlayer, recovered.get(0).playerId());
+        assertEquals(verifiedBackup, Files.readString(primary));
+        assertEquals(verifiedBackup, Files.readString(backup));
         try (var files = Files.list(primary.getParent())) {
             assertTrue(files.anyMatch(path -> path.getFileName().toString()
                     .startsWith("return-points.yml.corrupt-")));
