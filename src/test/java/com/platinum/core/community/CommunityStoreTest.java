@@ -48,11 +48,14 @@ class CommunityStoreTest {
         File backup = file("community.yml.bak");
         writeYaml(primary, "guilds.example.name", "Newer");
         writeYaml(backup, "guilds.example.name", "Recovered");
+        String verifiedBackup = Files.readString(backup.toPath());
         Files.writeString(primary.toPath(), "guilds: [broken\n");
 
         YamlConfiguration loaded = CommunityStore.load(primary);
 
         assertEquals("Recovered", loaded.getString("guilds.example.name"));
+        assertEquals(verifiedBackup, Files.readString(primary.toPath()));
+        assertEquals(verifiedBackup, Files.readString(backup.toPath()));
         try (var files = Files.list(directory)) {
             assertTrue(files.anyMatch(path -> path.getFileName().toString()
                     .startsWith("community.yml.corrupt-")));
