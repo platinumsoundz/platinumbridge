@@ -1,5 +1,7 @@
 package com.platinum.core.population;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -139,8 +141,7 @@ public final class PopulationNpcInventoryRepository {
                 if (damagedPrimary && exists(target)) archiveDamagedPrimary(target);
             } else if (safeFile(target)) {
                 if (isValid(target)) {
-                    Files.copy(target, backupTemp, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemp);
+                    SafeFileIO.copyRegularFileNoFollow(target, backupTemp, MAX_FILE_BYTES);
                     if (!read(backupTemp).keySet().equals(read(target).keySet())) {
                         throw new IOException("NPC inventory backup candidate failed validation.");
                     }
@@ -191,7 +192,8 @@ public final class PopulationNpcInventoryRepository {
             throw new IOException("NPC inventory file is unsafe or exceeds its size limit.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        try { yaml.load(source.toFile()); }
+        try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES),
+                StandardCharsets.UTF_8)); }
         catch (IOException | InvalidConfigurationException failure) {
             throw new IOException("Could not parse NPC inventory data.", failure);
         }
