@@ -9,10 +9,192 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.vitality.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.start-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.cap-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.health.start",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.health.maximum",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "200.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.hunger.start",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.hunger.maximum",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "200.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.hunger.base-depletion-multiplier",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vitality.hunger.maximum-level-depletion-multiplier",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.sample-interval-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "60"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.notify-admins",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.notify-affected-players",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.notify-item-despawn-players",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.notify-item-despawn-admins",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.performance.adaptive-background-work",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.setup.owner-uuid",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "\"\""
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.majority-sleep.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.majority-sleep.percentage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "40"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.map.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.map.material",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "MAP"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.spyglass.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.spyglass.material",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "SPYGLASS"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.water-bottle.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.starter-kit.items.water-bottle.material",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "POTION"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.tester.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -8370,14 +8552,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"◆\""
+      "value": "\"\u25c6\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"│\""
+      "value": "\"\u2502\""
     },
     {
       "file": "src/main/resources/config.yml",
@@ -8738,6 +8920,20 @@
     },
     {
       "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.feedback.review.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Review recent player feedback submissions."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.feedback.review.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
       "key": "permissions.platinum.developer.description",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -8746,6 +8942,20 @@
     {
       "file": "src/main/resources/plugin.yml",
       "key": "permissions.platinum.developer.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.performance.notify.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Receive Platinum adaptive performance and server-wide adjustment notices."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.performance.notify.default",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "op"
@@ -9413,7 +9623,7 @@
       "key": "commands.platinum.usage",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "/platinum [menu|admin|debug|population|companions|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|dragon|wither|moderate|skills|health|modules|diagnostics|platform|config|setup|onboarding|profile|dungeon-recovery|challenge]"
+      "value": "/platinum help | /balance | /pay | /skills | /market | /trade | /admin"
     },
     {
       "file": "src/main/resources/plugin.yml",
@@ -9484,16 +9694,534 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "/atlas [list|waypoint]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.feedback.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Submit positive or negative feedback to the Platinum team."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.feedback.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/feedback [good|bad <message>|review]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.vitals.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View your current Platinum survival status."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.vitals.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/vitals"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.balance.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View your Platinum account balance and transaction history.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.balance.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/balance [player] | history [1-50]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.pay.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Send Platinum currency to another online player.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.pay.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/pay <player> <amount>\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.market.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Browse and manage the player marketplace.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.market.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/market [help|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.guildbank.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Manage your guild treasury.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.guildbank.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/guildbank balance|deposit|withdraw|status|new\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.trade.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Request and manage player trades.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.trade.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/trade <player>|accept|deny|cancel\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.companions.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Manage your companion roster.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.companions.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/companions [roster|inspect|summon|stable]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.progress.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View Platinum progression.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.progress.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/progress\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.xp.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View or administer Platinum experience.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.xp.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/xp\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.level.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View Platinum level.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.level.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/level\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.skills.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View skills or administer skill XP.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.skills.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/skills [give|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.abilities.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View unlocked abilities.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.abilities.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/abilities\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.ability.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Use or inspect an ability.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.ability.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/ability <...>\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.survival.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View and manage survival systems.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.survival.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/survival [status|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.event.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View or manage Platinum events.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.event.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/event [status|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.moderate.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Use permission-gated moderation tools.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.moderate.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/moderate [reports|warn|mute|kick|tempban]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.admin.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Open the Platinum staff control panel.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.admin.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/admin\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.diagnostics.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View Platinum diagnostic reports.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.diagnostics.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/diagnostics [search|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.health.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View Platinum health diagnostics.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.health.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/health\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.modules.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View Platinum module readiness.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.modules.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/modules\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platform.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View platform diagnostics.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platform.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/platform\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.config.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Preview and manage Platinum configuration.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.config.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/config [preview|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.setup.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Preview and manage server setup.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.setup.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/setup [preview|wizard|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.rewards.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View reward diagnostics.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.rewards.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/rewards\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.money.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Administer Platinum balances.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.money.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/money <player> <add|take> <amount>\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.economy.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Inspect and reconcile the Platinum economy.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.economy.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/economy [status|reconcile|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.plugins.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Inspect the plugin inventory.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.plugins.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/plugins\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.debug.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Open Platinum developer diagnostics.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.debug.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/debug\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.performance.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"View adaptive performance diagnostics.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.performance.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/performance\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.onboarding.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review or resume optional player onboarding.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.onboarding.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/onboarding [status|complete|skip|resume]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.profile.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Export or import a same-UUID player profile.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.profile.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/profile export|import <uuid>\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.challenge.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Submit or moderate player challenges.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.challenge.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/challenge [help|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.recovery.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Inspect or reconcile recovery records.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.recovery.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/recovery [help|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.dungeon-recovery.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review managed dungeon recovery state.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.dungeon-recovery.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/dungeon-recovery [help|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.world.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Preview managed world lifecycle state.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.world.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/world [help|...]\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.tester.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Reset the owner tester profile and balance.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.tester.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"/tester reset\""
     }
   ],
   "counts": {
-    "configuration_entries": 1355,
+    "configuration_entries": 1459,
     "github_workflows": 5,
-    "main_java_files": 436,
-    "main_resources": 4,
-    "markdown_documents": 310,
+    "main_java_files": 449,
+    "main_resources": 5,
+    "markdown_documents": 324,
     "reference_jars": 52,
-    "test_java_files": 256
+    "test_java_files": 268
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -9542,6 +10270,7 @@
     "docs/DEVELOPMENT_OPERATING_SYSTEM.md",
     "docs/DIAGNOSTICS_AND_RECOVERY.md",
     "docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md",
+    "docs/ENVIRONMENT_CONTROLLER_V1_ROADMAP_2026-11-14.md",
     "docs/EQUIPMENT_MASTERY_AND_GATHERING.md",
     "docs/EXTENSION_DEVELOPER_GUIDE.md",
     "docs/FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md",
@@ -9551,14 +10280,18 @@
     "docs/IMPLEMENTATION_BACKLOG.md",
     "docs/INTEGRATION_CAPABILITY_MATRIX.md",
     "docs/INTELLIJ_SETUP.md",
+    "docs/KINGDOM_HUB_MENU_TRAVEL_AND_SAFE_ZONE_2026-11-14.md",
     "docs/LEGACY_PLUGIN_FEATURE_PARITY_AUDIT.md",
+    "docs/MAJORITY_SLEEP.md",
     "docs/MASTER_FEATURE_GAP_REGISTER.md",
     "docs/MENU_ACTION_MATRIX.md",
     "docs/MINEKEEP_PAPER_26_1_2_COMPATIBILITY.md",
     "docs/MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md",
     "docs/MODULE_DEPENDENCY_AND_STARTUP_MAP.md",
     "docs/MOVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md",
+    "docs/OPEN_JOBS_PROFESSIONS_GUILD_EMPLOYMENT_V1_ROADMAP_2026-11-14.md",
     "docs/operations/MINEKEEP-TERMALIN-ACCESS.md",
+    "docs/OVERNIGHT_BUILD_ROADMAP_2026-11-14.md",
     "docs/P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md",
     "docs/P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md",
     "docs/P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md",
@@ -9567,6 +10300,9 @@
     "docs/P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md",
     "docs/PHASE_0_AUDIT_REPORT.md",
     "docs/PHASED_BUILD_ROADMAP.md",
+    "docs/PHONE_SESSION_PROGRESS_REPORT_2026-11-14.md",
+    "docs/PLATINUM_CORE_V1_REPAIR_PROGRESS_2026-11-15.md",
+    "docs/PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md",
     "docs/PLATINUM_FORGE_SYSTEM.md",
     "docs/PLATINUM_SURVIVAL_SYSTEM.md",
     "docs/PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md",
@@ -9627,14 +10363,13 @@
     "docs/PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md",
-    "docs/PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md",
     "docs/PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md",
-    "docs/PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md",
@@ -9645,9 +10380,10 @@
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md",
-    "docs/PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md",
@@ -9688,8 +10424,8 @@
     "docs/PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md",
-    "docs/PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md",
+    "docs/PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md",
     "docs/PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md",
@@ -9724,7 +10460,6 @@
     "docs/PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md",
-    "docs/PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md",
@@ -9732,6 +10467,7 @@
     "docs/PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md",
+    "docs/PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md",
@@ -9785,6 +10521,7 @@
     "docs/STANDALONE_ARCHITECTURE.md",
     "docs/STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md",
     "docs/START_HERE.md",
+    "docs/STARTER_KIT.md",
     "docs/SURVIVAL_CORE_BATCH_1.md",
     "docs/SURVIVAL_CORE_BATCH_2.md",
     "docs/SURVIVAL_CORE_BATCH_3.md",
@@ -9802,9 +10539,14 @@
     "docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md",
     "docs/V1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md",
     "docs/V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md",
+    "docs/V1_ECONOMY_JOURNAL_CHECKPOINT_COMPACTION_DESIGN_2026-11-15.md",
     "docs/V1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md",
     "docs/V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md",
     "docs/V1_LIVING_POPULATION_PROGRESS_2026-11-13.md",
+    "docs/V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md",
+    "docs/V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md",
+    "docs/V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md",
+    "docs/V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md",
     "docs/V2_08_PROGRESS.md"
   ],
   "index_method": "Git tree path inventory; filenames and package paths are navigation hints, not parsed Java declarations.",
@@ -9931,12 +10673,24 @@
       "path": "src/main/java/com/platinum/core/shop/ShopModule.java"
     },
     {
+      "name": "MajoritySleepModule",
+      "path": "src/main/java/com/platinum/core/sleep/MajoritySleepModule.java"
+    },
+    {
       "name": "SleeveModule",
       "path": "src/main/java/com/platinum/core/sleeve/SleeveModule.java"
     },
     {
       "name": "SpawnVillageModule",
       "path": "src/main/java/com/platinum/core/spawn/SpawnVillageModule.java"
+    },
+    {
+      "name": "StarterKitModule",
+      "path": "src/main/java/com/platinum/core/starterkit/StarterKitModule.java"
+    },
+    {
+      "name": "PlayerVitalityModule",
+      "path": "src/main/java/com/platinum/core/survival/PlayerVitalityModule.java"
     },
     {
       "name": "SurvivalModule",
@@ -10019,6 +10773,7 @@
   ],
   "resources": [
     "src/main/resources/config.yml",
+    "src/main/resources/messages",
     "src/main/resources/messages/en_us.yml",
     "src/main/resources/pack.mcmeta",
     "src/main/resources/plugin.yml"
@@ -10226,6 +10981,10 @@
       "path": "src/main/java/com/platinum/core/module/ModuleRegistry.java"
     },
     {
+      "name": "AdaptivePerformanceService",
+      "path": "src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java"
+    },
+    {
       "name": "ClientPlatformService",
       "path": "src/main/java/com/platinum/core/platform/ClientPlatformService.java"
     },
@@ -10280,6 +11039,10 @@
     {
       "name": "LeaderboardService",
       "path": "src/main/java/com/platinum/core/profile/LeaderboardService.java"
+    },
+    {
+      "name": "OwnerIdentityService",
+      "path": "src/main/java/com/platinum/core/profile/OwnerIdentityService.java"
     },
     {
       "name": "PlayerOnboardingService",
@@ -10476,6 +11239,11 @@
       "file": "RewardProvider",
       "package": "com.platinum.api",
       "path": "src/main/java/com/platinum/api/RewardProvider.java"
+    },
+    {
+      "file": "CommandSuggestionRules",
+      "package": "com.platinum.command",
+      "path": "src/main/java/com/platinum/command/CommandSuggestionRules.java"
     },
     {
       "file": "PlatinumCommand",
@@ -10968,9 +11736,19 @@
       "path": "src/main/java/com/platinum/core/death/TombstoneAccessRules.java"
     },
     {
+      "file": "TombstoneInventoryCapacity",
+      "package": "com.platinum.core.death",
+      "path": "src/main/java/com/platinum/core/death/TombstoneInventoryCapacity.java"
+    },
+    {
       "file": "TombstoneService",
       "package": "com.platinum.core.death",
       "path": "src/main/java/com/platinum/core/death/TombstoneService.java"
+    },
+    {
+      "file": "TombstoneStoragePaths",
+      "package": "com.platinum.core.death",
+      "path": "src/main/java/com/platinum/core/death/TombstoneStoragePaths.java"
     },
     {
       "file": "BootstrapStageRunner",
@@ -11071,6 +11849,11 @@
       "file": "EconomyJournal",
       "package": "com.platinum.core.economy",
       "path": "src/main/java/com/platinum/core/economy/EconomyJournal.java"
+    },
+    {
+      "file": "EconomyJournalReconciliation",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyJournalReconciliation.java"
     },
     {
       "file": "EconomyModule",
@@ -11251,6 +12034,11 @@
       "file": "ScopeObservation",
       "package": "com.platinum.core.explorer",
       "path": "src/main/java/com/platinum/core/explorer/ScopeObservation.java"
+    },
+    {
+      "file": "FeedbackCentre",
+      "package": "com.platinum.core.feedback",
+      "path": "src/main/java/com/platinum/core/feedback/FeedbackCentre.java"
     },
     {
       "file": "ForgeCompensationJournal",
@@ -11511,6 +12299,11 @@
       "file": "ResourcePackArchiveBuilder",
       "package": "com.platinum.core.pack",
       "path": "src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java"
+    },
+    {
+      "file": "AdaptivePerformanceService",
+      "package": "com.platinum.core.performance",
+      "path": "src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java"
     },
     {
       "file": "PersistentDataKeys",
@@ -11841,6 +12634,11 @@
       "file": "LeaderboardService",
       "package": "com.platinum.core.profile",
       "path": "src/main/java/com/platinum/core/profile/LeaderboardService.java"
+    },
+    {
+      "file": "OwnerIdentityService",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/OwnerIdentityService.java"
     },
     {
       "file": "PlayerOnboardingService",
@@ -12233,6 +13031,11 @@
       "path": "src/main/java/com/platinum/core/shop/ShopService.java"
     },
     {
+      "file": "MajoritySleepModule",
+      "package": "com.platinum.core.sleep",
+      "path": "src/main/java/com/platinum/core/sleep/MajoritySleepModule.java"
+    },
+    {
       "file": "SleeveDefinition",
       "package": "com.platinum.core.sleeve",
       "path": "src/main/java/com/platinum/core/sleeve/SleeveDefinition.java"
@@ -12283,6 +13086,11 @@
       "path": "src/main/java/com/platinum/core/spawn/SpawnRespawnMode.java"
     },
     {
+      "file": "SpawnVillageBlueprintStorage",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageBlueprintStorage.java"
+    },
+    {
       "file": "SpawnVillageModule",
       "package": "com.platinum.core.spawn",
       "path": "src/main/java/com/platinum/core/spawn/SpawnVillageModule.java"
@@ -12303,6 +13111,11 @@
       "path": "src/main/java/com/platinum/core/spawn/SpawnVillageService.java"
     },
     {
+      "file": "StarterKitModule",
+      "package": "com.platinum.core.starterkit",
+      "path": "src/main/java/com/platinum/core/starterkit/StarterKitModule.java"
+    },
+    {
       "file": "EventDirectorService",
       "package": "com.platinum.core.survival",
       "path": "src/main/java/com/platinum/core/survival/EventDirectorService.java"
@@ -12316,6 +13129,21 @@
       "file": "MedicalItemFactory",
       "package": "com.platinum.core.survival",
       "path": "src/main/java/com/platinum/core/survival/MedicalItemFactory.java"
+    },
+    {
+      "file": "PlayerQualityOfLife",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/PlayerQualityOfLife.java"
+    },
+    {
+      "file": "PlayerVitalityMath",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/PlayerVitalityMath.java"
+    },
+    {
+      "file": "PlayerVitalityModule",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/PlayerVitalityModule.java"
     },
     {
       "file": "ShelterQuality",
@@ -12623,6 +13451,11 @@
       "file": "PlatinumApiContractTest",
       "package": "com.platinum.api",
       "path": "src/test/java/com/platinum/api/PlatinumApiContractTest.java"
+    },
+    {
+      "file": "CommandSuggestionRulesTest",
+      "package": "com.platinum.command",
+      "path": "src/test/java/com/platinum/command/CommandSuggestionRulesTest.java"
     },
     {
       "file": "AtomicConfigStoreTest",
@@ -12935,6 +13768,21 @@
       "path": "src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java"
     },
     {
+      "file": "TombstoneInventoryCapacityTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneInventoryCapacityTest.java"
+    },
+    {
+      "file": "TombstoneRecordAccountingTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneRecordAccountingTest.java"
+    },
+    {
+      "file": "TombstoneStoragePathsTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java"
+    },
+    {
       "file": "BootstrapStageRunnerTest",
       "package": "com.platinum.core.diagnostics",
       "path": "src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java"
@@ -13000,6 +13848,11 @@
       "path": "src/test/java/com/platinum/core/dungeon/DungeonRunStoreTest.java"
     },
     {
+      "file": "EconomyJournalReconciliationTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/EconomyJournalReconciliationTest.java"
+    },
+    {
       "file": "EconomyJournalTest",
       "package": "com.platinum.core.economy",
       "path": "src/test/java/com/platinum/core/economy/EconomyJournalTest.java"
@@ -13023,6 +13876,16 @@
       "file": "EconomyRiskMonitorTest",
       "package": "com.platinum.core.economy",
       "path": "src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java"
+    },
+    {
+      "file": "NativeEconomyProviderConcurrencyContractTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/NativeEconomyProviderConcurrencyContractTest.java"
+    },
+    {
+      "file": "NativeEconomyProviderStorageTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/NativeEconomyProviderStorageTest.java"
     },
     {
       "file": "EncounterLedgerPathSafetyTest",
@@ -13185,6 +14048,11 @@
       "path": "src/test/java/com/platinum/core/module/FeatureRegistryTest.java"
     },
     {
+      "file": "ModuleContextTaskLifecycleTest",
+      "package": "com.platinum.core.module",
+      "path": "src/test/java/com/platinum/core/module/ModuleContextTaskLifecycleTest.java"
+    },
+    {
       "file": "ModuleRegistryDependencyTest",
       "package": "com.platinum.core.module",
       "path": "src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java"
@@ -13228,6 +14096,11 @@
       "file": "ResourcePackArchiveBuilderTest",
       "package": "com.platinum.core.pack",
       "path": "src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java"
+    },
+    {
+      "file": "AdaptivePerformanceServiceTest",
+      "package": "com.platinum.core.performance",
+      "path": "src/test/java/com/platinum/core/performance/AdaptivePerformanceServiceTest.java"
     },
     {
       "file": "PersistentDataKeysTest",
@@ -13418,6 +14291,11 @@
       "file": "LeaderboardServiceTest",
       "package": "com.platinum.core.profile",
       "path": "src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java"
+    },
+    {
+      "file": "OwnerIdentityServiceTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/OwnerIdentityServiceTest.java"
     },
     {
       "file": "PlayerOnboardingServiceTest",
@@ -13710,6 +14588,11 @@
       "path": "src/test/java/com/platinum/core/spawn/SpawnRespawnModeTest.java"
     },
     {
+      "file": "SpawnVillageBlueprintStorageTest",
+      "package": "com.platinum.core.spawn",
+      "path": "src/test/java/com/platinum/core/spawn/SpawnVillageBlueprintStorageTest.java"
+    },
+    {
       "file": "SpawnVillageRegionRulesTest",
       "package": "com.platinum.core.spawn",
       "path": "src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java"
@@ -13728,6 +14611,11 @@
       "file": "EventDirectorStoreTest",
       "package": "com.platinum.core.survival",
       "path": "src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java"
+    },
+    {
+      "file": "PlayerVitalityMathTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java"
     },
     {
       "file": "ShelterQualityTest",
