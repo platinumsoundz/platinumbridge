@@ -1,5 +1,7 @@
 package com.platinum.core.spawn;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -84,8 +86,7 @@ final class SpawnVillageBlueprintStorage {
         Path temporary = sibling(backup, ".tmp");
         requireSafeFile(temporary);
         try {
-            Files.copy(primary, temporary, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(temporary);
+            SafeFileIO.copyRegularFileNoFollow(primary, temporary, MAX_FILE_BYTES);
             loadValidated(temporary);
             moveAtomically(temporary, backup);
         } finally {
@@ -103,8 +104,7 @@ final class SpawnVillageBlueprintStorage {
         Path temporary = sibling(primary, ".restore.tmp");
         requireSafeFile(temporary);
         try {
-            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
-            forceFile(temporary);
+            SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAX_FILE_BYTES);
             loadValidated(temporary);
             moveAtomically(temporary, primary);
         } finally {
@@ -120,7 +120,7 @@ final class SpawnVillageBlueprintStorage {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(path.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAX_FILE_BYTES), StandardCharsets.UTF_8));
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Spawn-village blueprint YAML is invalid.", invalid);
         }
@@ -201,12 +201,6 @@ final class SpawnVillageBlueprintStorage {
                 StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
-            channel.force(true);
-        }
-    }
-
-    private static void forceFile(Path path) throws IOException {
-        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             channel.force(true);
         }
     }
