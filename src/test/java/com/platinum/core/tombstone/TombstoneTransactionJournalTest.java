@@ -13,6 +13,16 @@ class TombstoneTransactionJournalTest {
     @TempDir Path directory;
 
     @Test
+    void refusesOperationsBeforeJournalIsLoaded() {
+        TombstoneTransactionJournal journal = new TombstoneTransactionJournal(directory,
+                Logger.getLogger("tombstone-journal-test"));
+        assertThrows(IllegalStateException.class, journal::snapshot);
+        assertThrows(IllegalStateException.class, journal::unresolved);
+        assertThrows(IllegalStateException.class, () -> journal.begin(UUID.randomUUID(), UUID.randomUUID(),
+                TombstoneTransaction.Kind.CREATE, 1_800_000_000_000L));
+    }
+
+    @Test
     void persistsAndReloadsUnresolvedTransaction() throws Exception {
         TombstoneTransactionJournal journal = new TombstoneTransactionJournal(directory, Logger.getLogger("tombstone-journal-test"));
         UUID tombstone = UUID.randomUUID();
