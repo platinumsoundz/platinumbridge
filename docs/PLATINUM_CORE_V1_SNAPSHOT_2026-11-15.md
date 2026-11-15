@@ -1,5 +1,16 @@
 
 
+## 45. Shop order/sale ledger semantic recovery (2026-11-15)
+
+`ShopLedgerPersistence` now accepts a schema validator and applies it to the primary, backup, temporary replacement, backup candidate and recovery backup immediately before commit. This closes the gap where syntactically valid YAML with an invalid ledger schema could be accepted as the primary or rotated over a known-good backup. If the primary is semantically invalid, recovery requires a semantically valid backup; otherwise the operation fails closed and both files remain untouched.
+
+Shop saves now force the replacement and backup temporary files, validate candidates before atomic promotion, archive damaged primaries using atomic moves, and recheck storage paths after directory creation. Shop order and sale ledgers supply their own schema validators. Sale validation additionally enforces nonblank transaction IDs, positive amounts with at most two decimal places, unique in-range inventory slots, valid transfer quantities, and no unexpected root fields. Purchase ledgers also reject unexpected root fields.
+
+Added regression coverage for semantic backup recovery, semantically invalid backup rejection, invalid replacement preservation, and exact damaged-primary archive bytes.
+
+Commits: persistence `36b6ad2332db13d0799121974c1062904450501f`; order validator `942a19e53c4d9490623247c8a653f5cb5774ebeb`; sale validation `9474af54f36ab688ce894c4d2cd371fd17a5e4a1`, `c248edbe033c72bee1fa11f1e880aba279b4d41c`, `6968d912ab14d559a0ebbd8437488eae0f0fe260`; root validation `b606a1edc024cef1cf7c386e0678c4b7bffadfe4`, `bf3237e4aed22697d2ef9c7460b627c331fe23e3`; tests `b3646008c4a8782931c631b260dbcfb13ed2c402`, `f3e30b79e14b6726270573f62e5af164e762b4f6`. Tests not run.
+
+
 ## 44. Atlas discovery malformed-entry validation (2026-11-15)
 
 `DiscoveryStore.load` previously continued past an entry whose YAML value was not a configuration section. That could silently discard malformed discovery history when a later save rewrote the file. The loader now fails closed with an explicit error and leaves the original file untouched.
