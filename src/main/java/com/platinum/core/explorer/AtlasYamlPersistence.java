@@ -1,5 +1,7 @@
 package com.platinum.core.explorer;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -123,11 +125,11 @@ final class AtlasYamlPersistence {
         }
         try {
             validator.validate(yaml);
-            if (yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maximumBytes) {
+            byte[] snapshot = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (snapshot.length > maximumBytes) {
                 throw new IOException("[Atlas] " + label + " snapshot exceeds its " + maximumBytes + " byte safety limit.");
             }
-            yaml.save(temporary.toFile());
-            forceFile(temporary);
+            SafeFileIO.writeRegularFileNoFollow(temporary, snapshot, maximumBytes);
             YamlConfiguration candidate = read(temporary);
             validator.validate(candidate);
 
@@ -163,8 +165,7 @@ final class AtlasYamlPersistence {
                     move(file, archive);
                 }
                 if (currentValid) {
-                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemporary);
+                    SafeFileIO.copyRegularFileNoFollow(file, backupTemporary, maximumBytes);
                     YamlConfiguration backupCandidate = read(backupTemporary);
                     validator.validate(backupCandidate);
                     move(backupTemporary, backup);
@@ -189,7 +190,8 @@ final class AtlasYamlPersistence {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, maximumBytes),
+                    java.nio.charset.StandardCharsets.UTF_8));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " file contains invalid YAML: " + source, invalid);
@@ -267,9 +269,4 @@ final class AtlasYamlPersistence {
         }
     }
 
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE)) {
-            channel.force(true);
-        }
-    }
 }
