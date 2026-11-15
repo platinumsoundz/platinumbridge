@@ -1,5 +1,7 @@
 package com.platinum.core.population;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -183,11 +185,7 @@ public final class PopulationNpcRepository {
                 }
             } else if (isSafeRegularFile(target)) {
                 if (isValidIndex(target)) {
-                    Files.copy(target, backupTemp, StandardCopyOption.REPLACE_EXISTING);
-                    try (FileChannel channel = FileChannel.open(backupTemp, StandardOpenOption.WRITE,
-                            LinkOption.NOFOLLOW_LINKS)) {
-                        channel.force(true);
-                    }
+                    SafeFileIO.copyRegularFileNoFollow(target, backupTemp, MAX_FILE_BYTES);
                     if (!read(backupTemp).equals(read(target))) {
                         throw new IOException("Living Population backup candidate failed semantic validation.");
                     }
@@ -245,7 +243,8 @@ public final class PopulationNpcRepository {
 
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES),
+                    StandardCharsets.UTF_8));
         } catch (IOException | InvalidConfigurationException failure) {
             throw new IOException("Could not parse Living Population identity file: " + source, failure);
         }
