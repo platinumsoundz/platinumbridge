@@ -4,9 +4,12 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -53,20 +56,18 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         requireSafePath(backupTemporary);
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
-                validateSnapshotFile(file);
-                data.load(file.toFile());
+                loadSnapshot(data, file);
                 validateSnapshot();
             } catch (IOException | InvalidConfigurationException invalid) {
                 if (!Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                     throw new IOException("Native economy balances are invalid and no backup exists.", invalid);
                 }
                 try {
-                    validateSnapshotFile(backup);
                     YamlConfiguration verifiedBackup = new YamlConfiguration();
-                    verifiedBackup.load(backup.toFile());
+                    loadSnapshot(verifiedBackup, backup);
                     validateConfiguration(verifiedBackup);
                     preserveCorruptSnapshot();
-                    data.load(backup.toFile());
+                    loadSnapshot(data, backup);
                     validateSnapshot();
                     writeSnapshot(false);
                     plugin.getLogger().warning("[Economy] Restored balances from the verified backup; "
@@ -78,8 +79,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             }
         } else if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
-                validateSnapshotFile(backup);
-                data.load(backup.toFile());
+                loadSnapshot(data, backup);
                 validateSnapshot();
                 writeSnapshot(false);
                 plugin.getLogger().warning("[Economy] Restored missing balances snapshot from backup.");
@@ -554,14 +554,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             YamlConfiguration previous = new YamlConfiguration();
             boolean previousValid = true;
             try {
-                validateSnapshotFile(file);
-                previous.load(file.toFile());
+                loadSnapshot(previous, file);
                 validateConfiguration(previous);
             } catch (IOException | InvalidConfigurationException invalidPrevious) {
                 try {
-                    validateSnapshotFile(backup);
                     YamlConfiguration verifiedBackup = new YamlConfiguration();
-                    verifiedBackup.load(backup.toFile());
+                    loadSnapshot(verifiedBackup, backup);
                     validateConfiguration(verifiedBackup);
                 } catch (IOException | InvalidConfigurationException invalidBackup) {
                     invalidBackup.addSuppressed(invalidPrevious);
@@ -575,12 +573,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             }
             if (previousValid) {
                 try {
-                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemporary);
-                    validateSnapshotFile(backupTemporary);
+                    copySnapshotNoFollow(file, backupTemporary);
                     YamlConfiguration backupCandidate = new YamlConfiguration();
                     try {
-                        backupCandidate.load(backupTemporary.toFile());
+                        loadSnapshot(backupCandidate, backupTemporary);
                         validateConfiguration(backupCandidate);
                     } catch (InvalidConfigurationException invalidBackupCandidate) {
                         throw new IOException("Native economy backup candidate failed YAML validation.",
@@ -601,10 +597,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 throw new IOException("Native economy snapshot exceeds the 64 MiB safety limit.");
             }
             forceFile(temporary);
-            validateSnapshotFile(temporary);
             YamlConfiguration candidate = new YamlConfiguration();
             try {
-                candidate.load(temporary.toFile());
+                loadSnapshot(candidate, temporary);
                 validateConfiguration(candidate);
             } catch (InvalidConfigurationException invalidCandidate) {
                 throw new IOException("Native economy snapshot candidate failed YAML validation.", invalidCandidate);
@@ -633,12 +628,84 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         }
     }
 
-    static void validateSnapshotFile(Path path) throws IOException {
+    private static void loadSnapshot(YamlConfiguration target, Path path)
+            throws IOException, InvalidConfigurationException {
+        target.loadFromString(new String(readSnapshotNoFollow(path), StandardCharsets.UTF_8));
+    }
+
+    private static byte[] readSnapshotNoFollow(Path path) throws IOException {
         requireSafePath(path);
-        if (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                || Files.size(path) > MAX_SNAPSHOT_BYTES) {
-            throw new IOException("Native economy snapshot is missing, not a regular file, or exceeds 64 MiB.");
+        if (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Native economy snapshot is not a regular file.");
         }
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = channel.size();
+            if (initialSize > MAX_SNAPSHOT_BYTES) {
+                throw new IOException("Native economy snapshot exceeds 64 MiB.");
+            }
+            ByteArrayOutputStream output = new ByteArrayOutputStream((int) initialSize);
+            ByteBuffer buffer = ByteBuffer.allocate(16 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = channel.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > MAX_SNAPSHOT_BYTES) {
+                    throw new IOException("Native economy snapshot exceeds 64 MiB.");
+                }
+                buffer.flip();
+                byte[] chunk = new byte[buffer.remaining()];
+                buffer.get(chunk);
+                output.write(chunk);
+                buffer.clear();
+            }
+            if (total != initialSize || channel.size() != initialSize) {
+                throw new IOException("Native economy snapshot changed while it was being read.");
+            }
+            return output.toByteArray();
+        }
+    }
+
+    private static void copySnapshotNoFollow(Path source, Path destination) throws IOException {
+        requireSafePath(source);
+        requireSafePath(destination);
+        if (!Files.isRegularFile(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Native economy backup source is not a regular file.");
+        }
+        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
+                     java.nio.file.LinkOption.NOFOLLOW_LINKS);
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
+                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                     java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = input.size();
+            if (initialSize > MAX_SNAPSHOT_BYTES) {
+                throw new IOException("Native economy backup source exceeds 64 MiB.");
+            }
+            ByteBuffer buffer = ByteBuffer.allocate(16 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = input.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > MAX_SNAPSHOT_BYTES) {
+                    throw new IOException("Native economy backup source exceeds 64 MiB.");
+                }
+                buffer.flip();
+                while (buffer.hasRemaining()) output.write(buffer);
+                buffer.clear();
+            }
+            if (total != initialSize || input.size() != initialSize) {
+                throw new IOException("Native economy backup source changed while being copied.");
+            }
+            output.force(true);
+        }
+    }
+
+    static void validateSnapshotFile(Path path) throws IOException {
+        readSnapshotNoFollow(path);
     }
 
     private static void requireSafePath(Path path) throws IOException {
