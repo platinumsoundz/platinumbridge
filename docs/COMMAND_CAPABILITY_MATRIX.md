@@ -77,6 +77,19 @@ The current menu enum has 83 pages and all 83 are covered by the central click d
 
 This is static route and ownership evidence only. It does not establish that every GUI click, inventory operation, denial message, Java/Bedrock rendering, reconnect or restart journey works in-game.
 
+## Reconnect and restart source trace
+
+The core recovery entry points are present in the current source:
+
+- **Profiles:** player join loads the profile session; quit records the leave time and unloads/saves the profile. A bounded periodic autosave also calls `saveAll()`.
+- **Economy:** the native provider loads and validates its balance snapshot and append-only journal during module startup. The journal remains the recovery authority for committed balance changes.
+- **Shop:** player join invokes pending order and sale recovery. Paid deliveries are checked against the durable order state and marked inventory receipts.
+- **Marketplace:** player join schedules mailbox recovery on the next server tick.
+- **Trade:** player join recovers pending escrow deliveries; a repeating task also reconciles online players and orphaned sessions. Ambiguous marked-item conflicts remain pending for manual review rather than being replayed.
+- **Tombstones:** the service loads records at construction/startup. Interrupted claims are retained in a recovery queue and are not automatically replayed.
+
+This confirms the source entry points and ownership paths, not their runtime ordering under every plugin load sequence or the outcome of an actual reconnect/restart. Those still require disposable-server acceptance.
+
 ## Acceptance boundary
 
 No Gradle task, test suite, compilation, JAR build, Paper runtime, Java/Bedrock client, MineKeep server or deployment was run during this source pass. All tests added or modified remain unexecuted. Feature-gated systems remain disabled pending separate build and disposable-server acceptance.

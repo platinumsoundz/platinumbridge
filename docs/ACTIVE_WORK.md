@@ -8,7 +8,7 @@ Commits for this pass: `3a7a811` (tombstone delivery seam), `622ffc4` (command a
 2. **Core system and command audit:** corrected moderation tab suggestions to reflect each action's actual capability; added player/waypoint-aware Atlas suggestions; moved the module-owned falling-log visual timer into `ModuleContext`; added tracked visual cleanup and a safe `untrack` lifecycle operation with regression coverage.
 3. **Player journey and documentation:** reconciled all 43 descriptor command roots against startup bindings, all 38 individual permission nodes against the capability allowlist, and all declared dependency IDs in the 24 modules that override `dependencies()` against the 32 registered module IDs. Recorded scheduler-search findings and refreshed the generated project index.
 
-Batch 3 static audit findings and limitations are documented in `docs/COMMAND_CAPABILITY_MATRIX.md`. Menu dispatch remains 83/83 statically covered.
+Batch 3 static audit findings and limitations are documented in `docs/COMMAND_CAPABILITY_MATRIX.md`. The reconnect/restart source trace confirms profile join/quit save-load, economy snapshot/journal startup recovery, Shop and Marketplace login recovery, Trade login/periodic escrow recovery, and startup Tombstone loading with pending claims held for manual review. Menu dispatch remains 83/83 statically covered.
 
 These are source changes and source inspections only. No tests/build/compile/JAR/Paper/MineKeep/deployment/release activity was performed. The full command argument and runtime permission matrix, complete dynamic player journey, third-party protection compatibility, synchronous storage-impact measurement and live acceptance remain open.
 
