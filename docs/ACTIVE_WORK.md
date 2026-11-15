@@ -1634,3 +1634,8 @@ Corrected the staff Mob Difficulty control's outdated help text. Relaxed, Standa
 ## Mob level source gate correction — 2026-11-15
 
 Aligned the existing staff controls with actual mob level calculation. The `core.mobs.scaling.by-distance` and `by-depth` switches now independently gate whether distance from world spawn and depth below sea level contribute to the first-time mob level. With either source disabled, it contributes zero; the separate `level-scaling.enabled` feature gate and maximum-level bounds still apply. Config comments now explain the relationship.
+
+
+## Vehicle checkpoint racing player page — 2026-11-15
+
+Added a player-facing Checkpoint Racing entry to Adventure & Vehicles when the vehicle/racing gates are enabled. It opens a dedicated page showing saved completed-race count, personal best, marker order and the owned-minecart requirement. It does not place course markers, alter terrain, deploy vehicles, or change race rewards.
