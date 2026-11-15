@@ -247,8 +247,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         try {
             return companionEvidenceAuthority.issue(profile(player), evidence);
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;
-        }
+            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());            return false;        }
     }
 
     public CompanionAcquisitionService.Result acquireCompanion(
@@ -497,8 +496,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         double maximum = maxHealth == null ? 0.0D : maxHealth.getValue();
         double fraction = maximum > 0.0D ? candidate.getHealth() / maximum : 1.0D;
         data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,                Math.max(0.05D, Math.min(1.0D, fraction)));
-        applyCompanionName(candidate, recruited);
-        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
+        applyCompanionName(candidate, recruited);        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
                 NamedTextColor.GREEN));
         return true;
     }
@@ -721,10 +719,10 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
         if (previous == null) return false;
         String state = previous.metadata().getOrDefault(CompanionRoster.STATE, "active");
-        if (CompanionRoster.State.RECOVERING.name().equalsIgnoreCase(state)) return true;
-        if (!CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(state)) return false;
         String storedEntity = previous.metadata().get(CompanionRoster.ENTITY_UUID);
         if (storedEntity != null && !storedEntity.equals(tameable.getUniqueId().toString())) return false;
+        if (CompanionRoster.State.RECOVERING.name().equalsIgnoreCase(state)) return true;
+        if (!CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(state)) return false;
 
         long previousActive = ownerProfile.longStatistic("adventure.pets.active");
         long delaySeconds = clamp(
@@ -747,8 +745,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         } catch (RuntimeException failure) {
             ownerProfile.updateContentInstance(previous);
             ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
-            throw failure;
-        }
+            throw failure;        }
         return true;
     }
 
@@ -997,8 +994,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 || !enabled("pets.enabled")) return;
         PlayerProfile ownerProfile;
         try {
-            ownerProfile = profile(owner);
-        } catch (RuntimeException unavailable) {
+            ownerProfile = profile(owner);        } catch (RuntimeException unavailable) {
             return;
         }
         for (Entity nearby : owner.getNearbyEntities(16.0D, 8.0D, 16.0D)) {
@@ -1248,7 +1244,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     .toList();
         } catch (RuntimeException failure) { return java.util.List.of("Exploration data unavailable."); }
     }
-
     public int ownedPetCount(Player player) {
         try {
             PlayerProfile profile = profile(player);
@@ -1497,8 +1492,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 mob.setTarget(null);
             }
             return true;
-        } catch (RuntimeException failure) {
-            if (ownerProfile != null && previous != null) {
+        } catch (RuntimeException failure) {            if (ownerProfile != null && previous != null) {
                 ownerProfile.updateContentInstance(previous);
                 try { save(ownerProfile); } catch (RuntimeException rollbackFailure) {
                     failure.addSuppressed(rollbackFailure);
@@ -1747,8 +1741,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             if (record == null && marked && (rawInstance == null || rawInstance.isBlank())) {
                 // Migrate old Platinum-marked pets that predate durable instance IDs.
                 int limit = CompanionRosterRules.clampLimit(
-                        plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
-                long previousActive = ownerProfile.longStatistic("adventure.pets.active");
+                        plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));                long previousActive = ownerProfile.longStatistic("adventure.pets.active");
                 record = CompanionRoster.register(ownerProfile, tameable.getUniqueId(),
                         tameable.getType().name(), limit);
                 ownerProfile.setLongStatistic("adventure.pets.active",
