@@ -372,7 +372,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 + LEGACY_GRAY + " — Send player feedback");
         if (allows(sender, "admin.panel")) {
             sender.sendMessage(LEGACY_GOLD + "Staff");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum admin | moderate | reports"
+            sender.sendMessage(LEGACY_YELLOW + "/platinum admin | moderate"
                     + LEGACY_GRAY + " — Staff and moderation tools");
         }
         if (allows(sender, "admin.config")) {
@@ -416,7 +416,6 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         "debug", "plugins", "setting", "confirm", "cancel", "tester"));
                 if (allows(sender, "developer.diagnostics")) candidates.addAll(List.of(
                         "diagnostics", "performance"));
-                if (allows(sender, "admin.tombstones.review")) candidates.add("grave");
                 if (allows(sender, "population.debug")) candidates.add("population");
                 return matching(args[0], candidates.stream().distinct().toList());
             }
@@ -430,10 +429,11 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                         }
                         yield matching(args[1], options);
                     }
-                    case "trade" -> matching(args[1], new ArrayList<String>() {{
-                        addAll(List.of("accept", "deny", "cancel", "help"));
-                        addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
-                    }});
+                    case "trade" -> {
+                        List<String> options = new ArrayList<>(List.of("accept", "deny", "cancel", "help"));
+                        options.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
+                        yield matching(args[1], options);
+                    }
                     case "guildbank" -> matching(args[1], List.of(
                             "help", "balance", "deposit", "withdraw", "confirm", "cancel", "status", "new"));
                     case "companions" -> matching(args[1], List.of(
@@ -448,18 +448,13 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     case "skills" -> allows(sender, "admin.skills.manage")
                             ? matching(args[1], List.of("give", "help"))
                             : matching(args[1], List.of("help"));
-                    case "grave", "tombstones" -> {
-                        List<String> options = new ArrayList<>(List.of("list", "public", "open"));
-                        if (allows(sender, "admin.tombstones.review")) options.add("review");
-                        yield matching(args[1], options);
-                    }
                     case "population" -> {
                         List<String> options = new ArrayList<>();
                         if (allows(sender, "population.debug")) options.add("status");
                         if (allows(sender, "population.spawn")) options.addAll(List.of("create", "spawn"));
                         yield matching(args[1], options);
                     }
-                    case "moderate" -> allows(sender, "moderator.reports")
+                    case "moderate" -> allows(sender, "moderator.reports.review")
                             ? matching(args[1], List.of("help", "reports", "warn", "mute", "kick", "tempban"))
                             : List.of();
                     case "config" -> allows(sender, "admin.config")
