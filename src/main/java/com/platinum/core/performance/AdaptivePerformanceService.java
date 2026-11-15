@@ -46,6 +46,10 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
 
     public enum Pressure { NORMAL, ELEVATED, CRITICAL }
 
+    public record ItemDespawnNoticePolicy(boolean players, boolean admins) {
+        public boolean enabled() { return players || admins; }
+    }
+
     public record Snapshot(
             Instant sampledAt,
             double tps,
@@ -74,8 +78,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private boolean notifyAdmins;
     private boolean notifyAffectedPlayers;
     private boolean adaptiveBackgroundWork;
-    private boolean notifyItemDespawnPlayers;
-    private boolean notifyItemDespawnAdmins;
+    private ItemDespawnNoticePolicy itemDespawnNoticePolicy = new ItemDespawnNoticePolicy(false, false);
     private long observedNaturalItemDespawns;
     private final Map<java.util.UUID, Long> lastItemNoticeByPlayer = new HashMap<>();
     private long lastAdminItemNoticeMillis;
@@ -93,10 +96,9 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         notifyAdmins = plugin.getConfig().getBoolean("core.performance.notify-admins", true);
         notifyAffectedPlayers = plugin.getConfig().getBoolean("core.performance.notify-affected-players", true);
         adaptiveBackgroundWork = plugin.getConfig().getBoolean("core.performance.adaptive-background-work", true);
-        notifyItemDespawnPlayers = plugin.getConfig().getBoolean(
-                "core.performance.notify-item-despawn-players", false);
-        notifyItemDespawnAdmins = plugin.getConfig().getBoolean(
-                "core.performance.notify-item-despawn-admins", false);
+        itemDespawnNoticePolicy = new ItemDespawnNoticePolicy(
+                plugin.getConfig().getBoolean("core.performance.notify-item-despawn-players", false),
+                plugin.getConfig().getBoolean("core.performance.notify-item-despawn-admins", false));
         long intervalSeconds = Math.max(10L, Math.min(3600L,
                 plugin.getConfig().getLong("core.performance.sample-interval-seconds", 60L)));
         long intervalTicks = intervalSeconds * 20L;
@@ -224,7 +226,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         observedNaturalItemDespawns++;
         // Natural Minecraft despawns are routine, not performance incidents.
         // Keep them silent by default; optional notices are independently configurable.
-        if (!notifyItemDespawnPlayers && !notifyItemDespawnAdmins) return;
+        if (!itemDespawnNoticePolicy.enabled()) return;
         Item item = event.getEntity();
         var ownerId = item.getOwner();
         var location = item.getLocation().clone();
@@ -233,7 +235,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             String message = "A dropped item despawned naturally near "
                     + location.getBlockX() + ", " + location.getBlockY() + ", "
                     + location.getBlockZ() + ". Platinum did not remove it.";
-            if (notifyItemDespawnPlayers) {
+            if (itemDespawnNoticePolicy.players()) {
                 if (ownerId != null) {
                     Player owner = Bukkit.getPlayer(ownerId);
                     if (owner != null && owner.isOnline()) notifyItemAffectedPlayer(owner, message);
@@ -246,7 +248,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                 }
             }
             long now = System.currentTimeMillis();
-            if (notifyItemDespawnAdmins && now - lastAdminItemNoticeMillis >= 300_000L) {
+            if (itemDespawnNoticePolicy.admins() && now - lastAdminItemNoticeMillis >= 300_000L) {
                 lastAdminItemNoticeMillis = now;
                 notifyAdmins("Natural dropped-item despawns have been observed. See /performance for current dropped-item counts; Platinum did not run item cleanup.");
             }
