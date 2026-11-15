@@ -1,3 +1,5 @@
+> **Event Director recovery — 2026-11-15:** Corrupt primary is now atomically archived before a backup-restored state is saved; added a regression assertion. Commits: `87a3742`, `0561159`. Tests unexecuted.
+
 > **Tombstone archive accounting — 2026-11-15:** Corrupt archives are included in aggregate byte/file-count limits; source commit `b3089c7`.
 
 > **Tombstone missing-primary recovery — 2026-11-15:** Save now recreates a missing primary from a validated backup without attempting to archive a nonexistent file. Source commit `ef349b3`.
