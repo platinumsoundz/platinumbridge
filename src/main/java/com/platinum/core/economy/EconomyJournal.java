@@ -55,6 +55,10 @@ public final class EconomyJournal {
 
     public synchronized List<Entry> entries() { return List.copyOf(entries.values()); }
 
+    synchronized Map<UUID, BigDecimal> latestBalances() {
+        return Map.copyOf(latestBalances);
+    }
+
     public synchronized boolean containsTransaction(TransactionId transactionId) {
         return containsTransaction(Objects.requireNonNull(transactionId, "transactionId").toString());
     }
