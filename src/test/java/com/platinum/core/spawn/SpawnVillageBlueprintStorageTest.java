@@ -158,6 +158,27 @@ class SpawnVillageBlueprintStorageTest {
                 java.nio.file.LinkOption.NOFOLLOW_LINKS));
     }
 
+
+    @Test
+    void rejectsSymlinkedBlueprintBackupTemporaryBeforeCreatingPrimary() throws Exception {
+        Path primary = temporaryDirectory.resolve("blueprints.yml");
+        Path backup = temporaryDirectory.resolve("blueprints.yml.bak");
+        Path backupTemporary = temporaryDirectory.resolve("blueprints.yml.bak.tmp");
+        Path outside = temporaryDirectory.resolve("outside-target");
+        Files.writeString(outside, "external target remains untouched");
+        try {
+            Files.createSymbolicLink(backupTemporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class, () -> SpawnVillageBlueprintStorage.save(primary, backup,
+                blueprint(1, "minecraft:stone")));
+        assertFalse(Files.exists(primary));
+        assertEquals("external target remains untouched", Files.readString(outside));
+    }
+
     private static YamlConfiguration blueprint(int version, String blockData) {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("latest-version", version);
