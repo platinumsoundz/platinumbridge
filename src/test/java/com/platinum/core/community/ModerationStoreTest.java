@@ -144,6 +144,22 @@ class ModerationStoreTest {
         assertThrows(IOException.class, () -> ModerationStore.load(primary));
     }
 
+
+    @Test
+    void rejectsSymlinkedBackupTemporaryPath() throws Exception {
+        File primary = file("backup-temp.yml");
+        File target = file("outside.yml");
+        writeYaml(primary, "safe", "yes");
+        writeYaml(target, "external", "unchanged");
+        Path backupTemporary = directory.resolve("backup-temp.yml.bak.tmp");
+        Files.createSymbolicLink(backupTemporary, target.toPath().getFileName());
+
+        YamlConfiguration next = new YamlConfiguration();
+        next.set("safe", "updated");
+        assertThrows(IOException.class, () -> ModerationStore.save(primary, next));
+        assertEquals("unchanged", YamlConfiguration.loadConfiguration(target).getString("external"));
+    }
+
     private File file(String name) {
         return directory.resolve(name).toFile();
     }
