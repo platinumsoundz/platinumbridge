@@ -104,11 +104,21 @@ public final class DungeonInstanceLeaseStore {
             decode(temporary, null);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(file)) throw new IOException("Existing dungeon instance registry is unsafe.");
-                decode(file, null);
-                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                force(backupTemporary);
-                decode(backupTemporary, null);
-                atomicMove(backupTemporary, backup);
+                boolean primaryValid = true;
+                try { decode(file, null); }
+                catch (IOException invalidPrimary) { primaryValid = false; }
+                if (primaryValid) {
+                    Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                    force(backupTemporary);
+                    decode(backupTemporary, null);
+                    atomicMove(backupTemporary, backup);
+                } else {
+                    if (!safeRegularFile(backup)) {
+                        throw new IOException("Existing dungeon instance registry is invalid and no valid backup is available.");
+                    }
+                    decode(backup, null);
+                    preserveInvalidPrimary();
+                }
             } else if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
                 if (!safeRegularFile(backup)) throw new IOException("Existing dungeon instance backup is unsafe.");
                 decode(backup, null);
@@ -119,6 +129,12 @@ public final class DungeonInstanceLeaseStore {
             Files.deleteIfExists(temporary);
             Files.deleteIfExists(backupTemporary);
         }
+    }
+
+    private void preserveInvalidPrimary() throws IOException {
+        Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+        if (!safePath(archive)) throw new IOException("Dungeon instance corrupt archive path is unsafe.");
+        atomicMove(file, archive);
     }
 
     private static List<DungeonInstanceLeaseRules.Lease> orphanUnreleased(
