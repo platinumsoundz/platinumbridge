@@ -1,5 +1,14 @@
 
 
+## 50. No-follow durability-channel opens (2026-11-15)
+
+Added `NOFOLLOW_LINKS` to the FileChannel opens used to force temporary snapshot/backup files in NativeEconomyProvider, PlayerProfileStore, ModerationStore, RewardTransactionLedger, SpawnVillageBlueprintStorage, DungeonRunStore, DungeonInstanceLeaseStore, DungeonInstanceReturnStore and EventDirectorStore. This complements the earlier no-follow temp creation/write operations and narrows the window where a swapped symbolic link could be followed during the durability step.
+
+Commits: Economy `f92ec45a5ce03822e64e5e7430754cb8170a1d1c`; Profile `a60865552ac7c5dd50133287963264f83bb0df72`; Moderation `cfd69f0563313b5dd58d744ac24db7a40414c606`; Reward `843f6a57619c99ae82fa1602bb7fcae0f41b36c6`; Spawn Village `e88484369807aab8c24c16e814089a8d1a8cc58b`; Dungeon run `4dc98e01ab1dd80fc4f68952d1207b8512e65af7`; Dungeon lease `d0bf1e153e08db864190c21c1d91229dce26d5b1`; Dungeon return `65eeeb51c3dfc376237c5d97d5885dd2df5fdcb5`; Event Director `5fd6dffee0b5b33c828c9309a34be293073ae462`.
+
+No build/test execution was performed.
+
+
 ## 49. No-follow temporary snapshot writes (2026-11-15)
 
 Added `NOFOLLOW_LINKS` to final temporary-file write channels in NativeEconomyProvider, PlayerProfileStore, PropertyDataStore, CommunityStore and SpawnVillageBlueprintStorage. TombstoneService now serializes its YAML snapshot to a bounded byte array, rejects oversize output before opening the temp, writes through a no-follow FileChannel, forces once and reads the candidate back through the full record decoder before backup rotation or primary replacement.
