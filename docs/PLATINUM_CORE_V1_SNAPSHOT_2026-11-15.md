@@ -1,5 +1,12 @@
 
 
+## 45. Spawn Village non-directory ancestor test (2026-11-15)
+
+Added a storage-path regression proving that a regular file used as an ancestor is rejected before the blueprint storage directory is created.
+
+Test commit: `e204bab7ddb11452b702077f7e57a7a3a175d668`. Not executed.
+
+
 ## 44. Tombstone non-directory ancestor test (2026-11-15)
 
 Added a path-safety regression proving that a regular file used as a parent component is rejected as a non-directory ancestor before a tombstone child directory can be created.
