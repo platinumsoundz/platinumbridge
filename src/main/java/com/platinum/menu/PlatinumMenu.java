@@ -1343,12 +1343,22 @@ public final class PlatinumMenu implements Listener {
 
     private void handleAdventureClick(Player player, int slot) {
         if (slot == 26) { openWorldCategory(player); return; }
+        boolean adventureReady = moduleEnabled("adventure")
+                && plugin.getConfig().getBoolean("core.adventure.enabled", false);
         if (slot == 10) {
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
+            if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)) {
+                unavailable(player, "The Bestiary is disabled on this server profile.");
+            } else {
+                player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
+            }
             return;
         }
         if (slot == 12) {
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
+            if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)) {
+                unavailable(player, "Exploration discovery tracking is disabled on this server profile.");
+            } else {
+                player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
+            }
             return;
         }
         if (slot == 14) {
@@ -1356,7 +1366,11 @@ public final class PlatinumMenu implements Listener {
             return;
         }
         if (slot == 16) {
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
+            if (!adventureReady || !plugin.getConfig().getBoolean("core.adventure.activities.enabled", false)) {
+                unavailable(player, "World activities are disabled on this server profile.");
+            } else {
+                player.sendMessage(legacy(NamedTextColor.GRAY, "") + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
+            }
             return;
         }
         if (slot == 24) {
