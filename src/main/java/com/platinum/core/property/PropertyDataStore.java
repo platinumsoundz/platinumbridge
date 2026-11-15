@@ -125,7 +125,8 @@ final class PropertyDataStore {
         }
         try {
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 ByteBuffer buffer = ByteBuffer.wrap(snapshot);
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
