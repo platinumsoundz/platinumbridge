@@ -135,6 +135,10 @@ public final class TombstoneTransactionJournal {
         return Map.copyOf(result);
     }
 
+    private void requireLoaded() {
+        if (!loaded) throw new IllegalStateException("Tombstone transaction journal has not been loaded.");
+    }
+
     private void persist(Map<UUID, TombstoneTransaction> values) throws IOException {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", SCHEMA_VERSION);
