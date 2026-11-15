@@ -715,11 +715,8 @@ public final class TombstoneService implements Listener {
             }
             if (primaryIsValid) {
                 try {
-                    Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    try (FileChannel channel = FileChannel.open(backupTemporary, StandardOpenOption.WRITE,
-                            java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                        channel.force(true);
-                    }
+                    TombstoneStoragePaths.copyRegularFileNoFollow(
+                            target, backupTemporary, MAX_FILE_BYTES);
                     readRecord(backupTemporary, target.getFileName().toString());
                     try {
                         Files.move(backupTemporary, backup, StandardCopyOption.ATOMIC_MOVE,
