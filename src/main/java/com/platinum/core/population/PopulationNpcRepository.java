@@ -165,10 +165,13 @@ public final class PopulationNpcRepository {
                 throw new IOException("Refusing to replace an unsafe Living Population backup.");
             }
             if (recoveredFromBackup) {
-                if (!isSafeRegularFile(backup) || !read(backup).equals(read(temp)) && !isValidIndex(backup)) {
+                if (!isSafeRegularFile(backup) || !isValidIndex(backup)) {
                     throw new IOException("Living Population recovery backup became invalid before save.");
                 }
                 if (damagedPrimary && exists(target)) {
+                    if (!Files.isSymbolicLink(target) && !isSafeRegularFile(target)) {
+                        throw new IOException("Damaged Living Population primary cannot be safely archived.");
+                    }
                     Path archive = target.resolveSibling(target.getFileName()
                             + ".corrupt-" + java.util.UUID.randomUUID());
                     if (!isSafePath(archive)) throw new IOException("Living Population corrupt archive path is unsafe.");
@@ -212,6 +215,7 @@ public final class PopulationNpcRepository {
                 }
                 Path archive = target.resolveSibling(target.getFileName()
                         + ".corrupt-" + java.util.UUID.randomUUID());
+                if (!isSafePath(archive)) throw new IOException("Living Population corrupt archive path is unsafe.");
                 try {
                     Files.move(target, archive, StandardCopyOption.ATOMIC_MOVE);
                 } catch (AtomicMoveNotSupportedException unsupported) {
