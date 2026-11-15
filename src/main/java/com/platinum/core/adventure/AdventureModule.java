@@ -42,6 +42,7 @@ import org.bukkit.inventory.EquipmentSlot;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
