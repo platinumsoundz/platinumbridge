@@ -39,7 +39,6 @@ public final class CommunityStore {
             }
             try {
                 YamlConfiguration recovered = loadFile(backupPath);
-                preserveCorruptPrimary(primaryPath);
                 restoreBackup(backupPath, primaryPath);
                 return recovered;
             } catch (IOException backupFailure) {
@@ -209,13 +208,23 @@ public final class CommunityStore {
 
     private static void restoreBackup(Path backup, Path primary) throws IOException {
         Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
-        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)
+                || !Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Community restore paths are unsafe.");
         }
         Files.createDirectories(primary.getParent());
         assertSafeWritePath(temporary);
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                channel.force(true);
+            }
+            loadFile(temporary);
+
+            // Do not move the primary aside until the copied recovery candidate
+            // has been forced and independently parsed.
+            preserveCorruptPrimary(primary);
             try {
                 Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
