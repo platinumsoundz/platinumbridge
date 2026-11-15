@@ -1,5 +1,16 @@
 
 
+## 30. Community and moderation corrupt-primary preservation (2026-11-15)
+
+`CommunityStore` and `ModerationStore` now atomically move a corrupt regular primary to a unique `.corrupt-UUID` archive before restoring the validated backup. If the primary is a symbolic link, the link itself is moved to the archive; the link target is never opened or modified. If atomic preservation is unavailable, recovery fails closed and the backup remains untouched.
+
+Added regression assertions that corrupt primary archives are created during backup recovery, plus a ModerationStore test proving that a symlinked primary can be recovered from a valid backup without touching its external target.
+
+Commits: Community source `4b9b8561f7fb82e078f55be5f1aa30b1453438cc`, test `e335b4a4ba67d05a44b5e6e1975bc90421697f76`, symlink-safe archive `f597c6632b97eccceb789087ed7031554b8c5e2c`; Moderation source `3234c5e07339b18a75e9f455c676df0877515613`, symlink-safe archive `12e596ab80412f2dbadac09f5e5bc9fcff0bc336`, tests `4b275715ef10b8b6ab2779fa3daa93dac9ed9a24`, `068d4e1de286cbc64e74fb381e68b8809cce6da0`.
+
+Tests authored only; not executed due runner allocation failure.
+
+
 ## 29. Tombstone damaged-primary archival (2026-11-15)
 
 Tombstone save now validates the existing primary using the full record decoder and filename/ID identity check before rotating it. If the primary is invalid but the backup is valid, the primary is moved atomically to a unique `.corrupt-UUID` archive before the new primary is promoted. The verified backup is not overwritten in this recovery path. If atomic archival is unavailable, the save fails closed and leaves the backup untouched.
