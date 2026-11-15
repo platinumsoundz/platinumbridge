@@ -1,3 +1,5 @@
+> **Atlas backup-only guard — 2026-11-15:** Saving now requires backup-only history to be loaded and validated first; prevents accidental overwrite from an uninitialized store. Regression test added. Commits: `3dedfbe`, `31805d5`. Tests unexecuted.
+
 > **Atlas semantic recovery — 2026-11-15:** Atlas waypoint/discovery persistence now validates domain schemas on primary, backup and replacement snapshots, and recovers semantic corruption only from a validated backup. Added integration tests and exact archive checks. See active work/snapshot for commits. Tests unexecuted.
 
 > **Shop ledger recovery tests — 2026-11-15:** Added end-to-end purchase/sale tests for syntactically valid but semantically invalid primary snapshots, validated backup recovery, subsequent state transitions and exact damaged-byte archives. Commit `45bcdee`. Tests unexecuted.
