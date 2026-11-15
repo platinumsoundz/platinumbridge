@@ -36,19 +36,26 @@ Owns:
 - Owner-scoped BOSS_BAR requests with priority, expiry and resumption of the next valid request.
 - Cleanup on player quit and module close.
 
-### Consolidation issue
+### Consolidation status — source recheck 2026-11-15
 
-Two different classes can currently claim the same visible action-bar and boss-bar channels. HudModule's own action-bar claim does not arbitrate against UIService's action-bar entries, and its boss bars do not participate in UIService's priority queue. This is a source-level ownership conflict risk, not proof of a user-visible failure in every current gameplay path.
+The earlier duplicate transient-channel concern has been resolved in the current branch source:
 
-The target should be one canonical per-viewer UI coordinator with:
-1. One action-bar arbitration registry and bounded owner leases.
-2. One boss-bar request queue and owner-specific cancellation.
-3. Explicit title/subtitle ownership and expiry.
-4. Sidebar/scoreboard/nameplate ownership as separate persistent display surfaces, with conflict-aware adapter policy.
-5. Deterministic quit, world-change, module-disable and plugin-disable cleanup.
-6. Feature gates and per-player visibility preferences enforced at the coordinator boundary.
+- UIService owns the action-bar, title and boss-bar request registries, bounded owner leases, expiry and priority selection.
+- HudModule.showOwnedActionBar and HudModule.showOwnedBossBar are compatibility adapters that delegate to UIService; HudModule no longer maintains a second action-bar or boss-bar request registry.
+- Owner-specific and per-player cleanup delegates to the same UIService queues.
+- UIModule owns the UIService lifecycle and clears a player's transient requests on quit.
+- Reduced-motion title timing reads the player's persisted interface profile.
 
-Do not merge or remove current paths until all callers are mapped and migrated safely.
+The persistent scoreboard/sidebar/nameplate/health objective remains a separate surface owned by HudModule. That separation is intentional because scoreboard ownership has different coexistence rules and should not be folded into transient channel arbitration.
+
+### Remaining UI coordination work
+
+1. Confirm every active caller uses the compatibility adapters or UIService directly; no direct Bukkit transient display call should bypass arbitration.
+2. Add a documented owner/channel inventory and verify title/boss-bar/action-bar priority, expiry and cleanup under contention.
+3. Define safe scoreboard coexistence with third-party scoreboard plugins; do not replace an externally owned scoreboard.
+4. Extend accessibility, localization and Java/Bedrock fallbacks beyond the existing interface-profile and reduced-motion foundation.
+
+The previous duplicate-registry finding is stale for the current branch. This source recheck does not establish runtime contention or plugin coexistence acceptance.
 
 ## 3. Existing player-facing settings
 
