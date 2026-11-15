@@ -32,7 +32,7 @@ class TombstoneServiceLoadSaveTest {
     private Platinum plugin;
 
     /** A real MockBukkit-managed plugin instance without starting the full application. */
-    public static final class TestPlatinum extends Platinum {
+    public static class TestPlatinum extends Platinum {
         @Override public void onEnable() { }
         @Override public void onDisable() { }
     }
