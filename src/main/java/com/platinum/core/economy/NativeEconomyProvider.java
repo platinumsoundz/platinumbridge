@@ -68,7 +68,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     loadSnapshot(verifiedBackup, backup);
                     validateConfiguration(verifiedBackup);
                     preserveCorruptSnapshot();
-                    loadSnapshot(data, backup);
+                    data.loadFromString(verifiedBackup.saveToString());
                     validateSnapshot();
                     writeSnapshot(false);
                     plugin.getLogger().warning("[Economy] Restored balances from the verified backup; "
