@@ -1,3 +1,11 @@
+## Selected commerce transaction source review — 2026-11-15
+
+Reviewed the existing Community, Property, Marketplace, Shop and Trade transaction/persistence paths alongside their focused test suites. Existing durable intent/settlement/receipt and atomic-store coverage is retained. The concrete cross-service issue found was partial Bukkit inventory insertion being treated inconsistently as a complete receipt in Marketplace Mailbox and Shop, with Trade having a cleanup path but no complete-stack verification. Shared `MarkedInventoryReceipt` now validates exact aggregate item identity and quantity, removes only genuinely partial fragments, and leaves conflicting or player-modified marked items pending for manual review. Removed superseded marker-existence helpers after the shared status inspection replaced them.
+
+This remains a source review, not a runtime acceptance claim. The full repository-wide scheduler scan, all handler capability/argument checks, and live cross-plugin protection compatibility remain open. Tests are authored only and remain unexecuted.
+
+---
+
 ## Receipt conflict handling — 2026-11-15
 
 Refined the shared marked-delivery helper to distinguish `NONE`, `COMPLETE`, `PARTIAL` and `CONFLICT`. Shop, Marketplace Mailbox and Trade now retry only genuinely partial deliveries. A marker whose item type/metadata or aggregate quantity conflicts with the durable item snapshot is retained for manual review instead of being deleted or treated as a completed delivery. This avoids losing a player-modified marked item while also preventing partial insertion from being accepted as a full receipt.

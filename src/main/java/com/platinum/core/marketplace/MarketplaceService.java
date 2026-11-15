@@ -583,9 +583,6 @@ public final class MarketplaceService implements Listener {
         }
     }
 
-    private boolean hasDeliveryMarker(Player player, String id) {
-        return findMarker(player, deliveryKey, id) != null;
-    }
     private ItemStack findEscrowMarker(Player player, String id) {
         return findMarker(player, escrowKey, id);
     }

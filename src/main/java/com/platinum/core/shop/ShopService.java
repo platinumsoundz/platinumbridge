@@ -680,10 +680,6 @@ public final class ShopService implements Listener {
         }
     }
 
-    private boolean hasDeliveryMarker(Player player, String orderId) {
-        return findDeliveryMarker(player, orderId) != null;
-    }
-
     private void clearResolvedDeliveryMarkers(Player player) {
         ItemStack[] contents = player.getInventory().getContents();
         for (int slot = 0; slot < contents.length; slot++) {
@@ -701,16 +697,6 @@ public final class ShopService implements Listener {
                 plugin.getLogger().warning("[Shop] Ignoring malformed purchase receipt on player inventory.");
             }
         }
-    }
-
-    private ItemStack findDeliveryMarker(Player player, String orderId) {
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item == null || !item.hasItemMeta()) continue;
-            String marker = item.getItemMeta().getPersistentDataContainer()
-                    .get(deliveryKey, PersistentDataType.STRING);
-            if (orderId.equals(marker)) return item;
-        }
-        return null;
     }
 
     private void removeDeliveryMarker(Player player, String orderId) {

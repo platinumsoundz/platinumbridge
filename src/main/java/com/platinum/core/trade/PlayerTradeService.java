@@ -688,16 +688,6 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         return null;
     }
 
-    private boolean hasDeliveryMarker(Player player, String offerId) {
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item == null || !item.hasItemMeta()) continue;
-            String marker = item.getItemMeta().getPersistentDataContainer()
-                    .get(deliveryKey, PersistentDataType.STRING);
-            if (offerId.equals(marker)) return true;
-        }
-        return false;
-    }
-
     private void clearResolvedTradeDeliveryMarkers(Player player) {
         for (ItemStack item : player.getInventory().getContents()) {
             if (item == null || !item.hasItemMeta()) continue;
