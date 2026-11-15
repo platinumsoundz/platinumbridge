@@ -166,4 +166,23 @@ class RewardTransactionLedgerTest {
         assertEquals(RewardTransactionLedger.BeginResult.ALREADY_EXISTS, restored.begin(id));
     }
 
+
+    @Test
+    void rejectsSymlinkedRewardLedgerBackupTemporaryPath() throws Exception {
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Path backupTemporary = temporaryDirectory.resolve("reward-transactions.yml.bak.tmp");
+        Files.writeString(outside, "external target remains untouched");
+        try {
+            Files.createSymbolicLink(backupTemporary, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        RewardTransactionLedger unsafe = ledger();
+        assertFalse(unsafe.isAvailable());
+        assertEquals(RewardTransactionLedger.BeginResult.UNAVAILABLE, unsafe.begin("reward:blocked"));
+        assertEquals("external target remains untouched", Files.readString(outside));
+    }
+
 }
