@@ -22,6 +22,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.Collections;
 import java.util.Objects;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.HashSet;
 
 /** Owns safe loading, validation and saving of Platinum configuration. */
 public final class ConfigurationEngine {
@@ -40,6 +44,7 @@ public final class ConfigurationEngine {
 
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
+    private final Map<String, ConfigReloadParticipant> reloadParticipants = new LinkedHashMap<>();
 
     public ConfigurationEngine(JavaPlugin plugin) {
         this(plugin, null);
@@ -48,6 +53,24 @@ public final class ConfigurationEngine {
     public ConfigurationEngine(JavaPlugin plugin, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = diagnostics;
+    }
+
+    /**
+     * Registers one service-owned reload participant. Registration is startup-only
+     * and duplicate/invalid identifiers are rejected rather than silently replaced.
+     */
+    public void registerReloadParticipant(ConfigReloadParticipant participant) {
+        Objects.requireNonNull(participant, "participant");
+        if (!plugin.getServer().isPrimaryThread()) {
+            throw new IllegalStateException("Config reload participants must be registered on the Paper primary thread.");
+        }
+        String id = participant.id();
+        if (id == null || !id.matches("[a-z0-9][a-z0-9_-]{0,47}")) {
+            throw new IllegalArgumentException("Invalid config reload participant id.");
+        }
+        if (reloadParticipants.putIfAbsent(id, participant) != null) {
+            throw new IllegalArgumentException("Duplicate config reload participant: " + id);
+        }
     }
 
     public void loadConfigurations() {
@@ -162,35 +185,88 @@ public final class ConfigurationEngine {
         }
 
         List<String> changed = changedPaths(plugin.getConfig(), candidate);
-        List<String> unsupported = ConfigReloadPolicyRules.unsupportedLivePaths(changed);
-        if (!unsupported.isEmpty()) {
-            logReloadRefusal("Runtime config reload refused; these paths still require restart or an owner-service lifecycle: "
-                    + String.join(", ", unsupported));
-            return false;
-        }
         if (changed.isEmpty()) return true;
 
+        List<String> restartRequired = changed.stream()
+                .filter(path -> ConfigSchema.reloadPolicy(path) == ConfigSchema.ReloadPolicy.RESTART_REQUIRED)
+                .toList();
+        if (!restartRequired.isEmpty()) {
+            logReloadRefusal("Runtime config reload refused; these paths require a restart: "
+                    + String.join(", ", restartRequired));
+            return false;
+        }
+
+        Map<ConfigReloadParticipant, Set<String>> participantPaths = new LinkedHashMap<>();
+        for (String path : changed) {
+            if (ConfigSchema.reloadPolicy(path) != ConfigSchema.ReloadPolicy.SERVICE_RELOAD) continue;
+            List<ConfigReloadParticipant> owners = reloadParticipants.values().stream()
+                    .filter(participant -> participant.owns(path)).toList();
+            if (owners.size() != 1) {
+                logReloadRefusal("Runtime config reload refused; service-owned path '" + path
+                        + "' has " + owners.size() + " registered owners (exactly one is required).");
+                return false;
+            }
+            participantPaths.computeIfAbsent(owners.get(0), ignored -> new LinkedHashSet<>()).add(path);
+        }
+
+        List<ConfigReloadParticipant.PreparedChange> prepared = new ArrayList<>();
+        try {
+            for (Map.Entry<ConfigReloadParticipant, Set<String>> entry : participantPaths.entrySet()) {
+                ConfigReloadParticipant.PreparedChange change = entry.getKey().prepare(
+                        plugin.getConfig(), candidate, Set.copyOf(entry.getValue()));
+                if (change == null) {
+                    throw new IllegalStateException("Config reload participant '" + entry.getKey().id()
+                            + "' returned no prepared change.");
+                }
+                prepared.add(change);
+            }
+        } catch (Exception | LinkageError prepareFailure) {
+            logReloadFailure("Runtime config reload refused because a service could not prepare its change.", prepareFailure);
+            return false;
+        }
+
         byte[] previousBytes = plugin.getConfig().saveToString().getBytes(StandardCharsets.UTF_8);
+        List<ConfigReloadParticipant.PreparedChange> rollbackRequired = new ArrayList<>();
         try {
             loadExactConfigBytes(candidateBytes);
             List<ConfigSchema.ValidationIssue> appliedIssues = validateCurrent();
             if (!appliedIssues.isEmpty()) {
-                throw new IllegalStateException("Applied live configuration did not pass validation.");
+                throw new IllegalStateException("Applied candidate configuration did not pass validation.");
+            }
+            for (ConfigReloadParticipant.PreparedChange change : prepared) {
+                // Include the current participant before apply so partial application is also rolled back.
+                rollbackRequired.add(change);
+                change.apply();
+            }
+            for (ConfigReloadParticipant.PreparedChange change : prepared) {
+                if (!change.verify()) {
+                    throw new IllegalStateException("A service-owned configuration change failed runtime verification.");
+                }
             }
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.INFO, "configuration",
                     DiagnosticPhase.RUNTIME,
-                    "Applied explicitly live-reloadable configuration paths: " + String.join(", ", changed), null);
-            else plugin.getLogger().info("[Configuration] Applied live-reloadable paths: " + String.join(", ", changed));
+                    "Applied validated configuration paths: " + String.join(", ", changed), null);
+            else plugin.getLogger().info("[Configuration] Applied validated configuration paths: " + String.join(", ", changed));
             return true;
-        } catch (InvalidConfigurationException | RuntimeException | LinkageError failure) {
+        } catch (Exception | LinkageError failure) {
+            boolean rollbackFailed = false;
+            for (int i = rollbackRequired.size() - 1; i >= 0; i--) {
+                try {
+                    rollbackRequired.get(i).rollback();
+                } catch (Exception | LinkageError rollbackFailure) {
+                    rollbackFailed = true;
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
             try {
                 loadExactConfigBytes(previousBytes);
-            } catch (InvalidConfigurationException | RuntimeException | LinkageError rollbackFailure) {
-                failure.addSuppressed(rollbackFailure);
-                logReloadFailure("Runtime config reload failed and in-memory rollback also failed; manual restart/recovery is required.", failure);
-                return false;
+            } catch (InvalidConfigurationException | RuntimeException | LinkageError configRollbackFailure) {
+                rollbackFailed = true;
+                failure.addSuppressed(configRollbackFailure);
             }
-            logReloadFailure("Runtime config reload failed; the previous in-memory configuration was restored.", failure);
+            logReloadFailure(rollbackFailed
+                    ? "Runtime config reload failed and at least one rollback could not be confirmed; manual restart/recovery is required."
+                    : "Runtime config reload failed; service state and previous in-memory configuration were rolled back.", failure);
             return false;
         }
     }
