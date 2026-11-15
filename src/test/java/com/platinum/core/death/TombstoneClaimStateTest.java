@@ -36,5 +36,6 @@ class TombstoneClaimStateTest {
     void rejectsNullAndInvalidCapacityInputs() {
         assertFalse(TombstoneClaimState.isValid(true, ACTOR, null, 45));
         assertFalse(TombstoneClaimState.isValid(false, null, List.of(), 0));
+        assertFalse(TombstoneClaimState.isValid(true, ACTOR, List.of("item"), -1));
     }
 }
