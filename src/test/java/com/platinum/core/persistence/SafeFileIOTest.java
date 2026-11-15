@@ -72,4 +72,27 @@ class SafeFileIOTest {
         assertThrows(IOException.class, () -> SafeFileIO.copyRegularFileNoFollow(source, source, 64L));
         assertEquals("more than four bytes", Files.readString(source));
     }
+
+    @Test
+    void writesAndForcesBoundedSnapshotsWithoutFollowingDestinationLinks() throws Exception {
+        Path destination = directory.resolve("snapshot.yml");
+        SafeFileIO.writeRegularFileNoFollow(destination, "snapshot".getBytes(java.nio.charset.StandardCharsets.UTF_8), 32L);
+        assertEquals("snapshot", Files.readString(destination));
+        assertThrows(IOException.class, () -> SafeFileIO.writeRegularFileNoFollow(
+                destination, "oversized".getBytes(java.nio.charset.StandardCharsets.UTF_8), 2L));
+
+        Path outside = directory.resolve("outside.yml");
+        Path link = directory.resolve("linked-target.yml");
+        Files.writeString(outside, "external target");
+        try {
+            Files.createSymbolicLink(link, outside.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> SafeFileIO.writeRegularFileNoFollow(
+                link, "unsafe".getBytes(java.nio.charset.StandardCharsets.UTF_8), 32L));
+        assertEquals("external target", Files.readString(outside));
+    }
+
 }
