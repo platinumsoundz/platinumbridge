@@ -52,14 +52,29 @@ public final class CommunityStore {
     public static void rotateBackup(File primary) throws IOException {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
-        if (!isSafePath(primaryPath) || !isSafePath(backupPath)) {
+        Path backupTemporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp");
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath) || !isSafePath(backupTemporary)) {
             throw new IOException("Community primary or backup path is unsafe.");
         }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         loadFile(primaryPath);
-        assertSafeWritePath(backupPath);
         Files.createDirectories(backupPath.getParent());
-        Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
+        if (!isSafeParentPath(primaryPath)) {
+            throw new IOException("Community storage parent became unsafe.");
+        }
+        assertSafeWritePath(backupTemporary);
+        assertSafeWritePath(backupPath);
+        try {
+            Files.copy(primaryPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+            try (var channel = java.nio.channels.FileChannel.open(backupTemporary,
+                    java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                channel.force(true);
+            }
+            loadFile(backupTemporary);
+            moveAtomically(backupTemporary, backupPath);
+        } finally {
+            Files.deleteIfExists(backupTemporary);
+        }
     }
 
     public static void save(File primary, YamlConfiguration yaml) throws IOException {
