@@ -24,6 +24,9 @@ core:
     sample-interval-seconds: 60
     notify-admins: true
     notify-affected-players: true
+    # Natural vanilla item despawns are routine. Keep per-item chat notices off unless explicitly requested.
+    notify-item-despawn-players: false
+    notify-item-despawn-admins: false
     # Automatic controls may only reduce Platinum-owned background workload, never delete player content.
     adaptive-background-work: true
   setup:
