@@ -233,8 +233,8 @@ core:
     enabled: true
     maximum-claims-per-player: 1
   trade:
-    # Owner-authorised V1 staging-test switch; this does not mean escrow has passed acceptance.
-    escrow-verified: true
+    # Trading remains disabled until release verification is complete.
+    escrow-verified: false
   marketplace:
     enabled: true
     maximum-listings-per-player: 10
@@ -460,8 +460,8 @@ core:
       # Keep the Forge catalogue available for its Coming Soon page; upgrades are separately disabled.
       enabled: true
     trade:
-      # Player trading is enabled for owner-directed staging tests only; do not use in production until recovery and duplication checks pass.
-      enabled: true
+      # Keep player trading disabled until release verification is complete.
+      enabled: false
   world-profiles:
     # Existing worlds remain legacy-owned unless explicitly assigned.
     # Assignment keys use namespaced world keys, e.g. minecraft:world.
