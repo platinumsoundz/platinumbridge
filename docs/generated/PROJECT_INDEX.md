@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **450**
-- Test Java files: **271**
+- Main Java files: **451**
+- Test Java files: **272**
 - Markdown documents: **324**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -239,6 +239,7 @@
 | com.platinum.core.pack | ResourcePackArchiveBuilder | [src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java](../../src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java) |
 | com.platinum.core.performance | AdaptivePerformanceService | [src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java](../../src/main/java/com/platinum/core/performance/AdaptivePerformanceService.java) |
 | com.platinum.core.persistence | PersistentDataKeys | [src/main/java/com/platinum/core/persistence/PersistentDataKeys.java](../../src/main/java/com/platinum/core/persistence/PersistentDataKeys.java) |
+| com.platinum.core.persistence | SafeFileIO | [src/main/java/com/platinum/core/persistence/SafeFileIO.java](../../src/main/java/com/platinum/core/persistence/SafeFileIO.java) |
 | com.platinum.core.persistence | SchemaMigration | [src/main/java/com/platinum/core/persistence/SchemaMigration.java](../../src/main/java/com/platinum/core/persistence/SchemaMigration.java) |
 | com.platinum.core.persistence | YamlSchemaMigrationChain | [src/main/java/com/platinum/core/persistence/YamlSchemaMigrationChain.java](../../src/main/java/com/platinum/core/persistence/YamlSchemaMigrationChain.java) |
 | com.platinum.core.platform | ClientPlatform | [src/main/java/com/platinum/core/platform/ClientPlatform.java](../../src/main/java/com/platinum/core/platform/ClientPlatform.java) |
@@ -606,6 +607,7 @@
 | com.platinum.core.pack | ResourcePackArchiveBuilderTest | [src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java](../../src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java) |
 | com.platinum.core.performance | AdaptivePerformanceServiceTest | [src/test/java/com/platinum/core/performance/AdaptivePerformanceServiceTest.java](../../src/test/java/com/platinum/core/performance/AdaptivePerformanceServiceTest.java) |
 | com.platinum.core.persistence | PersistentDataKeysTest | [src/test/java/com/platinum/core/persistence/PersistentDataKeysTest.java](../../src/test/java/com/platinum/core/persistence/PersistentDataKeysTest.java) |
+| com.platinum.core.persistence | SafeFileIOTest | [src/test/java/com/platinum/core/persistence/SafeFileIOTest.java](../../src/test/java/com/platinum/core/persistence/SafeFileIOTest.java) |
 | com.platinum.core.persistence | YamlSchemaMigrationChainTest | [src/test/java/com/platinum/core/persistence/YamlSchemaMigrationChainTest.java](../../src/test/java/com/platinum/core/persistence/YamlSchemaMigrationChainTest.java) |
 | com.platinum.core.platform | ClientPlatformServiceTest | [src/test/java/com/platinum/core/platform/ClientPlatformServiceTest.java](../../src/test/java/com/platinum/core/platform/ClientPlatformServiceTest.java) |
 | com.platinum.core.population | PopulationActionRegistryTest | [src/test/java/com/platinum/core/population/PopulationActionRegistryTest.java](../../src/test/java/com/platinum/core/population/PopulationActionRegistryTest.java) |
