@@ -61,6 +61,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private static final String LEGACY_GREEN = "§a";
 
     private final Platinum plugin;
+    private final ModuleContext moduleContext;
     private final DungeonRunCoordinator runs;
     private final QuestService quests;
     private final EncounterDirector encounters;
@@ -81,21 +82,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private boolean closed;
     private int trustedDungeonSpawnDepth;
 
-    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
-        this(plugin, runs, quests, null, null);
-    }
-
-    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs,
-                                   QuestService quests, DungeonRunStore runStore) {
-        this(plugin, runs, quests, runStore, null);
-    }
-
-    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs,
+    public DungeonChallengeService(ModuleContext moduleContext, DungeonRunCoordinator runs,
                                    QuestService quests, DungeonRunStore runStore,
                                    DungeonInstanceReturnStore instanceReturnStore) {
-        this.plugin = plugin;
-        this.runs = runs;
-        this.quests = quests;
+        this.moduleContext = java.util.Objects.requireNonNull(moduleContext, "moduleContext");
+        this.plugin = (Platinum) moduleContext.plugin();
+        this.runs = java.util.Objects.requireNonNull(runs, "runs");
+        this.quests = java.util.Objects.requireNonNull(quests, "quests");
         this.runStore = runStore;
         this.instanceReturnStore = instanceReturnStore;
         this.encounters = plugin.getCombatModule().encounters();
@@ -986,14 +979,14 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         event.setRespawnLocation(returnLocation);
         String returnRunId = point.runId();
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        moduleContext.runTaskLater(() -> {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null && player.isOnline() && !isManagedDungeonWorld(player.getWorld())) {
                 clearInstanceReturn(playerId);
                 var returnRun = runs.snapshot(returnRunId);
                 if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
             }
-        });
+        }, 0L);
     }
 
     private void clearReviveState(String runId) {
