@@ -1,5 +1,16 @@
 
 
+## 49. Living Population identity persistence hardening (2026-11-15)
+
+PopulationNpcRepository now tracks when its load operation recovered from a backup and whether the primary was damaged. Saves force and semantically validate the new temp snapshot, rotate a valid primary through a forced/validated .bak.tmp candidate and atomic backup promotion, and atomically archive a damaged regular primary before promoting recovered state. The verified backup is revalidated immediately before recovery save and is never overwritten by the damaged primary.
+
+A missing primary with an existing backup now fails closed if save is attempted before loadAll() has validated recovery. This prevents a fresh, uninitialised repository instance from replacing backup-only identity history with partial data.
+
+Added tests for exact damaged-primary archive preservation and backup-only save refusal.
+
+Commits: source `9c412cc1f670c0a8279746c2bd5b705c88fa753c`, follow-up `707ed1a1cdca609e03f449a7abfc289dfbb70c72`; tests `9cd58a68d78139dbcef764c9aef3d2bda517c0d1`. Tests not run.
+
+
 ## 48. Atlas backup-only save guard (2026-11-15)
 
 The shared Atlas persistence layer now refuses to save if the primary is missing while a backup exists and the caller has not first loaded and validated that backup. This prevents a newly constructed store that skipped its required load step from writing an empty or partial primary over a recoverable backup-only history. The guard is cleared only by a successful validated recovery load.
