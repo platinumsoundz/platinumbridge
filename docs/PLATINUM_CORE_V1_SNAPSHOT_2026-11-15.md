@@ -1,5 +1,14 @@
 
 
+## 41. Community store backup rotation hardening (2026-11-15)
+
+`CommunityStore.rotateBackup` no longer writes directly over the recovery backup with `Files.copy`. It validates the current primary, copies it to a dedicated `.bak.tmp` file, forces the candidate, parses it back as YAML, and atomically promotes it to `.bak`. The temporary candidate is deleted in a finally block. The storage parent is rechecked after directory creation.
+
+Added a regression test verifying that the current valid primary becomes the backup, the primary remains unchanged, and no backup temporary file remains.
+
+Commits: source `d01c93c238d8bdace271ecef477957f2a702baeb`; test `7746ba0fed75306728e9602b761f7d40a0455df2`. Tests not run.
+
+
 ## 40. Tombstone backup-only record accounting (2026-11-15)
 
 The tombstone creation limit now counts distinct record IDs across primary `.yml` and backup `.yml.bak` files. A primary and its backup count once; a backup-only record still counts toward the 2,000-record ceiling. This closes a gap where a store with many backup-only records could accept additional tombstones and later exceed the loader's unique-record limit.
