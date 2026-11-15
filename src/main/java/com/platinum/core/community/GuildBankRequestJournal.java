@@ -1,5 +1,7 @@
 package com.platinum.core.community;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import com.platinum.config.AtomicConfigStore;
 import com.platinum.core.transaction.TransactionId;
 import org.bukkit.configuration.ConfigurationSection;
@@ -136,7 +138,8 @@ public final class GuildBankRequestJournal {
                 throw new IOException("Guild Bank request journal is not a bounded regular file.");
             }
             YamlConfiguration yaml = new YamlConfiguration();
-            try { yaml.load(file.toFile()); }
+            try { yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(file, MAXIMUM_FILE_BYTES),
+                    java.nio.charset.StandardCharsets.UTF_8)); }
             catch (InvalidConfigurationException invalid) {
                 throw new IOException("Guild Bank request journal YAML is invalid.", invalid);
             }
