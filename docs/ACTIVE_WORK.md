@@ -1646,3 +1646,5 @@ The companion catalogue's Rescue route label was updated to reflect the connecte
 
 
 Companion NPC rescue menu refinement: the Friendly inhabitant service list now hides rescue actions until the Village Protector quest is completed, hides Begin while that exact NPC/family claim window is active, and shows Claim only during the valid 15-minute window. Already-owned families are hidden. The active-window check remains owner-bound and uses the exact stable NPC/family encounter identity; all action handlers still revalidate at click time.
+
+The default config now documents the independent gate required for Friendly NPC companion services: Population interactions/companions must be enabled alongside Adventure and Pets. All remain disabled by default.
