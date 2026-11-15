@@ -448,6 +448,7 @@ public final class PlatinumMenu implements Listener {
                 if (slot == BACK_SLOT) openPlayerCategory(player);
             }
             case EMERGENCY_RESPAWN_CONFIRM -> handleEmergencyRespawnConfirmClick(player, slot);
+            case TOMBSTONES -> handleTombstonesClick(player, holder.pageIndex, holder.payload, slot);
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
@@ -856,7 +857,116 @@ public final class PlatinumMenu implements Listener {
                         && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
                         && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)
                         ? Material.TOTEM_OF_UNDYING : Material.GRAY_STAINED_GLASS_PANE,
-                        "Emergency Respawn", "Confirm a real death and secure eligible carried items in a permanent tombstone."));
+                        "Emergency Respawn", "Confirm a real death and secure eligible carried items in a permanent tombstone."),
+                new CategoryEntry(22, Material.CHEST, "Tombstone Recovery",
+                        "View your permanent death records and tombstones opened to public access."));
+    }
+
+
+    private boolean tombstoneFeatureEnabled() {
+        return plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false);
+    }
+
+    private void openTombstones(Player player, int page, boolean publicList) {
+        if (!tombstoneFeatureEnabled()) {
+            unavailable(player, "Permanent tombstone recovery is currently disabled.");
+            return;
+        }
+        final com.platinum.core.death.TombstoneService service;
+        try {
+            service = plugin.getTombstoneService();
+        } catch (IllegalStateException unavailableService) {
+            unavailable(player, "Tombstone recovery did not initialise; no recovery action was taken.");
+            return;
+        }
+        int safePage = Math.max(0, page);
+        List<com.platinum.core.death.TombstoneService.Summary> entries = publicList
+                ? service.publicList(safePage)
+                : service.list(player.getUniqueId(), false, safePage);
+        int total = publicList ? service.publicCount() : service.ownedCount(player.getUniqueId());
+        int pages = Math.max(1, (total + 19) / 20);
+        Inventory inventory = createInventory(MenuPage.TOMBSTONES, safePage,
+                legacy(NamedTextColor.DARK_RED, "") + "Tombstone Recovery • "
+                        + (publicList ? "Public" : "My Records") + " • "
+                        + (safePage + 1) + "/" + pages, 54, publicList ? "public" : "owned");
+        inventory.setItem(4, button(Material.CHEST,
+                legacy(NamedTextColor.GOLD, "") + (publicList ? "Public Tombstones" : "Your Tombstones"),
+                "Permanent recovery records never expire automatically.",
+                "Your records are owner-only for the first 10 minutes.",
+                "Public records can be opened after that protection window.",
+                "Ambiguous interrupted claims stay locked for staff review.",
+                "Records: " + total));
+        if (entries.isEmpty()) {
+            inventory.setItem(22, button(Material.PAPER,
+                    legacy(NamedTextColor.GRAY, "") + "No tombstones on this page",
+                    publicList ? "No public tombstones are available yet."
+                            : "You do not have any saved tombstone records."));
+        }
+        for (int index = 0; index < entries.size(); index++) {
+            var entry = entries.get(index);
+            Material icon = entry.claimPending() ? Material.BARRIER
+                    : publicList ? Material.ENDER_CHEST : Material.CHEST;
+            String created = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                    .withZone(java.time.ZoneId.systemDefault())
+                    .format(java.time.Instant.ofEpochMilli(entry.createdAt()));
+            inventory.setItem(10 + index, button(icon,
+                    legacy(entry.claimPending() ? NamedTextColor.RED : NamedTextColor.YELLOW, "")
+                            + "Tombstone • " + entry.id().toString().substring(0, 8),
+                    "Owner: " + entry.owner().toString().substring(0, 8),
+                    "Cause: " + entry.cause(),
+                    "World: " + entry.worldName(),
+                    "Location: " + entry.x() + ", " + entry.y() + ", " + entry.z(),
+                    "Item stacks: " + entry.itemStacks(),
+                    "Created: " + created,
+                    entry.claimPending() ? "Locked for manual recovery review."
+                            : "Click to open and retrieve available items."));
+        }
+        inventory.setItem(45, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
+        inventory.setItem(48, button(Material.BARRIER,
+                legacy(NamedTextColor.GRAY, "") + "Back to Player & Profile"));
+        inventory.setItem(49, button(publicList ? Material.CHEST : Material.ENDER_CHEST,
+                legacy(NamedTextColor.AQUA, "") + (publicList ? "My Records" : "Public Records"),
+                "Switch between your records and public tombstones."));
+        inventory.setItem(53, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+        player.openInventory(inventory);
+    }
+
+    private void handleTombstonesClick(Player player, int page, String payload, int slot) {
+        boolean publicList = "public".equalsIgnoreCase(payload);
+        if (slot == 48) {
+            openPlayerCategory(player);
+            return;
+        }
+        if (slot == 49) {
+            openTombstones(player, 0, !publicList);
+            return;
+        }
+        if (slot == 45) {
+            if (page > 0) openTombstones(player, page - 1, publicList);
+            return;
+        }
+        if (slot == 53) {
+            int total = publicList ? plugin.getTombstoneService().publicCount()
+                    : plugin.getTombstoneService().ownedCount(player.getUniqueId());
+            if ((page + 1) * 20 < total) openTombstones(player, page + 1, publicList);
+            return;
+        }
+        if (slot < 10 || slot >= 30) return;
+        int index = slot - 10;
+        List<com.platinum.core.death.TombstoneService.Summary> entries = publicList
+                ? plugin.getTombstoneService().publicList(page)
+                : plugin.getTombstoneService().list(player.getUniqueId(), false, page);
+        if (index >= entries.size()) return;
+        var selected = entries.get(index);
+        if (selected.claimPending()) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "This tombstone has an interrupted claim and is locked for manual staff review.");
+            return;
+        }
+        plugin.getTombstoneService().open(player, selected.id());
     }
 
     private void openEmergencyRespawnConfirm(Player player) {
@@ -1028,6 +1138,7 @@ public final class PlatinumMenu implements Listener {
                 }
                 else if (slot == 16) openSurvival(player);
                 else if (slot == 18) openEmergencyRespawnConfirm(player);
+                else if (slot == 22) openTombstones(player, 0, false);
             }
             case PROGRESSION_HUB -> {
                 if (slot == 10) openSkills(player);
@@ -5756,7 +5867,7 @@ public final class PlatinumMenu implements Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
