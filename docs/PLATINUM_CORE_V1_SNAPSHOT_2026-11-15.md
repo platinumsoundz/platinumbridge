@@ -1,5 +1,20 @@
 
 
+## 17. Module-owned service scheduler repairs (2026-11-15)
+
+A targeted source scan found direct Bukkit scheduler calls in five services owned by registered modules. The callbacks have been moved to each service's injected `ModuleContext`:
+
+- Dungeon Challenge: deferred instance-return cleanup after respawn.
+- Marketplace: player-join recovery.
+- Community: asynchronous chat moderation, guild/party chat, mail and report callbacks.
+- Quests: dialogue expiry and asynchronous dialogue responses.
+- Spawn Village: first-join routing, blueprint apply ticks and block-edit recording.
+
+The source and module-constructor commits are recorded in `docs/V1_MODULE_DEPENDENCY_TASK_OWNERSHIP_REVIEW_2026-11-15.md`, audit commit `5a3e59ccda89ef166cc21f3e307daaf200764ecb`.
+
+The remaining direct scheduler calls observed in the targeted review are in explicitly self-managed lifecycle services (UIService, TeleportCountdownService, RuntimeHealthMonitor, AdaptivePerformanceService and PlayerQualityOfLife), each with a shutdown/close/cancel path. This is not a complete search of all 446 Java files. No build/test execution has occurred because GitHub Actions jobs are failing before runner assignment.
+
+
 ## 16. Module audit and CI runner status (2026-11-15)
 
 The module audit now includes a scheduler-call-site scan across all 38 registered module entry classes. Every scheduler call found in those entry classes uses the owning `ModuleContext`; no direct Bukkit scheduler call was found there. The previously identified `PlayerTradeService` bypass was in a service class and has been corrected. This is not a full scan of all 446 Java source files; service/helper classes outside module entry classes remain to be checked. The cross-module lookup review found optional integrations guarded or fail-closed and did not identify a new mandatory dependency edge. Audit commit: `4fc5723e8fde23254519d79acddac38bb3d3a881`.
