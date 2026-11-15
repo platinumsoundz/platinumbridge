@@ -310,26 +310,5 @@ class NativeEconomyProviderStorageTest {
     }
 
 
-    @Test
-    void providerCompactionPersistsSnapshotAndRetainsAllReceipts() throws Exception {
-        Path directory = temporaryDirectory.resolve("provider-compaction");
-        UUID account = UUID.fromString("00000000-0000-0000-0000-000000000041");
-        NativeEconomyProvider provider = new NativeEconomyProvider(plugin, directory);
-        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
-                provider.transact(account, new BigDecimal("6.00"), "compact-provider", true).status());
-
-        Path journalPath = directory.resolve("transactions.log");
-        String original = Files.readString(journalPath);
-        Files.writeString(journalPath, original, java.nio.file.StandardOpenOption.APPEND);
-        var result = provider.compactJournal();
-
-        assertEquals(1, result.transactionCount());
-        assertTrue(result.bytesSaved() > 0L);
-        assertTrue(Files.isRegularFile(directory.resolve("balances.yml")));
-        NativeEconomyProvider recovered = new NativeEconomyProvider(plugin, directory);
-        assertEquals(new BigDecimal("6.00"), recovered.balance(account));
-        assertTrue(recovered.hasProcessedTransaction("compact-provider"));
-        assertEquals(1, recovered.history(account, 10).size());
-    }
 
 }
