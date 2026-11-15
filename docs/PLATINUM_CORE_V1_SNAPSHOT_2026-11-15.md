@@ -1,5 +1,12 @@
 
 
+## 57. Atomic config no-follow temporary writes (2026-11-15)
+
+AtomicConfigStore now writes serialized config bytes directly through a FileChannel opened with NOFOLLOW_LINKS, forces the complete candidate, and strictly parses it before atomic promotion. The force helper also opens without following symlinks. This removes the prior FileConfiguration.save(File) temp-write path, which could follow a symlink if a temp path changed between the safety check and file open.
+
+Source commit: `11a219eaafb9cd6703e87569c24137b4d0f6ae13`. Tests not run.
+
+
 ## 56. Property store backup-only save protection (2026-11-15)
 
 PropertyDataStore now validates the recovery backup immediately before committing a recovered snapshot and writes/forces/parses the replacement temp before archiving a damaged primary. A save attempted by a fresh store instance when the primary is missing but a backup exists now fails closed until load() has validated and loaded the recovery data. This prevents an uninitialised store from replacing recoverable property history with a partial snapshot.
