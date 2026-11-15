@@ -88,7 +88,7 @@ final class ShopOrderLedger {
         return List.copyOf(result);
     }
 
-    private static void validate(YamlConfiguration data) throws IOException {
+    static void validate(YamlConfiguration data) throws IOException {
         ConfigurationSection section = data.getConfigurationSection("orders");
         if (section == null) {
             if (!data.getKeys(false).isEmpty()) throw new IOException("Shop purchase ledger has an unexpected structure.");
