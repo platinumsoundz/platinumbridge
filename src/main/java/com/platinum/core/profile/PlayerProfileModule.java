@@ -130,6 +130,7 @@ public final class PlayerProfileModule implements PlatinumModule {
                     + ": " + exception.getMessage());
         }
         if (sessionSaved) {
+            resolveOwnerAfterProfileSave();
             Bukkit.getPluginManager().callEvent(new PlatinumProfileLoadedEvent(playerId,
                     result.newlyCreated(), result.recoveredFromBackup(), profile.level(), profile.experience()));
         }
@@ -139,6 +140,18 @@ public final class PlayerProfileModule implements PlatinumModule {
             }
         }
         if (notice != null) player.sendMessage(notice);
+    }
+
+
+    private void resolveOwnerAfterProfileSave() {
+        if (ownerId != null || plugin == null) return;
+        try {
+            ownerId = new OwnerIdentityService(plugin).resolve(
+                    plugin.getConfig().getString("core.setup.owner-uuid", "")).orElse(null);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Owner] Owner identity remains unassigned after a profile was saved: "
+                    + failure.getMessage());
+        }
     }
 
     private void applyOwnerTesterAccess(Player player) {
