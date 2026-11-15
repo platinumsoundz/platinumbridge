@@ -1,5 +1,7 @@
 package com.platinum.core.population;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -128,7 +130,7 @@ public final class PopulationExtractionJournal {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES), StandardCharsets.UTF_8));
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Extraction journal YAML is invalid.", invalid);
         }
@@ -197,10 +199,7 @@ public final class PopulationExtractionJournal {
             if (!safeRegularFile(file) || !safeRegularFileOrAbsent(backup)) {
                 throw new IOException("Extraction primary or backup path is unsafe.");
             }
-            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-            try (FileChannel channel = FileChannel.open(backup, StandardOpenOption.WRITE)) {
-                channel.force(true);
-            }
+            SafeFileIO.copyRegularFileNoFollow(file, backup, MAX_FILE_BYTES);
         }
         try {
             Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
