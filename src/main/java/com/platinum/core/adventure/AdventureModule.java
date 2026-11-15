@@ -346,8 +346,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     /**
-     * Opens a short-lived rescue opportunity after a trusted server-side encounter
-     * has been completed. Never call this from player-supplied command arguments.
+     * Opens a short-lived rescue claim window after the caller has independently
+     * verified a qualifying server-side quest or encounter. This method does not
+     * spawn a physical rescue encounter. Never call it from player-supplied arguments.
      */
     public java.util.Optional<UUID> beginTrustedCompanionRescue(
             Player player, String encounterId, String catalogueId) {
