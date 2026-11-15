@@ -499,8 +499,8 @@ public final class SpawnVillageService implements Listener {
             }
         }
         try {
-            backupExistingBlueprint();
             YamlConfiguration yaml = loadBlueprints();
+            backupExistingBlueprint();
             int version = yaml.getInt("latest-version", 0) + 1;
             yaml.set("latest-version", version);
             yaml.set("versions." + version + ".created-by", actor.getUniqueId().toString());
@@ -565,8 +565,8 @@ public final class SpawnVillageService implements Listener {
                 || (int)row.get("z") >= region.maxZ()-region.minZ()+1
                 || (int)row.get("y") >= region.maxY()-region.minY()+1);
         try {
-            backupExistingBlueprint();
             YamlConfiguration yaml=loadBlueprints();
+            backupExistingBlueprint();
             int version=yaml.getInt("latest-version",0)+1;
             yaml.set("latest-version",version);
             yaml.set("versions."+version+".created-by",actor.getUniqueId().toString());
@@ -791,13 +791,8 @@ public final class SpawnVillageService implements Listener {
             return new Result(true,"Blueprint version "+previous+" selected. Preview it before applying; the world was not changed.",0);
         }catch(IOException failure){return new Result(false,"Previous blueprint version could not be selected.",0);}
     }
-    private void backupExistingBlueprint()throws IOException{
-        if(!blueprintFile.exists())return;
-        Files.createDirectories(backupFile.toPath().getParent());
-        Path temp=backupFile.toPath().resolveSibling(backupFile.getName()+".tmp");
-        Files.copy(blueprintFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
-        try{Files.move(temp,backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-        catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+    private void backupExistingBlueprint() throws IOException {
+        SpawnVillageBlueprintStorage.backup(blueprintFile.toPath(), backupFile.toPath());
     }
 
     public Result backup(Player actor) {
@@ -805,6 +800,7 @@ public final class SpawnVillageService implements Listener {
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
+            loadBlueprints();
             backupExistingBlueprint();
             audit(actor,"spawn_village.blueprint.backup","blueprints","SUCCESS","backup created");
             return new Result(true,"Blueprint backup created.",0);
@@ -815,16 +811,9 @@ public final class SpawnVillageService implements Listener {
         if(applyJobs.containsKey(actor.getUniqueId())||pendingChanges(actor.getUniqueId())>0)return new Result(false,"Finish or discard the active edit/apply session before restoring a backup.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
-            if(!backupFile.exists()) return new Result(false,"No blueprint backup exists.",0);
-            YamlConfiguration backup=YamlConfiguration.loadConfiguration(backupFile);
-            int version=backup.getInt("latest-version",0);
-            if(version<1||backup.getMapList("versions."+version+".blocks").isEmpty())
-                return new Result(false,"The backup does not contain a valid saved blueprint.",0);
-            if(blueprintFile.exists())Files.copy(blueprintFile.toPath(),blueprintFile.toPath().resolveSibling(blueprintFile.getName()+".pre-restore"),StandardCopyOption.REPLACE_EXISTING);
-            Path temp=blueprintFile.toPath().resolveSibling(blueprintFile.getName()+".restore.tmp");
-            Files.copy(backupFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
-            try{Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-            catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            if(!Files.exists(backupFile.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                return new Result(false,"No blueprint backup exists.",0);
+            SpawnVillageBlueprintStorage.restore(backupFile.toPath(), blueprintFile.toPath());
             audit(actor,"spawn_village.blueprint.restore","blueprints","SUCCESS","restored backup; world unchanged");previewedVersion.remove(actor.getUniqueId());
             return new Result(true,"Blueprint file restored from backup. The world was not changed.",0);
         } catch(RuntimeException | IOException failure) { return new Result(false,"Blueprint backup could not be restored.",0); }
@@ -941,14 +930,16 @@ public final class SpawnVillageService implements Listener {
     public void onPistonRetract(BlockPistonRetractEvent event){Bounds region=bounds();if(region!=null&&(region.contains(event.getBlock().getLocation())||event.getBlocks().stream().anyMatch(b->region.contains(b.getLocation())||region.contains(b.getRelative(event.getDirection()).getLocation()))))event.setCancelled(true);}
 
 
-    private YamlConfiguration loadBlueprints() { return YamlConfiguration.loadConfiguration(blueprintFile); }
+    private YamlConfiguration loadBlueprints() {
+        try {
+            return SpawnVillageBlueprintStorage.load(blueprintFile.toPath(), backupFile.toPath());
+        } catch (IOException failure) {
+            throw new IllegalStateException("Spawn-village blueprint storage is unavailable; refusing to use empty data.", failure);
+        }
+    }
     private static int number(Object value) { return value instanceof Number n ? n.intValue() : -1; }
     private void saveAtomic(YamlConfiguration yaml,File file)throws IOException {
-        Files.createDirectories(file.toPath().getParent());
-        Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
-        yaml.save(temp.toFile());
-        try { Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
-        catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+        SpawnVillageBlueprintStorage.save(file.toPath(), backupFile.toPath(), yaml);
     }
     private void audit(Player actor,String action,String target,String outcome,String details) {
         try {
