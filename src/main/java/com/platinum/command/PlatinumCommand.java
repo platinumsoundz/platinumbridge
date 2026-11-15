@@ -483,8 +483,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             sender.sendMessage(LEGACY_YELLOW + "/money" + LEGACY_GRAY + " — Administer test or player balances");
         }
         if (allows(sender, "admin.economy.reconcile")) {
-            sender.sendMessage(LEGACY_YELLOW + "/economy analytics | reconcile | compact"
-                    + LEGACY_GRAY + " — Inspect, reconcile and safely compact the transaction journal");
+            sender.sendMessage(LEGACY_YELLOW + "/economy analytics | reconcile"
+                    + LEGACY_GRAY + " — Inspect and reconcile the transaction journal");
         }
         if (allows(sender, "admin.tombstones.review")) {
             sender.sendMessage(LEGACY_YELLOW + "/grave review [uuid]"
