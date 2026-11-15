@@ -1,3 +1,11 @@
+## Tombstone service load/save test coverage — 2026-11-15
+
+Added `TombstoneServiceLoadSaveTest` covering the service-level startup load and durable save path: empty-directory load, verified primary load, damaged-primary/valid-backup load with both files preserved, both-invalid skip with files preserved, temp/corrupt-archive ignoring, filename-identity rejection, and a save→restart round trip asserting claim-pending state, pending actor and item-stack count. A package-private constructor seam `TombstoneService(Platinum, Path)` was added so tests substitute a temporary storage directory without touching the plugin data folder; production behaviour is unchanged.
+
+Source/test commit: pending. Tests are authored only; execution remains deferred (JAVA_HOME unavailable in this environment). The tombstone feature gate remains disabled.
+
+---
+
 ## Owner-approved source-only continuation — 2026-11-15
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.

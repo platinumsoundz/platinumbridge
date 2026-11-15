@@ -1,0 +1,153 @@
+package com.platinum.core.death;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Service-level coverage for startup loading and the durable save path.
+ * Complements {@link TombstoneRecordRecoveryTest}, which covers the
+ * record reader in isolation; this class exercises {@code loadAll()}
+ * and the save/load round trip through a minimal package-private seam.
+ */
+class TombstoneServiceLoadSaveTest {
+    @TempDir Path directory;
+    private static final UUID OWNER = UUID.fromString("10000000-0000-4000-8000-000000000001");
+    private static final UUID ACTOR = UUID.fromString("20000000-0000-4000-8000-000000000002");
+    private static final UUID WORLD = UUID.fromString("30000000-0000-4000-8000-000000000003");
+
+    @BeforeEach void setUp() { MockBukkit.mock(); }
+    @AfterEach void tearDown() { if (MockBukkit.isMocked()) MockBukkit.unmock(); }
+
+    private YamlConfiguration record(UUID id, boolean pending, UUID actor,
+                                     List<ItemStack> items, List<ItemStack> pendingItems) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", 1);
+        yaml.set("id", id.toString());
+        yaml.set("owner", OWNER.toString());
+        yaml.set("owner-name", "Owner");
+        yaml.set("created-at", 1_800_000_000_000L);
+        yaml.set("cause", "Test");
+        yaml.set("world-uuid", WORLD.toString());
+        yaml.set("world-name", "world");
+        yaml.set("x", 10);
+        yaml.set("y", 64);
+        yaml.set("z", -5);
+        yaml.set("claim-pending", pending);
+        yaml.set("pending-actor", actor == null ? "" : actor.toString());
+        yaml.set("items", items.stream().map(ItemStack::serialize).toList());
+        yaml.set("pending-items", pendingItems.stream().map(ItemStack::serialize).toList());
+        return yaml;
+    }
+
+    private TombstoneService newService() {
+        com.platinum.Platinum plugin = new com.platinum.Platinum();
+        return new TombstoneService(plugin, directory);
+    }
+
+    @Test
+    void loadsNothingFromAnEmptyStorageDirectory() {
+        TombstoneService service = newService();
+        assertTrue(service.recoveryQueue().isEmpty());
+        assertEquals(0, service.ownedCount(OWNER));
+    }
+
+    @Test
+    void loadsVerifiedPrimaryRecordOnStartup() throws Exception {
+        UUID id = UUID.fromString("40000000-0000-4000-8000-000000000004");
+        Files.writeString(directory.resolve(id + ".yml"), record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 3)), List.of()).saveToString());
+
+        TombstoneService service = newService();
+        assertEquals(1, service.ownedCount(OWNER));
+        assertEquals(1, service.list(OWNER, false).size());
+        assertEquals(id, service.list(OWNER, false).get(0).id());
+    }
+
+    @Test
+    void loadsValidatedBackupWhenPrimaryIsDamagedAndPreservesBothFiles() throws Exception {
+        UUID id = UUID.fromString("50000000-0000-4000-8000-000000000005");
+        Path primary = directory.resolve(id + ".yml");
+        Path backup = directory.resolve(id + ".yml.bak");
+        Files.writeString(primary, "schema-version: [unclosed");
+        Files.writeString(backup, record(id, false, null,
+                List.of(new ItemStack(Material.EMERALD, 2)), List.of()).saveToString());
+
+        TombstoneService service = newService();
+        assertEquals(1, service.ownedCount(OWNER));
+        // The damaged primary must be preserved, not overwritten or deleted.
+        assertTrue(Files.exists(primary));
+        assertTrue(Files.exists(backup));
+    }
+
+    @Test
+    void skipsRecordWhenPrimaryAndBackupAreBothInvalid() throws Exception {
+        UUID id = UUID.fromString("60000000-0000-4000-8000-000000000006");
+        Files.writeString(directory.resolve(id + ".yml"), "schema-version: [unclosed");
+        Files.writeString(directory.resolve(id + ".yml.bak"), "not: [valid yaml");
+
+        TombstoneService service = newService();
+        assertEquals(0, service.ownedCount(OWNER));
+        // Both files must be preserved for manual inspection.
+        assertTrue(Files.exists(directory.resolve(id + ".yml")));
+        assertTrue(Files.exists(directory.resolve(id + ".yml.bak")));
+    }
+
+    @Test
+    void ignoresTemporaryAndCorruptArchiveFiles() throws Exception {
+        UUID id = UUID.fromString("70000000-0000-4000-8000-000000000007");
+        Files.writeString(directory.resolve(id + ".yml"), record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of()).saveToString());
+        Files.writeString(directory.resolve(id + ".yml.tmp"), "incomplete write");
+        Files.writeString(directory.resolve(id + ".yml.bak.tmp"), "incomplete rotation");
+        Files.writeString(directory.resolve(id + ".yml.corrupt-" + UUID.randomUUID()), "archived damage");
+
+        TombstoneService service = newService();
+        assertEquals(1, service.ownedCount(OWNER));
+    }
+
+    @Test
+    void rejectsRecordWhenFilenameIdentityDoesNotMatch() throws Exception {
+        UUID id = UUID.fromString("80000000-0000-4000-8000-000000000008");
+        Files.writeString(directory.resolve("misnamed.yml"), record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of()).saveToString());
+
+        TombstoneService service = newService();
+        assertEquals(0, service.ownedCount(OWNER));
+    }
+
+    @Test
+    void persistsThenRestoresClaimPendingStateAcrossRestart() throws Exception {
+        UUID id = UUID.fromString("90000000-0000-4000-8000-000000000009");
+        TombstoneService.Tombstone original = new TombstoneService.Tombstone(
+                id, OWNER, "Owner", 1_800_000_000_000L, "Test", WORLD, "world",
+                10, 64, -5, List.of(new ItemStack(Material.DIAMOND, 5)));
+        original.claimPending = true;
+        original.pendingActor = ACTOR;
+        original.pendingItems.add(new ItemStack(Material.EMERALD, 2));
+
+        TombstoneService service = newService();
+        service.saveRecord(original);
+
+        // Simulate a server restart: a fresh service must restore the same record.
+        TombstoneService restarted = newService();
+        assertEquals(1, restarted.ownedCount(OWNER));
+        assertEquals(id, restarted.list(OWNER, false).get(0).id());
+        assertTrue(restarted.list(OWNER, false).get(0).claimPending());
+        assertEquals(ACTOR, restarted.list(OWNER, false).get(0).pendingActor());
+        assertEquals(1, restarted.list(OWNER, false).get(0).itemStacks());
+    }
+}

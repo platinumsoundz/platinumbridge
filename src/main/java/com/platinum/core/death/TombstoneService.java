@@ -71,8 +71,17 @@ public final class TombstoneService implements Listener {
     private final Map<UUID, Tombstone> records = new HashMap<>();
 
     public TombstoneService(Platinum plugin) {
+        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"));
+    }
+
+    /**
+     * Test seam: constructs a service against an explicit storage directory
+     * so load/save behaviour can be exercised without touching the plugin
+     * data folder. Production behaviour is otherwise unchanged.
+     */
+    TombstoneService(Platinum plugin, Path directory) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.directory = plugin.getDataFolder().toPath().resolve("tombstones");
+        this.directory = Objects.requireNonNull(directory, "directory");
         // Keep the existing persistent-data namespace stable across the
         // plugin descriptor rename; old world markers must remain readable.
         this.markerKey = com.platinum.core.persistence.PersistentDataKeys.key("tombstone_id");
@@ -702,6 +711,14 @@ public final class TombstoneService implements Listener {
             items.add(item);
         }
         return items;
+    }
+
+    /**
+     * Test seam: exposes the durable save path so load/save tests can
+     * verify the round trip without driving a player-death event.
+     */
+    void saveRecord(Tombstone r) throws IOException {
+        save(r);
     }
 
     private void save(Tombstone r) throws IOException {
