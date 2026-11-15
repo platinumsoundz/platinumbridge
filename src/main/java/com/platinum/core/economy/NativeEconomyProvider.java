@@ -593,7 +593,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             }
         }
 
-        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
+        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         try {
             if (Files.size(temporary) > MAX_SNAPSHOT_BYTES) {
                 throw new IOException("Native economy snapshot exceeds the 64 MiB safety limit.");
