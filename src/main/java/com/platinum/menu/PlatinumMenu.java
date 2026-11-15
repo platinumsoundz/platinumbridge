@@ -1325,7 +1325,7 @@ public final class PlatinumMenu implements Listener {
         List<String> summary = adventure.activitySummary(player);
         inventory.setItem(4, button(Material.CLOCK,
                 legacy(NamedTextColor.GOLD, "") + adventure.activeActivity(),
-                summary.toArray(String[]::new)));
+                "Current rotating server challenge."));
         for (int index = 0; index < Math.min(5, summary.size()); index++) {
             inventory.setItem(20 + index, button(index == 0 ? Material.COMPASS : Material.PAPER,
                     legacy(NamedTextColor.AQUA, "") + summary.get(index)));
