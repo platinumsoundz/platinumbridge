@@ -121,4 +121,11 @@ class SafeFileIOTest {
         assertFalse(Files.exists(destination));
     }
 
+
+    @Test
+    void refusesDirectoryAsSnapshotWriteDestination() {
+        assertThrows(IOException.class, () -> SafeFileIO.writeRegularFileNoFollow(
+                directory, "not-a-directory-file".getBytes(java.nio.charset.StandardCharsets.UTF_8), 64L));
+    }
+
 }
