@@ -192,7 +192,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     @Override
-    public synchronized     public BigDecimal balance(UUID accountId) {
+    public synchronized BigDecimal balance(UUID accountId) {
         Objects.requireNonNull(accountId, "accountId");
         String raw = data.getString("balances." + accountId, "0.00");
         try {
@@ -226,13 +226,13 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     @Override
-    public synchronized     public boolean hasProcessedTransaction(String transactionId) {
+    public synchronized boolean hasProcessedTransaction(String transactionId) {
         if (transactionId == null || transactionId.isBlank()) return false;
         return journal.containsTransaction(transactionId);
     }
 
     @Override
-    public synchronized     public EconomyTransactionOutcome transact(UUID accountId, BigDecimal amount,
+    public synchronized EconomyTransactionOutcome transact(UUID accountId, BigDecimal amount,
                                               String transactionId, boolean deposit) {
         Objects.requireNonNull(accountId, "accountId");
         if (transactionId == null || transactionId.isBlank() || transactionId.length() > 128) {
