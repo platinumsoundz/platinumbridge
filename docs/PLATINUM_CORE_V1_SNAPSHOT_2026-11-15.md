@@ -1,5 +1,14 @@
 
 
+## 54. Atomic config backup rotation (2026-11-15)
+
+AtomicConfigStore no longer copies the current config directly over the recovery backup. It copies to a dedicated .bak.tmp candidate, forces the file, strictly parses/validates it, and atomically promotes it to .bak. All primary, backup, normal temp and backup-temp paths are rechecked after parent-directory creation. Both temp files are removed in a finally block.
+
+Added a regression test for a symlinked backup-temp path, verifying the save fails before changing the previous primary or the outside symlink target. The existing rotation test now also asserts backup-temp cleanup.
+
+Commits: source `5202a4e2e3cd568a9fe85e643e07ef4eeffc9e7d`; test `b89aac3c5b665e69daabf7d5af00603fb6d650d3`. Tests not run.
+
+
 ## 53. Population persistence validation follow-up (2026-11-15)
 
 The unsafe-primary save paths across the Living Population identity, life-state, inventory and behaviour repositories now require the backup to pass full semantic validation before archiving a symbolic-link or other non-regular primary. A merely regular backup file is no longer sufficient evidence for replacing an unsafe primary.
