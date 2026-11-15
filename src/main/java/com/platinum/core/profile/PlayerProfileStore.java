@@ -421,6 +421,9 @@ public final class PlayerProfileStore {
                 while (buffer.hasRemaining()) channel.write(buffer);
                 channel.force(true);
             }
+            if (!isValidProfileFile(temporary, profile.playerId())) {
+                throw new IOException("New profile snapshot failed validation before replacement: " + temporary);
+            }
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     || Files.isSymbolicLink(backup))) {
@@ -606,6 +609,9 @@ public final class PlayerProfileStore {
         }
         try {
             writeForced(temporary, bytes);
+            if (!isValidProfileFile(temporary, playerId)) {
+                throw new IOException("Imported profile candidate failed validation before replacement.");
+            }
             try {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
