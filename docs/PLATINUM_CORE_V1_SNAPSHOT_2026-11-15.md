@@ -1,5 +1,12 @@
 
 
+## 35. Spawn Village blueprint metadata validation (2026-11-15)
+
+The validated blueprint loader now rejects a non-integer `latest-version` and rejects non-empty version history when no valid latest-version index exists. This prevents malformed metadata from being interpreted as version zero/empty data and then saved over the original file. Added tests for both invalid cases; each asserts the primary remains present after fail-closed loading.
+
+Commits: source `db847fa623f4ceb418d361de97f8562d278be92b`; tests `8225c1d26391f0c6e1c7b404020aa4ebc7714e8f`. Tests authored only; not run.
+
+
 ## 34. Native economy backup candidate validation (2026-11-15)
 
 Backup rotation now forces the backup temporary file, validates its path and size, parses it as YAML, validates every stored balance, and only then atomically promotes it to the backup. The temporary backup is removed in a finally block on both success and failure. Startup now validates the primary, backup, snapshot temporary and backup temporary paths before any recovery operation, preventing an unsafe temp path from being discovered only after a corrupt primary has already been archived.
