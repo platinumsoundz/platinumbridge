@@ -21,7 +21,7 @@ class CompanionAcquisitionEvidenceAuthorityTest {
         assertTrue(authority.issue(profile, evidence));
         assertTrue(authority.issue(profile, evidence));
         assertTrue(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
-        assertFalse(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
+        assertFalse(authority.verify(profile, CompanionCatalogue.find("cat").orElseThrow(), evidence));
         assertEquals(1, saves.get());
     }
 
@@ -36,7 +36,7 @@ class CompanionAcquisitionEvidenceAuthorityTest {
                 CompanionAcquisitionSource.RECRUITMENT, "npc-recruit:guide-4:wolf", "guild-guide-1", 1_800_000_000_000L);
 
         assertFalse(authority.issue(profile, evidence));
-        assertFalse(authority.verify(profile, CompanionCatalogue.find("cat").orElseThrow(), evidence));
+        assertFalse(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
     }
 
     @Test
