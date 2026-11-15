@@ -1,5 +1,14 @@
 
 
+## 22. Native economy storage ancestor validation (2026-11-15)
+
+The provider previously checked whether the final economy directory or file path itself was a symbolic link, but did not reject a symbolic link in an ancestor directory. It now validates the complete normalized directory ancestry before creating the economy directory, repeats the check after creation, and validates parent directories for snapshot, backup and temporary paths. Snapshot checks use no-follow regular-file validation.
+
+Added a regression test that supplies an economy directory beneath a symbolic-link parent and confirms startup rejects the path before creating the child directory in the link target.
+
+Source commit: `cc679565f93fbc1fd15f939a470d01e2395c9d73`. Test commit: `07a220b2ad14b51a0e69d2a90093f716148851a4`. Test authored only; not executed.
+
+
 ## 21. Economy journal append-time chain enforcement (2026-11-15)
 
 The journal now maintains the latest durable balance for each account. Before appending a new record, it verifies that each account's `balanceBefore` equals the latest journaled `balanceAfter`; a non-contiguous transition is rejected before any journal bytes are written. Atomic transfer records validate every participating account. During startup, the complete loaded history is checked for continuity before an incomplete final line is repaired, ensuring malformed history cannot be silently truncated past.
