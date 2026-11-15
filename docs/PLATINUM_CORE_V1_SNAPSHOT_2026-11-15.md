@@ -1,5 +1,26 @@
 
 
+## 24. Spawn Village blueprint persistence and backup recovery (2026-11-15)
+
+Added `SpawnVillageBlueprintStorage` and routed the service's load, save, backup and restore operations through it. The storage layer now:
+
+- Rejects symbolic links and non-directory ancestors before creating storage paths; rejects non-regular primary, backup and temporary files.
+- Bounds YAML files to 16 MiB and validates the latest version and block rows before accepting a document.
+- Loads the verified backup when the primary is missing or invalid, preserving the damaged primary under a unique recovery filename before restoration.
+- Fails closed when primary and backup are both invalid rather than silently returning an empty configuration.
+- Forces temporary writes and requires atomic replacement; it no longer falls back to a non-atomic move.
+- Validates the current primary before rotating it into the backup, preventing a corrupt primary from overwriting the last known-good backup.
+- Preserves the current primary under a unique pre-restore name when an owner explicitly restores a backup.
+
+The service now loads/reconciles the blueprint before creating a new backup in save/generate/backup flows. This allows a missing primary to recover from a valid backup and prevents an invalid primary from replacing that backup.
+
+Added tests for empty/missing storage, validated save/load, corrupt-primary backup recovery, backup preservation, both-invalid fail-closed behaviour, explicit restore preservation and symlinked ancestors.
+
+Commits: storage helper `173d00c7726b2af276d29238ffee0ac9f258bce7`; service integration `9103138120b73fc83e9b0c560d63fa19bf378e01`; preserve behavior `2984363d71c20f50d6685e70caaf17fa4aa40693`; backup order `f1e35df5e479c600443f19960eb691d93146db90`; error handling `d886b1bb874a5f604846d009c3e03048c168d144`; import cleanup `2f008a4b6383be47b6295bc0d818e5d58cac0bcd`; tests `5913bec4f517a4c0605812fbb75450fc84fd523a`.
+
+Tests authored only; not executed because GitHub Actions jobs fail before runner assignment.
+
+
 ## 23. Tombstone storage path ancestor validation (2026-11-15)
 
 Added `TombstoneStoragePaths` and applied it to tombstone loading, record reads and saves. The helper rejects symbolic links anywhere in the normalized directory ancestry, non-directory path components, symlinked record/backup/temp paths, and existing non-regular files. Directory ancestry is checked before and after directory creation so a symlinked plugin-data ancestor is rejected before creating the tombstone child directory.
