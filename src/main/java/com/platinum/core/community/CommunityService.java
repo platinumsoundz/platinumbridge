@@ -9,6 +9,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import com.platinum.Platinum;
+import com.platinum.core.module.ModuleContext;
 import com.platinum.core.quest.ChallengePeriods;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -51,6 +52,7 @@ public final class CommunityService implements Listener {
     private final Map<UUID,List<PendingTeleport>> pendingTeleports=new LinkedHashMap<>();
     private final Map<UUID,Long> lastTeleportRequestNanos=new LinkedHashMap<>();
     private final Platinum plugin;
+    private final ModuleContext moduleContext;
     private final File file;
     private final File moderationFile;
     private final java.util.concurrent.ConcurrentHashMap<UUID,Long> activeMutes=new java.util.concurrent.ConcurrentHashMap<>();
@@ -63,8 +65,9 @@ public final class CommunityService implements Listener {
     private final java.util.concurrent.ConcurrentHashMap<UUID,PendingModeration> pendingModeration=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Set<UUID> partyChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.Set<UUID> guildChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
-    public CommunityService(Platinum plugin){
-        this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
+    public CommunityService(ModuleContext moduleContext){
+        this.moduleContext=java.util.Objects.requireNonNull(moduleContext,"moduleContext");
+        this.plugin=(Platinum)moduleContext.plugin();File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
     }
     private static String plainText(String value) {
@@ -951,11 +954,11 @@ public final class CommunityService implements Listener {
     public void onMailCompose(AsyncChatEvent event){
         Player senderPlayer = event.getPlayer();
         UUID sender = senderPlayer.getUniqueId();
-        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->senderPlayer.sendMessage("§cYou are muted and cannot send chat messages."));return;}
+        if(isMuted(sender)){event.setCancelled(true);moduleContext.runTaskLater(()->senderPlayer.sendMessage("§cYou are muted and cannot send chat messages."),0L);return;}
         PendingModeration moderation=pendingModeration.remove(sender);
         if(moderation!=null){
             event.setCancelled(true);String reason=plainText(event.message()).trim();
-            Bukkit.getScheduler().runTask(plugin,()->{
+            moduleContext.runTaskLater(()->{
                 Player moderator=senderPlayer;
                 if(reason.equalsIgnoreCase("cancel")){moderator.sendMessage("§7Moderation action cancelled.");return;}
                 Player target=Bukkit.getPlayer(moderation.target());
@@ -968,7 +971,7 @@ public final class CommunityService implements Listener {
                     default->false;
                 };
                 if(!success)moderator.sendMessage("§cModeration action failed. Check reason length, permissions and target status.");
-            });
+            },0L);
             return;
         }
         UUID reportTarget=pendingReports.remove(sender);
@@ -978,7 +981,7 @@ public final class CommunityService implements Listener {
                 if(!guildChatEnabled.contains(sender))return;
                 event.setCancelled(true);
                 String guildMessage=PartyChatRules.clean(plainText(event.message()));
-                Bukkit.getScheduler().runTask(plugin,()->{
+                moduleContext.runTaskLater(()->{
                     if(!PartyChatRules.valid(guildMessage)){
                         senderPlayer.sendMessage(Component.text("Guild messages must contain 1–300 characters.",NamedTextColor.RED));
                         return;
@@ -999,12 +1002,12 @@ public final class CommunityService implements Listener {
                         Player online=Bukkit.getPlayer(member);
                         if(online!=null)online.sendMessage(message);
                     }
-                });
+                },0L);
                 return;
             }
             event.setCancelled(true);
             String partyMessage=PartyChatRules.clean(plainText(event.message()));
-            Bukkit.getScheduler().runTask(plugin,()->{
+            moduleContext.runTaskLater(()->{
                 if(!PartyChatRules.valid(partyMessage)){
                     senderPlayer.sendMessage(Component.text("Party messages must contain 1–300 characters.",NamedTextColor.RED));
                     return;
@@ -1023,11 +1026,11 @@ public final class CommunityService implements Listener {
                     Player online=Bukkit.getPlayer(member);
                     if(online!=null)online.sendMessage(message);
                 }
-            });
+            },0L);
             return;
         }
         event.setCancelled(true);String body=plainText(event.message()).trim();
-        Bukkit.getScheduler().runTask(plugin,()->{
+        moduleContext.runTaskLater(()->{
             if(body.equalsIgnoreCase("cancel")){senderPlayer.sendMessage("§7Composition cancelled.");return;}
             if(reportTarget!=null){
                 boolean saved=submitReport(senderPlayer,reportTarget,body);
@@ -1037,7 +1040,7 @@ public final class CommunityService implements Listener {
             boolean sent=sendMail(senderPlayer,recipient,"Message from "+senderPlayer.getName(),body);
             senderPlayer.sendMessage(sent?"§aMail sent.":"§cMail could not be sent; check the length and recipient mailbox.");
             Player target=Bukkit.getPlayer(recipient);if(sent&&target!=null)target.sendMessage("§eYou have new mail. Open Nether Star → Community → Mailbox.");
-        });
+        },0L);
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){
