@@ -53,3 +53,16 @@
 ## Verification record
 
 This was a read-only source inspection. No source code or server data was changed by the audit. No Gradle build, test execution, CI rerun, JAR packaging, Paper runtime test, Java/Bedrock client test, MineKeep operation, deployment, merge or release was performed.
+
+
+## Post-merge reliability addendum — 2026-11-15
+
+The original audit above records the source state inspected on 2026-11-14. The following tombstone hardening was subsequently merged into `feature/standalone-core` at `807329afc82a640aad16f29045f2f2d519f61917`:
+
+- Missing/zero creation timestamps now fail closed for public access.
+- The loader attempts validated backup recovery when the primary file is missing, oversized, unreadable or semantically invalid.
+- Malformed item rows are rejected rather than silently skipped.
+- Pending claims require valid pending actor and item data.
+- A regression test was added for the zero-timestamp access-control case.
+
+This does **not** close the broader audit. Service/storage/claim/restart tests remain outstanding; synchronous I/O impact and external claim-provider compatibility remain unverified. The feature gates remain disabled. The merged code has not yet passed a confirmed Gradle build/test run or disposable-Paper acceptance. See [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) for the authoritative remaining queue.
