@@ -45,8 +45,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         requireSafeDirectoryPath(directory);
         this.file = directory.resolve("balances.yml");
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
         requireSafePath(file);
         requireSafePath(backup);
+        requireSafePath(temporary);
+        requireSafePath(backupTemporary);
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
                 validateSnapshotFile(file);
