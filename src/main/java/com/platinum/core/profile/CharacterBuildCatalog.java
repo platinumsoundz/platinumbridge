@@ -110,9 +110,9 @@ public final class CharacterBuildCatalog {
             }
         }
 
-        if (nodes.size() > 64) throw new IllegalArgumentException("Character build catalogue supports at most 64 nodes.");
-        if (specialisations.isEmpty() || specialisations.size() > 16) {
-            throw new IllegalArgumentException("Character build catalogue requires 1..16 specialisations.");
+        if (nodes.size() > 12) throw new IllegalArgumentException("The current character-build menu supports at most 12 nodes; add pagination before expanding it.");
+        if (specialisations.isEmpty() || specialisations.size() > 6) {
+            throw new IllegalArgumentException("The current character-build menu requires 1..6 specialisations.");
         }
         for (NodeDefinition node : nodes.values()) {
             if (node.prerequisite() != null && !nodes.containsKey(node.prerequisite())) {
