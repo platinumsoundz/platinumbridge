@@ -423,8 +423,7 @@ public final class PlayerProfileStore {
             }
             if (isSafeRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
-                    Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                    forceFile(backupTemporary);
+                    copyRegularFileNoFollow(target, backupTemporary, MAX_FILE_BYTES);
                     if (!isValidProfileFile(backupTemporary, profile.playerId())) {
                         throw new IOException("Profile backup candidate failed validation: " + backupTemporary);
                     }
@@ -575,8 +574,7 @@ public final class PlayerProfileStore {
             preserveCorruptPrimary(target);
         } else if (primaryExists) {
             try {
-                Files.copy(target, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                forceFile(backupTemporary);
+                copyRegularFileNoFollow(target, backupTemporary, MAX_FILE_BYTES);
                 if (!isValidProfileFile(backupTemporary, playerId)) {
                     throw new IOException("Profile import backup candidate failed validation.");
                 }
@@ -685,6 +683,37 @@ public final class PlayerProfileStore {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
+        }
+    }
+
+    private static void copyRegularFileNoFollow(Path source, Path destination, long maximumBytes)
+            throws IOException {
+        if (maximumBytes < 0L || !isSafeRegularFile(source) || !isSafePath(destination)) {
+            throw new IOException("Profile backup copy paths are unsafe.");
+        }
+        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ,
+                     java.nio.file.LinkOption.NOFOLLOW_LINKS);
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE,
+                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
+                     java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            long initialSize = input.size();
+            if (initialSize > maximumBytes) throw new IOException("Profile backup exceeds its size limit.");
+            ByteBuffer buffer = ByteBuffer.allocate(8 * 1024);
+            long total = 0L;
+            while (true) {
+                int read = input.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > maximumBytes) throw new IOException("Profile backup exceeds its size limit.");
+                buffer.flip();
+                while (buffer.hasRemaining()) output.write(buffer);
+                buffer.clear();
+            }
+            if (total != initialSize || input.size() != initialSize) {
+                throw new IOException("Profile primary changed while its backup was being copied.");
+            }
+            output.force(true);
         }
     }
 
