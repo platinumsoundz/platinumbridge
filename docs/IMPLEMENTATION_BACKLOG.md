@@ -1,3 +1,5 @@
+> **NPC behaviour persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with regression tests. Commits: `d6e7e27`, `ee246b5`. Tests unexecuted.
+
 > **NPC inventory persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with tests. Commits: `7d7f284`, `57a6306`. Tests unexecuted.
 
 > **NPC life-state persistence — 2026-11-15:** Atomic validated backup rotation, damaged-primary archival and backup-only save guard added with tests. Commits: `0e2c5d6`, `df68782`, `fcbef11`. Tests unexecuted.
