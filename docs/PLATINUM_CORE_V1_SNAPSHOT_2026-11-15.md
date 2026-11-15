@@ -1,5 +1,12 @@
 
 
+## 39. Tombstone candidate read-back validation (2026-11-15)
+
+Before backup rotation or primary replacement, a newly serialized tombstone temp file is now forced and read back through the complete tombstone decoder. This validates YAML, schema, serialized item contents and the filename/record-ID relationship. Invalid candidates are deleted and rejected before durable records are changed.
+
+Source commit: `0eba75696633dc4eba82969c120a90ad20bcf1dc`. No new test added in this follow-up.
+
+
 ## 38. Event Director corrupt-primary preservation (2026-11-15)
 
 When `EventDirectorStore` has loaded state from a validated backup because the primary is corrupt, the next save now atomically moves the damaged regular primary to a unique `.corrupt-UUID` archive before promoting the recovered state. The verified backup remains untouched. If atomic archival is unavailable, the save fails closed.
