@@ -64,6 +64,20 @@ class DiscoveryStoreTest {
         assertEquals(original, java.nio.file.Files.readString(file));
     }
 
+
+    @Test
+    void rejectsNonSectionDiscoveryEntriesWithoutDroppingHistory() throws Exception {
+        Path atlasDirectory = temporaryDirectory.resolve("atlas");
+        java.nio.file.Files.createDirectories(atlasDirectory);
+        Path file = atlasDirectory.resolve("discoveries.yml");
+        String original = "discoveries:\\n  00001: malformed-scalar\\n";
+        java.nio.file.Files.writeString(file, original);
+        DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
+
+        assertThrows(java.io.IOException.class, () -> store.load(100));
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
     @Test
     void saveRejectsSnapshotsBeyondCapacity() {
         DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
