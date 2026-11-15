@@ -87,6 +87,26 @@ public final class VehicleModule implements PlatinumModule, Listener {
         moduleContext = null;
     }
 
+    /** Saved player-facing race record for the native checkpoint course. */
+    public java.util.List<String> racingSummary(Player player) {
+        if (player == null || !enabled("racing.enabled")) {
+            return java.util.List.of("Checkpoint racing is disabled.");
+        }
+        try {
+            PlayerProfile profile = profile(player);
+            long completed = Math.max(0L, profile.longStatistic("adventure.racing.completed"));
+            long best = Math.max(0L, profile.longStatistic("adventure.racing.best-ms"));
+            return java.util.List.of(
+                    "Completed races: " + completed,
+                    "Personal best: " + (best > 0L ? formatTime(best) : "No recorded time yet"),
+                    "Course order: Gold start → Emerald checkpoint → Diamond finish",
+                    "Race using your own deployed starter minecart.");
+        } catch (RuntimeException unavailable) {
+            return java.util.List.of("Your saved racing record is temporarily unavailable.",
+                    "Please try again shortly.");
+        }
+    }
+
     public boolean claimStarterVehicle(Player player) {
         if (!enabled("garage.enabled")) return false;
         PlayerProfile profile = null;
