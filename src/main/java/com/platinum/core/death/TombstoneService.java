@@ -734,8 +734,28 @@ public final class TombstoneService implements Listener {
             if (!(row instanceof Map<?, ?> map)) {
                 throw new IllegalArgumentException("Tombstone contains a malformed item entry.");
             }
-            @SuppressWarnings("unchecked") Map<String, Object> serialized = (Map<String, Object>) map;
-            ItemStack item = ItemStack.deserialize(serialized);
+            Object rawType = map.get("type");
+            Object rawAmount = map.get("amount");
+            if (!(rawType instanceof String type) || type.isBlank()
+                    || !(rawAmount instanceof Number amount)
+                    || !Double.isFinite(amount.doubleValue())
+                    || amount.doubleValue() != Math.rint(amount.doubleValue())
+                    || amount.intValue() <= 0) {
+                throw new IllegalArgumentException("Tombstone item entry is missing a valid type or positive amount.");
+            }
+            Map<String, Object> serialized = new HashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (!(entry.getKey() instanceof String key)) {
+                    throw new IllegalArgumentException("Tombstone item entry contains a non-string key.");
+                }
+                serialized.put(key, entry.getValue());
+            }
+            ItemStack item;
+            try {
+                item = ItemStack.deserialize(serialized);
+            } catch (RuntimeException malformed) {
+                throw new IllegalArgumentException("Tombstone contains a malformed item entry.", malformed);
+            }
             if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
                 throw new IllegalArgumentException("Tombstone contains an invalid item entry.");
             }
