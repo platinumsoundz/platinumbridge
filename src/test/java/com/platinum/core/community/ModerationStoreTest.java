@@ -30,10 +30,13 @@ class ModerationStoreTest {
         File backup = file("moderation.yml.bak");
         Files.writeString(primary.toPath(), "actions: [broken\n");
         writeYaml(backup, "actions.0.action", "MUTE");
+        String verifiedBackup = Files.readString(backup.toPath());
 
         YamlConfiguration loaded = ModerationStore.load(primary);
 
         assertEquals("MUTE", loaded.getString("actions.0.action"));
+        assertEquals(verifiedBackup, Files.readString(primary.toPath()));
+        assertEquals(verifiedBackup, Files.readString(backup.toPath()));
         try (var files = Files.list(directory)) {
             assertTrue(files.anyMatch(path -> path.getFileName().toString()
                     .startsWith("moderation.yml.corrupt-")));
