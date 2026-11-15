@@ -649,6 +649,9 @@ public final class TombstoneService implements Listener {
         yaml.set("items", r.items.stream().map(ItemStack::serialize).toList());
         yaml.set("pending-items", r.pendingItems.stream().map(ItemStack::serialize).toList());
         byte[] serialized = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
+        if (serialized.length > MAX_FILE_BYTES) {
+            throw new IOException("Tombstone record exceeds size limit.");
+        }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.CREATE,
                 StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE,
                 java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
