@@ -1603,3 +1603,8 @@ Source commits: claim service `8bcc33e40fd13673ba8fdec0019e48d176a3938d`; catalo
 ## Nether Star adventure menu copy correction — 2026-11-15
 
 Updated the Adventure hub descriptions so Bestiary and Exploration correctly open their detailed journal pages rather than claiming those pages are future work. The World Activities description now identifies its live activity/progress view. This is a copy/readiness correction only; existing feature gates and destinations are unchanged.
+
+
+## Character build menu gate alignment — 2026-11-15
+
+The Character Build screen now uses the dedicated `character-build.gameplay` feature state when deciding whether to expose derived gameplay bonuses, instead of treating the mere presence of the Character Build module as proof that bonuses are active. Build choices remain inspectable/editable while the gameplay adapter is gated off; the stat provider returns neutral base values until the feature is enabled after acceptance.
