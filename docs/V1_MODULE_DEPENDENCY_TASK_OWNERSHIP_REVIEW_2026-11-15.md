@@ -131,3 +131,27 @@ The source review compared the declared module dependencies with direct module l
 - Player Profiles' owner-only tester helpers use Skills/Abilities/Economy, but those are optional administrative helpers rather than startup prerequisites for normal profile operation.
 
 No new required dependency edge was added in this review. The inventory remains source-level evidence; runtime startup and feature interaction still require build and disposable-server verification.
+
+
+## 8. Additional service-level scheduler ownership repairs
+
+The broader selected-service scan found direct Bukkit scheduler calls in five module-owned services. Those callbacks are now registered through their owning `ModuleContext`:
+
+| Service | Work moved under module context |
+|---|---|
+| `DungeonChallengeService` | Deferred dungeon instance-return cleanup after respawn |
+| `MarketplaceService` | Player-join settlement/mail recovery |
+| `CommunityService` | Async chat moderation, guild/party chat, mail and report callbacks |
+| `QuestService` | Dialogue expiry and async dialogue response callbacks |
+| `SpawnVillageService` | First-join routing, blueprint apply ticks and block-edit recording callbacks |
+
+Source commits:
+- Dungeon: `2666328d8404342ee1e9822c38b72122f4ff051d`, `feb20d2966c49b606c224966cc4efc2d2fa6dd28`, `1b837521457f08a9f0701879a952d2b7e95c715c`.
+- Marketplace: `165ee92c610db6dcdf3874bb06a8127788a8b3a9`, `b57e155e6c2db98489d0930361a49382c15709ce`.
+- Community: `5788d5c914bf0349f40babd9a1928abefa0f8c65`, `a101e77182e5ac57bc3a074e4923ef47cc1e565d`.
+- Quests: `4e9b672ba28c00675c46be30f14ee6505b53734f`, `9180b1f7d28725617b9552276c3aa2ffc1768cdb`.
+- Spawn Village: `f060858ddfde68120e596cbd06641a89639766b4`, `78d8f112452d6add8e170d93824a73118be624aa`.
+
+The scheduler calls remaining in the selected source review belong to explicitly self-managed services with their own shutdown path: `UIService` is tracked as an `AutoCloseable` by the UI module; `TeleportCountdownService` exposes `cancelAll` and is cancelled by plugin shutdown; `RuntimeHealthMonitor` and `AdaptivePerformanceService` are closed by plugin shutdown; `PlayerQualityOfLife` is disabled by plugin shutdown. These were not converted because their lifecycle is already explicitly owned outside a feature module.
+
+This is a targeted source scan, not a claim that every one of the 446 Java files has been exhaustively searched. All five identified module-owned service bypasses are corrected. No build or test execution was possible because GitHub runners were not assigned to the workflow jobs.
