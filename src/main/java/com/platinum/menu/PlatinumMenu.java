@@ -4664,12 +4664,15 @@ public final class PlatinumMenu implements Listener {
             lore.add(legacy(NamedTextColor.GRAY, "") + "Currency: " + upgrade.currencyCost().toPlainString());
             upgrade.ingredients().forEach((material, amount) ->
                     lore.add(legacy(NamedTextColor.GRAY, "").toString() + amount + "x " + material));
-            lore.add(upgrade.enabled() && forge.enabled()
+            boolean available = upgrade.enabled() && forge.enabled();
+            lore.add(available
                     ? legacy(NamedTextColor.GREEN, "") + "Click to review this upgrade"
-                    : legacy(NamedTextColor.YELLOW, "") + "Blueprint • Not yet enabled");
-            inventory.setItem(FORGE_UPGRADE_SLOTS[index++], button(
-                    upgrade.enabled() && forge.enabled() ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.GOLD, "") + upgrade.displayName(), lore.toArray(String[]::new)));
+                    : legacy(NamedTextColor.YELLOW, "") + "Blueprint only • Player upgrades are disabled");
+            ItemStack entry = available
+                    ? button(Material.SMITHING_TABLE,
+                            legacy(NamedTextColor.GOLD, "") + upgrade.displayName(), lore.toArray(String[]::new))
+                    : futureFeatureButton(upgrade.displayName(), lore.toArray(String[]::new));
+            inventory.setItem(FORGE_UPGRADE_SLOTS[index++], entry);
         }
         if (index == 0) {
             inventory.setItem(13, button(Material.BARRIER, legacy(NamedTextColor.GRAY, "") + "No upgrade paths configured",
