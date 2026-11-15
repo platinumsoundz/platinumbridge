@@ -1,5 +1,12 @@
 
 
+## 39. Configuration backup source-race validation (2026-11-15)
+
+The direct-file configuration backup path now opens with `NOFOLLOW_LINKS` and reads source attributes before and after the byte capture. It rejects a source that changes file type, size, modification time, or file identity (when the filesystem exposes a file key) during the read. This complements the existing capture-object overload, which validates the captured file identity and metadata before backing up the exact captured bytes.
+
+Source commit: `16af6acb7c22c41b650203f3a2a3ad09c8ca97ad`. Tests not run.
+
+
 ## 50. No-follow durability-channel opens (2026-11-15)
 
 Added `NOFOLLOW_LINKS` to the FileChannel opens used to force temporary snapshot/backup files in NativeEconomyProvider, PlayerProfileStore, ModerationStore, RewardTransactionLedger, SpawnVillageBlueprintStorage, DungeonRunStore, DungeonInstanceLeaseStore, DungeonInstanceReturnStore and EventDirectorStore. This complements the earlier no-follow temp creation/write operations and narrows the window where a swapped symbolic link could be followed during the durability step.
