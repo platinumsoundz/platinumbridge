@@ -1,5 +1,7 @@
 package com.platinum.config;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -35,8 +37,7 @@ public final class AtomicConfigStore {
         try {
             if (Files.exists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 loadStrict(targetPath);
-                Files.copy(targetPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-                forceFile(backupTemporary);
+                SafeFileIO.copyRegularFileNoFollow(targetPath, backupTemporary, MAXIMUM_FILE_BYTES);
                 loadStrict(backupTemporary);
                 try {
                     Files.move(backupTemporary, backup, StandardCopyOption.REPLACE_EXISTING,
@@ -51,15 +52,7 @@ public final class AtomicConfigStore {
             if (bytes.length > MAXIMUM_FILE_BYTES) {
                 throw new IOException("Config exceeds the 8 MiB safety limit.");
             }
-            try (var channel = java.nio.channels.FileChannel.open(temporary,
-                    java.nio.file.StandardOpenOption.CREATE,
-                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
-                    java.nio.file.StandardOpenOption.WRITE,
-                    java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                var buffer = java.nio.ByteBuffer.wrap(bytes);
-                while (buffer.hasRemaining()) channel.write(buffer);
-                channel.force(true);
-            }
+            SafeFileIO.writeRegularFileNoFollow(temporary, bytes, MAXIMUM_FILE_BYTES);
             loadStrict(temporary);
             try {
                 Files.move(temporary, targetPath, StandardCopyOption.REPLACE_EXISTING,
@@ -102,17 +95,11 @@ public final class AtomicConfigStore {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(path.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAXIMUM_FILE_BYTES),
+                    java.nio.charset.StandardCharsets.UTF_8));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid YAML config: " + path.getFileName(), invalid);
-        }
-    }
-
-    private static void forceFile(Path path) throws IOException {
-        try (var channel = java.nio.channels.FileChannel.open(path,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            channel.force(true);
         }
     }
 
