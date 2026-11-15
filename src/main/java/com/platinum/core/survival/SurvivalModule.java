@@ -504,7 +504,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private double staminaCapacity(PlayerProfile profile) {
-        if (context == null || !(context.plugin() instanceof Platinum platinum)) {
+        if (moduleContext == null || !(moduleContext.plugin() instanceof com.platinum.Platinum platinum)) {
             return StaminaCapacityRules.BASE_CAPACITY;
         }
         try {
