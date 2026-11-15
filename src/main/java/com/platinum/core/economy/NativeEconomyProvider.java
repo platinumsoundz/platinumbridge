@@ -547,10 +547,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         requireSafePath(temporary);
         requireSafePath(backupTemporary);
         if (rotateBackup && Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            validateSnapshotFile(file);
             YamlConfiguration previous = new YamlConfiguration();
             boolean previousValid = true;
             try {
+                validateSnapshotFile(file);
                 previous.load(file.toFile());
                 validateConfiguration(previous);
             } catch (IOException | InvalidConfigurationException invalidPrevious) {
@@ -584,8 +584,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             forceFile(temporary);
             validateSnapshotFile(temporary);
             YamlConfiguration candidate = new YamlConfiguration();
-            candidate.load(temporary.toFile());
-            validateConfiguration(candidate);
+            try {
+                candidate.load(temporary.toFile());
+                validateConfiguration(candidate);
+            } catch (InvalidConfigurationException invalidCandidate) {
+                throw new IOException("Native economy snapshot candidate failed YAML validation.", invalidCandidate);
+            }
             moveReplace(temporary, file);
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
