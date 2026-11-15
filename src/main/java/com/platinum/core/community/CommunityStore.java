@@ -1,5 +1,7 @@
 package com.platinum.core.community;
 
+import com.platinum.core.persistence.SafeFileIO;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -64,11 +66,7 @@ public final class CommunityStore {
         assertSafeWritePath(backupTemporary);
         assertSafeWritePath(backupPath);
         try {
-            Files.copy(primaryPath, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
-            try (var channel = java.nio.channels.FileChannel.open(backupTemporary,
-                    java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                channel.force(true);
-            }
+            SafeFileIO.copyRegularFileNoFollow(primaryPath, backupTemporary, MAX_FILE_BYTES);
             loadFile(backupTemporary);
             moveAtomically(backupTemporary, backupPath);
         } finally {
@@ -126,13 +124,7 @@ public final class CommunityStore {
 
     private static void writeAndSync(Path target, byte[] bytes) throws IOException {
         assertSafeWritePath(target);
-        try (var channel = java.nio.channels.FileChannel.open(target,
-                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
-                java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
-            while (buffer.hasRemaining()) channel.write(buffer);
-            channel.force(true);
-        }
+        SafeFileIO.writeRegularFileNoFollow(target, bytes, MAX_FILE_BYTES);
     }
 
     private static void moveAtomically(Path source, Path destination) throws IOException {
@@ -153,7 +145,8 @@ public final class CommunityStore {
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(path.toFile());
+            yaml.loadFromString(new String(SafeFileIO.readRegularFileNoFollow(path, MAX_FILE_BYTES),
+                    java.nio.charset.StandardCharsets.UTF_8));
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid community YAML: " + path.getFileName(), invalid);
@@ -215,11 +208,7 @@ public final class CommunityStore {
         Files.createDirectories(primary.getParent());
         assertSafeWritePath(temporary);
         try {
-            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
-            try (var channel = java.nio.channels.FileChannel.open(temporary,
-                    java.nio.file.StandardOpenOption.WRITE, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                channel.force(true);
-            }
+            SafeFileIO.copyRegularFileNoFollow(backup, temporary, MAX_FILE_BYTES);
             loadFile(temporary);
 
             // Do not move the primary aside until the copied recovery candidate
