@@ -141,6 +141,9 @@ public final class DungeonInstanceLeaseStore {
                         throw new IOException("Existing dungeon instance registry is invalid and no valid backup is available.");
                     }
                     decode(backup, null);
+                    if (!loadedFromBackup) {
+                        throw new IOException("Invalid dungeon instance primary has a valid backup; load recovery before saving.");
+                    }
                     preserveInvalidPrimary();
                 }
             } else if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
