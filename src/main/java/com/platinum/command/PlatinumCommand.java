@@ -3994,7 +3994,11 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
 
     private void handleRecovery(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) return;
-        String scope = args.length >= 2 ? args[1].toLowerCase(java.util.Locale.ROOT) : "all";
+        if (args.length > 2) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank|marketplace]");
+            return;
+        }
+        String scope = args.length == 2 ? args[1].toLowerCase(java.util.Locale.ROOT) : "all";
         if (!"all".equals(scope) && !"forge".equals(scope) && !"guildbank".equals(scope)
                 && !"marketplace".equals(scope)) {
             sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank|marketplace]");
@@ -4085,6 +4089,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         if (!requireCapability(sender, "admin.rewards")) {
             return;
         }
+        if (args.length != 1 && !(args.length == 3 && "inspect".equalsIgnoreCase(args[1]))) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum rewards [inspect <transaction-id>]");
+            return;
+        }
         var rewards = plugin.getRewardsManager();
         if (rewards == null) {
             sender.sendMessage(LEGACY_RED + "Reward manager is unavailable.");
@@ -4113,7 +4121,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         }
         if (providers.isEmpty()) sender.sendMessage(LEGACY_RED + "No reward providers registered.");
         sender.sendMessage(LEGACY_GRAY + "STARTED/FAILED entries are not replayed automatically.");
-        if (args.length >= 3 && "inspect".equalsIgnoreCase(args[1])) {
+        if (args.length == 3) {
             try {
                 RewardTransactionLedger.State state = ledger.state(args[2]);
                 sender.sendMessage(LEGACY_GOLD + "Transaction " + args[2] + ": "
@@ -4121,8 +4129,6 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             } catch (IllegalArgumentException invalid) {
                 sender.sendMessage(LEGACY_RED + "Invalid transaction ID.");
             }
-        } else if (args.length > 1) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum rewards [inspect <transaction-id>]");
         }
     }
 

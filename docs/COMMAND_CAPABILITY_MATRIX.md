@@ -111,3 +111,9 @@ This is targeted source hardening, not completion of the full command matrix. Al
 The fixed-arity read-only diagnostics routes now reject unexpected arguments instead of silently ignoring them: `/health`, `/platform`, `/plugins`, `/performance`, and their `/platinum <route>` equivalents. The player-only `/vitals` command also rejects extra tokens and prints its usage. The checks are applied to both shortcut roots and the central command route, before the underlying handler runs.
 
 This is targeted argument validation. It does not claim the full 43-root command audit is complete; each remaining handler still needs its own exact-arity, permission and console-support review.
+
+## Final source-only argument and test declaration closeout — 2026-11-15
+
+The recovery queue now accepts only its documented optional single scope; surplus tokens are rejected rather than silently ignored. Reward diagnostics now accepts either the base report or exactly `inspect <transaction-id>`, rejecting malformed and overlong requests before reading or displaying the ledger. Existing capability checks and read-only behaviour are unchanged.
+
+The trade escrow test file also had duplicate declarations of two recovery tests, which would prevent Java test sources from compiling. The duplicate copies were removed; the original test coverage remains intact. This is a source correction only, not a claim that the test suite has been compiled or executed.

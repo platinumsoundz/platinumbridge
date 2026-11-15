@@ -1969,3 +1969,11 @@ Added a shared strict canonical-UUID parser for persisted property claim ownersh
 Tests remain unexecuted; no stored property records were migrated or rewritten.
 
 ---
+
+## Final source-only command and test-source closeout — 2026-11-15
+
+Completed the remaining clear command-arity defects found in the final static pass: `/platinum recovery` rejects extra arguments, and `/platinum rewards` accepts only the base report or the exact `inspect <transaction-id>` form. Both remain read-only and retain their existing capability gates.
+
+Removed duplicate declarations of the trade escrow semantic-backup and malformed-UTF-8 tests from `PlayerTradeConfigTest.java`. The first copies remain and preserve the intended coverage; the duplicate method names had made the test source uncompilable.
+
+No build, compilation, tests, CI, JAR packaging, Paper/MineKeep operation, deployment, merge or release was run. Feature gates and live settings remain unchanged. The remaining acceptance work is deliberately separate and must be completed before any gated feature is enabled.
