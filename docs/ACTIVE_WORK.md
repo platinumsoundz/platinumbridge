@@ -2,6 +2,8 @@
 
 Completed the next three source-development batches on `feature/standalone-core`:
 
+Commits for this pass: `3a7a811` (tombstone delivery seam), `622ffc4` (command and module lifecycle hardening), `7944efa` (three-batch audit documentation), `8117f52` (per-action moderation completion gating), and `346e108` (generated index refresh).
+
 1. **Persistence and transaction reliability:** extracted tombstone inventory insertion behind a narrow, injectable delivery boundary. The service now passes cloned pending items through it and continues to lock uncertain deliveries. New tests cover complete insertion, partial leftovers, null/ambiguous results, defensive cloning, empty payloads and injected runtime failure. This improves failure-injection coverage but does not yet exercise the entire Bukkit death-to-claim-to-restart journey.
 2. **Core system and command audit:** corrected moderation tab suggestions to reflect each action's actual capability; added player/waypoint-aware Atlas suggestions; moved the module-owned falling-log visual timer into `ModuleContext`; added tracked visual cleanup and a safe `untrack` lifecycle operation with regression coverage.
 3. **Player journey and documentation:** reconciled all 43 descriptor command roots against startup bindings, all 38 individual permission nodes against the capability allowlist, and all declared dependency IDs in the 24 modules that override `dependencies()` against the 32 registered module IDs. Recorded scheduler-search findings and refreshed the generated project index.
