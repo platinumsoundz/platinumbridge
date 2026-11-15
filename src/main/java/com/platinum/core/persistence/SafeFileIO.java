@@ -42,6 +42,20 @@ public final class SafeFileIO {
         }
     }
 
+    public static void writeRegularFileNoFollow(Path destination, byte[] bytes, long maximumBytes)
+            throws IOException {
+        if (bytes == null || maximumBytes < 0L || bytes.length > maximumBytes
+                || !isSafeWritableFile(destination)) {
+            throw new IOException("Storage write path or payload is unsafe.");
+        }
+        try (FileChannel channel = FileChannel.open(destination, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
     public static void copyRegularFileNoFollow(Path source, Path destination, long maximumBytes)
             throws IOException {
         if (maximumBytes < 0L || !isSafeRegularFile(source) || !isSafeWritableFile(destination)
