@@ -66,6 +66,7 @@ public final class ModerationStore {
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         loadFile(primaryPath);
         Files.createDirectories(backupPath.getParent());
+        if (!isSafeParentPath(primaryPath)) throw new IOException("Moderation storage parent became unsafe.");
         Path backupTemporary = backupTemporaryPath(primaryPath);
         if (!isSafePath(backupTemporary)) throw new IOException("Moderation backup temporary path is unsafe.");
         try {
@@ -88,10 +89,12 @@ public final class ModerationStore {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path temporary = temporaryPath(primaryPath);
         if (!isSafePath(primaryPath) || !isSafePath(backupPath(primaryPath))
-                || !isSafePath(temporary) || !isSafePath(restoreTemporaryPath(primaryPath))) {
+                || !isSafePath(temporary) || !isSafePath(backupTemporaryPath(primaryPath))
+                || !isSafePath(restoreTemporaryPath(primaryPath))) {
             throw new IOException("Moderation storage paths are unsafe.");
         }
         Files.createDirectories(primaryPath.getParent());
+        if (!isSafeParentPath(primaryPath)) throw new IOException("Moderation storage parent became unsafe.");
         rotateBackup(primary);
 
         try {
@@ -100,6 +103,7 @@ public final class ModerationStore {
                 throw new IOException("Moderation data exceeds the 8 MiB size limit.");
             }
             forceFile(temporary);
+            loadFile(temporary);
             try {
                 Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
@@ -184,9 +188,11 @@ public final class ModerationStore {
             throw new IOException("Moderation restore paths are unsafe.");
         }
         Files.createDirectories(primary.getParent());
+        if (!isSafeParentPath(primary)) throw new IOException("Moderation restore parent became unsafe.");
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
             forceFile(temporary);
+            loadFile(temporary);
             try {
                 Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
