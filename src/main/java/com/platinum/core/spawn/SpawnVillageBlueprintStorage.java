@@ -198,7 +198,7 @@ final class SpawnVillageBlueprintStorage {
     private static void writeAndSync(Path target, byte[] bytes) throws IOException {
         requireSafeFile(target);
         try (FileChannel channel = FileChannel.open(target, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
