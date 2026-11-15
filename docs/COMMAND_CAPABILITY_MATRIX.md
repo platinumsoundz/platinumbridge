@@ -1,3 +1,11 @@
+## V2-04G command authorization convergence — 2026-11-15
+
+The central PlatinumCommand no longer calls Bukkit hasPermission(...) directly. Performance diagnostics, feedback-review suggestions and owner-tester reset now resolve through the named CapabilityService allowlist. This keeps the permission-node compatibility mapping in one place and preserves the current Bukkit permission strings.
+
+The 43 command-root bindings, 38 declared permission-node mappings and module dependency comparison remain as previously recorded. This change does not complete the repository-wide action-level sweep: direct permission checks in other commands, listeners, services and menu actions still require source review. Tests were authored but not run; runtime permissions and console support remain unverified.
+
+---
+
 # Command, capability and lifecycle audit
 
 Source-only audit checkpoint: 2026-11-15. This document records static repository findings; it is not a substitute for running the plugin or testing permissions on a live server.
