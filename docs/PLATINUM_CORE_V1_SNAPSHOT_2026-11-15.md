@@ -2,7 +2,7 @@
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
 
-Latest source checkpoint: `72de625d291e518d5204f96e8a5548bb8bc82267` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
+Latest source checkpoint: `493c223725bc37f4b60d9c01a45f2bba0e1a38d9` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
 
 Continue source-only through the remaining player progression/reward, command/menu, persistence and module-readiness work. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
 
@@ -881,3 +881,49 @@ Added SafeFileIO tests for bounded reads, forced writes, symlinked sources/desti
 ## 49. Latest verification attempt (2026-11-15)
 
 The current source/test head eb7b0d8349fc8b7c8f2a3c705886ee1246372fd2 triggered GitHub Actions run 43701201298 (Platinum Core V1 build and tests, attempt 2) and run 43701201263 (project index). Both jobs ended before any workflow steps were exposed; the build job has no logs or step summaries and therefore does not establish that Gradle started. The source and tests remain UNVERIFIED. Continue using the branch and do not treat this infrastructure failure as a compiler or test result.
+
+
+
+## Platinum Core V1 consolidated source continuation — 2026-11-15
+
+Latest branch head for this checkpoint: `493c223725bc37f4b60d9c01a45f2bba0e1a38d9`.
+
+The Owner's instruction remains source-only: continue through approved V1 reliability and player-journey work without mini-reports. Do not run Gradle, tests, CI reruns, JAR packaging, disposable-Paper acceptance, MineKeep/live-server operations, deployment, merge or release. All tests below are authored/updated only and remain unexecuted.
+
+### Source changes in this continuation
+
+- **Companion recovery:** stable/retrieve now persist a bounded health/equipment/horse-inventory snapshot with the roster record before removing or respawning the entity. Retrieval restores the saved snapshot before committing the new active entity identity; failed profile persistence removes the temporary spawn and restores the stable record. Added roster-state and snapshot-metadata regression coverage. Companion feature gates remain disabled.
+- **Companion identity and interaction:** pending companion recovery now validates the exact saved entity identity before adoption; interaction handlers use explicit priority/cancellation semantics. Async dialogue/menu chat work is routed through module-owned scheduling and guarded against shutdown.
+- **Quest input and rewards:** objective handlers that award progress now run after final uncancelled events. Dialogue replies are consumed while a dialogue session is active; invalid choices preserve the session and re-render the prompt instead of leaking input into public chat. Added a pure bounded dialogue-choice parser and tests. Profile reward claims reject malformed/unbounded keys and any pre-existing non-zero claim marker.
+- **Economy capability contract:** atomic multi-account transfer and durable transfer receipt support are explicit provider capabilities. EconomyService now refuses to advertise/query durable transfer receipts unless both capabilities are present. Added a native-provider restart test covering fee-account balances, exact receipt matching, duplicate replay and transaction-ID detail mismatch.
+- **Tombstone recovery:** extracted primary/backup selection into a non-mutating helper and added coverage for valid-primary preference, corrupt-primary backup fallback, missing-primary backup fallback and preserving both files when neither copy is valid. Extracted the durable claim sequence (intent → source removal → delivery → final receipt) into a small testable flow and added failure-stage tests. Ambiguous or partial delivery remains manual-review only; tombstones remain disabled pending acceptance.
+- **Persistence hardening:** EventDirectorStore now uses bounded NOFOLLOW_LINKS reads, strict UTF-8 decoding, CREATE_NEW forced temporary writes, and copy-to-new-file backup rotation. CompanionPurchaseJournal now uses bounded no-follow reads, strict UTF-8, forced CREATE_NEW temp writes, validated atomic backup rotation and semantic read-back. Added symlink/hard-link, malformed-byte and backup-recovery regression coverage.
+
+### Commits
+
+- `38b8d750f46f1c8e8b33064f77803a4dbc6e92a4` — durable companion death recovery and survivor reconciliation.
+- `1c8edfd128f28e5c30787a315f3b1caef4ed6fe2` — verify companion entity identity before recovery adoption.
+- `83d61278e25e58b3b393e21f8f64c21e2fd4fcd5` — preserve companion health/equipment/horse inventory through stable retrieval.
+- `a79759e9088ee5bb7286f2129710d40fb0cc9602` — fail closed on malformed/pre-existing profile reward claim markers.
+- `575cdd3da18a224be18baf4bad4ed6ba2dbfbda0` — award quest/exploration progress only after final uncancelled events.
+- `a1239bb9aa0472c413316f509110fe72019e5b69` — companion interaction and dialogue shutdown handling.
+- `a620452a7d720e20bd8a70ff3e237366f96ab81f` — menu async chat cancellation/shutdown handling.
+- `c697b6f1b32bdb1436b0a0c279718614e9f428cc` — dialogue choice handling, companion metadata validation and economy capability checks.
+- `9d04afea056808c698e8eacc16676ed44e0afa47` — testable tombstone primary/backup recovery selection.
+- `6d490dfef32e0b49f8ed2a3f88187d681e61e9e5` — backup-only tombstone recovery coverage.
+- `c495c37849ed6dc28be0ed68cf199e46ba6e2739` — native economy transfer receipt/restart integration coverage.
+- `c1b2b6f72d278b3e40396e2d9a65b81a40e06a32` — EventDirectorStore no-follow snapshot and backup I/O.
+- `5f2a609a2b8241d82d394067d0c5c7bb6feedf45` — CompanionPurchaseJournal no-follow snapshot and backup I/O.
+- `ef47a3fdade2fb4da1d94f8ba248df39fc27e2fb` — persistence temporary cleanup and post-directory path rechecks.
+- `493c223725bc37f4b60d9c01a45f2bba0e1a38d9` — testable tombstone claim transaction ordering.
+
+### Remaining V1 work and verification truth
+
+- Tombstone Batch 1.2 has improved focused storage/claim-flow coverage, but a full service-level death/claim/restart harness, real inventory-transfer failure injection, synchronous storage-impact measurement and third-party protection compatibility remain open.
+- Economy journal compaction remains design-only. The current journal is append-only and must not be truncated or rotated.
+- Module dependency declarations are inventoried; the remaining repository-wide service/scheduler audit and selected Community/Property/Marketplace/Shop/Trade transaction review remain open.
+- The selected player journey still needs the full menu-route reconciliation, progression/equipment integration review and reconnect/restart source trace.
+- Player Vitality, Tombstones, Trade, Vehicles and other gated features remain disabled until their separate build and disposable-server acceptance gates pass.
+- No build, test execution, compilation, CI result, JAR, Paper runtime, player/client acceptance or live-server result is claimed.
+
+**Next source priority:** continue Batch 1.2 with safe service-level tombstone failure/restart seams, then finish the remaining persistence and menu/player-journey source audits. Keep the exact verification boundary above.
