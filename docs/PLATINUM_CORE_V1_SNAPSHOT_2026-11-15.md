@@ -1,5 +1,14 @@
 
 
+## 50. NPC life-state persistence hardening (2026-11-15)
+
+PopulationNpcLifeRepository now tracks successful backup recovery and whether the primary was damaged. Save operations force and validate the new snapshot, rotate a validated primary through a forced/validated .bak.tmp candidate and atomic backup promotion, and atomically archive damaged primaries before promoting recovered state. The verified recovery backup is revalidated before save and is not overwritten by the damaged primary.
+
+A missing primary with an existing backup now requires a successful loadAll recovery before save. Added tests for exact damaged-primary archive preservation and backup-only save refusal.
+
+Commits: source `0e2c5d62f4ac226d9605694de005c1cc0ddff6da`; tests `df68782b35354ae1b4822f70a547d4baf99c48a6`, `fcbef1189e5d391d6a134614a492e98631ddc33e`. Tests not run.
+
+
 ## 49. Living Population identity persistence hardening (2026-11-15)
 
 PopulationNpcRepository now tracks when its load operation recovered from a backup and whether the primary was damaged. Saves force and semantically validate the new temp snapshot, rotate a valid primary through a forced/validated .bak.tmp candidate and atomic backup promotion, and atomically archive a damaged regular primary before promoting recovered state. The verified backup is revalidated immediately before recovery save and is never overwritten by the damaged primary.
