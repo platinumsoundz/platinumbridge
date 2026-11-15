@@ -87,7 +87,7 @@ public final class QuestModule implements PlatinumModule {
             context.registerListener(puzzleService);
         }
         if (context.isFeatureEnabled("dungeons.core") && dungeonRunStorageAvailable) {
-            dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service, dungeonRunStore, dungeonInstanceReturnStore));
+            dungeonService = context.track(new DungeonChallengeService(context, dungeonRuns, service, dungeonRunStore, dungeonInstanceReturnStore));
             context.registerListener(dungeonService);
             context.runTaskTimer(dungeonService::tick, 20L, 20L);
         }
