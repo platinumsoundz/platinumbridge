@@ -108,4 +108,63 @@ class TombstoneRecordRecoveryTest {
         assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
     }
 
+
+    @Test
+    void rejectsMoreThanTheMaximumNumberOfStoredItems() throws Exception {
+        UUID id = UUID.fromString("90000000-0000-4000-8000-000000000009");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, false, null,
+                java.util.Collections.nCopies(46, new ItemStack(Material.DIAMOND, 1)),
+                List.of()).saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
+    @Test
+    void rejectsMalformedPendingActorIdentity() throws Exception {
+        UUID id = UUID.fromString("a0000000-0000-4000-8000-00000000000a");
+        Path primary = directory.resolve(id + ".yml");
+        YamlConfiguration yaml = record(id, true, ACTOR,
+                List.of(new ItemStack(Material.EMERALD, 1)),
+                List.of(new ItemStack(Material.DIAMOND, 1)));
+        yaml.set("pending-actor", "not-a-uuid");
+        Files.writeString(primary, yaml.saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
+    @Test
+    void rejectsPendingPayloadLargerThanTheMaximum() throws Exception {
+        UUID id = UUID.fromString("b0000000-0000-4000-8000-00000000000b");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, true, ACTOR,
+                List.of(new ItemStack(Material.EMERALD, 1)),
+                java.util.Collections.nCopies(46, new ItemStack(Material.DIAMOND, 1))).saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
+    @Test
+    void rejectsOrphanedPendingActorAndPayloadWhenClaimIsNotPending() throws Exception {
+        UUID id = UUID.fromString("c0000000-0000-4000-8000-00000000000c");
+        Path primary = directory.resolve(id + ".yml");
+        Files.writeString(primary, record(id, false, ACTOR,
+                List.of(new ItemStack(Material.EMERALD, 1)),
+                List.of(new ItemStack(Material.DIAMOND, 1))).saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
+    @Test
+    void rejectsUnsupportedRecordSchemaVersion() throws Exception {
+        UUID id = UUID.fromString("d0000000-0000-4000-8000-00000000000d");
+        Path primary = directory.resolve(id + ".yml");
+        YamlConfiguration yaml = record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 1)), List.of());
+        yaml.set("schema-version", 2);
+        Files.writeString(primary, yaml.saveToString());
+
+        assertThrows(IOException.class, () -> TombstoneService.readRecord(primary, id + ".yml"));
+    }
+
 }
