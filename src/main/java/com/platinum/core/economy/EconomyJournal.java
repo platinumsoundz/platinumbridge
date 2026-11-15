@@ -39,6 +39,7 @@ public final class EconomyJournal {
 
     private final Path file;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
+    private final Map<UUID, BigDecimal> latestBalances = new LinkedHashMap<>();
 
     public EconomyJournal(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
@@ -74,6 +75,7 @@ public final class EconomyJournal {
             if (previous.equals(entry)) return false;
             throw new IllegalArgumentException("Transaction ID is already journalled with different details.");
         }
+        validateNextTransition(entry);
         String payload = encodePayload(entry);
         String line = payload + "|" + sha256(payload) + "\n";
         byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
@@ -94,6 +96,7 @@ public final class EconomyJournal {
             channel.force(true);
         }
         entries.put(entry.transactionId(), entry);
+        recordFinalBalances(entry);
         return true;
     }
 
@@ -116,6 +119,9 @@ public final class EconomyJournal {
             parseLine(new String(bytes, lineStart, length, StandardCharsets.UTF_8));
             lineStart = i + 1;
         }
+        List<Entry> loadedEntries = new ArrayList<>(entries.values());
+        EconomyJournalReconciliation.validateTransitionChain(loadedEntries);
+        latestBalances.putAll(EconomyJournalReconciliation.expectedFinalBalances(loadedEntries));
         if (lineStart < bytes.length) {
             try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
                 channel.truncate(lineStart);
@@ -143,6 +149,34 @@ public final class EconomyJournal {
 
     private static boolean isSafeRegularFile(Path path) {
         return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private void validateNextTransition(Entry entry) {
+        if (entry.changes().isEmpty()) {
+            validateNextBalance(entry.accountId(), entry.balanceBefore());
+        } else {
+            for (AccountChange change : entry.changes()) {
+                validateNextBalance(change.accountId(), change.balanceBefore());
+            }
+        }
+    }
+
+    private void validateNextBalance(UUID accountId, BigDecimal before) {
+        BigDecimal previous = latestBalances.get(accountId);
+        if (previous != null && previous.compareTo(before) != 0) {
+            throw new IllegalArgumentException("Economy journal transition is not contiguous for account "
+                    + accountId + ".");
+        }
+    }
+
+    private void recordFinalBalances(Entry entry) {
+        if (entry.changes().isEmpty()) {
+            latestBalances.put(entry.accountId(), entry.balanceAfter());
+        } else {
+            for (AccountChange change : entry.changes()) {
+                latestBalances.put(change.accountId(), change.balanceAfter());
+            }
+        }
     }
 
     private void parseLine(String line) throws IOException {
