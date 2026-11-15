@@ -454,9 +454,16 @@ public final class PlayerProfileStore {
     }
 
     static boolean isValidProfileFile(Path file, UUID expectedPlayerId) {
+        if (expectedPlayerId == null) return false;
         try {
-            return isValidProfileSnapshot(readRegularFileNoFollow(file, MAX_FILE_BYTES), expectedPlayerId);
-        } catch (IOException unavailable) {
+            byte[] bytes = readRegularFileNoFollow(file, MAX_FILE_BYTES);
+            YamlConfiguration existing = new YamlConfiguration();
+            existing.loadFromString(new String(bytes, StandardCharsets.UTF_8));
+            String storedId = existing.getString("player-uuid");
+            int schema = existing.getInt("schema-version", 0);
+            return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
+                    && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
+        } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
             return false;
         }
     }
