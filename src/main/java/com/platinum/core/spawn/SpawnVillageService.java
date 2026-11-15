@@ -5,6 +5,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import com.platinum.Platinum;
 import com.platinum.core.setup.ServerSetupSnapshot;
+import com.platinum.core.module.ModuleContext;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -52,7 +53,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
@@ -107,6 +107,7 @@ public final class SpawnVillageService implements Listener {
     private static final int MAX_VERSIONS = 20;
 
     private final Platinum plugin;
+    private final ModuleContext moduleContext;
     private final File blueprintFile;
     private final File backupFile;
     private final NamespacedKey npcRoleKey;
@@ -182,8 +183,9 @@ public final class SpawnVillageService implements Listener {
         }
     }
 
-    public SpawnVillageService(Platinum plugin) {
-        this.plugin = plugin;
+    public SpawnVillageService(ModuleContext moduleContext) {
+        this.moduleContext = java.util.Objects.requireNonNull(moduleContext, "moduleContext");
+        this.plugin = (Platinum) moduleContext.plugin();
         File directory = new File(plugin.getDataFolder(), "spawn-village");
         this.blueprintFile = new File(directory, "blueprints.yml");
         this.backupFile = new File(directory, "blueprints.yml.bak");
@@ -333,7 +335,7 @@ public final class SpawnVillageService implements Listener {
     public void onFirstJoin(PlayerJoinEvent event){
         Player player=event.getPlayer();
         if(!configuredSpawnMode().shouldRouteFirstJoin(player.hasPlayedBefore()))return;
-        Bukkit.getScheduler().runTask(plugin,()->{
+        moduleContext.runTaskLater(()->{
             if(!player.isOnline())return;
             Location target=configuredArrival(player);
             if(target==null)return; // Keep the vanilla first-join location if the custom point is unavailable.
@@ -342,7 +344,7 @@ public final class SpawnVillageService implements Listener {
                         ?"§aWelcome! You have arrived at the Platinum Survival hub."
                         :"§aWelcome! You have arrived at the server spawn.");
             }
-        });
+        },0L);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -741,7 +743,7 @@ public final class SpawnVillageService implements Listener {
         int perTick=Math.max(1,Math.min(500,plugin.getConfig().getInt("core.spawn-village.apply-blocks-per-tick",100)));
         ApplyJob job=new ApplyJob(actor,version,region,blocks,perTick);touch(actor.getUniqueId());
         applyJobs.put(actor.getUniqueId(),job);previewedVersion.remove(actor.getUniqueId());
-        job.task=Bukkit.getScheduler().runTaskTimer(plugin,job::tick,1L,1L);
+        job.task=moduleContext.runTaskTimer(job::tick,1L,1L);
         return new Result(true,"Apply scheduled. Up to "+perTick+" blocks are processed per tick; only air is filled. Progress and rollback status will be reported in chat.",0);
     }
 
@@ -858,14 +860,14 @@ public final class SpawnVillageService implements Listener {
         if(!editing.contains(event.getPlayer().getUniqueId())) return;
         String before=event.getBlockReplacedState().getBlockData().getAsString();
         Block block=event.getBlockPlaced();
-        Bukkit.getScheduler().runTask(plugin,()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()));
+        moduleContext.runTaskLater(()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()),0L);
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void onBreakRecord(BlockBreakEvent event) {
         if(!editing.contains(event.getPlayer().getUniqueId())) return;
         String before=event.getBlock().getBlockData().getAsString();
         Block block=event.getBlock();
-        Bukkit.getScheduler().runTask(plugin,()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()));
+        moduleContext.runTaskLater(()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()),0L);
     }
     private void record(Player player,Block block,String before,String after) {
         UUID id=player.getUniqueId();
