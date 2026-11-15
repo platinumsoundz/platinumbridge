@@ -65,4 +65,28 @@ class ProfileRewardTransactionTest {
         assertEquals(0L, profile.longStatistic("quests.overflow.completed"));
         assertEquals(Long.MAX_VALUE, profile.experience());
     }
+
+    @Test
+    void anyExistingNonZeroClaimMarkerBlocksASecondReward() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("quests.first.completed", 2L);
+
+        var duplicate = ProfileRewardTransaction.commit(profile, "quests.first.completed", 30L,
+                progression(), () -> "duplicate", ignored -> { }, () -> true);
+
+        assertFalse(duplicate.committed());
+        assertEquals(0L, profile.experience());
+        assertEquals(2L, profile.longStatistic("quests.first.completed"));
+    }
+
+    @Test
+    void rejectsUnboundedOrMalformedClaimKeys() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class, () -> ProfileRewardTransaction.commit(
+                profile, "quests.first completed", 10L, progression(), () -> null, ignored -> { }, () -> true));
+        assertThrows(IllegalArgumentException.class, () -> ProfileRewardTransaction.commit(
+                profile, "q".repeat(161), 10L, progression(), () -> null, ignored -> { }, () -> true));
+    }
+
+
 }

@@ -31,12 +31,15 @@ public final class ProfileRewardTransaction {
                                        Consumer<T> rollback, BooleanSupplier persist) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(claimKey, "claimKey");
+        if (claimKey.length() > 160 || !claimKey.matches("[a-z0-9]+(?:[._-][a-z0-9]+)*")) {
+            throw new IllegalArgumentException("Claim key must be a bounded, lowercase profile key.");
+        }
         Objects.requireNonNull(progression, "progression");
         Objects.requireNonNull(stage, "stage");
         Objects.requireNonNull(rollback, "rollback");
         Objects.requireNonNull(persist, "persist");
         if (rewardXp < 0L) throw new IllegalArgumentException("Reward XP cannot be negative.");
-        if (profile.longStatistic(claimKey) == 1L) return new Result<>(false, null);
+        if (profile.longStatistic(claimKey) != 0L) return new Result<>(false, null);
 
         long previousClaim = profile.longStatistic(claimKey);
         long previousExperience = profile.experience();
