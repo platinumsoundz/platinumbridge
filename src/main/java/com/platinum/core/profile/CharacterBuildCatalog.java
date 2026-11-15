@@ -200,7 +200,7 @@ public final class CharacterBuildCatalog {
         attributes.forEach((key, value) -> {
             String id = Objects.requireNonNull(key, "attribute").trim().toLowerCase(java.util.Locale.ROOT);
             if (!ATTRIBUTES.contains(id) || value == null || !Double.isFinite(value)
-                    || value < 0.0D || value > 10.0D) {
+                    || value < 0.0D || value > 100.0D) {
                 throw new IllegalArgumentException("Invalid character build attribute: " + key);
             }
             copy.put(id, value);
