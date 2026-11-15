@@ -3,6 +3,7 @@ package com.platinum.command;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,8 +13,7 @@ class CommandSuggestionRulesTest {
 
     @Test
     void playerSuggestionsDoNotExposeStaffOrDeveloperRoutes() {
-        List<String> suggestions = CommandSuggestionRules.platinumRoots(
-                false, false, false, false, false, false, false);
+        List<String> suggestions = CommandSuggestionRules.platinumRoots(Set.of());
 
         assertTrue(suggestions.containsAll(List.of("help", "menu", "balance", "pay", "skills")));
         assertFalse(suggestions.contains("admin"));
@@ -21,32 +21,47 @@ class CommandSuggestionRulesTest {
         assertFalse(suggestions.contains("diagnostics"));
         assertFalse(suggestions.contains("moderate"));
         assertFalse(suggestions.contains("population"));
+        assertFalse(suggestions.contains("economy"));
     }
 
     @Test
-    void staffAndDeveloperSuggestionsAreGrantedIndependently() {
+    void staffCapabilitiesExposeOnlyTheirMatchingRoutes() {
         List<String> staff = CommandSuggestionRules.platinumRoots(
-                true, false, false, false, true, false, false);
-        assertTrue(staff.containsAll(List.of("admin", "config", "setup", "event")));
+                Set.of("admin.panel", "admin.config", "admin.events.manage",
+                        "admin.health", "admin.modules", "admin.platform"));
+        assertTrue(staff.containsAll(List.of("admin", "config", "setup", "event",
+                "health", "modules", "platform", "recovery")));
         assertFalse(staff.contains("debug"));
-        assertFalse(staff.contains("diagnostics"));
+        assertFalse(staff.contains("money"));
+        assertFalse(staff.contains("economy"));
 
-        List<String> developer = CommandSuggestionRules.platinumRoots(
-                false, true, true, false, false, false, false);
-        assertTrue(developer.containsAll(List.of("debug", "plugins", "diagnostics", "performance")));
-        assertFalse(developer.contains("admin"));
+        List<String> economy = CommandSuggestionRules.platinumRoots(
+                Set.of("admin.economy.manage", "admin.economy.reconcile"));
+        assertTrue(economy.containsAll(List.of("money", "economy")));
+        assertFalse(economy.contains("admin"));
+        assertFalse(economy.contains("shop"));
     }
 
     @Test
-    void moderatorAndPopulationRoutesRequireTheirOwnCapabilities() {
+    void developerAndModerationRoutesAreIndependentlyPermissionGated() {
+        List<String> developer = CommandSuggestionRules.platinumRoots(
+                Set.of("developer.tools", "developer.settings", "developer.diagnostics",
+                        "admin.plugins.inspect", "platinum.performance.notify"));
+        assertTrue(developer.containsAll(List.of("debug", "setting", "confirm",
+                "cancel", "diagnostics", "plugins", "performance")));
+        assertFalse(developer.contains("admin"));
+
         List<String> moderator = CommandSuggestionRules.platinumRoots(
-                false, false, false, true, false, false, false);
+                Set.of("moderator.reports.review"));
         assertTrue(moderator.contains("moderate"));
         assertFalse(moderator.contains("admin"));
+    }
 
-        List<String> population = CommandSuggestionRules.platinumRoots(
-                false, false, false, false, false, false, true);
+    @Test
+    void populationRoutesRequirePopulationCapabilities() {
+        List<String> population = CommandSuggestionRules.platinumRoots(Set.of("population.spawn"));
         assertTrue(population.contains("population"));
+        assertFalse(population.contains("admin"));
     }
 
     @Test
