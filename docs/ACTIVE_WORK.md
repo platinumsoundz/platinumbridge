@@ -1,3 +1,11 @@
+## Tombstone repository test-source syntax correction — 2026-11-15
+
+The latest Termux run exposed a literal escaped newline in three valid-item fixture calls in `TombstoneRepositoryTest`, preventing test compilation. Replaced the malformed sequences with normal Java call formatting; the fixtures still use Bukkit's real `ItemStack.serializeItemsAsBytes` output. Source commit: `a09fe4b2c2591560ddedbfe7a2cda29e7f5f6cde`.
+
+No build or tests were run by this pass. Please rerun the local clean test build; test execution has not yet begun on the current branch head.
+
+---
+
 ## Test harness and tombstone recovery follow-up — 2026-11-15
 
 - Latest local user-run result before this pass: `1374 tests completed, 70 failed, 8 skipped`; production and test compilation succeeded. The preceding run had 73 failures.
