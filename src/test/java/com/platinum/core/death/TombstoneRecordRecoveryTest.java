@@ -184,4 +184,60 @@ class TombstoneRecordRecoveryTest {
     }
 
 
+
+    @Test
+    void prefersValidPrimaryWithoutReadingBackup() throws Exception {
+        UUID id = UUID.fromString("f0000000-0000-4000-8000-00000000000f");
+        Path primary = directory.resolve(id + ".yml");
+        Path backup = directory.resolve(id + ".yml.bak");
+        Files.writeString(primary, record(id, false, null,
+                List.of(new ItemStack(Material.DIAMOND, 2)), List.of()).saveToString());
+        Files.writeString(backup, "deliberately invalid backup");
+
+        TombstoneService.TombstoneReadResult result =
+                TombstoneService.readPrimaryOrBackup(primary, backup, id + ".yml");
+
+        assertFalse(result.usedBackup());
+        assertEquals(2, result.record().items.get(0).getAmount());
+        assertEquals("deliberately invalid backup", Files.readString(backup));
+    }
+
+    @Test
+    void fallsBackToValidatedBackupAndPreservesBothFiles() throws Exception {
+        UUID id = UUID.fromString("f1000000-0000-4000-8000-000000000001");
+        Path primary = directory.resolve(id + ".yml");
+        Path backup = directory.resolve(id + ".yml.bak");
+        byte[] damagedPrimary = "schema-version: [broken".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] validBackup = record(id, false, null,
+                List.of(new ItemStack(Material.EMERALD, 5)), List.of()).saveToString()
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(primary, damagedPrimary);
+        Files.write(backup, validBackup);
+
+        TombstoneService.TombstoneReadResult result =
+                TombstoneService.readPrimaryOrBackup(primary, backup, id + ".yml");
+
+        assertTrue(result.usedBackup());
+        assertEquals(5, result.record().items.get(0).getAmount());
+        assertArrayEquals(damagedPrimary, Files.readAllBytes(primary));
+        assertArrayEquals(validBackup, Files.readAllBytes(backup));
+    }
+
+    @Test
+    void refusesWhenBothPrimaryAndBackupAreInvalidAndPreservesTheirBytes() throws Exception {
+        UUID id = UUID.fromString("f2000000-0000-4000-8000-000000000002");
+        Path primary = directory.resolve(id + ".yml");
+        Path backup = directory.resolve(id + ".yml.bak");
+        byte[] primaryBytes = "invalid-primary".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] backupBytes = "invalid-backup".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(primary, primaryBytes);
+        Files.write(backup, backupBytes);
+
+        assertThrows(IOException.class,
+                () -> TombstoneService.readPrimaryOrBackup(primary, backup, id + ".yml"));
+        assertArrayEquals(primaryBytes, Files.readAllBytes(primary));
+        assertArrayEquals(backupBytes, Files.readAllBytes(backup));
+    }
+
+
 }

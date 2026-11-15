@@ -555,26 +555,18 @@ public final class TombstoneService implements Listener {
                 for (String fileName : recordNames) {
                     Path primary = directory.resolve(fileName);
                     Path backup = directory.resolve(fileName + ".bak");
-                    Tombstone record = null;
-                    IOException primaryFailure = null;
-                    if (Files.exists(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                        try {
-                            record = readRecord(primary, fileName);
-                        } catch (IOException invalidPrimary) {
-                            primaryFailure = invalidPrimary;
-                        }
+                    TombstoneReadResult readResult = null;
+                    try {
+                        readResult = readPrimaryOrBackup(primary, backup, fileName);
+                    } catch (IOException invalidRecord) {
+                        plugin.getLogger().severe("[Tombstones] No valid primary or backup; preserved for manual inspection: "
+                                + fileName + " (" + invalidRecord.getMessage() + ")");
                     }
-                    if (record == null && Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                        try {
-                            record = readRecord(backup, fileName);
-                            plugin.getLogger().warning("[Tombstones] Loaded validated backup for " + fileName
-                                    + "; the primary was missing or invalid and has been preserved.");
-                        } catch (IOException invalidBackup) {
-                            if (primaryFailure != null) invalidBackup.addSuppressed(primaryFailure);
-                            plugin.getLogger().severe("[Tombstones] Primary and backup are invalid; preserved both for manual review: "
-                                    + fileName + " (" + invalidBackup.getMessage() + ")");
-                        }
+                    if (readResult != null && readResult.usedBackup()) {
+                        plugin.getLogger().warning("[Tombstones] Loaded validated backup for " + fileName
+                                + "; the primary was missing or invalid and has been preserved.");
                     }
+                    Tombstone record = readResult == null ? null : readResult.record();
                     if (record != null) {
                         records.put(record.id, record);
                     } else {
@@ -586,6 +578,34 @@ public final class TombstoneService implements Listener {
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().severe("[Tombstones] Storage unavailable; death capture will fail closed: " + failure.getMessage());
         }
+    }
+
+    static record TombstoneReadResult(Tombstone record, boolean usedBackup) { }
+
+    /**
+     * Reads a valid primary first and falls back to a validated backup without
+     * mutating either file. A damaged primary is deliberately preserved.
+     */
+    static TombstoneReadResult readPrimaryOrBackup(Path primary, Path backup,
+                                                    String expectedFileName) throws IOException {
+        IOException primaryFailure = null;
+        if (Files.exists(primary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                return new TombstoneReadResult(readRecord(primary, expectedFileName), false);
+            } catch (IOException invalidPrimary) {
+                primaryFailure = invalidPrimary;
+            }
+        }
+        if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                return new TombstoneReadResult(readRecord(backup, expectedFileName), true);
+            } catch (IOException invalidBackup) {
+                if (primaryFailure != null) invalidBackup.addSuppressed(primaryFailure);
+                throw invalidBackup;
+            }
+        }
+        if (primaryFailure != null) throw primaryFailure;
+        throw new IOException("Tombstone primary and backup are both missing.");
     }
 
     static Tombstone readRecord(Path path, String expectedFileName) throws IOException {
