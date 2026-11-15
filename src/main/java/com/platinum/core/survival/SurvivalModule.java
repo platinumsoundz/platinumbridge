@@ -1082,7 +1082,7 @@ public final class SurvivalModule implements PlatinumModule {
 
     private void spawnSupplyDrop(EventDirectorService.Snapshot snapshot) {
         UUID eventId = snapshot.plan().id();
-        if (!supplyDropSpawnAttempted.add(eventId)) return;
+        if (supplyDropSpawnAttempted.contains(eventId)) return;
         EventDirectorService.Region region = snapshot.plan().region();
         World world = Bukkit.getWorld(region.worldId());
         if (world == null) return;
@@ -1095,15 +1095,25 @@ public final class SurvivalModule implements PlatinumModule {
                 || !world.getBlockAt(x, y, z).isPassable()) return;
         org.bukkit.Location location = new org.bukkit.Location(world, x + 0.5D, y, z + 0.5D);
         Material[] supplies = {Material.CHEST, Material.WATER_BUCKET, Material.GOLDEN_APPLE};
+        int spawned = 0;
         for (int i = 0; i < boundedSupplyDropItemCount(supplies.length); i++) {
+            Item dropped = null;
             try {
-                Item dropped = world.dropItem(location, new ItemStack(supplies[i], 1));
+                dropped = world.dropItem(location, new ItemStack(supplies[i], 1));
                 dropped.setPickupDelay(20);
-                dropped.getPersistentDataContainer().set(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING, eventId.toString());
-                dropped.getPersistentDataContainer().set(eventDropExpiryKey, org.bukkit.persistence.PersistentDataType.LONG,
+                dropped.getPersistentDataContainer().set(eventDropKey,
+                        org.bukkit.persistence.PersistentDataType.STRING, eventId.toString());
+                dropped.getPersistentDataContainer().set(eventDropExpiryKey,
+                        org.bukkit.persistence.PersistentDataType.LONG,
                         System.currentTimeMillis() + SUPPLY_DROP_LIFETIME_MILLIS);
-            } catch (RuntimeException failure) { reportFailure("supply drop spawn", null, failure); break; }
+                spawned++;
+            } catch (RuntimeException failure) {
+                if (dropped != null) dropped.remove();
+                reportFailure("supply drop spawn", null, failure);
+                break;
+            }
         }
+        if (shouldMarkSupplyDropAttempt(spawned)) supplyDropSpawnAttempted.add(eventId);
     }
     private void cleanupSupplyDrops(UUID eventId) {
         if (eventDropKey == null) return;
@@ -1114,10 +1124,22 @@ public final class SurvivalModule implements PlatinumModule {
     }
     private void cleanupAllSupplyDrops() {
         if (eventDropKey == null) return;
+        Set<String> retainedEventIds = eventDirector.snapshots().stream()
+                .filter(snapshot -> snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP)
+                .filter(snapshot -> snapshot.status() == EventDirectorService.Status.WARNING
+                        || snapshot.status() == EventDirectorService.Status.ACTIVE)
+                .map(snapshot -> snapshot.plan().id().toString())
+                .collect(java.util.stream.Collectors.toSet());
         for (World world : Bukkit.getWorlds()) for (Item item : world.getEntitiesByClass(Item.class)) {
-            if (item.getPersistentDataContainer().has(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING)) item.remove();
+            String eventId = item.getPersistentDataContainer().get(
+                    eventDropKey, org.bukkit.persistence.PersistentDataType.STRING);
+            if (eventId != null && !retainedEventIds.contains(eventId)) item.remove();
         }
     }
+    static boolean shouldMarkSupplyDropAttempt(int successfullySpawned) {
+        return successfullySpawned > 0;
+    }
+
     static int boundedSupplyDropItemCount(int requested) {
         return Math.max(0, Math.min(MAX_SUPPLY_DROP_ITEMS, requested));
     }

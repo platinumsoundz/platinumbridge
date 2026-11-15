@@ -18,4 +18,13 @@ class SupplyDropRulesTest {
         assertTrue(SurvivalModule.isSupplyDropExpired(1_000L, 1_000L));
         assertTrue(SurvivalModule.isSupplyDropExpired(999L, 1_000L));
     }
+
+    @Test
+    void retriesUnavailableSpawnLocationsUntilAtLeastOneItemWasCreated() {
+        assertFalse(SurvivalModule.shouldMarkSupplyDropAttempt(0));
+        assertTrue(SurvivalModule.shouldMarkSupplyDropAttempt(1));
+        assertTrue(SurvivalModule.shouldMarkSupplyDropAttempt(3));
+    }
+
+
 }
