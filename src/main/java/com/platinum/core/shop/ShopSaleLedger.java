@@ -107,7 +107,11 @@ final class ShopSaleLedger {
                 if (!(value instanceof Map<?, ?> row)
                         || !(row.get("slot") instanceof Number slot)
                         || !(row.get("take") instanceof Number take)
-                        || !(row.get("original") instanceof ItemStack original)) {
+                        || !(row.get("original") instanceof ItemStack original)
+                        || slot.intValue() < 0 || slot.intValue() >= 41
+                        || !occupiedSlots.add(slot.intValue())
+                        || take.intValue() < 1 || take.intValue() > original.getAmount()
+                        || original.getType().isAir()) {
                     throw new IllegalStateException("Shop sale inventory snapshot is invalid: " + id);
                 }
                 lines.add(new Line(slot.intValue(), original.clone(), take.intValue()));
