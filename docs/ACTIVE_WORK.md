@@ -1,3 +1,9 @@
+## V2-08 P2-04 strict configuration validation follow-up — 2026-11-15
+
+CharacterBuildCatalog now rejects misspelled definition keys, non-integer node costs, non-string prerequisites, wrong attributes-section types, unknown attributes, out-of-range/non-finite bonuses, missing prerequisites and prerequisite cycles. Added a focused malformed-config test class. The catalogue remains additive and preserves the shipped profile IDs/storage codes. Tests remain authored but unrun; no build, compile, CI, JAR or runtime work was performed.
+
+---
+
 ## V2-07B22 onboarding rollback and V2-08 P2-04 configurable build catalogue — 2026-11-15
 
 - Player-led onboarding changes now snapshot onboarding-only state before save and restore it if profile persistence fails, preventing a later autosave from committing a change reported as unsuccessful. Added source tests.
