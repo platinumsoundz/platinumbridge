@@ -502,6 +502,9 @@ public class Platinum extends JavaPlugin implements Listener {
             return;
         }
         getCommand(name).setExecutor(executor);
+        if (executor instanceof org.bukkit.command.TabCompleter completer) {
+            getCommand(name).setTabCompleter(completer);
+        }
     }
 
     private void writeDiagnosticReport() {
