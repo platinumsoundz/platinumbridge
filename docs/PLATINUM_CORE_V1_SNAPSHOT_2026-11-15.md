@@ -1,5 +1,14 @@
 
 
+## 52. NPC behaviour persistence hardening (2026-11-15)
+
+PopulationBehaviourRepository now tracks successful backup recovery and damaged-primary state. Saves force and semantically validate temporary schedule/patrol snapshots, rotate backups through a forced/validated .bak.tmp candidate and atomic promotion, and atomically archive damaged primaries before recovered writes. The recovery backup is revalidated before save and is never overwritten by damaged primary data.
+
+A missing primary with an existing backup now requires load() recovery before saving. Added regression tests for exact corrupt-primary archive preservation and backup-only save refusal.
+
+Commits: source `d6e7e2784a0ddc3ba8682b50d68cfb0705b756ec`; tests `ee246b56e0d9914fa530be0947d0beefca1f282d`. Tests not run.
+
+
 ## 51. NPC inventory persistence hardening (2026-11-15)
 
 PopulationNpcInventoryRepository now tracks validated backup recovery and damaged-primary state. Save operations force and validate the new inventory snapshot, rotate backups through a forced/validated .bak.tmp candidate and atomic promotion, and atomically archive damaged primaries before recovered writes. The recovery backup is revalidated immediately before save and is never overwritten by the damaged primary.
