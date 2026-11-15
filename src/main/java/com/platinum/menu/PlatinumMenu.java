@@ -1251,88 +1251,25 @@ public final class PlatinumMenu implements Listener {
 
     private void openCompanions(Player player) { openCompanions(player, 0); }
 
+    /**
+     * Route the Nether Star companion entry into the full owner-scoped companion
+     * manager. The older summary-only roster duplicated a second, limited UI and
+     * hid acquisition, stance, release and purchase-history actions from players.
+     * The catalogue menu owns its own pagination and rechecks service permissions
+     * for every action.
+     */
     private void openCompanions(Player player, int page) {
         if (!moduleEnabled("adventure") || !plugin.getConfig().getBoolean("core.adventure.enabled", false)
                 || !plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)) {
-            unavailable(player, "Companion services are disabled.");
+            unavailable(player, "Companion services are disabled on this server profile.");
             return;
         }
-        var roster = plugin.getAdventureModule().companionRoster(player);
-        boolean stableEnabled = plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false);
-        int pageCount = Math.max(1, (roster.size() + 35) / 36);
-        int safePage = Math.max(0, Math.min(pageCount - 1, page));
-        int start = safePage * 36;
-        List<com.platinum.core.adventure.CompanionRosterSummary> visible = roster.stream().skip(start).limit(36).toList();
-        List<String> ids = visible.stream().map(summary -> summary.instanceId().toString()).toList();
-        Inventory inventory = createInventory(MenuPage.COMPANIONS, safePage,
-                legacy(NamedTextColor.DARK_GREEN, "") + "Companion Roster", 54, String.join(",", ids));
-        for (int i = 0; i < ids.size(); i++) {
-            var summary = visible.get(i);
-            String state = summary.state().name().toLowerCase(java.util.Locale.ROOT);
-            String type = summary.entityType().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
-            String name = summary.customName().isBlank()
-                    ? type.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + type.substring(1)
-                    : summary.customName();
-            Material icon = "stabled".equals(state) ? Material.LEAD
-                    : "deceased".equals(state) ? Material.SKELETON_SKULL : Material.BONE;
-            boolean rideable = java.util.Set.of("HORSE", "DONKEY", "MULE", "LLAMA",
-                    "TRADER_LLAMA", "SKELETON_HORSE", "ZOMBIE_HORSE").contains(
-                    summary.entityType().toUpperCase(java.util.Locale.ROOT));
-            String action = "stabled".equals(state) && stableEnabled
-                    ? "Click to retrieve at a nearby safe location."
-                    : "active".equals(state) && rideable
-                    ? "Click to mount if the horse is loaded nearby."
-                    : "Status: " + state.toUpperCase(java.util.Locale.ROOT);
-            inventory.setItem(9 + i, button(icon, legacy(NamedTextColor.GREEN, "") + name,
-                    "Type: " + type,
-                    "Level: " + summary.level() + " | XP: " + summary.experience(),
-                    action, "Companion ID: " + summary.instanceId()));
+        var adventure = plugin.getAdventureModule();
+        if (adventure == null) {
+            unavailable(player, "Companion services are not available right now.");
+            return;
         }
-        if (roster.isEmpty()) inventory.setItem(22, button(Material.BONE,
-                legacy(NamedTextColor.GRAY, "") + "No saved companions yet",
-                "Tame a supported animal while companion services are enabled."));
-        inventory.setItem(4, button(Material.PAPER,
-                legacy(NamedTextColor.AQUA, "") + "Page " + (safePage + 1) + "/" + pageCount,
-                roster.size() + " saved companion records."));
-        if (safePage > 0) inventory.setItem(48, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
-        if (safePage + 1 < pageCount) inventory.setItem(50, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Next Page"));
-        player.openInventory(inventory);
-    }
-
-    private void handleCompanionsClick(Player player, int page, String payload, int slot) {
-        if (slot == 49) { openAdventure(player); return; }
-        if (slot == 48) { openCompanions(player, page - 1); return; }
-        if (slot == 50) { openCompanions(player, page + 1); return; }
-        if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
-        List<String> ids = List.of(payload.split(","));
-        int index = slot - 9;
-        if (index >= ids.size()) return;
-        try {
-            java.util.UUID instanceId = java.util.UUID.fromString(ids.get(index));
-            var record = plugin.getAdventureModule().companionRoster(player).stream()
-                    .filter(value -> value.instanceId().equals(instanceId)).findFirst().orElse(null);
-            if (record == null) return;
-            String state = record.state().name().toLowerCase(java.util.Locale.ROOT);
-            if ("stabled".equals(state)) {
-                if (!stableEnabledForPlayer()) return;
-                plugin.getAdventureModule().retrieveCompanion(player, instanceId);
-            } else if ("active".equalsIgnoreCase(state)) {
-                if (!plugin.getAdventureModule().mountCompanion(player, instanceId)) {
-                    player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That companion is not a loaded rideable mount.");
-                }
-            }
-        } catch (IllegalArgumentException invalidId) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "That companion record is invalid.");
-        }
-        openCompanions(player, page);
-    }
-
-    private boolean stableEnabledForPlayer() {
-        return plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)
-                && plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false);
+        adventure.openCompanionCatalogue(player);
     }
 
     private static String[] appendLore(List<String> lines, String note) {
