@@ -1,3 +1,5 @@
+> **Dungeon run backup-only guard — 2026-11-15:** Backup-only history must be loaded/validated before saving; temp writes now use NOFOLLOW_LINKS and forced channels. Added regression coverage. Commits: `43b1f4a`, `2363a95`. Tests unexecuted.
+
 > **Atomic config no-follow writes — 2026-11-15:** Temporary config bytes are now written via a forced NOFOLLOW_LINKS FileChannel and strictly parsed before promotion. Commit `11a219e`. Tests unexecuted.
 
 > **Property backup-only protection — 2026-11-15:** Recovery backup is revalidated before save; new temp is validated before damaged-primary archival; backup-only saves require load() first. Added regression test. Commits: `a5240b5`, `1032c15`. Tests unexecuted.
