@@ -1,5 +1,17 @@
 
 
+## 41. Native economy fail-closed recovery tests (2026-11-15)
+
+Added two integration tests:
+
+- A corrupt primary with no backup must fail provider startup while leaving the original primary bytes untouched and creating no corrupt archive.
+- When both primary and backup snapshots are invalid, startup must fail while leaving both files byte-for-byte unchanged and creating no archive.
+
+These tests verify that corrupt-primary archival occurs only after a backup has been independently validated.
+
+Commits: `0ca1c54a3c6c5f1860e87659bb84c882ba63fb6f`, `f8ef92982cb56bdf5ed675a145ec77525e5e0ee5`. Tests authored only; not executed.
+
+
 ## 40. Player profile candidate read-back validation (2026-11-15)
 
 `PlayerProfileStore` now validates the complete temporary profile against the expected player UUID after writing/forcing it and before atomic primary replacement. This applies to both normal profile saves and profile imports. Invalid candidates are rejected before replacing the current primary; the previous primary/backup remain available.
