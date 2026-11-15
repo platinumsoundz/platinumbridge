@@ -1,5 +1,12 @@
 
 
+## 40. Player profile candidate read-back validation (2026-11-15)
+
+`PlayerProfileStore` now validates the complete temporary profile against the expected player UUID after writing/forcing it and before atomic primary replacement. This applies to both normal profile saves and profile imports. Invalid candidates are rejected before replacing the current primary; the previous primary/backup remain available.
+
+Source commit: `8f20532dbd84e88d079280e9fcb7a89fa4622fd7`. No new test added in this follow-up.
+
+
 ## 39. Tombstone candidate read-back validation (2026-11-15)
 
 Before backup rotation or primary replacement, a newly serialized tombstone temp file is now forced and read back through the complete tombstone decoder. This validates YAML, schema, serialized item contents and the filename/record-ID relationship. Invalid candidates are deleted and rejected before durable records are changed.
