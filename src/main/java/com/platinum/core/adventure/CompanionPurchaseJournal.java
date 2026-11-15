@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -15,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,6 +47,7 @@ public final class CompanionPurchaseJournal {
         backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!safePath(file)) throw new IOException("Companion purchase journal path is unsafe.");
         Files.createDirectories(file.getParent());
+        if (!safePath(file)) throw new IOException("Companion purchase journal path became unsafe after directory creation.");
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
             try {
                 load(file);
@@ -114,12 +118,25 @@ public final class CompanionPurchaseJournal {
     }
 
     private void load(Path source) throws IOException {
-        if (!safeRegularFile(source) || Files.size(source) > MAX_FILE_BYTES) {
-            throw new IOException("Companion purchase journal is not a safe bounded file.");
+        Map<UUID, CompanionPurchaseRecord> decoded = decode(source);
+        records.clear();
+        records.putAll(decoded);
+    }
+
+    private static Map<UUID, CompanionPurchaseRecord> decode(Path source) throws IOException {
+        byte[] bytes = com.platinum.core.persistence.SafeFileIO.readRegularFileNoFollow(source, MAX_FILE_BYTES);
+        final String text;
+        try {
+            text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException malformed) {
+            throw new IOException("Companion purchase journal contains malformed UTF-8.", malformed);
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(source.toFile());
+            yaml.loadFromString(text);
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Companion purchase journal YAML is invalid.", invalid);
         }
@@ -129,9 +146,10 @@ public final class CompanionPurchaseJournal {
         var section = yaml.getConfigurationSection("purchases");
         if (section == null) {
             if (yaml.contains("purchases")) throw new IOException("Companion purchase journal records are malformed.");
-            return;
+            return Map.of();
         }
         if (section.getKeys(false).size() > MAX_RECORDS) throw new IOException("Too many companion purchase records.");
+        Map<UUID, CompanionPurchaseRecord> decoded = new LinkedHashMap<>();
         for (String key : section.getKeys(false)) {
             try {
                 UUID id = UUID.fromString(key);
@@ -146,17 +164,20 @@ public final class CompanionPurchaseJournal {
                         required(yaml, root + "refund"),
                         CompanionPurchaseRecord.Status.valueOf(required(yaml, root + "status")),
                         yaml.getLong(root + "updated-at", 0L));
-                if (records.putIfAbsent(id, record) != null) throw new IllegalArgumentException("Duplicate purchase ID.");
+                if (decoded.putIfAbsent(id, record) != null) throw new IllegalArgumentException("Duplicate purchase ID.");
             } catch (RuntimeException invalid) {
                 throw new IOException("Invalid companion purchase journal record: " + key, invalid);
             }
         }
+        return Map.copyOf(decoded);
     }
 
     private void persist(Map<UUID, CompanionPurchaseRecord> next) throws IOException {
         if (!safePath(file) || next.size() > MAX_RECORDS) {
             throw new IOException("Companion purchase journal path or record count is unsafe.");
         }
+        Files.createDirectories(file.getParent());
+        if (!safePath(file)) throw new IOException("Companion purchase journal parent became unsafe.");
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema", SCHEMA);
         for (CompanionPurchaseRecord record : next.values()) {
@@ -172,33 +193,85 @@ public final class CompanionPurchaseJournal {
         }
         byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) throw new IOException("Companion purchase journal exceeded its size limit.");
+
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        if (Files.exists(temporary, LinkOption.NOFOLLOW_LINKS)) {
-            if (Files.isSymbolicLink(temporary)) throw new IOException("Temporary purchase journal is a symbolic link.");
-            Files.delete(temporary);
+        Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
+        writeNewNoFollow(temporary, bytes);
+        try {
+            if (!decode(temporary).equals(next)) {
+                throw new IOException("Temporary companion purchase journal failed semantic validation.");
+            }
+            if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+                if (!safeRegularFile(file) || !safeRegularFileOrAbsent(backup)) {
+                    throw new IOException("Primary or backup purchase journal path is unsafe.");
+                }
+                copyNewNoFollow(file, backupTemporary);
+                if (!decode(backupTemporary).equals(decode(file))) {
+                    throw new IOException("Temporary companion purchase backup failed validation.");
+                }
+                try {
+                    Files.move(backupTemporary, backup, StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    throw new IOException("Atomic companion purchase backup rotation is unavailable.", unsupported);
+                }
+            }
+            try {
+                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic companion purchase journal replacement is unavailable.", unsupported);
+            }
+            if (!decode(file).equals(next)) {
+                throw new IOException("Committed companion purchase journal failed read-back validation.");
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
         }
-        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+    }
+
+    private static void writeNewNoFollow(Path destination, byte[] bytes) throws IOException {
+        prepareNewTemporary(destination);
+        try (FileChannel channel = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
         }
-        if (!safeRegularFileOrAbsent(temporary)) throw new IOException("Temporary purchase journal path is unsafe.");
-        if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-            if (!safeRegularFile(file) || !safeRegularFileOrAbsent(backup)) {
-                throw new IOException("Primary or backup purchase journal path is unsafe.");
+    }
+
+    private static void copyNewNoFollow(Path source, Path destination) throws IOException {
+        prepareNewTemporary(destination);
+        try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+             FileChannel output = FileChannel.open(destination, StandardOpenOption.CREATE_NEW,
+                     StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            long size = input.size();
+            if (size > MAX_FILE_BYTES) throw new IOException("Companion purchase backup source exceeds its size limit.");
+            ByteBuffer buffer = ByteBuffer.allocate(8192);
+            long total = 0L;
+            while (true) {
+                int read = input.read(buffer);
+                if (read < 0) break;
+                if (read == 0) continue;
+                total += read;
+                if (total > MAX_FILE_BYTES) throw new IOException("Companion purchase backup exceeds its size limit.");
+                buffer.flip();
+                while (buffer.hasRemaining()) output.write(buffer);
+                buffer.clear();
             }
-            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-            try (FileChannel channel = FileChannel.open(backup, StandardOpenOption.WRITE)) {
-                channel.force(true);
+            if (total != size || input.size() != size) {
+                throw new IOException("Companion purchase journal changed while backup was copied.");
             }
+            output.force(true);
         }
-        try {
-            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.deleteIfExists(temporary);
-            throw new IOException("Atomic companion purchase journal replacement is unavailable.", unsupported);
+    }
+
+    private static void prepareNewTemporary(Path path) throws IOException {
+        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            if (!safeRegularFile(path)) throw new IOException("Companion purchase temporary path is unsafe.");
+            Files.delete(path); // unlink a stale file or hard-link alias; never truncate it
         }
-        if (!safeRegularFile(file)) throw new IOException("Committed companion purchase journal is unsafe.");
+        if (!safePath(path)) throw new IOException("Companion purchase temporary parent path is unsafe.");
     }
 
     private static String required(YamlConfiguration yaml, String path) {

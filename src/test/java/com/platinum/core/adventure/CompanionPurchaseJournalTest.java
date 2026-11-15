@@ -42,4 +42,56 @@ class CompanionPurchaseJournalTest {
         assertThrows(IllegalStateException.class, () -> journal.transition(
                 initial.purchaseId(), CompanionPurchaseRecord.Status.GRANTED, 101L));
     }
+
+    @Test
+    void restoresValidatedBackupWhenPrimaryIsMalformedAndPreservesBothInputs() throws Exception {
+        Path file = directory.resolve("purchases.yml");
+        Path backup = directory.resolve("purchases.yml.bak");
+        CompanionPurchaseRecord initial = record();
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(file);
+        journal.create(initial);
+        byte[] validBackup = java.nio.file.Files.readAllBytes(file);
+        byte[] corruptPrimary = "schema: [broken".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        java.nio.file.Files.write(backup, validBackup);
+        java.nio.file.Files.write(file, corruptPrimary);
+
+        CompanionPurchaseJournal recovered = new CompanionPurchaseJournal(file);
+
+        assertEquals(initial, recovered.find(initial.purchaseId()).orElseThrow());
+        assertArrayEquals(validBackup, java.nio.file.Files.readAllBytes(backup));
+        assertFalse(java.util.Arrays.equals(corruptPrimary, java.nio.file.Files.readAllBytes(file)));
+    }
+
+    @Test
+    void rejectsMalformedUtf8WithoutMutatingThePrimary() throws Exception {
+        Path file = directory.resolve("malformed-purchases.yml");
+        byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', ':', ' ', '1', (byte) 0xC3 };
+        java.nio.file.Files.write(file, malformed);
+
+        assertThrows(java.io.IOException.class, () -> new CompanionPurchaseJournal(file));
+        assertArrayEquals(malformed, java.nio.file.Files.readAllBytes(file));
+    }
+
+    @Test
+    void removesStaleHardLinkedTempWithoutTruncatingItsExternalTarget() throws Exception {
+        Path file = directory.resolve("hardlink-purchases.yml");
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(file);
+        Path temporary = directory.resolve("hardlink-purchases.yml.tmp");
+        Path outside = directory.resolve("outside-purchases.tmp");
+        byte[] externalBytes = "external purchase data".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        java.nio.file.Files.write(outside, externalBytes);
+        try {
+            java.nio.file.Files.createLink(temporary, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        journal.create(record());
+
+        assertArrayEquals(externalBytes, java.nio.file.Files.readAllBytes(outside));
+        assertTrue(java.nio.file.Files.isRegularFile(file));
+    }
+
+
 }
