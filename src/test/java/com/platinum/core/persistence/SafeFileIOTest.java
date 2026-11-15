@@ -112,4 +112,13 @@ class SafeFileIOTest {
         assertEquals("shared inode remains unchanged", Files.readString(alias));
     }
 
+
+    @Test
+    void rejectsDirectoriesAsSnapshotSources() throws Exception {
+        Path destination = directory.resolve("directory-copy.yml");
+        assertThrows(IOException.class, () -> SafeFileIO.readRegularFileNoFollow(directory, 128L));
+        assertThrows(IOException.class, () -> SafeFileIO.copyRegularFileNoFollow(directory, destination, 128L));
+        assertFalse(Files.exists(destination));
+    }
+
 }
