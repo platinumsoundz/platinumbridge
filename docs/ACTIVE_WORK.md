@@ -1564,3 +1564,9 @@ Source commits:
 - `027fcb4664adbb3982c0f76afa71ab2a093036cc` — Nether Star route to full companion manager.
 
 All changes are source-only and unverified. The Adventure and pet gameplay gates remain disabled in the shipped default config, so this code is not live or player-usable until those gates are enabled through an approved, verified server profile and a verified JAR is installed. No tests/builds were run.
+
+### Companion catalogue honesty correction
+
+The companion detail screen previously listed every source declared in the catalogue as though each one were a working acquisition path. It now distinguishes the currently implemented Recruitment route (and Marketplace only when genuinely enabled/priced) from Rescue, Achievement, Quest, Exploration and Event routes that still need real gameplay adapters. This avoids presenting planned functionality as usable.
+
+Source commit: `c9844b552535f7d4e48cdb5dccfcce691a80d89e`. Source-only; no tests/builds run.
