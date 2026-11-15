@@ -91,7 +91,7 @@ class TombstoneStoragePathsTest {
     @Test
     void readsRegularRecordThroughBoundedNoFollowChannel() throws Exception {
         Path record = temporaryDirectory.resolve("record.yml");
-        byte[] expected = "schema-version: 1\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] expected = "schema-version: 1\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Files.write(record, expected);
 
         assertArrayEquals(expected, TombstoneStoragePaths.readRegularFileNoFollow(record, 128L));
@@ -100,7 +100,7 @@ class TombstoneStoragePathsTest {
     @Test
     void rejectsOversizedRecordBeforeReturningItsContents() throws Exception {
         Path record = temporaryDirectory.resolve("record.yml");
-        Files.writeString(record, "schema-version: 1\\n");
+        Files.writeString(record, "schema-version: 1\n");
 
         assertThrows(IOException.class,
                 () -> TombstoneStoragePaths.readRegularFileNoFollow(record, 4L));
@@ -110,7 +110,7 @@ class TombstoneStoragePathsTest {
     void noFollowReaderRejectsSymlinkWithoutChangingItsExternalTarget() throws Exception {
         Path outside = temporaryDirectory.resolve("outside.yml");
         Path linked = temporaryDirectory.resolve("record.yml");
-        byte[] original = "schema-version: 1\\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] original = "schema-version: 1\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Files.write(outside, original);
         try {
             Files.createSymbolicLink(linked, outside.getFileName());
