@@ -42,6 +42,32 @@ class PopulationNpcLifeRepositoryTest {
         }
     }
 
+
+    @Test
+    void refusesToOverwriteBackupOnlyLifeStateBeforeLoading() throws Exception {
+        PopulationNpcLifeRepository firstRepository = new PopulationNpcLifeRepository(
+                directory, Logger.getLogger("population-life-test"));
+        UUID firstId = UUID.randomUUID();
+        UUID secondId = UUID.randomUUID();
+        long now = 1_800_000_000_000L;
+        PopulationNpcLifeState first = PopulationNpcLifeState.defeated(firstId, now, 60_000L,
+                "minecraft:overworld", 1, 64, 2, "Killed by Zombie");
+        PopulationNpcLifeState second = PopulationNpcLifeState.defeated(secondId, now, 60_000L,
+                "minecraft:overworld", 3, 64, 4, "Killed by Skeleton");
+        firstRepository.saveAll(java.util.List.of(first));
+        firstRepository.saveAll(java.util.List.of(first, second));
+        Path primary = directory.resolve("population/life-states.yml");
+        Path backup = directory.resolve("population/life-states.yml.bak");
+        String originalBackup = java.nio.file.Files.readString(backup);
+        java.nio.file.Files.delete(primary);
+
+        PopulationNpcLifeRepository notLoaded = new PopulationNpcLifeRepository(
+                directory, Logger.getLogger("population-life-test"));
+        assertThrows(java.io.IOException.class, () -> notLoaded.saveAll(java.util.List.of(second)));
+        assertEquals(originalBackup, java.nio.file.Files.readString(backup));
+        assertFalse(java.nio.file.Files.exists(primary));
+    }
+
     @Test
     void persistsAndReloadsPendingAndReviewStates() throws Exception {
         PopulationNpcLifeRepository repository = new PopulationNpcLifeRepository(
