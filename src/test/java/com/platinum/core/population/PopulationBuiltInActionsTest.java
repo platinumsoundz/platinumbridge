@@ -36,4 +36,25 @@ class PopulationBuiltInActionsTest {
         assertEquals(PopulationActionResult.Status.SUCCESS, result.status());
         assertTrue(result.message().contains("Welcome"));
     }
+    @Test
+    void registersBeginAndClaimRescueActionsForEverySupportedCompanionFamily() {
+        PopulationActionRegistry registry = new PopulationActionRegistry();
+        PopulationBuiltInActions.registerRescueActions(registry, null);
+        registry.freeze();
+
+        for (String family : Set.of("wolf", "cat", "horse", "parrot")) {
+            var begin = registry.find("companion.rescue.begin." + family).orElseThrow();
+            var claim = registry.find("companion.rescue.claim." + family).orElseThrow();
+            assertEquals(Set.of(PopulationNpcIdentity.Role.FRIENDLY), begin.allowedRoles());
+            assertEquals(Set.of(PopulationNpcIdentity.Role.FRIENDLY), claim.allowedRoles());
+            assertFalse(begin.mutatesWorld());
+            assertFalse(claim.mutatesWorld());
+            assertEquals("platinum.population.action.companion.rescue.begin." + family,
+                    begin.permission());
+            assertEquals("platinum.population.action.companion.rescue.claim." + family,
+                    claim.permission());
+        }
+        assertEquals(8, registry.snapshot().size());
+    }
+
 }
