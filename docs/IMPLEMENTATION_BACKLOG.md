@@ -1,3 +1,5 @@
+> **Tombstone path test — 2026-11-15:** Added coverage for rejecting non-directory ancestor components. Test commit `fd41416`. Not run.
+
 > **Event Director archive guard — 2026-11-15:** Corrupt-primary archive now accepts only regular files or symlinks, never directories/non-regular objects. Source commit `454e7f6`.
 
 > **Journal compatibility test — 2026-11-15:** Added coverage for non-zero opening balances from pre-journal snapshots; later transitions must remain contiguous. Test commit `97fbaff`. Not run.
