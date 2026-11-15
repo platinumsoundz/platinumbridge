@@ -799,8 +799,9 @@ public final class SpawnVillageService implements Listener {
         if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
-            if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
             loadBlueprints();
+            if(!Files.exists(blueprintFile.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                return new Result(false,"There is no blueprint file to back up.",0);
             backupExistingBlueprint();
             audit(actor,"spawn_village.blueprint.backup","blueprints","SUCCESS","backup created");
             return new Result(true,"Blueprint backup created.",0);
