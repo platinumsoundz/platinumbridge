@@ -117,6 +117,8 @@ public final class CompanionCatalogueMenu implements Listener {
                             case GRANTED -> player.sendMessage(Component.text(
                                     "Your completed Platinum achievement or quest earned you a companion. It is waiting in your stable.",
                                     NamedTextColor.GREEN));
+                            case ALREADY_GRANTED -> player.sendMessage(Component.text(
+                                    "That achievement or quest reward has already been claimed.", NamedTextColor.YELLOW));
                             case ALREADY_OWNED -> player.sendMessage(Component.text(
                                     "You already own this companion family.", NamedTextColor.YELLOW));
                             case OWNERSHIP_LIMIT -> player.sendMessage(Component.text(
