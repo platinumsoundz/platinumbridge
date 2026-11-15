@@ -1,3 +1,11 @@
+## Tombstone persistence alias-safety fix — 2026-11-15
+
+The tombstone bounded copy helper now rejects source/destination aliases before opening the destination with truncation. It checks normalized path identity and existing filesystem identity, including hard links. This closes a destructive edge case where copying a record onto itself (or a hard-link alias) could truncate the source before copying. Added regression tests proving both the original path and hard-link alias remain byte-for-byte unchanged.
+
+Source commit: `b0c0317cac32e106680e746583cc275381cbce44`; test commit: `439d8a8827edce1c5fb6eb5eec38c8fc025960bd`. Tests authored only; execution pending. No live tombstone data was touched.
+
+---
+
 ## Tombstone recovery validation follow-up — 2026-11-15
 
 Expanded `TombstoneRecordRecoveryTest` with explicit rejection cases for more than 45 source items, malformed pending-actor UUIDs, pending payloads over the 45-item limit, orphaned pending actor/payload fields when no claim is active, and unsupported schema versions. These complement the existing restart-decoding, interrupted-claim preservation, filename-identity, malformed-YAML and bounded-read coverage.
