@@ -19,27 +19,32 @@ public final class AtlasWaypointStore {
     public static final int MAXIMUM_PER_PLAYER_SCOPE = 25;
     private static final long MAXIMUM_FILE_BYTES = 16L * 1024L * 1024L;
     private final Path file;
-    private final Logger logger;
     private final AtlasYamlPersistence persistence;
     private final Map<String, AtlasWaypoint> waypoints = new LinkedHashMap<>();
 
     public AtlasWaypointStore(Path dataFolder, Logger logger) {
         this.file = dataFolder.resolve("atlas").resolve("waypoints.yml");
-        this.logger = logger;
         this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "waypoint data", logger);
     }
 
     public synchronized void load() throws IOException {
-        YamlConfiguration yaml = persistence.load();
+        YamlConfiguration yaml = persistence.load(this::validateYaml);
+        waypoints.clear();
+        waypoints.putAll(parse(yaml));
+    }
+
+    private void validateYaml(YamlConfiguration yaml) throws IOException {
+        parse(yaml);
+    }
+
+    private Map<String, AtlasWaypoint> parse(YamlConfiguration yaml) throws IOException {
         ConfigurationSection section = yaml.getConfigurationSection("waypoints");
         if (section == null) {
             if (!yaml.getKeys(false).isEmpty()) {
                 throw new IOException("Waypoint storage has an unexpected structure; original file was preserved.");
             }
-            waypoints.clear();
-            return;
+            return Map.of();
         }
-
         if (section.getKeys(false).size() > MAXIMUM_TOTAL) {
             throw new IOException("Atlas waypoint file exceeds its record limit; original file was preserved.");
         }
@@ -62,8 +67,7 @@ public final class AtlasWaypointStore {
                         + "'; original file was preserved.", invalid);
             }
         }
-        waypoints.clear();
-        waypoints.putAll(loaded);
+        return loaded;
     }
 
     private static double requiredNumber(ConfigurationSection entry, String key) {
