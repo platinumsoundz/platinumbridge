@@ -95,4 +95,21 @@ class SafeFileIOTest {
         assertEquals("external target", Files.readString(outside));
     }
 
+
+    @Test
+    void refusesCopyingBetweenHardLinksToTheSameFile() throws Exception {
+        Path source = directory.resolve("source-hardlink.yml");
+        Path alias = directory.resolve("alias-hardlink.yml");
+        Files.writeString(source, "shared inode remains unchanged");
+        try {
+            Files.createLink(alias, source);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> SafeFileIO.copyRegularFileNoFollow(source, alias, 128L));
+        assertEquals("shared inode remains unchanged", Files.readString(source));
+        assertEquals("shared inode remains unchanged", Files.readString(alias));
+    }
+
 }
