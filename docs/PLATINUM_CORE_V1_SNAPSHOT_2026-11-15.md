@@ -1,5 +1,20 @@
 
 
+## 31. Dungeon persistence corrupt-primary archival (2026-11-15)
+
+Added atomic archival of damaged primary files before backup-based recovery writes in three durable dungeon stores:
+
+- `DungeonRunStore`: when save is repairing a corrupt regular primary from a validated backup, the damaged primary is moved to a unique `.corrupt-UUID` archive before the new run snapshot is promoted.
+- `DungeonInstanceLeaseStore`: save can now repair a corrupt primary from a validated backup instead of failing after load has already returned the backup; the damaged primary is archived first.
+- `DungeonInstanceReturnStore`: backup-based primary repair now archives the damaged primary before copying/validating/promoting the backup.
+
+In all three cases, the verified backup remains untouched. Atomic archival failure aborts recovery rather than falling back to a non-atomic overwrite. Added archive assertions to the existing backup recovery tests.
+
+Commits: Run source `276867e0661a2d3fb2fde813313b20b10f07cfb5`, test `fc734df2c854a95e0ae54b76c9fb9c63e05f08b9`; Lease source `fefe030a49b1b7d1e2827f22cca54104960dd3cd`, test `7f053dd1b842597f3584bc68eceef77f0234b483`; Return-point source `323991c5431dc76fb261012d151bf90090073880`, test `bd47acb148768fba3442f2a4e99c8936a0feafad`.
+
+Tests authored only; not executed due GitHub runner allocation failure.
+
+
 ## 30. Community and moderation corrupt-primary preservation (2026-11-15)
 
 `CommunityStore` and `ModerationStore` now atomically move a corrupt regular primary to a unique `.corrupt-UUID` archive before restoring the validated backup. If the primary is a symbolic link, the link itself is moved to the archive; the link target is never opened or modified. If atomic preservation is unavailable, recovery fails closed and the backup remains untouched.
