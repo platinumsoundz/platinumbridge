@@ -45,3 +45,8 @@
 ## CORE-07 exit status
 
 **Source contract reviewed and hardened; restart-required fallback is explicit, with one narrowly scoped dynamic LIVE setting.** No configuration defaults, feature gates or live server settings were changed. Runtime apply/rollback and restart acceptance remain unverified. No tests/builds were run.
+
+
+## 2026-11-15 follow-up — atomic file access hardening
+
+AtomicConfigStore now delegates bounded snapshot reads, forced temporary writes and validated backup copies to SafeFileIO, which opens file channels with NOFOLLOW_LINKS and rejects unsafe path components, oversized payloads and same-file aliases. The same helper is now used by the first-party YAML stores listed in CORE-05's follow-up. This preserves the existing prepare/validate/atomic-replace contract; it does not make arbitrary Bukkit configuration reloads safe or change any LIVE/RESTART_REQUIRED policy. Build and test execution remain unverified because the GitHub Actions jobs fail before any steps or logs are available.
