@@ -179,4 +179,35 @@ class TombstoneStoragePathsTest {
         assertFalse(Files.exists(destination));
     }
 
+
+    @Test
+    void refusesToCopyAFileOntoItselfWithoutTruncatingIt() throws Exception {
+        Path source = temporaryDirectory.resolve("same.yml");
+        byte[] original = "preserve-this-record".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(source, original);
+
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.copyRegularFileNoFollow(source, source, 128L));
+        assertArrayEquals(original, Files.readAllBytes(source));
+    }
+
+    @Test
+    void refusesToCopyAcrossHardLinkAliasesWithoutChangingEitherPath() throws Exception {
+        Path source = temporaryDirectory.resolve("source-hardlink.yml");
+        Path alias = temporaryDirectory.resolve("alias-hardlink.yml");
+        byte[] original = "preserve-hard-linked-record".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(source, original);
+        try {
+            Files.createLink(alias, source);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Hard links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class,
+                () -> TombstoneStoragePaths.copyRegularFileNoFollow(source, alias, 128L));
+        assertArrayEquals(original, Files.readAllBytes(source));
+        assertArrayEquals(original, Files.readAllBytes(alias));
+    }
+
 }
