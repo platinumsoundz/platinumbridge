@@ -407,6 +407,14 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         return plugin.getCapabilityService() != null
                 && plugin.getCapabilityService().allows(sender, capability);
     }
+    /** Tab completion fails closed when the optional recovery service is unavailable. */
+    private com.platinum.core.death.TombstoneService tombstoneServiceForSuggestions() {
+        try {
+            return plugin.getTombstoneService();
+        } catch (IllegalStateException unavailable) {
+            return null;
+        }
+    }
 
     private List<String> matching(String prefix, List<String> candidates) {
         return CommandSuggestionRules.filter(prefix, candidates);
@@ -607,18 +615,20 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 return matching(args[0], actions);
             }
             if (args.length == 2 && "review".equalsIgnoreCase(args[0])
-                    && allows(sender, "admin.tombstones.review")
-                    && plugin.getTombstoneService() != null) {
-                return matching(args[1], plugin.getTombstoneService().recoveryQueue().stream()
+                    && allows(sender, "admin.tombstones.review")) {
+                var service = tombstoneServiceForSuggestions();
+                if (service == null) return List.of();
+                return matching(args[1], service.recoveryQueue().stream()
                         .map(item -> item.id().toString()).toList());
             }
             if (args.length == 2 && "open".equalsIgnoreCase(args[0])
-                    && sender instanceof Player player && plugin.getTombstoneService() != null) {
+                    && sender instanceof Player player) {
+                var service = tombstoneServiceForSuggestions();
+                if (service == null) return List.of();
                 List<String> ids = new ArrayList<>();
-                plugin.getTombstoneService().list(player.getUniqueId(), false)
+                service.list(player.getUniqueId(), false)
                         .forEach(item -> ids.add(item.id().toString()));
-                plugin.getTombstoneService().publicList()
-                        .forEach(item -> ids.add(item.id().toString()));
+                service.publicList().forEach(item -> ids.add(item.id().toString()));
                 return matching(args[1], ids.stream().distinct().toList());
             }
             return List.of();
@@ -776,13 +786,13 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return;
         }
         var tombstoneService = plugin.getTombstoneService();
-        if (tombstoneService == null) {
-            player.sendMessage(LEGACY_RED + "Tombstone recovery is temporarily unavailable.");
+        if (args.length > 2) {
+            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]");
             return;
         }
         String action = args.length == 0 ? "list" : args[0].toLowerCase(java.util.Locale.ROOT);
         if ("open".equals(action)) {
-            if (args.length < 2) {
+            if (args.length != 2) {
                 player.sendMessage(LEGACY_YELLOW + "Usage: /grave open <tombstone-uuid>");
                 return;
             }
@@ -815,7 +825,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return;
         }
         if ("review".equals(action)) {
-            if (!plugin.getCapabilityService().allows(player, "admin.tombstones.review")) {
+            if (!allows(player, "admin.tombstones.review")) {
                 player.sendMessage(LEGACY_RED + "You do not have permission to review interrupted tombstone claims.");
                 return;
             }

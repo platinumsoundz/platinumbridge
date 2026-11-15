@@ -1,3 +1,10 @@
+## Tombstone command boundary hardening — 2026-11-15
+
+Closed a concrete command-path issue found during the argument/tab-completion review: Tombstone ID suggestions previously called `getTombstoneService()` directly, which could throw when the optional service had not initialised. Suggestions now fail closed. `/grave` and `/tombstones` also reject excess arguments, require an exact UUID argument for `open`, and use the shared null-safe capability helper for staff review.
+
+Only the Tombstone command surface was hardened in this increment. The repository-wide argument, console-use, permission and tab-completion audit remains open; no runtime command acceptance was performed.
+
+---
 ## Tombstone service claim/restart harness — 2026-11-15
 
 Added an injectable inventory-adder seam at the real TombstoneService claim boundary and service-level tests that execute durable intent, source removal, Bukkit inventory delivery and receipt persistence. The success case checks actual MockBukkit inventory contents and the persisted post-claim record after constructing a fresh service. The partial-delivery case inserts one stack, reports the other as leftover, then verifies the pending claim remains locked after restart, is absent from the public list, refuses another open and is never automatically replayed.

@@ -93,3 +93,9 @@ This confirms the source entry points and ownership paths, not their runtime ord
 ## Acceptance boundary
 
 No Gradle task, test suite, compilation, JAR build, Paper runtime, Java/Bedrock client, MineKeep server or deployment was run during this source pass. All tests added or modified remain unexecuted. Feature-gated systems remain disabled pending separate build and disposable-server acceptance.
+
+## Command argument and unavailable-service hardening
+
+The `/grave` and `/tombstones` handler now rejects more than the documented two arguments and requires exactly one UUID for `open`. Staff review uses the shared null-safe capability helper. Tombstone ID tab completion now treats an uninitialised optional TombstoneService as unavailable and returns no suggestions instead of allowing an `IllegalStateException` to escape the tab-completion callback.
+
+This is source-level argument and failure-boundary hardening. It does not replace a full audit of every command argument count, console support, permission enforcement and completion branch. Command runtime acceptance remains outstanding.

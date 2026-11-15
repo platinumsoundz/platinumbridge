@@ -67,17 +67,9 @@ public final class TombstoneService implements Listener {
     private final Path directory;
     private final NamespacedKey markerKey;
     private final Map<UUID, Tombstone> records = new HashMap<>();
-    private final ClaimInventoryAdder claimInventoryAdder;
-
-    /** Narrow inventory boundary for reproducible partial/uncertain claim tests. */
-    @FunctionalInterface
-    interface ClaimInventoryAdder {
-        Map<Integer, ItemStack> add(Player actor, ItemStack... items);
-    }
 
     public TombstoneService(Platinum plugin) {
-        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"),
-                (actor, items) -> actor.getInventory().addItem(items));
+        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"));
     }
 
     /**
@@ -86,14 +78,8 @@ public final class TombstoneService implements Listener {
      * data folder. Production behaviour is otherwise unchanged.
      */
     TombstoneService(Platinum plugin, Path directory) {
-        this(plugin, directory, (actor, items) -> actor.getInventory().addItem(items));
-    }
-
-    /** Test seam for controlled inventory outcomes at the real claim boundary. */
-    TombstoneService(Platinum plugin, Path directory, ClaimInventoryAdder claimInventoryAdder) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.directory = Objects.requireNonNull(directory, "directory");
-        this.claimInventoryAdder = Objects.requireNonNull(claimInventoryAdder, "claimInventoryAdder");
         // Keep the existing persistent-data namespace stable across the
         // plugin descriptor rename; old world markers must remain readable.
         this.markerKey = com.platinum.core.persistence.PersistentDataKeys.key("tombstone_id");
@@ -262,7 +248,7 @@ public final class TombstoneService implements Listener {
         claim(player, record, List.of(slot));
     }
 
-    void claim(Player actor, Tombstone record, List<Integer> requestedIndexes) {
+    private void claim(Player actor, Tombstone record, List<Integer> requestedIndexes) {
         if (!TombstoneAccessRules.mayAccess(record.owner, actor.getUniqueId(),
                 record.createdAt, System.currentTimeMillis())) {
             actor.sendMessage("The owner-only protection window is still active.");
@@ -306,7 +292,7 @@ public final class TombstoneService implements Listener {
                 () -> {
                     try {
                         boolean delivered = TombstoneInventoryDelivery.deliver(
-                                items -> claimInventoryAdder.add(actor, items), transfer);
+                                items -> actor.getInventory().addItem(items), transfer);
                         if (!delivered) {
                             plugin.getLogger().severe("[Tombstones] Inventory delivery was incomplete for "
                                     + record.id + "; the pending claim is locked for manual review.");
