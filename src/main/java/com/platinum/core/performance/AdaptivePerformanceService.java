@@ -81,7 +81,6 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private volatile boolean closed;
     private boolean notifyAdmins;
     private boolean notifyAffectedPlayers;
-    private boolean adaptiveBackgroundWork;
     private ItemDespawnNoticePolicy itemDespawnNoticePolicy = new ItemDespawnNoticePolicy(false, false);
     private long observedNaturalItemDespawns;
     private final Map<java.util.UUID, Long> lastItemNoticeByPlayer = new HashMap<>();
@@ -99,7 +98,6 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         if (!plugin.getConfig().getBoolean("core.performance.enabled", true)) return;
         notifyAdmins = plugin.getConfig().getBoolean("core.performance.notify-admins", true);
         notifyAffectedPlayers = plugin.getConfig().getBoolean("core.performance.notify-affected-players", true);
-        adaptiveBackgroundWork = plugin.getConfig().getBoolean("core.performance.adaptive-background-work", true);
         itemDespawnNoticePolicy = new ItemDespawnNoticePolicy(
                 plugin.getConfig().getBoolean("core.performance.notify-item-despawn-players", false),
                 plugin.getConfig().getBoolean("core.performance.notify-item-despawn-admins", false));
@@ -118,7 +116,6 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             Pressure previous = pressure;
             pressure = next.pressure();
             latest = next;
-            applyPopulationBudget(next.platinumWorkBudgetPercent());
             if (previous != pressure) {
                 String reason = pressureReason(next);
                 String message = "Adaptive performance mode changed from " + previous + " to "
@@ -157,31 +154,11 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             }
         }
         double memoryPercent = max <= 0 ? 0.0 : used * 100.0 / max;
-        Pressure nextPressure = tps < 12.0 || memoryPercent >= 95.0 ? Pressure.CRITICAL
-                : tps < 17.0 || memoryPercent >= 85.0 || entities >= 1500 || chunks >= 1200
-                ? Pressure.ELEVATED : Pressure.NORMAL;
-        int budget = nextPressure == Pressure.CRITICAL ? ADMIN_BUDGET_CRITICAL
-                : nextPressure == Pressure.ELEVATED ? ADMIN_BUDGET_ELEVATED : ADMIN_BUDGET_NORMAL;
+        Pressure nextPressure = classifyPressure(tps, memoryPercent, entities, chunks);
+        int budget = recommendedWorkBudgetPercent(nextPressure);
         return new Snapshot(Instant.now(), tps, used, max, load,
                 runtime.availableProcessors(), plugin.getServer().getOnlinePlayers().size(),
                 chunks, entities, dropped, nextPressure, budget);
-    }
-
-    private void applyPopulationBudget(int percent) {
-        if (!adaptiveBackgroundWork) return;
-        var population = plugin.getPopulationModule();
-        if (population == null || !population.isAdaptiveRuntimeActive()) return;
-        int before = population.adaptiveUpdateBudget();
-        population.setAdaptiveUpdateBudgetPercent(percent);
-        int after = population.adaptiveUpdateBudget();
-        if (after > 0 && before > 0 && before != after && notifyAffectedPlayers) {
-            String detail = "Living Population NPC updates are temporarily adjusted from "
-                    + before + " to " + after + " operations per tick because server performance is "
-                    + pressure.toString().toLowerCase(Locale.ROOT) + ". This is reversible; no NPCs or player property were removed.";
-            for (Player player : plugin.getServer().getOnlinePlayers()) {
-                player.sendMessage(Component.text("[Platinum] " + detail));
-            }
-        }
     }
 
     private String pressureReason(Snapshot snapshot) {
@@ -304,10 +281,28 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         return latest;
     }
 
-    /** Recommended allowance for Platinum-owned background work; it does not alter server-wide rules. */
+    /**
+     * Observation-only recommendation for future Platinum-owned background work.
+     * This value is never applied to a module or gameplay loop automatically.
+     */
     public int platinumWorkBudgetPercent() {
-        if (!adaptiveBackgroundWork) return ADMIN_BUDGET_NORMAL;
         return latest == null ? ADMIN_BUDGET_NORMAL : latest.platinumWorkBudgetPercent();
+    }
+
+    static Pressure classifyPressure(double tps, double memoryPercent, int entities, int chunks) {
+        if (tps < 12.0 || memoryPercent >= 95.0) return Pressure.CRITICAL;
+        if (tps < 17.0 || memoryPercent >= 85.0 || entities >= 1500 || chunks >= 1200) {
+            return Pressure.ELEVATED;
+        }
+        return Pressure.NORMAL;
+    }
+
+    static int recommendedWorkBudgetPercent(Pressure pressure) {
+        return switch (Objects.requireNonNull(pressure, "pressure")) {
+            case NORMAL -> ADMIN_BUDGET_NORMAL;
+            case ELEVATED -> ADMIN_BUDGET_ELEVATED;
+            case CRITICAL -> ADMIN_BUDGET_CRITICAL;
+        };
     }
 
     public List<String> statusLines() {
