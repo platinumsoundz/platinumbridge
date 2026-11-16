@@ -70,9 +70,14 @@ public final class PropertyService implements Listener {
     /** Runtime-only proof that each siege attacker has remained in the target chunk. */
     private final Map<UUID,Set<String>> activeSiegesByAttacker=new HashMap<>();
     private final String siegeRuntimeId=UUID.randomUUID().toString();
-    public PropertyService(Platinum plugin){this.plugin=plugin;
-        this.dataStore=new PropertyDataStore(plugin.getDataFolder().toPath().resolve("properties").resolve("properties.yml"),
-                plugin.getLogger());
+    public PropertyService(Platinum plugin) {
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+    public PropertyService(Platinum plugin, com.platinum.core.setup.TestModeStorageScope storageScope) {
+        this.plugin=plugin;
+        java.nio.file.Path propertyPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                plugin.getDataFolder().toPath(), storageScope, "properties/properties.yml");
+        this.dataStore=new PropertyDataStore(propertyPath, plugin.getLogger());
         this.furnitureKey=com.platinum.core.persistence.PersistentDataKeys.key("property_furniture");this.furnitureOwnerKey=com.platinum.core.persistence.PersistentDataKeys.key("property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
     private synchronized YamlConfiguration load(){return dataStore.load();}
