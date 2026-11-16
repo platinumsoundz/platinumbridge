@@ -734,15 +734,20 @@ public final class TombstoneService implements Listener {
             if (!(row instanceof Map<?, ?> map)) {
                 throw new IllegalArgumentException("Tombstone contains a malformed item entry.");
             }
-            Object rawType = map.get("type");
+            // Paper's serialized ItemStack map has used both the legacy
+            // type/amount pair and the newer id/count pair. Accept either
+            // representation, but keep rejecting missing, fractional or
+            // non-positive quantities before handing data to Bukkit.
+            Object rawType = map.containsKey("type") ? map.get("type") : map.get("id");
             String type = rawType instanceof org.bukkit.Material material
                     ? material.name() : rawType instanceof String name ? name : null;
-            Object rawAmount = map.get("amount");
+            Object rawAmount = map.containsKey("amount") ? map.get("amount") : map.get("count");
             if (type == null || type.isBlank()
                     || !(rawAmount instanceof Number amount)
                     || !Double.isFinite(amount.doubleValue())
                     || amount.doubleValue() != Math.rint(amount.doubleValue())
-                    || amount.intValue() <= 0) {
+                    || amount.doubleValue() <= 0.0D
+                    || amount.doubleValue() > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("Tombstone item entry is missing a valid type or positive amount.");
             }
             Map<String, Object> serialized = new HashMap<>();
