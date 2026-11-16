@@ -97,7 +97,7 @@ public record ServerSetupWizardSession(
 
     public ServerSetupWizardSession answer(String questionId, String option, long now) {
         requireActive(now);
-        if (step != Step.QUESTIONNAIRE) {
+        if (step != Step.QUESTIONNAIRE && step != Step.READY_FOR_PREVIEW) {
             throw new IllegalStateException("The wizard is not waiting for questionnaire answers.");
         }
         Map<String, String> updated = ServerSetupQuestionnaire.withAnswer(answers, questionId, option);
