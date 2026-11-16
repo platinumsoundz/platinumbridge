@@ -51,6 +51,9 @@ public final class ModuleRegistry {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = diagnostics;
         this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
+        if (this.storageScope.isTest()) {
+            throw new IllegalStateException("Test Mode is unavailable: the complete isolation assessment and activation gate are not yet integrated.");
+        }
     }
 
     public synchronized void register(PlatinumModule module) {
