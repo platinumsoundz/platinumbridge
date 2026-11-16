@@ -2,9 +2,7 @@ package com.platinum.core.community;
 
 import com.platinum.core.transaction.TransactionId;
 
-import java.math.BigDecimal;
-import java.util.Objects;
-import java.util.UUID;
+import java.math.BigDecimal;import java.util.UUID;
 
 /**
  * Fail-closed adapter for exact Guild Bank transfer-receipt lookups.
