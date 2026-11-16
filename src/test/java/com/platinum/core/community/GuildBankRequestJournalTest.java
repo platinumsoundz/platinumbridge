@@ -53,11 +53,15 @@ class GuildBankRequestJournalTest {
         assertTrue(journal.begin(member, guild, "withdraw", new BigDecimal("25.00"), 100L));
         assertTrue(journal.markProcessing(member, guild, 110L));
         assertFalse(journal.clearTerminal(member, guild));
-        assertTrue(journal.markManualReview(member, guild, 120L, "receipt-uncertain"));
+        GuildBankRequestJournal.Request processing = journal.find(member, guild);
+        assertNotNull(processing);
+        assertSame(processing, journal.findByRequestId(processing.requestId()));
+        assertTrue(journal.markManualReview(processing.memberId(), processing.guildId(), 120L,
+                "receipt-uncertain"));
 
         GuildBankRequestJournal reopened = journal(file);
         assertEquals(GuildBankRequestJournal.Status.MANUAL_REVIEW,
-                reopened.find(member, guild).status());
+                reopened.findByRequestId(processing.requestId()).status());
         assertFalse(reopened.clearTerminal(member, guild));
         assertFalse(reopened.begin(member, guild, "deposit", new BigDecimal("10.00"), 130L));
     }
