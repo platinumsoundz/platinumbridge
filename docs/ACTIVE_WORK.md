@@ -2448,3 +2448,16 @@ Added TEST-scope constructor rejection to `DefaultPlatinumApi`, `AtlasCommand`, 
 ## FND-04BK — plugin-bound constructor scope inheritance — 2026-11-16
 
 Closed a convenience-constructor scope bypass: plugin-bound PlayerProfileService, PlayerProfileStore, NativeEconomyProvider, PropertyService, ShopService, ForgeTransactionService and BossStewardshipLedger constructors now inherit the captured Platinum scope. ModuleContext's convenience constructors do likewise, and its unreachable LIVE diagnostic fallback was removed. The Test Mode config snapshot now deep-copies defaults rather than sharing the LIVE defaults object; its focused test was extended. Low-level path-only compatibility constructors still require callers to choose/pass a scope explicitly. External direct filesystem/API access remains unverified. Tests/build were not run.
+
+---
+
+## V2-01P / V2-03I / V2-04C source continuation — 2026-11-16
+
+Owner approved source-only continuation of the V2-01/V2-03/V2-04 foundation queue on `feature/standalone-core`.
+
+- **V2-01P:** Explorer Scope now uses the named `explorer.scope` capability. Its existing permission node is declared with operator-only default, preserving the previous access boundary. ModuleContext resource tracking now rejects duplicate tracking of the same object and uses identity-based removal for untracking and completed/cancelled task cleanup.
+- **V2-03I:** Added explicit `/platinum recovery forge-review <id> <reason>` and `guildbank-review <id> <reason>` actions. These move only eligible in-flight journal records to durable `MANUAL_REVIEW`, require the named recovery capability, and write an audit event. They do not retry, refund, transfer, grant/remove items or clear records. Actual compensation remains blocked pending fault-injection and inventory/provider acceptance.
+- **V2-04C:** Explorer Scope range and cooldown now have bounded typed schema entries and a single service-owned prepare/apply/verify/rollback participant. It registers only when the Scope listener was successfully activated. Other unowned config paths remain restart-required.
+- Focused tests were added for capability mapping, permission declaration, config reload policy and bounds, immutable Scope settings, and identity-safe resource removal. Existing Forge/Guild Bank journal tests already cover durable manual-review state and restart persistence.
+- Tests are authored but **not run**. No Gradle build, CI, JAR, Paper runtime, provider operation, MineKeep/live-server, deployment, merge or release was performed.
+- Batch reports: `PLATINUMBRIDGE_V2_01P_RESOURCE_OWNERSHIP_AND_EXPLORER_AUTHORIZATION_2026-11-16.md`, `PLATINUMBRIDGE_V2_03I_STAFF_MANUAL_REVIEW_ESCALATION_2026-11-16.md`, and `PLATINUMBRIDGE_V2_04C_EXPLORER_SCOPE_SERVICE_RELOAD_2026-11-16.md`.
