@@ -1,13 +1,6 @@
-## Owner-approved source-only continuation — 2026-11-15
-
-The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
-
-Latest source checkpoint: `72de625d291e518d5204f96e8a5548bb8bc82267` on `feature/standalone-core`. The native economy provider's full transaction, transfer, receipt and recovery methods are retained alongside the latest storage hardening. Tombstone/economy snapshots now reject malformed UTF-8; known economy storage-path aliases are rejected before writes. Survival food-event ordering, QoL listener lifecycle, and Feedback Centre bounded no-follow storage have also been hardened. Focused regression tests have been authored only; no build or test execution has been performed.
-
-Continue source-only through the remaining player progression/reward, command/menu, persistence and module-readiness work. Keep Player Vitality and Tombstone Recovery disabled until their later acceptance gates pass. The economy journal remains append-only; do not compact or rewrite existing history.
+> **Current verification status — 2026-11-16:** The Owner's Termux run at `c7a3d679` completed `bash ./gradlew --no-daemon clean test build --console=plain` successfully in 57 seconds. Compilation, tests, JAR assembly, `check` and `build` passed. This supersedes earlier statements below that the current local test run was unverified. Paper startup/restart, end-to-end player acceptance, Java/Bedrock compatibility, artifact inspection/checksum and release sign-off remain open. V1 feature scope is closed; remaining product expansion belongs to V2. See [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md).
 
 ---
-
 
 # CURRENT VERIFICATION ADDENDUM
 
