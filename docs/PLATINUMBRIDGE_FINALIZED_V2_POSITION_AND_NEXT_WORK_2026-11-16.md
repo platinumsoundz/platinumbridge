@@ -74,3 +74,10 @@ Start with the remaining V2-01/V2-03/V2-04 foundation gaps, using the existing a
 
 ---
 This checkpoint is the concise planning handover. The detailed feature register and dated batch reports remain the evidence trail; do not delete or overwrite historical records.
+## Owner-approved addition — Founding, Test Mode and Bedrock-first direction (2026-11-16)
+
+The Owner approved a new V2 workstream covering unified server setup, a safe administrative Control Catalogue, isolated Test Mode, future collaborative founding/voting and the Kingdom Hub. The initial server remains solo-owner; collaborative founding is disabled initially. Future voting uses a **mixed** authority model, onboarding must work through both console and in-game interfaces using one shared session, and Test Mode administrative visibility is **safe** (explanations and safe previews, never secrets/private data or permission escalation).
+
+**Bedrock-first is a product requirement.** The primary playable experience must work on Bedrock mobile/touch and controller clients, with Java supported as well. MineKeep is the current hosting constraint. Do not assume backend access to the MineKeep-managed Geyser/Floodgate proxy, forms APIs, custom mappings, proxy extensions or pack delivery. Prefer vanilla-compatible server-authoritative mechanics and chat/command fallbacks; validate UI on the actual MineKeep Bedrock route. The repository's Paper 26.1.2 / Java 25 build target is not proof of the live host runtime.
+
+The detailed approved proposal, existing-source mapping, MineKeep constraints, acceptance gates and work packages are in [Founding, Setup, Test Mode and Bedrock-First Plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md). This is a planning decision only: no source implementation, runtime acceptance, deployment or MineKeep change is implied.
