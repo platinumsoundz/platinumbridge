@@ -328,6 +328,29 @@ A fail-closed source contract has now been added:
 
 The initial gate tests cover default blocking, explicit isolation/disable assessments, reset-to-unverified behaviour, required evidence and immutable snapshots. They have been added but not executed. No build or runtime acceptance is claimed.
 
+
+### 10.3 FND-04B — first persistence-path audit
+
+The first source-path audit confirms that current persistence is distributed across existing live stores; there is no shared Test Mode namespace or universal store-routing abstraction today. These paths are evidence of current live storage, not proof of isolation:
+
+| Existing source area | Confirmed live persistence boundary | Test Mode status |
+|---|---|---|
+| Native economy | `economy/balances.yml` plus `economy/transactions.log` and backup/recovery files | Unverified; both balances and idempotency journal need a separate test store |
+| Player profiles | `profiles/<player-uuid>.yml`, backups and `profile-exports` | Unverified; load/save/export must use a separate test profile, not the live profile cache |
+| Owner tester | `owner-tester-state.yml`, profile export/restore point, live profile service and native economy service | Unverified and a live-data mutation hazard; tester permissions/progression/balance top-up are not a test namespace |
+| Community | `community/community.yml` (social relationships, guilds, parties, mail and related records) and separate moderation persistence | Unverified; private reports/moderation evidence must not be exposed to ordinary Test Mode participants |
+| Guild storage/banking | Guild storage file and `guild-bank/requests.yml` journal | Unverified; must isolate both item payloads and request/transaction evidence |
+| Properties | `properties/properties.yml` | Unverified; claims/homes and world references need isolated test ownership and a test-world boundary |
+| Player trading | `trade/escrow.yml` | Unverified; escrow item payloads and recovery state require separate storage |
+| Marketplace | `marketplace/marketplace.yml` | Unverified; listings, offers, receipts, escrow and item delivery cannot touch live data |
+| Native shop | `shop/purchases.yml` and `shop/sales.yml` | Unverified; purchase/sale journals and inventory mutations require isolation |
+| Tombstones | Dedicated tombstone directory with per-record files and backups | Unverified; death inventories and retrieval actions must remain separate |
+| Dungeon runs/instances | `dungeons/runs.yml` and `dungeons/instances.yml` plus world provider/lease state | Unverified; test instances must not point at or mutate production worlds |
+
+This is a first-pass source audit, not a complete inventory of every persistence owner. Other stores, including rewards, achievements, skills, gathering, quests, event state, world data, population/NPC state, companion state and external plugin-owned data, still require exact path and transaction tracing. A directory name alone is not an isolation boundary: every reader, writer, cache, recovery routine, scheduled task, cross-service transaction and restart path must share the same selected scope.
+
+The current implementation must not attempt a partial mode switch by changing only the economy or profile path. A mode transition is unsafe until every active subsystem has a tested scope-aware adapter, or is explicitly disabled in Test Mode, and world/external-plugin boundaries are proven.
+
 ## 11. Recommended implementation order
 
 1. Finish and document existing V2-07 setup/spawn foundations; retain owner-only protected approval.
