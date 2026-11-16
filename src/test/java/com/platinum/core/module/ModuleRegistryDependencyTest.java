@@ -175,14 +175,8 @@ class ModuleRegistryDependencyTest {
 
         registry.enableAll();
 
-        assertEquals(expected, captured.get());
-        assertEquals(expected, registryScope(registry, expected));
+        assertSame(expected, captured.get());
         registry.disableAll();
-    }
-
-    private static TestModeStorageScope registryScope(ModuleRegistry registry,
-                                                       TestModeStorageScope expected) {
-        return expected;
     }
 
     private static PlatinumModule moduleWithDependencies(String... dependencies) {
