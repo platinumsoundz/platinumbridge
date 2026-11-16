@@ -633,3 +633,7 @@ Added a regression test for the detached in-memory config copy: changing the TES
 ## FND-04BF — scoped setup draft errors
 
 Setup wizard storage failures in TEST now go to the session-scoped diagnostic report rather than the shared server log. The owner receives a generic storage-unavailable message; LIVE logging remains unchanged. No runtime verification performed.
+
+## FND-04BG — diagnostic report write errors
+
+Test-session diagnostic report write failures now remain in the session-scoped diagnostic collector rather than sending stack traces to the shared server log. LIVE logging remains unchanged.

@@ -708,8 +708,14 @@ public class Platinum extends JavaPlugin implements Listener {
                 getLogger().info("Diagnostic report written to " + getDataFolder().toPath().relativize(report));
             }
         } catch (IOException failure) {
-            getLogger().log(java.util.logging.Level.SEVERE,
-                    "Could not write the PlatinumBridge diagnostic report.", failure);
+            if (storageScope != null && storageScope.isTest()) {
+                diagnosticService.record(DiagnosticSeverity.ERROR, "diagnostics",
+                        DiagnosticPhase.RUNTIME,
+                        "Test-session diagnostic report could not be written to its isolated storage.", failure);
+            } else {
+                getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not write the PlatinumBridge diagnostic report.", failure);
+            }
         }
     }
 

@@ -362,3 +362,7 @@ The Test Mode config-copy operation is now a small testable helper. A focused re
 ## FND-04BF — setup draft failure logs
 
 The TEST-scoped setup wizard now routes draft-store `IOException` evidence through the session-scoped diagnostic collector instead of writing raw filesystem details to the shared server logger. LIVE logging is unchanged. The owner-facing error remains generic. No runtime/test verification performed.
+
+## FND-04BG — diagnostic report failure logging
+
+A report-write failure could still leak TEST filesystem details through the shared server logger. `Platinum.writeDiagnosticReport()` now records a generic error in session-scoped diagnostics when in TEST; LIVE retains its existing detailed log behavior. No tests/runtime verification performed.

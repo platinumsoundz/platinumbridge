@@ -356,3 +356,7 @@ Added a focused test for detached Test Mode config snapshot behavior and default
 ## FND-04BF — setup wizard error containment
 
 Test-session draft storage failures now use scoped diagnostics and no longer write raw path details to the shared server logger. No tests/runtime performed.
+
+## FND-04BG — report failure containment
+
+Test Mode diagnostic report write failures now use scoped diagnostics and do not emit stack traces into the shared server log. Not runtime-tested.

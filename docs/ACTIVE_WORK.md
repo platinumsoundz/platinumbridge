@@ -2428,3 +2428,7 @@ Extracted `Platinum.detachedConfigSnapshot(FileConfiguration)` and added a focus
 ## FND-04BF — setup wizard failure logging scope — 2026-11-16
 
 The owner setup wizard's scoped draft store could still emit raw `IOException` path/details to the shared Bukkit logger. In TEST scope, `PlatinumCommand` now records a generic setup-draft failure through the scoped `DiagnosticService`; LIVE retains its existing detailed log behavior. The in-game/console response remains generic. No Test Mode command or runtime was executed; no tests run.
+
+## FND-04BG — diagnostic report failure containment — 2026-11-16
+
+`Platinum.writeDiagnosticReport()` now routes report-write `IOException` evidence through the session-scoped `DiagnosticService` in TEST scope instead of emitting the stack trace to the shared server logger. LIVE behavior is unchanged. No report write was triggered; no tests/build/runtime were run.
