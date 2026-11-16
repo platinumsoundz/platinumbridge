@@ -11,6 +11,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ResourceCleanupTest {
     @Test
+    void removesTheExactResourceInstanceRatherThanAnEqualResource() {
+        class EqualResource implements AutoCloseable {
+            @Override public void close() { }
+            @Override public boolean equals(Object other) { return other instanceof EqualResource; }
+            @Override public int hashCode() { return 1; }
+        }
+        EqualResource first = new EqualResource();
+        EqualResource second = new EqualResource();
+        ArrayDeque<AutoCloseable> resources = new ArrayDeque<>();
+        resources.push(first);
+        resources.push(second);
+
+        assertTrue(ResourceCleanup.removeIdentity(resources, second));
+        assertEquals(1, resources.size());
+        assertSame(first, resources.peek());
+        assertFalse(ResourceCleanup.removeIdentity(resources, second));
+    }
+
+    @Test
     void continuesClosingResourcesAfterOneCleanupFailure() {
         ArrayDeque<AutoCloseable> resources = new ArrayDeque<>();
         AtomicBoolean laterResourceClosed = new AtomicBoolean();
