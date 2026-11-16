@@ -25,4 +25,4 @@ The read-only `/platinum recovery` inspection remains read-only. Actual compensa
 
 ## Verification
 
-Existing journal tests already cover durable manual-review transitions and restart persistence. New command/service wiring and capability tests were authored but not run. No Gradle build, provider operation, economy mutation, Paper runtime, MineKeep, deployment, merge or release was performed.
+Existing journal tests cover durable manual-review transitions and restart persistence. New symlink-based write-failure injection tests verify both Forge and Guild Bank fail closed, preserve the protected target file and roll the in-memory status back when persistence becomes unsafe. New command/service wiring and capability tests were authored but not run. No Gradle build, provider operation, economy mutation, Paper runtime, MineKeep, deployment, merge or release was performed.
