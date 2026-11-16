@@ -175,3 +175,10 @@ This means no module graph can currently be started under TEST scope through the
 `ShopService` now accepts the captured storage scope and resolves its paid-order and sale ledgers under that scope. `ShopModule` passes the module scope and refuses to enable in TEST scope. The module guard is necessary because shop operations also debit the economy, mutate player inventories, deliver item snapshots, and run auto-sell chest transactions; isolating only the two ledgers would not be safe.
 
 Added `ShopScopedLedgerTest` covering purchase-order and sale-record separation across LIVE and independent TEST sessions. The Shop subsystem remains disabled/unverified in Test Mode until wallet, inventory, item delivery, auto-sell chest and recovery boundaries are all handled.
+
+
+## FND-04P — player profile store scope and profile-module guard
+
+Added scope-aware construction through `PlayerProfileStore` → `PlayerProfileService` → `PlayerProfileModule`. LIVE keeps the existing `profiles/<uuid>.yml` paths. TEST stores resolve beneath the session namespace, and the existing profile backup, temporary-write and export-directory logic remains rooted under that scoped profile directory. A focused test verifies separate profile records and profile exports for LIVE and two TEST sessions.
+
+`PlayerProfileModule` itself now refuses to start under TEST scope. This is deliberate: the module also owns owner identity resolution, tester permission attachments, profile import/export/reconciliation and join/quit/periodic save side effects. Those authority and control-plane boundaries are not yet isolated. This means the profile adapter can be tested independently, but the central profile module is not yet available in a Test Mode runtime.
