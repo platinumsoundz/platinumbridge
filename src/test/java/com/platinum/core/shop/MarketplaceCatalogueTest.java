@@ -5,6 +5,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.platinum.test.MockBukkitExtension;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,6 +19,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Guards the shipped marketplace catalogue against invalid YAML and item data. */
+@ExtendWith(MockBukkitExtension.class)
 class MarketplaceCatalogueTest {
 
     private YamlConfiguration loadConfig() throws IOException, InvalidConfigurationException {
