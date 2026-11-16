@@ -1,19 +1,14 @@
 package com.platinum.core.module;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterEach;
-import org.mockbukkit.mockbukkit.MockBukkit;
-import org.bukkit.plugin.java.JavaPlugin;
-import com.platinum.core.setup.TestModeStorageScope;
 
-import java.util.concurrent.atomic.AtomicReference;
 import com.platinum.core.item.ItemModule;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ModuleRegistryDependencyTest {
 
@@ -155,29 +150,17 @@ class ModuleRegistryDependencyTest {
     }
 
 
-    @AfterEach
-    void tearDownMockBukkit() {
-        if (MockBukkit.isMocked()) MockBukkit.unmock();
-    }
-
     @Test
-    void registryPassesOneCapturedStorageScopeToEveryModuleContext() {
-        MockBukkit.mock();
-        JavaPlugin plugin = MockBukkit.createMockPlugin();
-        TestModeStorageScope expected = TestModeStorageScope.test(java.util.UUID.randomUUID());
-        AtomicReference<TestModeStorageScope> captured = new AtomicReference<>();
-        ModuleRegistry registry = new ModuleRegistry(plugin, null, expected);
-        registry.register(new PlatinumModule() {
-            @Override public String id() { return "scope-test"; }
-            @Override public void enable(ModuleContext context) {
-                captured.set(context.storageScope());
-            }
-        });
-
-        registry.enableAll();
-
-        assertSame(expected, captured.get());
-        registry.disableAll();
+    void testScopeCannotStartModulesBeforeTheIsolationGateIsIntegrated() {
+        org.bukkit.plugin.java.JavaPlugin plugin =
+                org.mockbukkit.mockbukkit.MockBukkit.mock().createMockPlugin();
+        try {
+            assertThrows(IllegalStateException.class, () ->
+                    new ModuleRegistry(plugin, null,
+                            com.platinum.core.setup.TestModeStorageScope.test(java.util.UUID.randomUUID())));
+        } finally {
+            org.mockbukkit.mockbukkit.MockBukkit.unmock();
+        }
     }
 
     private static PlatinumModule moduleWithDependencies(String... dependencies) {
