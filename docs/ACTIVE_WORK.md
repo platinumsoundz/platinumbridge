@@ -2110,6 +2110,12 @@ Tests remain unexecuted; no stored property records were migrated or rewritten.
 
 ---
 
+## Build-warning cleanup — 2026-11-16
+
+Replaced the deprecated Bukkit biome registry field with Paper's `RegistryAccess`/`RegistryKey.BIOME` API, and replaced the deprecated `GameRule.PLAYERS_SLEEPING_PERCENTAGE` constant with `GameRules.PLAYERS_SLEEPING_PERCENTAGE`. The test JVM now uses `--sun-misc-unsafe-memory-access=allow` on JDK 24+ to keep MockBukkit's current Byte Buddy `Unsafe.objectFieldOffset` compatibility path from printing the JDK terminal-deprecation warning. This is a scoped test-runtime warning suppression, not a claim that Byte Buddy has removed its Unsafe usage; remove the flag after the dependency updates to a supported mechanism.
+
+Source-only changes; no build, tests, CI, JAR packaging, Paper/MineKeep operation, deployment, merge or release was run. Local Termux verification is still required.
+
 ## Final source-only command and test-source closeout — 2026-11-15
 
 Completed the remaining clear command-arity defects found in the final static pass: `/platinum recovery` rejects extra arguments, and `/platinum rewards` accepts only the base report or the exact `inspect <transaction-id>` form. Both remain read-only and retain their existing capability gates.
