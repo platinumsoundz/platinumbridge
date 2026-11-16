@@ -147,9 +147,14 @@ A successful compile is not a successful runtime. Runtime startup is not full fe
 - No unexpected paid services, licensing or commercial split.
 - Record source status, build evidence, runtime evidence and player acceptance separately.
 
+
+## 11. Finalised position and agreed next-work checkpoint — 2026-11-16
+
+The V2 source/roadmap reconciliation is now treated as the agreed planning baseline. V1 remains closed; V2 is already in progress and must be continued from existing source rather than restarted. The authoritative concise handover is [Finalised V2 Position and Next Work Checkpoint](PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md). It records the fixed decisions, confirmed implementation boundaries, dependency-aware remaining-work sequence and verification limits. The immediate priority is to finish the remaining V2-01/V2-03/V2-04 permission, lifecycle, recovery and configuration-authority gaps before completing the player journey and connecting the RPG vertical. Existing EquipmentMasteryModule, GatheringChainService, dungeon/instance, groups/territory/treasury and world/network foundations must be extended, not duplicated.
+
 ## 10. Source-of-truth document order
 
-1. **This document** — current project status and V2 roadmap.
+1. **This document** — current project status and V2 roadmap.\n2. [Finalised V2 Position and Next Work Checkpoint](PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md) — agreed decisions and next-work sequence.
 2. [README](../README.md) — project overview and navigation.
 3. [Active Work](ACTIVE_WORK.md) — chronological source-development log and immediate handover.
 4. [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) — detailed dependency order and batch specifications.
