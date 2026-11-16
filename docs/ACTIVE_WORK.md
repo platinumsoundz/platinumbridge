@@ -1,5 +1,28 @@
 > **Current project status — 2026-11-16:** Platinum Core V1 is closed and frozen; V2 is the active universal-platform programme. The Owner's local `clean test build` passed at source checkpoint `c7a3d679` (57 seconds). This confirms compilation, tests and JAR assembly at that checkpoint, not Paper runtime, Java/Bedrock acceptance or release readiness. The current V2 status, completed source slices and remaining roadmap are in the [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Older dated notes below are historical unless explicitly refreshed.
 
+## V2 source-to-roadmap reconciliation — 2026-11-16
+
+V2 is already in active source development; this is not a greenfield start. Reconciled the current status document and detailed V2 phase plan against the active branch's source-development records.
+
+Key corrections and confirmed existing work:
+- V2-02D is source-complete at the documented module/feature scope: **85 stable feature IDs across 21 feature-owning modules; all 35 registered module entry points reviewed**. Corrected an inconsistent 90-ID figure in the feature register/status.
+- V2-03 already has typed identity/transaction/schema foundations, store-specific recovery design, Forge compensation and Guild Bank intent receipts; read-only receipt/recovery evidence exists. Staff reconciliation actions and fault-injection/restart acceptance remain open.
+- V2-04 already has API 1.1/event/capability work and transactional config reload, but only the HUD refresh setting is registered as a service-owned live-reload participant; the wider action-route matrix and remaining reload owners remain open.
+- V2-05A–F is source-authored. V2-07 includes spawn modes, guided owner setup, transaction-safe onboarding progress and player help directory; starter-kit receipts, information points, optional portal/server selector and reversible NPC hub templates remain.
+- V2-08 P2-02/P2-03/P2-04 has stat-provider, configurable skill and configurable character-build foundations; gameplay consumers, class/build/prestige/XP overflow and balance remain. V2-09 P3-01 is cooldown/pipeline safety, not a complete ability/combat system.
+- V2-10's active source already includes EquipmentMasteryModule/menu/configuration. Harden the existing per-item mastery and restart-safe anti-farm tracking; do not reimplement it.
+- V2-12's active source already includes bounded tree-felling/connected-ore gathering, separate gates and Woodcutter/Forager entries. Harden anti-farm persistence/protection compatibility and complete resource/job loops; do not duplicate GatheringChainService.
+- V2-16 already has lobbies/matchmaking, dedicated-instance lease/provider/routing/recovery source slices, objective/boss/reconnect/revival rules, multiple weekly/community challenges, race/Dungeon Delver and deterministic tournament-bracket rules. Tournament execution/registration/scheduling, target ranges, treasure/timed survival activities, challenge-editor UX and disposable Paper acceptance remain.
+- V2-17 has Dragon/Wither stewardship and selected vanilla landmark discovery; player-facing boss contracts and wider raid/structure journeys remain.
+- V2-19 P1–P15 includes party/guild roles/chat/storage/progression, factions/towns/nations, diplomacy, territory, tax/upkeep, war PvP/siege and durable treasury history. Richer siege/recapture, treasury governance, full social/player journeys and Paper integration acceptance remain.
+- V2-23 remains read-only preflight/path resolution; no world executor is wired. V2-24 has identity/readiness and adapter-neutral contracts, but no concrete proxy/shared-state adapter or global transaction authority. V2-25 recovery inspection is read-only; V2-26 API 1.1/data-only content-pack foundations exist; V2-27 release declarations are not compatibility proof.
+
+The detailed current queue is in [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md). The old immediate-sequence block has been replaced with a dependency-aware sequence based on already completed V2 slices. Historical batch reports remain preserved.
+
+No Java source, build, test, CI, JAR publication, Paper runtime, merge, release, deployment or MineKeep/live-server operation was performed.
+
+---
+
 ## Final two-test follow-up — 2026-11-16
 
 The latest Termux run on `545490ea` passed 1,372 tests with 2 failures (9 skipped). The two remaining failures were both understood from the test output:
