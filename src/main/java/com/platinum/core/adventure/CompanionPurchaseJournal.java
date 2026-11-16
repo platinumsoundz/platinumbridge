@@ -37,11 +37,22 @@ public final class CompanionPurchaseJournal {
     private final Map<UUID, CompanionPurchaseRecord> records = new LinkedHashMap<>();
 
     public CompanionPurchaseJournal(JavaPlugin plugin) throws IOException {
-        this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath()
-                .resolve("adventure").resolve("companion-purchases.yml"));
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public CompanionPurchaseJournal(JavaPlugin plugin,
+                                     com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
+        this(com.platinum.core.setup.TestModeStoragePaths.resolve(
+                Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
+                scope, "adventure/companion-purchases.yml"));
     }
 
     CompanionPurchaseJournal(Path path) throws IOException {
+        this(path, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    CompanionPurchaseJournal(Path path,
+                             com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
         file = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
         backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!safePath(file)) throw new IOException("Companion purchase journal path is unsafe.");
