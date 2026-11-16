@@ -142,3 +142,10 @@ Added explicit scope-aware constructors for:
 **Fail-closed module boundary:** the journal is only one part of each gameplay subsystem. Adventure still shares live player profiles, entity/inventory state and other progress. Population still has unscoped NPC repositories, world-block mutation, entity state, inventory and recovery. Both modules now return without enabling their gameplay when given a TEST scope, logging why. This prevents the newly scoped journal from creating a false impression that either entire gameplay subsystem is safe to run in Test Mode.
 
 The new journal constructors and tests are source changes only. No Test Mode session is currently selected by the normal Platinum bootstrap. No test/build/runtime verification has been performed. The relevant registry boundaries remain unverified until all related state is isolated or the module is formally disabled by the Test Mode activation assessment.
+
+
+## FND-04L — Forge compensation journal scope and module guard
+
+The Forge compensation journal now receives a path resolved from the module's captured scope. `ForgeTransactionService` has a scope-aware constructor while retaining LIVE as the compatibility default. `ForgeModule` passes its module scope and refuses to enable Forge gameplay for TEST scope.
+
+A focused test verifies that a compensation record written under one TEST session is not visible from LIVE or a second TEST session. Forge remains disabled in TEST because the compensation journal is only one part of its transaction: the module still depends on live player profiles/XP, native economy, inventory, item identity/PersistentDataContainer state and compensation/recovery. No Forge isolation status is claimed.
