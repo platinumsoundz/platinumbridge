@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.economy.EconomyTransferResult;
 import com.platinum.core.module.ModuleContext;
+import com.platinum.core.setup.TestModeStoragePaths;
 import com.platinum.core.transaction.MarkedInventoryReceipt;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -55,7 +56,8 @@ public final class MarketplaceService implements Listener {
         this.plugin = (Platinum) moduleContext.plugin();
         this.economy = Objects.requireNonNull(economy, "economy");
         try {
-            this.ledger = new MarketplaceLedger(plugin.getDataFolder().toPath().resolve("marketplace/marketplace.yml"));
+            this.ledger = new MarketplaceLedger(TestModeStoragePaths.resolve(plugin.getDataFolder().toPath(),
+                    moduleContext.storageScope(), "marketplace/marketplace.yml"));
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable marketplace ledger.", failure);
         }
