@@ -2286,3 +2286,7 @@ Added scoped paths for spawn-village blueprints/backups and property claims. Spa
 ## FND-04N — global Test Mode activation barrier — 2026-11-16
 
 ModuleRegistry now rejects any TEST storage scope until the full evidence-backed isolation assessment and activation gate are integrated. This closes a gap where a TEST-scoped registry could otherwise start modules that still wrote to LIVE stores. Existing constructors remain LIVE by default. Added a focused test for the rejection. This is an unconditional fail-closed barrier; individual scoped store adapters do not permit a live Test Mode session. Test/build/runtime checks remain unrun.
+
+## FND-04O — scoped shop ledgers and Test Mode guard — 2026-11-16
+
+ShopService now resolves order and sale ledgers using the captured scope; ShopModule passes that scope and disables shop gameplay under TEST. Added a focused test for order/sale separation across LIVE and multiple TEST sessions. The whole module remains disabled because wallet debits, inventory changes, delivery and auto-sell state are not isolated. Tests/build/runtime checks remain unrun.
