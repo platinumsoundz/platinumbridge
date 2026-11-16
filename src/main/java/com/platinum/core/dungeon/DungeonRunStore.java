@@ -1,6 +1,8 @@
 package com.platinum.core.dungeon;
 
 import com.platinum.core.persistence.SafeFileIO;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -34,11 +36,14 @@ public final class DungeonRunStore {
     private boolean loadedFromBackup;
 
     public DungeonRunStore(Path dataFolder) {
-        Path root = dataFolder.toAbsolutePath().normalize();
-        this.file = root.resolve("dungeons").resolve("runs.yml");
-        this.backup = root.resolve("dungeons").resolve("runs.yml.bak");
-        this.temporary = root.resolve("dungeons").resolve("runs.yml.tmp");
-        this.backupTemporary = root.resolve("dungeons").resolve("runs.yml.bak.tmp");
+        this(dataFolder, TestModeStorageScope.live());
+    }
+
+    public DungeonRunStore(Path dataFolder, TestModeStorageScope storageScope) {
+        this.file = TestModeStoragePaths.resolve(dataFolder, storageScope, "dungeons/runs.yml");
+        this.backup = file.resolveSibling("runs.yml.bak");
+        this.temporary = file.resolveSibling("runs.yml.tmp");
+        this.backupTemporary = file.resolveSibling("runs.yml.bak.tmp");
     }
 
     public synchronized List<DungeonRunCoordinator.Snapshot> load() throws IOException {
