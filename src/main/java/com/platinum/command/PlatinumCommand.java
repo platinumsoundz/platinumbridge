@@ -77,9 +77,11 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     private final ServerSetupWizardSessionStore setupWizardSessionStore;
 
     public PlatinumCommand(Platinum plugin) {
-        this.plugin = plugin;
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        var registry = java.util.Objects.requireNonNull(plugin.getModuleRegistry(),
+                "module registry must be initialised before commands");
         this.setupWizardSessionStore = new ServerSetupWizardSessionStore(
-                plugin.getDataFolder().toPath().resolve("setup-wizard.session"));
+                plugin.getDataFolder().toPath(), registry.storageScope());
     }
 
     private boolean isTestMode() {

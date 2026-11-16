@@ -77,6 +77,32 @@ class ServerSetupWizardSessionStoreTest {
     }
 
     @Test
+    void testModeWizardDraftIsSeparatedFromLiveAndOtherSessions() throws IOException {
+        UUID firstSession = UUID.fromString("a3e0c22d-0f75-4f13-9a10-4a2d5c8f9e10");
+        UUID secondSession = UUID.fromString("b4f1d33e-1a86-4f24-8b21-5b3e6d9fa011");
+        var firstScope = TestModeStorageScope.test(firstSession);
+        var secondScope = TestModeStorageScope.test(secondSession);
+        ServerSetupWizardSessionStore live = new ServerSetupWizardSessionStore(
+                temporaryDirectory.resolve("setup-wizard.session"));
+        ServerSetupWizardSessionStore first = new ServerSetupWizardSessionStore(
+                temporaryDirectory, firstScope);
+        ServerSetupWizardSessionStore second = new ServerSetupWizardSessionStore(
+                temporaryDirectory, secondScope);
+        ServerSetupWizardSession draft = ServerSetupWizardSession.start(
+                UUID.fromString("c5a2e44f-2b97-4035-9c32-6c4f7e0ab122"), 1_800_000_000_000L);
+
+        first.save(draft);
+
+        assertEquals(temporaryDirectory.resolve("setup-wizard.session"), live.file());
+        assertEquals(temporaryDirectory.resolve("test-" + firstSession).resolve("setup-wizard.session"),
+                first.file());
+        assertEquals(firstScope, first.storageScope());
+        assertTrue(live.load().isEmpty());
+        assertTrue(second.load().isEmpty());
+        assertEquals(draft, first.load().orElseThrow());
+    }
+
+    @Test
     void malformedStoreFailsClosed() throws IOException {
         Path file = temporaryDirectory.resolve("broken.session");
         Files.write(file, new byte[] {1, 2, 3, 4});

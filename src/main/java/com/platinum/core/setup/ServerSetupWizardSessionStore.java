@@ -32,9 +32,25 @@ public final class ServerSetupWizardSessionStore {
     private static final int MAX_ANSWERS = ServerSetupQuestionnaire.questions().size();
 
     private final Path file;
+    private final TestModeStorageScope storageScope;
 
+    /** Compatibility constructor for the historical LIVE setup-draft path. */
     public ServerSetupWizardSessionStore(Path file) {
-        this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        this(file, TestModeStorageScope.live(), true);
+    }
+
+    /** Resolves the same shared console/in-game draft inside the captured scope. */
+    public ServerSetupWizardSessionStore(Path pluginDataFolder, TestModeStorageScope storageScope) {
+        this(pluginDataFolder, storageScope, false);
+    }
+
+    private ServerSetupWizardSessionStore(Path path, TestModeStorageScope storageScope,
+                                          boolean alreadyResolved) {
+        this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
+        Path selected = Objects.requireNonNull(path, "path");
+        this.file = (alreadyResolved ? selected
+                : TestModeStoragePaths.resolve(selected, storageScope, "setup-wizard.session"))
+                .toAbsolutePath().normalize();
         if (this.file.getFileName() == null || this.file.getParent() == null) {
             throw new IllegalArgumentException("Setup wizard store must be a file inside a directory");
         }
@@ -171,4 +187,6 @@ public final class ServerSetupWizardSessionStore {
     }
 
     public Path file() { return file; }
+
+    public TestModeStorageScope storageScope() { return storageScope; }
 }

@@ -557,3 +557,7 @@ All new tests remain authored but unexecuted. No Gradle build, CI, JAR, Paper ru
 ## FND-04AM — diagnostic separation and scope capture — 2026-11-16
 
 The bootstrap now captures one immutable LIVE storage scope before creating `DiagnosticService`, then passes the same scope into `ModuleRegistry`. Diagnostic report output is session-aware: TEST scope would write only under its own `test-<session-uuid>` namespace, with symlink checks and atomic replacement. Runtime health monitoring remains LIVE-only because it inspects shared configuration and the root plugin data folder; it is skipped and explicitly rejected for TEST. The new focused test is authored but not run. Server logs, shared configuration, setup recovery and third-party diagnostics remain outside this boundary. The `ModuleRegistry` TEST barrier remains unconditional; Test Mode is not enabled.
+
+## FND-04AN — isolated setup wizard draft — 2026-11-16
+
+The owner-only setup wizard remains available as a safe Test Mode control-plane surface, but its durable draft is now session-scoped. Console and in-game interfaces continue to share one store per scope. LIVE retains its old file path; TEST drafts are stored under their own session UUID and cannot overwrite LIVE or another TEST session. Approval/apply/config mutation remain blocked by the Test Mode command policy. Focused test added but not run; the global TEST activation barrier remains.
