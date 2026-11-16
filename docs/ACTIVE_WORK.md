@@ -1,3 +1,13 @@
+## Final two-test follow-up — 2026-11-16
+
+The latest Termux run on `545490ea` passed 1,372 tests with 2 failures (9 skipped). The two remaining failures were both understood from the test output:
+- MarketplaceLedger rejected the symlinked primary in its generic post-directory-creation preflight before reaching its existing validated-backup recovery branch. The preflight now checks the parent and auxiliary paths, then classifies the primary using no-follow checks and restores only from a validated backup.
+- PropertyDataStore's backup-temporary symlink test still expected read-only load to fail, contradicting the preceding change that separates read-only load safety from write-temporary safety. The test now expects the valid primary to load, the save to fail closed, and the external symlink target to remain unchanged.
+
+Commits: `d355b418`, `2b821e86`. Source-only; not yet verified by a local rerun. No build, tests, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed.
+
+---
+
 ## Persistence recovery path follow-up — 2026-11-16
 
 The next XML review identified two further path-handling distinctions:
