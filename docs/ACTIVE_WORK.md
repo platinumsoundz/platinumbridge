@@ -2257,3 +2257,10 @@ Traced representative module construction and task ownership across Adventure, E
 ## FND-04H — immutable operation-scope contract — 2026-11-16
 
 Added `TestModeStorageScope`, an immutable LIVE/TEST value. A TEST scope requires a unique test-session UUID; invalid LIVE/TEST combinations are rejected, and the namespace segment is distinct. Added focused unit tests. The contract is intentionally not connected to any existing store yet: it does not create directories, redirect persistence, or prove isolation. It is the token future adapters must capture once and propagate through the whole transaction and all delayed/recovery work. All activation blockers remain unverified. Tests and build remain unrun.
+
+
+## FND-04I — first scope-aware persistence adapters — 2026-11-16
+
+Added `TestModeStoragePaths` and explicit scope-aware constructor overloads for Atlas discoveries, waypoints and reward claims. LIVE scope resolves to the existing historical file paths; TEST scope resolves below a unique per-session directory. The path helper rejects absolute/traversal paths and leaves directory creation and the existing safe persistence/recovery checks to the store. Focused tests now cover path separation and that Atlas test records do not appear in LIVE or another test session.
+
+The Explorer module still constructs the LIVE-default stores; no runtime Test Mode selection or scope propagation is wired. This is an adapter foundation, not a completed isolated gameplay subsystem, so the exploration boundary remains unverified and the global Test Mode gate remains closed. Tests/build/runtime checks remain unrun.
