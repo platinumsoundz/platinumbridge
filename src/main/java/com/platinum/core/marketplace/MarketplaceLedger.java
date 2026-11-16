@@ -65,9 +65,12 @@ final class MarketplaceLedger {
             throw new IOException("Marketplace storage paths are unsafe.");
         }
         Files.createDirectories(this.file.getParent());
-        if (!isSafeParentPath(this.file) || !isSafePath(this.file)
-                || !isSafePath(backup) || !isSafePath(temporaryPath())
-                || !isSafePath(backupTemporaryPath()) || !isSafePath(restoreTemporaryPath())) {
+        // The primary itself is assessed below with NOFOLLOW_LINKS.
+        // A symlinked primary may be replaced only when a validated backup
+        // exists; rejecting it here would prevent that safe recovery path.
+        if (!isSafeParentPath(this.file) || !isSafePath(backup)
+                || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
+                || !isSafePath(restoreTemporaryPath())) {
             throw new IOException("Marketplace storage paths became unsafe after directory creation.");
         }
         boolean primaryPresent = Files.exists(this.file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
