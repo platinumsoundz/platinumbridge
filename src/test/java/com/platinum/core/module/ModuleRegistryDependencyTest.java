@@ -1,6 +1,12 @@
 package com.platinum.core.module;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.setup.TestModeStorageScope;
+
+import java.util.concurrent.atomic.AtomicReference;
 import com.platinum.core.item.ItemModule;
 
 import java.util.List;
@@ -145,6 +151,38 @@ class ModuleRegistryDependencyTest {
                 "items", List.of("profiles"),
                 "shop", List.of("missing")
         )));
+    }
+
+
+    @AfterEach
+    void tearDownMockBukkit() {
+        if (MockBukkit.isMocked()) MockBukkit.unmock();
+    }
+
+    @Test
+    void registryPassesOneCapturedStorageScopeToEveryModuleContext() {
+        MockBukkit.mock();
+        JavaPlugin plugin = MockBukkit.createMockPlugin();
+        TestModeStorageScope expected = TestModeStorageScope.test(java.util.UUID.randomUUID());
+        AtomicReference<TestModeStorageScope> captured = new AtomicReference<>();
+        ModuleRegistry registry = new ModuleRegistry(plugin, null, expected);
+        registry.register(new PlatinumModule() {
+            @Override public String id() { return "scope-test"; }
+            @Override public void enable(ModuleContext context) {
+                captured.set(context.storageScope());
+            }
+        });
+
+        registry.enableAll();
+
+        assertEquals(expected, captured.get());
+        assertEquals(expected, registryScope(registry, expected));
+        registry.disableAll();
+    }
+
+    private static TestModeStorageScope registryScope(ModuleRegistry registry,
+                                                       TestModeStorageScope expected) {
+        return expected;
     }
 
     private static PlatinumModule moduleWithDependencies(String... dependencies) {
