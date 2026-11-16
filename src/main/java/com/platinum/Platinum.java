@@ -250,30 +250,37 @@ public class Platinum extends JavaPlugin implements Listener {
             featureOwnershipService = new FeatureOwnershipService(
                     worldProfileConfiguration.worldProfiles(), worldProfileConfiguration.featureOwnership());
 
-            // Keep legacy mechanics and the reward ledger as independent startup
-            // stages. A failure in either must not prevent the native module
-            // registry, menus, diagnostics or unrelated gameplay systems starting.
-            mechanicsManager = new MechanicsManager(this);
-            BootstrapStageRunner.runAll(diagnosticService,
-                    new BootstrapStageRunner.Stage("legacy-mechanics", mechanicsManager::init));
+            // Legacy gameplay and reward providers are LIVE-only until their
+            // listener, ledger and provider side effects have complete scope support.
+            if (!moduleRegistry.storageScope().isTest()) {
+                mechanicsManager = new MechanicsManager(this);
+                BootstrapStageRunner.runAll(diagnosticService,
+                        new BootstrapStageRunner.Stage("legacy-mechanics", mechanicsManager::init));
 
-            try {
-                rewardsManager = new RewardsManager(this);
-            } catch (RuntimeException | LinkageError failure) {
-                rewardsManager = null;
-                diagnosticService.record(DiagnosticSeverity.ERROR, "rewards",
-                        DiagnosticPhase.BOOTSTRAP,
-                        "Native reward ledger could not initialise; independent modules will continue.", failure);
+                try {
+                    rewardsManager = new RewardsManager(this);
+                } catch (RuntimeException | LinkageError failure) {
+                    rewardsManager = null;
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "rewards",
+                            DiagnosticPhase.BOOTSTRAP,
+                            "Native reward ledger could not initialise; independent modules will continue.", failure);
+                }
+            } else {
+                getLogger().warning("[Test Mode] Legacy mechanics and reward providers are disabled; their listener and reward side effects are not isolated.");
             }
 
             // Standalone mode: no third-party plugin bridges are loaded or required.
             // Native replacements are registered through first-party modules.
 
-            progressionService = new ProgressionService(
-                    getConfig().getLong("core.progression.base-xp-per-level", 100L),
-                    getConfig().getLong("core.progression.increment-per-level", 50L),
-                    getConfig().getInt("core.progression.maximum-level", 1_000_000));
-            progressionUnlockService = new ProgressionUnlockService(this);
+            if (!moduleRegistry.storageScope().isTest()) {
+                progressionService = new ProgressionService(
+                        getConfig().getLong("core.progression.base-xp-per-level", 100L),
+                        getConfig().getLong("core.progression.increment-per-level", 50L),
+                        getConfig().getInt("core.progression.maximum-level", 1_000_000));
+                progressionUnlockService = new ProgressionUnlockService(this);
+            } else {
+                getLogger().warning("[Test Mode] Legacy progression bootstrap is disabled until its configuration and unlock side effects are scoped.");
+            }
 
             // First-party modules are constructed and registered independently.
             // A failed constructor is recorded; dependent modules are then blocked
@@ -355,6 +362,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
             BootstrapStageRunner.runAll(diagnosticService,
                     new BootstrapStageRunner.Stage("events", () -> {
+                        if (moduleRegistry.storageScope().isTest()) {
+                            getLogger().warning("[Test Mode] Global death, teleport and legacy event listeners are disabled until their world/player effects are isolated.");
+                            return;
+                        }
                         new com.platinum.events.EventsRegister(this).registerAll();
                         tombstoneService = new TombstoneService(this, moduleRegistry.storageScope());
                         GuardedEventRegistrar.register(getServer().getPluginManager(), tombstoneService,
@@ -411,6 +422,10 @@ public class Platinum extends JavaPlugin implements Listener {
                                 this, diagnosticService, "commands");
                     }),
                     new BootstrapStageRunner.Stage("menus", () -> {
+                        if (moduleRegistry.storageScope().isTest()) {
+                            getLogger().warning("[Test Mode] Feedback, player quality-of-life and inventory menus are disabled until their storage, player-data and inventory actions are isolated.");
+                            return;
+                        }
                         feedbackCentre = new FeedbackCentre(this);
                         GuardedEventRegistrar.register(getServer().getPluginManager(), feedbackCentre,
                                 this, diagnosticService, "feedback");
