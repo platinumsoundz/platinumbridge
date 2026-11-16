@@ -108,9 +108,10 @@ final class AtlasYamlPersistence {
         assertSafeWritePath(backup);
         assertSafeWritePath(restoreTemporary);
         Files.createDirectories(file.getParent());
-        if (!isSafeParentPath(file) || !isSafePath(file) || !isSafePath(backup)
-                || !isSafePath(temporary) || !isSafePath(backupTemporary)
-                || !isSafePath(restoreTemporary)) {
+        if (!isSafeParentPath(file)
+                || (!isSafePath(file) && !(recoveredFromBackup && Files.isSymbolicLink(file)))
+                || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary) || !isSafePath(restoreTemporary)) {
             throw new IOException("[Atlas] " + label + " storage paths became unsafe during directory creation.");
         }
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
