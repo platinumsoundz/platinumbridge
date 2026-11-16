@@ -1,3 +1,20 @@
+## Termux test-failure follow-up — 2026-11-16
+
+Latest user-provided XML was from the 49-failure run. The access-rule stack traces correspond to the previous test assertions; the current branch corrects those expectations in commit `4c731e10`.
+
+Source-only corrections made after inspecting the XML:
+- Tombstone item decoding accepts both legacy `type/amount` and newer `id/count` serialized ItemStack fields, while retaining strict positive-integer quantity validation.
+- The permanent TombstoneDirectory test now supplies a real Bukkit-serialized item payload rather than arbitrary bytes.
+- Added explicit MockBukkit test setup to Shop order/sale recovery, shop transaction recovery, equipment classification, Forge catalogue and marketplace catalogue tests that construct or inspect registry-backed Bukkit items.
+- Atlas can now replace a symlinked primary only after a validated backup has been loaded. The move replaces the symlink entry itself; it does not follow or overwrite its external target.
+- Spawn-village save now rejects a symlinked backup temporary path before creating or writing the primary.
+
+Commits in this follow-up: `01c1c730`, `1c7c956e`, `e4c78ac8`, `ce83faad`, `8dcdc82f`, `04c345f6`, `9256e836`, `a5bf6118`, `2e92ed35`.
+
+No Gradle build, tests, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. These changes are not yet verified; rerun the full local suite on the updated branch. Remaining XML failures not changed in this pass include PlayerProfileStore's symlinked backup-temporary preflight expectation and the PropertyDataStore recovery-path test; inspect those tests against their intended fail-closed behaviour before changing production safeguards.
+
+---
+
 ## Local test run follow-up — 2026-11-15
 
 Termux verified that `compileJava`, `compileTestJava`, and `jar` now complete. The full suite executed: **1,374 tests, 49 failed, 8 skipped**. The prior test-source syntax error is resolved.
