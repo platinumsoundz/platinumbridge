@@ -207,3 +207,8 @@ The remaining work has been reconfigured after a completeness review:
 - **Batch 8:** Java/Bedrock, accessibility, administration, security, backup/restore and private release candidate.
 
 PlatinumBridge can build a custom spawn village using Paper's native block API and a first-party structure blueprint; WorldEdit is not required. This feature is planned, not currently implemented. It will require staff preview/confirmation, a safe empty footprint, bounded placement, protection checks and rollback. See [Master Roadmap](ROADMAP.md) and [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md).
+## Bedrock-first founding and setup direction
+
+PlatinumBridge V2 now has an owner-approved planning workstream for a unified console/in-game setup assistant, safe administrative Control Catalogue, isolated Test Mode, future mixed-authority founding votes and a Kingdom Hub founding journey. The initial server remains solo-owner with collaborative founding disabled.
+
+**Bedrock mobile/touch/controller playability is a core requirement.** The current MineKeep-managed Geyser/Floodgate route is a hosting constraint, not an assumed backend API. Prefer vanilla-compatible server-authoritative gameplay and chat/command fallbacks; treat forms, custom Bedrock packs/mappings and proxy-dependent features as conditional until proven on MineKeep. See [the detailed Founding, Setup, Test Mode and Bedrock-First Plan](docs/PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
