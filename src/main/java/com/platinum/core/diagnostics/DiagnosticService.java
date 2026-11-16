@@ -94,7 +94,8 @@ public final class DiagnosticService {
         if (existing != null) {
             existing.lastSeen = now;
             existing.occurrences++;
-            if (existing.occurrences == 2 || existing.occurrences % 25 == 0) {
+            if (!storageScope.isTest()
+                    && (existing.occurrences == 2 || existing.occurrences % 25 == 0)) {
                 logger.log(levelFor(severity), "[" + existing.id + "] Repeated "
                         + existing.occurrences + " times: " + safeSystem + ": " + safeMessage);
             }
@@ -113,10 +114,14 @@ public final class DiagnosticService {
         }
 
         String logMessage = "[" + id + "] " + phase + " / " + safeSystem + ": " + safeMessage;
-        if (failure == null) {
-            logger.log(levelFor(severity), logMessage);
-        } else {
-            logger.log(levelFor(severity), logMessage, failure);
+        // Test-session diagnostic details belong only in the session-scoped
+        // report; do not copy player/session context into shared server logs.
+        if (!storageScope.isTest()) {
+            if (failure == null) {
+                logger.log(levelFor(severity), logMessage);
+            } else {
+                logger.log(levelFor(severity), logMessage, failure);
+            }
         }
         return created.snapshot();
     }
@@ -130,7 +135,9 @@ public final class DiagnosticService {
                 entry.recovered = true;
                 entry.recoveryMessage = sanitise(resolution == null ? "Recovered." : resolution);
                 entry.lastSeen = clock.instant();
-                logger.info("[" + entry.id + "] Recovery recorded: " + entry.recoveryMessage);
+                if (!storageScope.isTest()) {
+                    logger.info("[" + entry.id + "] Recovery recorded: " + entry.recoveryMessage);
+                }
                 return true;
             }
         }

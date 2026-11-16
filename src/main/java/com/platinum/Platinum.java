@@ -312,15 +312,15 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        // Capture one immutable scope before any data-directory migration or
+        // service construction. LIVE remains the only selectable scope until
+        // owner-controlled Test Mode activation and the complete isolation gate.
+        storageScope = com.platinum.core.setup.TestModeStorageScope.live();
         if (!preparePluginDataDirectory()) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
         instance = this;
-        // Capture one immutable scope before diagnostics or any service is created.
-        // LIVE remains the only selectable scope until the owner-controlled
-        // Test Mode activation and complete isolation gate are implemented.
-        storageScope = com.platinum.core.setup.TestModeStorageScope.live();
         diagnosticService = new DiagnosticService(
                 getLogger(), getDataFolder().toPath(), storageScope);
         capabilityService = CapabilityService.standard();
@@ -562,9 +562,15 @@ public class Platinum extends JavaPlugin implements Listener {
                     null);
             writeDiagnosticReport();
             getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
-            // Scan on the next tick so plugins later in the enable order have reported their final state.
-            pluginInventoryRefreshTask = getServer().getScheduler().runTaskLater(
-                    this, this::refreshPluginInventory, 1L);
+            if (!storageScope.isTest()) {
+                // Scan on the next tick so plugins later in the enable order have reported their final state.
+                pluginInventoryRefreshTask = getServer().getScheduler().runTaskLater(
+                        this, this::refreshPluginInventory, 1L);
+            } else {
+                pluginInventory = java.util.List.of();
+                legacyAdapterObservations = java.util.List.of();
+                getLogger().warning("[Test Mode] External plugin inventory and legacy adapter inspection are disabled.");
+            }
         } catch (Exception | LinkageError failure) {
             if (diagnosticService != null) {
                 diagnosticService.record(DiagnosticSeverity.CRITICAL, "core", DiagnosticPhase.BOOTSTRAP,
@@ -579,6 +585,10 @@ public class Platinum extends JavaPlugin implements Listener {
     }
 
     private boolean preparePluginDataDirectory() {
+        if (isTestStorageScope()) {
+            getLogger().warning("[Test Mode] LIVE legacy data-directory migration is disabled; existing LIVE data will not be moved or renamed.");
+            return true;
+        }
         java.nio.file.Path current = getDataFolder().toPath().toAbsolutePath().normalize();
         java.nio.file.Path parent = current.getParent();
         if (parent == null) {
@@ -696,7 +706,11 @@ public class Platinum extends JavaPlugin implements Listener {
         }
         try {
             java.nio.file.Path report = diagnosticService.writeReport();
-            getLogger().info("Diagnostic report written to " + getDataFolder().toPath().relativize(report));
+            if (storageScope != null && storageScope.isTest()) {
+                getLogger().info("Test Mode diagnostic report updated in isolated session storage.");
+            } else {
+                getLogger().info("Diagnostic report written to " + getDataFolder().toPath().relativize(report));
+            }
         } catch (IOException failure) {
             getLogger().log(java.util.logging.Level.SEVERE,
                     "Could not write the PlatinumBridge diagnostic report.", failure);

@@ -320,3 +320,7 @@ ContentModule external definitions/packs now load from scoped directories, with 
 ## FND-04AW — module Test Mode gates
 
 Added/normalized early TEST-scope module blocks across UI, HUD, item/equipment, combat, sleeves, abilities, progression, professions, mobs, movement, vehicles, vitality, starter kits, sleep, Explorer and placeholders. Corrected earlier guards to publish BLOCKED rather than a false ENABLED state. Platform detection remains read-only; Content and Audit are scoped. No activation status promoted; tests not run.
+
+## FND-04AX — shared-log containment
+
+Test-scoped DiagnosticService no longer writes detailed diagnostic/recovery messages to the shared server logger; reports remain in the session namespace. TEST startup skips LIVE legacy data migration and external plugin inventory scanning. Focused test added, not run. External server/host/third-party logging remains unverified.

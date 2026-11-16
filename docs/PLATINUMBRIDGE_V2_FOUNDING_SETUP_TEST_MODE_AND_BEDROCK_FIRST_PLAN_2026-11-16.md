@@ -597,3 +597,7 @@ External content definitions and content packs now load from the selected storag
 ## FND-04AW — module activation safety inventory
 
 Future TEST startup now has explicit module-level blocks for player/world-facing systems that lack complete isolation. Existing gates now correctly mark modules BLOCKED in the registry; new guards cover UI/HUD, items/equipment, combat, sleeves/abilities, progression/builds/skills/professions, mobs, movement, vehicles, vitality, starter kits, sleep/world-time, Explorer and placeholders. Platform detection remains read-only; Content and Audit are scoped. No module is automatically approved for TEST, and the global activation barrier remains.
+
+## FND-04AX — diagnostics, logs and startup migration
+
+Test-session diagnostics remain in the session report and no longer emit detailed failure/recovery messages into the shared server logger. Startup captures scope before data-directory preparation and skips the LIVE legacy data migration in TEST. External plugin inventory/adapter scanning is also skipped. This reduces first-party cross-session leakage but does not sandbox Bukkit/Paper/Geyser/third-party/host logs or arbitrary direct logger/file calls. Those boundaries remain UNVERIFIED; Test Mode is not enabled.

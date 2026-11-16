@@ -98,6 +98,40 @@ class DiagnosticServiceTest {
     }
 
     @Test
+    void testModeDiagnosticsDoNotWriteDetailsToTheSharedServerLogger() throws Exception {
+        java.util.UUID session = java.util.UUID.fromString("b4f1d33e-1a86-4f24-8b21-5b3e6d9fa011");
+        Logger logger = Logger.getLogger("diagnostic-test-no-shared-log-" + session);
+        logger.setUseParentHandlers(false);
+        logger.setLevel(java.util.logging.Level.ALL);
+        java.util.List<java.util.logging.LogRecord> records = new java.util.ArrayList<>();
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord record) { records.add(record); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        };
+        logger.addHandler(handler);
+        try {
+            DiagnosticService diagnostics = new DiagnosticService(
+                    logger, temporaryDirectory,
+                    com.platinum.core.setup.TestModeStorageScope.test(session));
+            DiagnosticEntry entry = diagnostics.record(DiagnosticSeverity.ERROR, "test-mode",
+                    DiagnosticPhase.RUNTIME, "Test-only player/session diagnostic detail",
+                    new IllegalStateException("test-only exception detail"));
+            assertTrue(diagnostics.markRecovered(entry.id(), "test-only recovery detail"));
+
+            Path report = diagnostics.writeReport();
+
+            assertTrue(records.isEmpty());
+            String reportText = Files.readString(report);
+            assertTrue(reportText.contains("Test-only player/session diagnostic detail"));
+            assertTrue(reportText.contains("test-only exception detail"));
+            assertTrue(reportText.contains("test-only recovery detail"));
+        } finally {
+            logger.removeHandler(handler);
+        }
+    }
+
+    @Test
     void boundsTheNumberOfUniqueEntries() {
         DiagnosticService diagnostics = new DiagnosticService(
                 quietLogger("diagnostic-test-bound"), temporaryDirectory);
