@@ -58,7 +58,8 @@ The current source and roadmap cover these major areas:
 
 The roadmap is broader than the current implementation. A feature appearing in a document or menu is not proof that it is ready to use.
 
-## Start here
+## Start here\n\n- **[Finalised V2 Position and Next Work Checkpoint](docs/PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md)** — agreed current position, fixed decisions and dependency-aware next-work sequence.
+
 
 - **[Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md)** — current V1 closeout, V2 progress and remaining work.
 
