@@ -581,3 +581,7 @@ The central Test Mode register now separately tracks diagnostics/health, setup w
 ## FND-04AS — shared configuration and setup transaction boundary — 2026-11-16
 
 A future TEST bootstrap may not create or mutate the server-wide `config.yml`, nor inspect LIVE setup recovery records as test data. `ConfigurationEngine` now receives the shared scope, requires an existing regular config under TEST, validates without writing defaults, and blocks config preview/reload/save operations. Startup recovery skips the LIVE setup journal and backup inspection under TEST. The protected setup transaction executor refuses TEST before opening LIVE approval/backup/audit/journal stores. Shared config remains a LIVE read-only dependency, not an isolated TEST copy; the central boundary remains UNVERIFIED. Tests added but not run; Test Mode stays blocked.
+
+## FND-04AT — direct configuration mutation surfaces
+
+Added defensive Test Mode guards to the direct config writers found in `AdminModule` and `SpawnVillageService`. The menu and command direct writers are currently excluded by existing Test Mode bootstrap and command/listener guards. This is a targeted scan only: direct calls through the public plugin instance/getConfig API remain unresolved, so server configuration remains UNVERIFIED and the global activation barrier stays closed.

@@ -30,6 +30,11 @@ public final class AdminModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
+        if (context.storageScope().isTest()) {
+            developerSettings = null;
+            plugin.getLogger().warning("[Admin] Developer settings are disabled in Test Mode because they write the shared LIVE config.yml.");
+            return;
+        }
         AuditModule audit = plugin.getAuditModule();
         if (audit == null) {
             throw new IllegalStateException("Audit module must be registered before admin tools.");

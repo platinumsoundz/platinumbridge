@@ -24,3 +24,7 @@ Added pure scope-policy tests for the protected setup transaction executor and c
 This does not make `config.yml` a TEST-owned configuration file. TEST would still consume the existing shared configuration as read-only startup input, and this is not proof that every module or direct plugin caller treats it safely. `SERVER_CONFIGURATION_AND_SETUP_APPROVALS` remains UNVERIFIED in `TestModeIsolationRegistry`; setup approval/apply/reconcile remain unavailable. The global `ModuleRegistry` TEST barrier remains unconditional.
 
 No configuration file, setup approval, backup, audit record, transaction journal, player/world data or live server was changed. No build, tests, CI, JAR, deployment, merge or release was performed.
+
+## Follow-up — FND-04AT direct writer audit
+
+The follow-up search found direct writers in AdminModule and SpawnVillageService in addition to ConfigurationEngine. AdminModule now leaves its developer-setting service unavailable under TEST; SpawnVillage spawn/region config write methods refuse TEST directly. PlatinumMenu and PlatinumCommand remain guarded by their existing TEST exclusions. This is a targeted source search only; public plugin-instance/getConfig access remains unverified.

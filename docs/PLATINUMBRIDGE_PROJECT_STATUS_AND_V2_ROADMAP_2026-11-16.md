@@ -304,3 +304,7 @@ Added five unverified control-plane/observability boundaries to the Test Mode ga
 ## FND-04AS — protected setup/config LIVE-only boundary — 2026-11-16
 
 Added scope-aware configuration engine restrictions and blocked LIVE setup recovery/transaction paths under TEST. Missing shared config is not auto-created in TEST; configuration preview/reload/save are blocked. Startup does not inspect LIVE setup journal/backups in TEST. Setup transaction executor rejects TEST before opening LIVE stores. Shared config is only a read-only LIVE dependency and remains unverified for Test Mode. Focused tests added but not run; Test Mode activation remains blocked.
+
+## FND-04AT — direct configuration writer safeguards
+
+Added TEST refusals for developer settings and SpawnVillage server spawn/region config writes. Other known direct config writers remain excluded through menu bootstrap and command allow-list guards. Public plugin-instance/getConfig access remains unverified; no Test Mode activation or config isolation claim.

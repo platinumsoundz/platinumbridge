@@ -242,6 +242,9 @@ public final class SpawnVillageService implements Listener {
      * and have a safe floor plus two clear blocks above it.
      */
     public Result setServerSpawn(Player actor){
+        if (moduleContext.storageScope().isTest()) {
+            return new Result(false, "Server-wide spawn configuration is read-only in Test Mode.", 0);
+        }
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Location l=actor.getLocation();if(!safeSpawnLocation(l))return new Result(false,"Choose a safe arrival point in a loaded chunk, with solid ground and two clear blocks above it.",0);
         String path="core.spawn-village.spawn-location.";
@@ -391,6 +394,9 @@ public final class SpawnVillageService implements Listener {
         actor.getInventory().addItem(wand);touch(actor.getUniqueId());return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
     }
     public Result saveRegionSelection(Player actor){
+        if (moduleContext.storageScope().isTest()) {
+            return new Result(false, "Server-wide spawn-region configuration is read-only in Test Mode.", 0);
+        }
         if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Location a=cornerOne.get(actor.getUniqueId()),b=cornerTwo.get(actor.getUniqueId());
