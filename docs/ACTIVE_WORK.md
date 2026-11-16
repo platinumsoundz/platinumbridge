@@ -2269,3 +2269,8 @@ The Explorer module still constructs the LIVE-default stores; no runtime Test Mo
 ## FND-04J — module-wide immutable scope propagation — 2026-11-16
 
 Extended `ModuleRegistry` and `ModuleContext` so one immutable storage scope can be captured at registry construction and passed unchanged to every module context. Existing constructors default to LIVE. `ExplorerModule` now passes its captured context scope into all three Atlas stores. The normal `Platinum` bootstrap still uses the default LIVE constructor, so no Test Mode selection or activation is exposed. Added a focused MockBukkit test for scope identity propagation; it has not been run. This is a controlled injection point for future module-scoped adapters, not proof that the remaining module graph is isolated.
+
+
+## FND-04K — scoped companion/population journals and fail-closed modules — 2026-11-16
+
+Added scope-aware constructor paths for the companion purchase journal and population extraction journal. Adventure and Population modules pass their immutable context scope into these stores. Focused tests cover separation from LIVE and other TEST sessions. Because these journals are only one part of the corresponding gameplay transactions, both modules now refuse to enable gameplay when supplied a TEST scope: Adventure still depends on live profiles/entity/inventory state; Population still depends on unscoped NPC repositories, world mutations and recovery. This is an explicit fail-closed guard, not a completed isolated subsystem. No tests/build/runtime checks were run.
