@@ -621,3 +621,7 @@ Scoped modules no longer fall back to a LIVE diagnostic collector when a collect
 ## FND-04BC — Test Mode shutdown does not attempt LIVE config save
 
 The shutdown path now skips the shared config save entirely under TEST and records an informational scoped diagnostic. The LIVE config remains unchanged; the lower-level mutation guards remain active.
+
+## FND-04BD — explicit gameplay subsystem gates
+
+The Test Mode isolation registry now separately tracks UI/HUD preferences, item identity/PDC, combat/encounters, player abilities/movement, mob AI/entity metadata, health/attributes, world time/weather/sleep, vehicles, starter-kit join delivery, placeholder exposure and plugin migration/shutdown writers. All remain UNVERIFIED blockers; no subsystem was approved by this expansion.

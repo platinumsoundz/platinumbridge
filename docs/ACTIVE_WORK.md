@@ -2416,3 +2416,7 @@ The inherited `JavaPlugin.saveResource(...)` API always writes beneath the share
 ## FND-04BC — read-only Test Mode shutdown — 2026-11-16
 
 `Platinum.onDisable()` now skips `ConfigurationEngine.saveConfigurations()` entirely under TEST scope and records an informational scoped diagnostic that shared LIVE config was left unchanged. The prior engine guard already prevented the write; this removes a misleading shutdown error and makes the no-write path explicit. LIVE shutdown save behavior is unchanged.
+
+## FND-04BD — first-party gameplay isolation registry expansion — 2026-11-16
+
+Added explicit UNVERIFIED Test Mode boundaries for player UI/HUD preferences, item factories/identity/PDC, combat/encounters, abilities/movement/cooldowns, mob AI/entity metadata, health/food/attributes, world time/weather/sleep, vehicles/entity ownership, starter-kit join delivery/receipts, placeholder player-data exposure, and plugin data migration/shutdown writers. Extended the registry test to assert these remain blockers. No status promoted; test not run.

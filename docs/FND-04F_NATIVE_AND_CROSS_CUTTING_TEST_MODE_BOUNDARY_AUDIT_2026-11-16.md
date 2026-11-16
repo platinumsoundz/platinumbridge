@@ -350,3 +350,7 @@ The optional diagnostic dependency in `ConfigurationEngine` and `ModuleRegistry`
 ## FND-04BC — shutdown configuration boundary
 
 Shutdown no longer attempts a guarded server-wide config save under TEST scope. It records an informational session diagnostic and leaves the shared LIVE config untouched. LIVE save behavior is unchanged; the lower-level `ConfigurationEngine` and `JavaPlugin` mutation guards remain defense-in-depth. No test/build/runtime verification performed.
+
+## FND-04BD — explicit player/world gameplay boundaries
+
+Expanded the fail-closed registry with 11 module-specific boundaries covering HUD/preferences, item identity/PDC, combat, abilities/movement, mob AI/entity metadata, health/attributes, world time/weather/sleep, vehicles, starter-kit delivery, placeholders and plugin migration/shutdown writers. Every new entry starts UNVERIFIED and is asserted in the registry test. No isolation status was promoted; test not run.

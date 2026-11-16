@@ -344,3 +344,7 @@ Configuration, module registry and module context now create scoped fallback dia
 ## FND-04BC — shutdown config save guard
 
 Test Mode shutdown now skips the LIVE configuration save and records a scoped informational diagnostic. No runtime verification performed.
+
+## FND-04BD — registry coverage expansion
+
+Added 11 explicit UNVERIFIED first-party boundaries for UI, items/PDC, combat, abilities/movement, mobs/entities, player attributes, world time/weather, vehicles, starter kits, placeholders and plugin migration/shutdown writes. Registry test assertions added but not run.

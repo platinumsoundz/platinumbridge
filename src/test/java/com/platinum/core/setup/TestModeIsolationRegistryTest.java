@@ -49,6 +49,28 @@ class TestModeIsolationRegistryTest {
                 TestModeIsolationRegistry.Subsystem.CONTENT_DEFINITIONS_AND_CUSTOM_PACKS));
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.MODULE_REGISTRY_AND_FEATURE_READINESS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.PLAYER_INTERFACE_SCOREBOARDS_AND_PREFERENCES));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.ITEM_FACTORIES_IDENTITIES_AND_PERSISTENT_METADATA));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.COMBAT_ENCOUNTERS_AND_DAMAGE_STATE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.PLAYER_ABILITIES_MOVEMENT_AND_COOLDOWNS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.MOB_AI_PROFILES_AND_ENTITY_METADATA));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.PLAYER_HEALTH_FOOD_AND_ATTRIBUTES));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.WORLD_TIME_WEATHER_AND_SLEEP));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.VEHICLES_AND_ENTITY_OWNERSHIP));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.STARTER_KIT_JOIN_DELIVERY_AND_RECEIPTS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.PLACEHOLDER_PLAYER_DATA_EXPOSURE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.PLUGIN_DATA_MIGRATION_AND_SHUTDOWN_WRITERS));
     }
 
     @Test
