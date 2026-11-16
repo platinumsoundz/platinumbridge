@@ -379,64 +379,21 @@ Every batch must document:
 - Build/test execution, disposable Paper testing, JAR publication, merge, MineKeep deployment and live data changes each require their own explicit gate.
 - Keep the current user instruction to continue documentation and planning on the active branch; do not run builds or tests unless separately authorised.
 
-## Immediate forward sequence — after the original B1–B39 source backlog
+## Current forward sequence — V2 already in progress (reviewed 2026-11-16)
 
-1. Preserve B1–B39 as complete source history; keep their build/test/runtime verification separate.
-2. Reconcile the V2 Feature Register against the consolidated V2-01 Parts 1–9 evidence without promoting source-only work to verified.
-3. V2-02C2 (server-profile preset preview) and V2-02C3 (module resource ownership) are source-complete. Continue Phase 1 with V2-02D (feature-level adoption).
-4. Complete V2-03D persistence/recovery acceptance design and V2-04E2 configuration lifecycle plus V2-04G action authorization coverage.
-5. Close the remaining V2-05/06/07 player journey, UI/accessibility and setup-wizard slices.
-6. Only then expand the gameplay verticals in V2-08 through V2-27 in dependency order.
-7. Keep every new idea in the V2 Feature Register with dependencies, owner scope, acceptance criteria and evidence; do not improvise isolated systems.
+V2 is an active source-development programme, not a future start point. The following order reflects work already present on `feature/standalone-core` and avoids repeating completed batches:
 
+1. **Finish the remaining foundation contracts and audits:** close V2-01 action-level route/permission/lifecycle traces; finish V2-03 service-level failure injection, provider recovery and staff-reviewed reconciliation design; finish V2-04 action-route authorization, remaining transactional config-reload participants and API contract acceptance.
+2. **Close the end-to-end owner/player journey:** complete V2-06 accessibility/localisation, Java/Bedrock UI fallbacks and inventory/menu safety; finish V2-07 starter-kit receipts, information points, optional portal/server selector and reversible NPC hub templates. V2-05A–F and the V2-07 wizard/help/onboarding slices are already source-authored.
+3. **Connect the RPG vertical:** wire V2-08 stats/builds into gameplay consumers, complete class/build/prestige/XP-overflow policy, and expand V2-09 abilities/combat states and V2-10 item/equipment/crafting. Preserve the existing EquipmentMasteryModule; harden rather than recreate it.
+4. **Finish the world gameplay loops:** complete V2-11 environment condition lifecycle, V2-12 restart-safe anti-farm/protection integration for existing tree-felling and connected-ore gathering plus profession loops, V2-13 creature/ecology/loot breadth, then V2-14 quest/NPC journeys and V2-15 Wayfinder/homes/warps/dimension travel.
+5. **Complete activities and community journeys:** finish V2-16 tournaments/target ranges/treasure and challenge-editor UX, then V2-17 player-facing boss/structure contracts, V2-18 full market/auction/stall flows, V2-19 richer siege/treasury governance, V2-20 land/housing simulation and V2-21 messaging/community tools.
+6. **Finish operations and scale-out:** complete V2-22 event catalogue/recovery, V2-23 a safe world executor with verified backups and rollback, V2-24 concrete proxy/shared-state adapters after selecting target/storage, V2-25 staff reconciliation/operations centre, V2-26 extension/content-pack tooling and V2-27 compatibility/performance/release acceptance.
+7. **Verify each vertical independently:** source review → clean automated build/tests → disposable Paper lifecycle and recovery → feature/player acceptance → Java/Bedrock and performance checks → Owner release decision. Existing successful local build at `c7a3d679` is a build checkpoint, not runtime or release certification.
 
+Do not treat a source foundation as a finished player journey. Do not reimplement existing active-source features simply because an older archive or audit lists them. Keep the 5 Sleeves prototype out of universal V2 scope, and retain all existing approval boundaries: no merge, release, deployment, paid service or MineKeep/live-server change without separate explicit approval.
 
-### V2-01 continuation — Part 8 evidence pass (2026-11-12)
-
-[Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md) now maps concrete source/test paths and acceptance baselines for character builds, independent skills, professions, item identity, mob profiles, survival, quests/dialogue, dungeon waves, Atlas bookmarks and spawn-village editing. The pass explicitly distinguishes progression engines from full gameplay loops, and wave challenges from instanced dungeons. V2-01 remains IN PROGRESS; all evidence is source-only and unverified. Remaining work is the full catalogue, lifecycle/service dependency trace, command/menu/NPC permission matrix, persistence failure review, Java/Bedrock and adapter matrix, and acceptance criteria for every feature.
-
-
-### V2-01 consolidated remaining audit — Part 9 (2026-11-12)
-
-[Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md) consolidates lifecycle/resource ownership, actual service dependency risks, command/menu/capability routing, persistence/recovery, world ownership, platform/integration support and stale-document reconciliation. Static source audit is consolidated; V2-01's release/verification gates remain open. No build, JUnit, Paper/Bedrock runtime, deployment or live-server action was performed. The next phase after owner approval is disposable staging verification, not immediate feature expansion.
-
-
-## Owner-facing roadmap crosswalk — Phase 2 (2026-11-12)
-
-The new owner-facing 12-phase roadmap uses a simpler product-domain numbering. Its **Phase 2 — Character Progression and RPG** maps to the detailed technical roadmap's **V2-08 — Character progression and attributes**, with related work in V2-09 (combat/abilities) and V2-10 (equipment/item progression).
-
-This does not renumber or replace the existing technical V2 phases/batches. The detailed technical plan's formal Phase 2 remains player identity/profile/onboarding; preserve its historical numbering and dependencies. The active owner-facing Phase 2 source/design work is tracked in [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
-
-The initial source inventory is complete for the main XP, skill, character-build, prestige, progression-award, profile-storage, UI/command and leaderboard foundations. Phase 2 is estimated at 15%; this is not implementation or verification progress. No build, tests, runtime, merge, deployment or live-server work is authorised by this documentation update.
-
-
-### Phase 2 source audit continuation — reward-source mapping (2026-11-12)
-
-The Phase 2 audit now also covers fixed starter quest rewards, daily/weekly/monthly challenge rewards, Event Director participation XP, boss contribution calculations and staff XP/level adjustments. Quest/challenge/event XP uses `ProfileRewardTransaction`; progression movement/mob rewards use `RewardTransactionLedger`; staff adjustments use direct save-and-rollback logic. A single reward contract or explicit transaction ownership rules are still required. Phase 2 estimate is 20%, source/design only.
-
-
-### Phase 2 derived-stat consumer and test-source audit (2026-11-12)
-
-The six current derived attributes are calculated and shown in the character-build menu. No gameplay consumer was found in the inspected combat, survival, profession/gathering, ability, forge or HUD source paths; perform a repository-wide trace and design a shared stat provider before implementing effects. Existing unit-test sources cover progression rules, build arithmetic/respec/prestige, professions, leaderboards and reward transactions but have not been executed. Profession leaderboard list is hard-coded to 11 IDs while the default profession catalogue has 12. Phase 2 estimate: 25%; no build/test/runtime verification.
-
-
-### Phase 2 class and progression-cap audit (2026-11-12)
-
-No dedicated class/subclass/multiclass service or content catalogue was found in the inspected source inventory. Skill catalogue configuration is currently a list of IDs with one shared XP curve. Overall and skill levels cap while cumulative XP may continue increasing; current prestige is a one-time maximum-level milestone, not a repeatable cycle. Class framework, rich skill definitions, XP overflow and prestige policy are Phase 2 design requirements. Estimate remains 25%.
-
-
-## Autonomous batch execution agreement (2026-11-12)
-
-The phase and batch definitions above remain the canonical roadmap. The Owner has adopted a consolidated workflow: progress through dependency-ready audit/planning batches without requiring a separate “continue” prompt after each small task; group documentation updates and checkpoint at meaningful gates. Detailed sub-batch sequencing, permission boundaries, current position and exact resume point are in [Autonomous Batch Workflow and Master Checkpoint](PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md).
-
-Routine read-only inspection and documentation may proceed as a group. Source implementation, builds/tests, packaging, releases, merges, paid services, MineKeep/live-server/world/data changes remain separate explicit approval gates.
-
-
-## Current Owner execution boundary — 2026-11-13
-
-Continue the dependency-ordered V2 source programme from V2-01 through V2-27 on `feature/standalone-core`. The current approval is source and documentation work only. Tests may be added or updated but must not be run. Do not build, compile, run CI, package a JAR, start Paper, run Java/Bedrock clients, alter MineKeep/live server state, deploy, merge or release. Keep runtime-only acceptance gates visible and continue source work wherever possible. Stop only for a genuine Owner decision or an operation that necessarily requires user verification.
-
-
+---
 
 ### V2-19 P13 continuation — territory, treasury and war foundations (2026-11-14)
 
