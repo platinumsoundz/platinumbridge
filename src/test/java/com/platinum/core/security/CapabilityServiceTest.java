@@ -51,6 +51,15 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void recoveryReconciliationUsesTheExistingAdminPermissionNode() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.admin", service.find("admin.recovery.reconcile").permission());
+        assertTrue(service.allows("admin.recovery.reconcile", "platinum.admin"::equals));
+        assertFalse(service.allows("admin.recovery.reconcile", "platinum.developer"::equals));
+        assertFalse(service.allows("admin.recovery.reconcile", "platinum.moderator.reports"::equals));
+    }
+
+    @Test
     void domainAdminCapabilitiesRetainTheExistingAdminPermissionNode() {
         CapabilityService service = CapabilityService.standard();
         for (String id : java.util.List.of(
