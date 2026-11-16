@@ -42,18 +42,17 @@ public final class CompanionPurchaseJournal {
 
     public CompanionPurchaseJournal(JavaPlugin plugin,
                                      com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
-        this(com.platinum.core.setup.TestModeStoragePaths.resolve(
-                Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
-                scope, "adventure/companion-purchases.yml"));
+        this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(), scope);
     }
 
     CompanionPurchaseJournal(Path path) throws IOException {
         this(path, com.platinum.core.setup.TestModeStorageScope.live());
     }
 
-    CompanionPurchaseJournal(Path path,
+    CompanionPurchaseJournal(Path dataFolder,
                              com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
-        file = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
+        file = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                dataFolder, scope, "adventure/companion-purchases.yml");
         backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!safePath(file)) throw new IOException("Companion purchase journal path is unsafe.");
         Files.createDirectories(file.getParent());
