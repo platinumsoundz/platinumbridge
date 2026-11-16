@@ -15,8 +15,12 @@ public final class DragonEndgameService implements Listener, AutoCloseable {
     private final DragonStewardshipLedger ledger;
 
     public DragonEndgameService(JavaPlugin plugin) {
+        this(plugin, TestModeStorageScope.live());
+    }
+
+    public DragonEndgameService(JavaPlugin plugin, TestModeStorageScope storageScope) {
         this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
-        this.ledger = new DragonStewardshipLedger(plugin);
+        this.ledger = new DragonStewardshipLedger(plugin, storageScope);
     }
 
     public boolean available() { return ledger.available(); }
