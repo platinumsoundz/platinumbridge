@@ -82,8 +82,18 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 plugin.getDataFolder().toPath().resolve("setup-wizard.session"));
     }
 
+    private boolean isTestMode() {
+        return plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().storageScope().isTest();
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (isTestMode() && !com.platinum.core.setup.TestModeCommandPolicy.isAllowed(command.getName(), args)) {
+            sender.sendMessage(LEGACY_RED
+                    + "That command is unavailable in Test Mode. Only setup, catalogue and read-only diagnostics are permitted.");
+            return true;
+        }
         if ("feedback".equalsIgnoreCase(command.getName())) {
             var feedback = plugin.getFeedbackCentre();
             if (feedback == null) sender.sendMessage(LEGACY_RED + "The Feedback Centre is unavailable.");
