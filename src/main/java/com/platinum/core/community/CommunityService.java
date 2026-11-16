@@ -67,7 +67,10 @@ public final class CommunityService implements Listener {
     private final java.util.Set<UUID> guildChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public CommunityService(ModuleContext moduleContext){
         this.moduleContext=java.util.Objects.requireNonNull(moduleContext,"moduleContext");
-        this.plugin=(Platinum)moduleContext.plugin();File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
+        this.plugin=(Platinum)moduleContext.plugin();
+        java.nio.file.Path communityPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                plugin.getDataFolder().toPath(), moduleContext.storageScope(), "community/community.yml");
+        File dir=communityPath.getParent().toFile();this.file=communityPath.toFile();
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
     }
     private static String plainText(String value) {
