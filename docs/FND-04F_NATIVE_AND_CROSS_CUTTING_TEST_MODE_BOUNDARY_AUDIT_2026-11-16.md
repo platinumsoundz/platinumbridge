@@ -203,3 +203,14 @@ This gives audit persistence a segregated storage destination, but the broader a
 `CommunityService` now resolves its community and moderation document directory through the captured scope. A focused `CommunityStore` test verifies document separation across LIVE and independent TEST sessions.
 
 `CommunityModule` refuses to start in TEST scope because it also owns guilds, parties, mail, reports, moderation, faction/town/nation state, guild storage/banking, treasury/economy operations and delayed settlement tasks. Several of those stores/services still have independent constructors and side effects. The one community document's scoped path must not be mistaken for complete social-system isolation.
+
+
+## FND-04T — trade, marketplace, guild-bank and tombstone transaction storage scope — 2026-11-16
+
+Added captured-scope path resolution for the player trade escrow ledger, marketplace ledger and Guild Bank request journal. `PlayerTradeService` now uses the scope carried by its `ModuleContext`; `GuildBankService` receives the same immutable scope from `MarketplaceModule`. Existing LIVE paths remain unchanged.
+
+`TradeModule` and `MarketplaceModule` explicitly refuse TEST startup. This is required because the transaction paths still touch server-managed player inventories and item PersistentDataContainer markers, `Player#saveData`, marketplace mail/parcels, economy settlement, guild treasury state, delayed settlement and restart recovery. A scoped YAML journal alone is not enough to isolate those effects.
+
+`TombstoneRepository` and `TombstoneTransactionJournal` now provide explicit scope-aware constructors while preserving LIVE-default constructors. Added `TombstoneScopedStorageTest` for record and transaction-journal separation between LIVE and a distinct TEST session. This is storage-adapter support only: there is no integrated tombstone gameplay module or proof that player inventory, world marker/block state, delivery and recovery are isolated.
+
+No subsystem is marked ISOLATED by this batch. The global `ModuleRegistry` TEST-scope barrier remains unconditional. Tests were added but not executed; no build, runtime, Bedrock or MineKeep verification was performed.
