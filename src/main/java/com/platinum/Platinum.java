@@ -355,14 +355,18 @@ public class Platinum extends JavaPlugin implements Listener {
                         "Periodic health monitoring could not start; independent startup will continue.", failure);
             }
 
-            try {
-                adaptivePerformanceService = new AdaptivePerformanceService(this, diagnosticService);
-                adaptivePerformanceService.start();
-            } catch (RuntimeException | LinkageError failure) {
-                adaptivePerformanceService = null;
-                diagnosticService.record(DiagnosticSeverity.ERROR, "adaptive-performance",
-                        DiagnosticPhase.BOOTSTRAP,
-                        "Adaptive performance monitoring could not start; other systems will continue.", failure);
+            if (!moduleRegistry.storageScope().isTest()) {
+                try {
+                    adaptivePerformanceService = new AdaptivePerformanceService(this, diagnosticService);
+                    adaptivePerformanceService.start();
+                } catch (RuntimeException | LinkageError failure) {
+                    adaptivePerformanceService = null;
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "adaptive-performance",
+                            DiagnosticPhase.BOOTSTRAP,
+                            "Adaptive performance monitoring could not start; other systems will continue.", failure);
+                }
+            } else {
+                getLogger().warning("[Test Mode] Adaptive performance audit is disabled until its audit file and workload observations are scoped to the test session.");
             }
 
             BootstrapStageRunner.runAll(diagnosticService,
