@@ -1,6 +1,7 @@
 package com.platinum.core.community;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
@@ -64,6 +65,29 @@ class GuildBankRequestJournalTest {
                 reopened.findByRequestId(processing.requestId()).status());
         assertFalse(reopened.clearTerminal(member, guild));
         assertFalse(reopened.begin(member, guild, "deposit", new BigDecimal("10.00"), 130L));
+    }
+
+    @Test
+    void failedManualReviewPersistenceRollsBackTheInMemoryTransition() throws Exception {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal journal = journal(file);
+        assertTrue(journal.begin(member, guild, "withdraw", new BigDecimal("25.00"), 100L));
+        assertTrue(journal.markProcessing(member, guild, 110L));
+        Path protectedTarget = temporaryDirectory.resolve("protected-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.delete(file);
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.abort("Symbolic links are unavailable in this test environment.");
+        }
+
+        assertFalse(journal.markManualReview(member, guild, 120L, "staff-review"));
+        assertFalse(journal.available());
+        assertEquals(GuildBankRequestJournal.Status.PROCESSING, journal.find(member, guild).status());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
     }
 
     @Test
