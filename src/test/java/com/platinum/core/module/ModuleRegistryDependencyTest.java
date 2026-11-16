@@ -1,16 +1,22 @@
 package com.platinum.core.module;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.platinum.core.item.ItemModule;
 
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ModuleRegistryDependencyTest {
+
+    @TempDir
+    Path temporaryDirectory;
 
     @Test
     void itemIdentityModuleRequiresCanonicalContentRegistry() {
@@ -159,6 +165,24 @@ class ModuleRegistryDependencyTest {
             assertThrows(IllegalStateException.class, () ->
                     new ModuleRegistry(plugin, null,
                             com.platinum.core.setup.TestModeStorageScope.test(java.util.UUID.randomUUID())));
+        } finally {
+            org.mockbukkit.mockbukkit.MockBukkit.unmock();
+        }
+    }
+
+    @Test
+    void rejectsDiagnosticAndModuleRegistryStorageScopeMismatch() {
+        org.mockbukkit.mockbukkit.MockBukkit.mock();
+        org.bukkit.plugin.java.JavaPlugin plugin =
+                org.mockbukkit.mockbukkit.MockBukkit.createMockPlugin();
+        try {
+            var testScope = com.platinum.core.setup.TestModeStorageScope.test(
+                    java.util.UUID.fromString("a3e0c22d-0f75-4f13-9a10-4a2d5c8f9e10"));
+            var diagnostics = new com.platinum.core.diagnostics.DiagnosticService(
+                    Logger.getLogger("module-registry-scope-test"), temporaryDirectory, testScope);
+            assertThrows(IllegalArgumentException.class, () ->
+                    new ModuleRegistry(plugin, diagnostics,
+                            com.platinum.core.setup.TestModeStorageScope.live()));
         } finally {
             org.mockbukkit.mockbukkit.MockBukkit.unmock();
         }

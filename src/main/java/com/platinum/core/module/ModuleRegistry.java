@@ -54,6 +54,9 @@ public final class ModuleRegistry {
         if (this.storageScope.isTest()) {
             throw new IllegalStateException("Test Mode is unavailable: the complete isolation assessment and activation gate are not yet integrated.");
         }
+        if (diagnostics != null && !diagnostics.storageScope().equals(this.storageScope)) {
+            throw new IllegalArgumentException("Module registry and diagnostic service must share the same immutable storage scope.");
+        }
     }
 
     /** Immutable storage scope shared by every module and bootstrap-owned gameplay service. */

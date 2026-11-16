@@ -284,3 +284,7 @@ Scoped `DiagnosticService` report persistence by immutable storage scope; TEST r
 ## FND-04AN — setup wizard session isolation — 2026-11-16
 
 Scoped the durable setup wizard draft by immutable storage scope while preserving the historical LIVE path. The command layer passes the registry scope so console and in-game use one draft per session. A focused cross-session test was added but not run. Test Mode approval/apply remains blocked and activation is still unavailable.
+
+## FND-04AO — scope consistency guard
+
+Added a constructor invariant requiring ModuleRegistry and DiagnosticService to share the same storage scope. Mismatch test added but not run; Test Mode activation remains blocked.

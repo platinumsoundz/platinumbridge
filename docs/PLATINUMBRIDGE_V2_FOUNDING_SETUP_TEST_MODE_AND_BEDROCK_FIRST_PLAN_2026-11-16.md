@@ -561,3 +561,7 @@ The bootstrap now captures one immutable LIVE storage scope before creating `Dia
 ## FND-04AN — isolated setup wizard draft — 2026-11-16
 
 The owner-only setup wizard remains available as a safe Test Mode control-plane surface, but its durable draft is now session-scoped. Console and in-game interfaces continue to share one store per scope. LIVE retains its old file path; TEST drafts are stored under their own session UUID and cannot overwrite LIVE or another TEST session. Approval/apply/config mutation remain blocked by the Test Mode command policy. Focused test added but not run; the global TEST activation barrier remains.
+
+## FND-04AO — shared scope invariant
+
+The module registry and diagnostic collector must share the same immutable storage scope. The registry now rejects a mismatch before module registration, preventing gameplay stores and diagnostics from silently splitting across LIVE/TEST namespaces. TEST remains unconditionally rejected; the main bootstrap passes one shared LIVE scope. Focused test added, not run.

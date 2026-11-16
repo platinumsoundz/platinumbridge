@@ -290,3 +290,7 @@ All new tests remain authored but unexecuted. No Gradle build, CI, JAR, Paper ru
 ## FND-04AN — setup wizard control-plane draft isolation — 2026-11-16
 
 The owner setup wizard is intentionally the only retained command control surface in a future TEST runtime, but its durable draft must not be shared with LIVE. `ServerSetupWizardSessionStore` now resolves its file using the captured `TestModeStorageScope`; `PlatinumCommand` passes the registry scope, preserving one shared store for console and in-game access within that scope. LIVE retains the historical `setup-wizard.session` location; TEST and each session use separate namespace paths. Added a focused cross-scope persistence test, not run. The allow-list does not include setup approval, review/apply or config mutation.
+
+## FND-04AO — bootstrap storage-scope consistency — 2026-11-16
+
+`ModuleRegistry` now requires its `DiagnosticService` to carry an equal immutable storage scope. A mismatch fails construction before modules are registered or enabled. The TEST-scope barrier still rejects activation before this consistency check. A focused test was added but not run. The main bootstrap passes one captured LIVE scope to both services.

@@ -2356,3 +2356,7 @@ The plugin now constructs `ModuleRegistry` immediately after configuration loadi
 ## FND-04AN — setup wizard draft session scoping — 2026-11-16
 
 `ServerSetupWizardSessionStore` now supports the immutable storage scope. The historical file constructor remains LIVE-compatible; the new plugin-root + scope constructor resolves the wizard draft under the selected namespace. `PlatinumCommand` passes the exact `ModuleRegistry.storageScope()` to its shared console/in-game wizard store. A TEST draft is therefore separate from LIVE and other test sessions. Added a focused store test for cross-session separation; not run. The Test Mode command allow-list still blocks approval/apply/config mutation and gameplay commands. Test Mode remains unavailable.
+
+## FND-04AO — shared storage-scope invariant — 2026-11-16
+
+`ModuleRegistry` now rejects construction when its immutable scope differs from the `DiagnosticService` scope. This prevents module data and diagnostics from silently writing to different namespaces. The TEST activation rejection remains first and unchanged. Added a focused mismatch test; not run. `Platinum` supplies the same captured LIVE scope to both services.
