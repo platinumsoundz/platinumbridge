@@ -7,11 +7,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class TestModeCommandPolicyTest {
 
     @Test
-    void permitsOnlyReadOnlyDiagnosticsWithoutArguments() {
+    void rejectsSeparateDiagnosticRootsBecauseTheirOutputIsNotRedacted() {
         for (String root : new String[]{"diagnostics", "health", "modules", "platform", "plugins"}) {
-            assertTrue(TestModeCommandPolicy.isAllowed(root, new String[0]), root);
-            assertTrue(TestModeCommandPolicy.isAllowed("platinum", new String[]{root}), root);
-            assertFalse(TestModeCommandPolicy.isAllowed(root, new String[]{"reload"}), root);
+            assertFalse(TestModeCommandPolicy.isAllowed(root, new String[0]), root);
+            assertFalse(TestModeCommandPolicy.isAllowed("platinum", new String[]{root}), root);
         }
     }
 

@@ -13,8 +13,6 @@ import java.util.Set;
  */
 public final class TestModeCommandPolicy {
 
-    private static final Set<String> READ_ONLY_ROOTS =
-            Set.of("diagnostics", "health", "modules", "platform", "plugins");
     private static final Set<String> SETUP_ACTIONS =
             Set.of("start", "resume", "status", "answer", "preview", "cancel", "catalogue");
 
@@ -25,20 +23,13 @@ public final class TestModeCommandPolicy {
         String command = commandName.trim().toLowerCase(Locale.ROOT);
         String[] arguments = args == null ? new String[0] : args;
 
-        if (READ_ONLY_ROOTS.contains(command)) {
-            return arguments.length == 0;
-        }
         if ("setup".equals(command)) {
             return isAllowedSetup(arguments);
         }
-        if (!"platinum".equals(command)) {
+        if (!"platinum".equals(command) || arguments.length == 0) {
             return false;
         }
-        if (arguments.length == 0) return false;
-
-        String root = normalise(arguments[0]);
-        if (READ_ONLY_ROOTS.contains(root)) return arguments.length == 1;
-        if ("setup".equals(root)) {
+        if ("setup".equals(normalise(arguments[0]))) {
             String[] setupArguments = java.util.Arrays.copyOfRange(arguments, 1, arguments.length);
             return isAllowedSetup(setupArguments);
         }

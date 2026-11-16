@@ -91,7 +91,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (isTestMode() && !com.platinum.core.setup.TestModeCommandPolicy.isAllowed(command.getName(), args)) {
             sender.sendMessage(LEGACY_RED
-                    + "That command is unavailable in Test Mode. Only setup, catalogue and read-only diagnostics are permitted.");
+                    + "That command is unavailable in Test Mode. Only the owner setup wizard and safe catalogue are permitted.");
             return true;
         }
         if ("feedback".equalsIgnoreCase(command.getName())) {

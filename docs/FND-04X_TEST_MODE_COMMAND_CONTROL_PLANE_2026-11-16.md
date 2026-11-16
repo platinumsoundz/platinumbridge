@@ -9,7 +9,7 @@ This batch adds a second-line command policy for a future isolated Test Mode. It
 `TestModeCommandPolicy` permits only:
 
 - The setup wizard's `start`, `resume`, `status`, `answer`, `preview`, `cancel` and `catalogue` actions.
-- Read-only `diagnostics`, `health`, `modules`, `platform` and `plugins` command roots, with no additional arguments.
+The separate diagnostics roots are deliberately **not** permitted: their existing output includes module failure details and diagnostic messages that are not redacted for Test Mode. Only the safe setup catalogue is exposed.
 
 The policy is applied at the start of `PlatinumCommand.onCommand`, before command-specific handlers, aliases, feedback, player status, economy, trading, marketplace, moderation, admin, tester, world or gameplay routes can execute. Both the direct `/setup` entry point and `/platinum setup ...` form are recognised. Unknown or malformed routes fail closed.
 
