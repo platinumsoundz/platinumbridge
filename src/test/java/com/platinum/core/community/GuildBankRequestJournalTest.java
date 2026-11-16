@@ -81,7 +81,7 @@ class GuildBankRequestJournalTest {
         try {
             Files.createSymbolicLink(file, protectedTarget);
         } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
-            Assumptions.abort("Symbolic links are unavailable in this test environment.");
+            Assumptions.assumeTrue(false, "Symbolic links are unavailable in this test environment.");
         }
 
         assertFalse(journal.markManualReview(member, guild, 120L, "staff-review"));
