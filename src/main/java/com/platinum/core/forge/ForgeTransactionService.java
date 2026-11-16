@@ -8,6 +8,7 @@ import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillProgressionService;
 import com.platinum.core.transaction.TransactionId;
+import com.platinum.core.recovery.RecoveryReceiptPolicy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -97,15 +98,22 @@ public final class ForgeTransactionService {
                 .findFirst().orElse(null);
         if (entry == null || entry.status() != ForgeCompensationJournal.Status.MANUAL_REVIEW) return false;
         var economy = plugin.getEconomyModule().service();
-        if (!economy.supportsDurableTransferReceipts()) return false;
-        try {
-            if (!economy.hasProcessedTransaction(entry.transactionId())
-                    || !economy.hasProcessedTransaction(entry.refundTransactionId())) return false;
-        } catch (RuntimeException lookupFailure) {
-            plugin.getLogger().warning("[Forge] Could not confirm exact refund receipts for "
-                    + transactionId + ": " + lookupFailure.getMessage());
-            return false;
+        boolean lookupSupported = economy.supportsDurableTransferReceipts();
+        boolean lookupCompleted = false;
+        boolean debitReceiptFound = false;
+        boolean refundReceiptFound = false;
+        if (lookupSupported) {
+            try {
+                debitReceiptFound = economy.hasProcessedTransaction(entry.transactionId());
+                refundReceiptFound = economy.hasProcessedTransaction(entry.refundTransactionId());
+                lookupCompleted = true;
+            } catch (RuntimeException lookupFailure) {
+                plugin.getLogger().warning("[Forge] Could not confirm exact refund receipts for "
+                        + transactionId + ": " + lookupFailure.getMessage());
+            }
         }
+        if (!RecoveryReceiptPolicy.canConfirmForgeRefund(lookupSupported, lookupCompleted,
+                debitReceiptFound, refundReceiptFound)) return false;
         return compensationJournal.markRefundedAfterReceiptEvidence(
                 transactionId, System.currentTimeMillis(), reason.trim());
     }
