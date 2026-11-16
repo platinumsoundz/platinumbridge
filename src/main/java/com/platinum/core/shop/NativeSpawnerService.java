@@ -47,6 +47,11 @@ public final class NativeSpawnerService implements Listener {
         this.ownerKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_spawner_owner");
     }
 
+    private boolean isShopAdministrator(org.bukkit.entity.Player player) {
+        return plugin.getCapabilityService() != null
+                && plugin.getCapabilityService().allows(player, "admin.shop.manage");
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         ItemStack item = event.getItemInHand();
@@ -98,7 +103,7 @@ public final class NativeSpawnerService implements Listener {
         if (type == null) return;
         String owner = state.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
         if (!SpawnerOwnershipRules.canBreak(owner, event.getPlayer().getUniqueId(),
-                plugin.getCapabilityService().allows(event.getPlayer(), "admin.shop.manage"))) {
+                isShopAdministrator(event.getPlayer()))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cYou cannot break another player's Platinum spawner.");
             return;
