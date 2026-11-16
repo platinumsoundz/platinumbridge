@@ -35,11 +35,22 @@ public final class PopulationExtractionJournal {
     private final Map<UUID, PopulationExtractionRecord> records = new LinkedHashMap<>();
 
     public PopulationExtractionJournal(JavaPlugin plugin) throws IOException {
-        this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath()
-                .resolve("population").resolve("extractions.yml"));
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public PopulationExtractionJournal(JavaPlugin plugin,
+                                       com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
+        this(com.platinum.core.setup.TestModeStoragePaths.resolve(
+                Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
+                scope, "population/extractions.yml"));
     }
 
     PopulationExtractionJournal(Path path) throws IOException {
+        this(path, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    PopulationExtractionJournal(Path path,
+                                com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
         file = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
         backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!safePath(file)) throw new IOException("Population extraction journal path is unsafe.");
