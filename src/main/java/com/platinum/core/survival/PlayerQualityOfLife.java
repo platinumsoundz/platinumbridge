@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -34,6 +35,7 @@ public final class PlayerQualityOfLife implements Listener {
     private final Map<UUID, Boolean> safeZoneState = new ConcurrentHashMap<>();
     private final Map<UUID, FoodSnapshot> pendingFood = new ConcurrentHashMap<>();
     private BukkitTask task;
+    private final Set<BukkitTask> pendingTasks = ConcurrentHashMap.newKeySet();
     private boolean enabled;
 
     private record FoodSnapshot(int food, float saturation, double virtualHunger, double virtualSaturation) { }
@@ -57,6 +59,8 @@ public final class PlayerQualityOfLife implements Listener {
             task.cancel();
             task = null;
         }
+        for (BukkitTask pending : Set.copyOf(pendingTasks)) pending.cancel();
+        pendingTasks.clear();
         org.bukkit.event.HandlerList.unregisterAll(this);
         warningTimes.clear();
         observedLevels.clear();
@@ -68,8 +72,8 @@ public final class PlayerQualityOfLife implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         if (!enabled) return;
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (enabled && player.isOnline()) initialisePlayer(player);
+        scheduleLater(() -> {
+            if (player.isOnline()) initialisePlayer(player);
         }, 1L);
     }
 
@@ -91,9 +95,9 @@ public final class PlayerQualityOfLife implements Listener {
         pendingFood.put(id, new FoodSnapshot(player.getFoodLevel(), player.getSaturation(),
                 beforeProfile == null ? -1.0D : beforeProfile.statistic("vitality.hunger"),
                 beforeProfile == null ? -1.0D : beforeProfile.statistic("vitality.saturation")));
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        scheduleLater(() -> {
             FoodSnapshot before = pendingFood.remove(id);
-            if (!enabled || before == null || !player.isOnline()) return;
+            if (before == null || !player.isOnline()) return;
             PlayerProfile afterProfile = profile(player);
             if (before.virtualHunger() >= 0.0D && afterProfile != null
                     && afterProfile.statistic("vitality.hunger.initialised") >= 1.0D) {
@@ -114,6 +118,21 @@ public final class PlayerQualityOfLife implements Listener {
                 }
             }
         }, 1L);
+    }
+
+    private void scheduleLater(Runnable action, long delayTicks) {
+        if (!enabled || !plugin.isEnabled()) return;
+        final BukkitTask[] scheduled = new BukkitTask[1];
+        try {
+            scheduled[0] = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                BukkitTask completed = scheduled[0];
+                if (completed != null) pendingTasks.remove(completed);
+                if (enabled && plugin.isEnabled()) action.run();
+            }, delayTicks);
+            pendingTasks.add(scheduled[0]);
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            if (scheduled[0] != null) scheduled[0].cancel();
+        }
     }
 
     public void sendVitals(Player player) {
