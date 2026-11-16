@@ -92,11 +92,15 @@ public final class TombstoneService implements Listener {
 
     private static Path liveDirectory(Platinum plugin, TestModeStorageScope storageScope) {
         Objects.requireNonNull(plugin, "plugin");
+        requireLiveScope(storageScope);
+        return plugin.getDataFolder().toPath().resolve("tombstones");
+    }
+
+    static void requireLiveScope(TestModeStorageScope storageScope) {
         Objects.requireNonNull(storageScope, "storageScope");
         if (storageScope.isTest()) {
             throw new IllegalStateException("Tombstone recovery is disabled in Test Mode until player inventories, world markers and claim recovery are isolated.");
         }
-        return plugin.getDataFolder().toPath().resolve("tombstones");
     }
 
     /** Test seam for an explicit storage directory; production behaviour is unchanged. */
