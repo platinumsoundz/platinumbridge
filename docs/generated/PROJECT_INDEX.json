@@ -10217,11 +10217,11 @@
   "counts": {
     "configuration_entries": 1460,
     "github_workflows": 5,
-    "main_java_files": 468,
+    "main_java_files": 469,
     "main_resources": 4,
     "markdown_documents": 332,
     "reference_jars": 52,
-    "test_java_files": 290
+    "test_java_files": 291
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -13540,6 +13540,11 @@
       "file": "SkillsAPI",
       "package": "com.platinum.skills",
       "path": "src/main/java/com/platinum/skills/SkillsAPI.java"
+    },
+    {
+      "file": "RecoveryReceiptPolicy",
+      "package": "com.platinum.core.recovery",
+      "path": "src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java"
     }
   ],
   "test_files": [
@@ -14992,6 +14997,11 @@
       "file": "MockBukkitExtension",
       "package": "com.platinum.test",
       "path": "src/test/java/com/platinum/test/MockBukkitExtension.java"
+    },
+    {
+      "file": "RecoveryReceiptPolicyTest",
+      "package": "com.platinum.core.recovery",
+      "path": "src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java"
     }
   ],
   "workflows": [
