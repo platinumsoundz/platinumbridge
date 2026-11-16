@@ -187,3 +187,6 @@ FND-04B source audit confirms that economy, profiles, community/mail, guild stor
 
 
 FND-04C expanded the isolation registry and source inventory to include companion purchases, forge compensation, Atlas exploration/rewards/waypoints, population/NPC repositories, world events, boss stewardship, audit/moderation, tombstone transaction journals, dungeon instance/world lifecycle, skills/gathering/quests/loadouts and external plugin/generated-world state. These all remain unverified blockers; Test Mode remains unavailable.
+
+
+FND-04E safety change: the verified owner's join path no longer automatically modifies live profile progression/unlocks or native economy balance. Existing scoped owner permission attachment remains controlled by owner identity and tester config. Legacy restore/reconciliation remains available for older sessions. This is not isolated Test Mode; owner-tester isolation remains unverified and the activation gate remains blocked.
