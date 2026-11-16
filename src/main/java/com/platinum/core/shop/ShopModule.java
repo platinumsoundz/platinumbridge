@@ -40,7 +40,7 @@ public final class ShopModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
         if (context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Shop] Disabled in Test Mode until wallets, inventories, item delivery, auto-sell chest state and transaction recovery are fully isolated.");
+            context.markBlocked("Shop remains disabled in Test Mode until wallets, inventories, item delivery, auto-sell chest state and transaction recovery are fully isolated.");
             return;
         }
         service = new ShopService(plugin, context.storageScope());

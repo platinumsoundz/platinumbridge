@@ -76,6 +76,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Mob profile listeners and entity metadata remain disabled in Test Mode until world/entity PDC and health/nameplate state are isolated.");
+            return;
+        }
         pendingNameplateRefreshes.clear();
         moduleContext = context;
         plugin = context.plugin();

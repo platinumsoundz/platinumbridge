@@ -25,6 +25,10 @@ public final class CharacterBuildModule implements PlatinumModule {
     }
 
     @Override public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Character builds remain disabled in Test Mode until profile persistence, equipment state and unlock effects are isolated.");
+            return;
+        }
         int maximumLevel = Math.max(1, plugin.getProgressionService().maximumLevel());
         int levelsPerPoint = Math.max(1, Math.min(25,
                 plugin.getConfig().getInt("core.progression.build.levels-per-point", 5)));

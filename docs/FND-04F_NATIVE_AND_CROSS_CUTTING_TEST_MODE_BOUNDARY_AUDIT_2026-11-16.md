@@ -322,3 +322,7 @@ Targeted source search found `AdminModule`, `SpawnVillageService`, `PlatinumMenu
 ## FND-04AV — content definitions and pack delivery
 
 `ContentModule` now resolves external `content/` and `content-packs/` directories through the captured storage scope, preserving LIVE paths and separating TEST session directories. Added a focused path test, not run. The resource-pack code currently contains manifest/archive builders only; no first-party player/client delivery API call or proxy publication integration was found in the inspected source. This does not establish Bedrock/Geyser delivery support or isolate third-party delivery paths. The resource-pack/client-delivery boundary remains UNVERIFIED.
+
+## FND-04AW — first-party module fail-closed inventory
+
+Corrected module guards to use `ModuleContext.markBlocked()` instead of returning as though enable succeeded. Added early TEST blocks for the previously unguarded player/world-facing modules: UI/HUD, item identity/equipment mastery, combat/encounters, sleeves/abilities, builds/skills/professions, mob profiles/behaviour, movement/aerial traversal, vehicles, vitality, starter kits, majority sleep, Explorer and placeholders. The guards execute before service construction, listener registration and scheduled tasks. Platform detection remains read-only; Content and Audit are scope-aware. This is not an activation approval and no isolation status was promoted. The central TEST barrier remains.

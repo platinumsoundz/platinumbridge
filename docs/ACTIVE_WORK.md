@@ -2388,3 +2388,7 @@ A targeted source search found additional direct `config.yml` writers. `AdminMod
 ## FND-04AV — content definition namespace isolation — 2026-11-16
 
 `ContentModule` now resolves both `content/` and `content-packs/` through its captured `ModuleContext.storageScope()`. LIVE keeps the historical paths; TEST reads only its own session directories. Built-in definitions remain shared immutable code. A path test was added but not run. Source inspection found only local Bedrock manifest/ZIP pack builders and no first-party client pack delivery call (`setResourcePack`/send equivalent); actual Bedrock/Geyser delivery remains unsupported/unverified. `RESOURCE_PACKS_AND_CLIENT_DELIVERY` remains UNVERIFIED.
+
+## FND-04AW — first-party module Test Mode gates — 2026-11-16
+
+Corrected existing Test Mode guards that previously logged and returned without `ModuleContext.markBlocked()`, which could leave a module incorrectly reported ENABLED. Shop, Forge, Economy, Properties, Community, Adventure, Population, Spawn Village, Profiles and Admin now report intentional BLOCKED state. Added early TEST gates to UI, HUD, item identity, equipment mastery, combat/encounters, sleeves, abilities, character builds, skills, professions, mob profiles/behaviour, movement/aerial abilities, vehicles, vitality, starter kits, majority sleep, Explorer and placeholders. These gates run before service creation/listeners/tasks. Platform detection remains read-only; Content and Audit use scoped paths. Global TEST registry barrier remains; tests not run.

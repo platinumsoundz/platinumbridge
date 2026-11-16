@@ -17,7 +17,7 @@ public final class SpawnVillageModule implements PlatinumModule {
     @Override public void enable(ModuleContext context) {
         Platinum plugin=(Platinum)context.plugin();
         if (context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Spawn Village] Disabled in Test Mode until blueprint edits, world blocks, entities and rollback state are fully isolated.");
+            context.markBlocked("Spawn Village remains disabled in Test Mode until blueprint edits, world blocks, entities and rollback state are fully isolated.");
             return;
         }
         service=new SpawnVillageService(context);

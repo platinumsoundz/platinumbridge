@@ -32,6 +32,10 @@ public final class MajoritySleepModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Majority sleep remains disabled in Test Mode until shared world time, weather and player sleep state are isolated.");
+            return;
+        }
         plugin = context.plugin();
         if (!plugin.getConfig().getBoolean("core.majority-sleep.enabled", true)) {
             return;

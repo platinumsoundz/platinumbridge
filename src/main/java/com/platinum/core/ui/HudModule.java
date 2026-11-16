@@ -86,6 +86,10 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     @Override
     public void enable(com.platinum.core.module.ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("HUD, scoreboard, nameplate and player preference changes remain disabled in Test Mode until profile, vanilla player PDC and UI state are isolated.");
+            return;
+        }
         moduleContext = context;
         plugin = (Platinum) context.plugin();
         enabled = context.isFeatureEnabled("hud.core");

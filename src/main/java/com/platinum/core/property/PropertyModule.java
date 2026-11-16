@@ -17,7 +17,7 @@ public final class PropertyModule implements PlatinumModule {
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         if(context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Properties] Disabled in Test Mode until claims, world protection, homes, furniture entities and siege state are fully isolated.");
+            context.markBlocked("Properties remain disabled in Test Mode until claims, world protection, homes, furniture entities and siege state are fully isolated.");
             return;
         }
         service=new PropertyService(plugin, context.storageScope());

@@ -58,6 +58,10 @@ public final class PlayerVitalityModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Player vitality remains disabled in Test Mode until vanilla health, food, attributes and player-data restoration are isolated.");
+            return;
+        }
         this.context = context;
         enabled = context.plugin().getConfig().getBoolean("core.vitality.enabled", false);
         context.registerListener(new VitalityListener());

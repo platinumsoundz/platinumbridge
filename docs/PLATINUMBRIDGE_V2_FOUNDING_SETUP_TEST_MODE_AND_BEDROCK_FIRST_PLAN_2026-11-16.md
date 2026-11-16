@@ -593,3 +593,7 @@ The plugin now exposes a detached in-memory config snapshot in TEST scope and bl
 ## FND-04AV — scoped content packs and delivery boundary
 
 External content definitions and content packs now load from the selected storage namespace. LIVE retains its existing directories; TEST uses its own session-specific directories. Built-in definitions remain code-owned. Source review found no first-party player resource-pack delivery path—only local manifest and archive builders—so no Test Mode pack delivery is enabled or assumed. Bedrock/Geyser pack delivery remains unverified and the isolation register entry stays open.
+
+## FND-04AW — module activation safety inventory
+
+Future TEST startup now has explicit module-level blocks for player/world-facing systems that lack complete isolation. Existing gates now correctly mark modules BLOCKED in the registry; new guards cover UI/HUD, items/equipment, combat, sleeves/abilities, progression/builds/skills/professions, mobs, movement, vehicles, vitality, starter kits, sleep/world-time, Explorer and placeholders. Platform detection remains read-only; Content and Audit are scoped. No module is automatically approved for TEST, and the global activation barrier remains.

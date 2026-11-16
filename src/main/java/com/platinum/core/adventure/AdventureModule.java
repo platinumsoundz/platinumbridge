@@ -108,7 +108,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         moduleContext = context;
         plugin = (Platinum) context.plugin();
         if (context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Adventure] Disabled in Test Mode until profile, inventory, entity and reward state are fully isolated.");
+            context.markBlocked("Adventure remains disabled in Test Mode until profile, inventory, entity and reward state are fully isolated.");
             return;
         }
         petKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion");

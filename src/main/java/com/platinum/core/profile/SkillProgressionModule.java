@@ -20,6 +20,10 @@ public final class SkillProgressionModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Skill progression remains disabled in Test Mode until profile persistence, XP rewards and unlock effects are isolated.");
+            return;
+        }
         long baseXp = Math.max(1L, plugin.getConfig().getLong("core.skills.base-xp-per-level", 50L));
         long incrementXp = Math.max(0L, plugin.getConfig().getLong("core.skills.increment-per-level", 25L));
         int maximumLevel = Math.max(1, plugin.getConfig().getInt("core.skills.maximum-level", 10000));

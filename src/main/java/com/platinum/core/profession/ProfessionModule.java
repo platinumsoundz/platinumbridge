@@ -74,6 +74,10 @@ public final class ProfessionModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Profession progression and gathering remain disabled in Test Mode until profiles, inventory, world resources and rewards are isolated.");
+            return;
+        }
         moduleContext = context;
         var config = context.plugin().getConfig();
         cooldownMillis = Math.max(250L, Math.min(60_000L,

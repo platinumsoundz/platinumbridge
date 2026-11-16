@@ -58,7 +58,7 @@ public final class PlayerProfileModule implements PlatinumModule {
         moduleContext = context;
         plugin = context.plugin();
         if (context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Profiles] Disabled in Test Mode until owner identity, tester permissions, profile exports/imports and all profile side effects are assessed for isolation.");
+            context.markBlocked("Profiles remain disabled in Test Mode until owner identity, tester permissions, profile exports/imports and all profile side effects are assessed for isolation.");
             return;
         }
         profiles = new PlayerProfileService(plugin, context.storageScope());

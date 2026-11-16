@@ -45,6 +45,10 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Aerial traversal listeners remain disabled in Test Mode until player movement and world interaction state are isolated.");
+            return;
+        }
         moduleContext = context;
         plugin = (Platinum) context.plugin();
         survival = plugin.getSurvivalModule();

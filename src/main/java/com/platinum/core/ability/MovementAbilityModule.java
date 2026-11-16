@@ -75,6 +75,10 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Movement abilities remain disabled in Test Mode until player movement state, cooldowns and profile unlocks are isolated.");
+            return;
+        }
         moduleContext = context;
         plugin = (Platinum) context.plugin();
         abilities = plugin.getAbilityModule().service();

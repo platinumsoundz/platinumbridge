@@ -71,6 +71,10 @@ public final class MobBehaviourModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Mob behaviour tasks remain disabled in Test Mode until entity state, world effects and scheduled AI callbacks are isolated.");
+            return;
+        }
         moduleContext = context;
         plugin = context.plugin();
         groundCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("ground_hunter_next_burst");

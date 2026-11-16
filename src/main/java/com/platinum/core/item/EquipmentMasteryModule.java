@@ -23,6 +23,10 @@ public final class EquipmentMasteryModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Equipment mastery remains disabled in Test Mode until profile XP, item PDC, inventory ownership and equipment unlocks are isolated.");
+            return;
+        }
         service = new EquipmentMasteryService(context.plugin());
         if (context.isFeatureEnabled("equipment.mastery")) context.registerListener(service);
     }

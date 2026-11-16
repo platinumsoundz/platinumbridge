@@ -57,7 +57,7 @@ public final class ForgeModule implements PlatinumModule {
         registry = new ForgeUpgradeRegistry();
         if (context.storageScope().isTest()) {
             enabled = false;
-            context.plugin().getLogger().warning("[Forge] Disabled in Test Mode until profile, wallet, inventory, item identity and compensation state are fully isolated.");
+            context.markBlocked("Forge remains disabled in Test Mode until profile, wallet, inventory, item identity and compensation state are fully isolated.");
             return;
         }
         transactions = new ForgeTransactionService(

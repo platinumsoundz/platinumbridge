@@ -34,7 +34,7 @@ public final class EconomyModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
         if (context.storageScope().isTest()) {
-            plugin.getLogger().warning("[Economy] Disabled in Test Mode until native balances, transaction receipts, audit trails, external providers and all profile-linked transfers are fully isolated.");
+            context.markBlocked("Economy remains disabled in Test Mode until native balances, transaction receipts, audit trails, external providers and all profile-linked transfers are fully isolated.");
             return;
         }
         AuditModule auditModule = plugin.getAuditModule();

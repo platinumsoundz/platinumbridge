@@ -71,6 +71,10 @@ public final class VehicleModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Vehicles remain disabled in Test Mode until vehicle entities, profile persistence, world state and inventory interactions are isolated.");
+            return;
+        }
         moduleContext = context;
         plugin = (Platinum) context.plugin();
         vehicleKey = com.platinum.core.persistence.PersistentDataKeys.key("owned_vehicle");

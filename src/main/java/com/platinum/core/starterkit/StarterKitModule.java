@@ -63,6 +63,10 @@ public final class StarterKitModule implements PlatinumModule, Listener {
 
     @Override
     public void enable(ModuleContext context) throws IOException {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Starter-kit delivery remains disabled in Test Mode until player inventories, item ownership and join/recovery effects are isolated.");
+            return;
+        }
         plugin = context.plugin();
         if (!plugin.getConfig().getBoolean("core.starter-kit.enabled", true)) return;
 

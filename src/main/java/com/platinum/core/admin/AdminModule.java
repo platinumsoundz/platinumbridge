@@ -32,7 +32,7 @@ public final class AdminModule implements PlatinumModule {
         Platinum plugin = (Platinum) context.plugin();
         if (context.storageScope().isTest()) {
             developerSettings = null;
-            plugin.getLogger().warning("[Admin] Developer settings are disabled in Test Mode because they write the shared LIVE config.yml.");
+            context.markBlocked("Admin developer settings remain disabled in Test Mode because they write the shared LIVE config.yml.");
             return;
         }
         AuditModule audit = plugin.getAuditModule();

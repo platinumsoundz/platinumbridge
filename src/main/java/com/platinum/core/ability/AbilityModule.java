@@ -25,6 +25,10 @@ public final class AbilityModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Ability cooldowns and player ability listeners remain disabled in Test Mode until player state and unlock effects are isolated.");
+            return;
+        }
         service = new AbilityService(context.plugin());
         context.registerListener(new Listener() {
             @EventHandler

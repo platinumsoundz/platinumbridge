@@ -27,6 +27,10 @@ public final class UIModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("UI coordination remains disabled in Test Mode until player UI state, interaction callbacks and platform-specific delivery are session-safe.");
+            return;
+        }
         service = context.track(new UIService(context.plugin()));
         messages = new MessageCatalog(context.plugin());
         context.registerListener(new Listener() {

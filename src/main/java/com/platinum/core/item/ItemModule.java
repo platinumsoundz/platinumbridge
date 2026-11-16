@@ -29,6 +29,10 @@ public final class ItemModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Item identity and creation remain disabled in Test Mode until vanilla inventory, item ownership metadata and delivery are isolated.");
+            return;
+        }
         Platinum plugin = (Platinum) context.plugin();
         identities = new ItemIdentityService(plugin, plugin.getContentModule().legacyIdentities());
         factory = new PlatinumItemFactory(identities);

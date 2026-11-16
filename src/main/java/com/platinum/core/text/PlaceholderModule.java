@@ -21,6 +21,10 @@ public final class PlaceholderModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Native placeholders remain disabled in Test Mode until profile, economy and player-derived data exposure are isolated.");
+            return;
+        }
         service = new PlaceholderService((Platinum) context.plugin());
     }
 

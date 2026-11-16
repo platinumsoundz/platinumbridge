@@ -46,6 +46,10 @@ public final class ExplorerModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Explorer gameplay remains disabled in Test Mode until discovery rewards, profiles, inventory, waypoints and world effects are isolated.");
+            return;
+        }
         discoveries = new DiscoveryRegistry();
         boolean discoveryPersistenceReady = true;
         discoveryStore = new DiscoveryStore(context.plugin().getDataFolder().toPath(),

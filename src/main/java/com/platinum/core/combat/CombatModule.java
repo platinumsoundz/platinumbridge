@@ -38,6 +38,10 @@ public final class CombatModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Combat and encounter listeners remain disabled in Test Mode until player state, world effects, boss encounters and recovery are isolated.");
+            return;
+        }
         service = new CombatService(context.plugin());
         if (context.plugin() instanceof Platinum platinum) {
             encounters = context.track(new EncounterDirector(platinum));

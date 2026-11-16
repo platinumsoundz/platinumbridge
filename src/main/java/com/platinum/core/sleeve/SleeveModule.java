@@ -33,6 +33,10 @@ public final class SleeveModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Sleeve loadouts and item listeners remain disabled in Test Mode until profile, inventory, item metadata and progression state are isolated.");
+            return;
+        }
         registry = new SleeveRegistry();
         SleevePrototypeCatalog.register(registry);
         loadouts = new SleeveLoadoutService(registry);
