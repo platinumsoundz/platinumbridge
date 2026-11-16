@@ -238,3 +238,16 @@ The primary client is Minecraft Bedrock on the Samsung Galaxy S23+. The first ac
 The exact test sequence, mobile usability checks, version capture and safety gates are in [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md). Before installation, record the actual MineKeep backend software/version and Java runtime, Bedrock client version, Bedrock address/port and the MineKeep-managed Geyser/Floodgate versions. The configured Paper API/Java target must be reconciled with the host's actual runtime; never assume they match.
 
 **Current source status:** platform resolver and pack metadata/archive utilities exist in source, with unit tests present. The core resolver intentionally returns `UNKNOWN` until an approved integration provider can reliably identify the client. The pack archive builder packages prepared assets only; it does not generate custom textures/models, install proxy mappings, publish packs or configure MineKeep. No S23+ runtime test has yet been recorded.
+## 15. Bedrock-first Founding, Setup and Test Mode requirements (2026-11-16)
+
+The Owner has confirmed that PlatinumBridge should be **primarily playable on Bedrock**, with MineKeep as the current hosting constraint. This applies to the founding/setup assistant, Control Catalogue, Test Mode, voting, Kingdom Hub and gameplay workflows—not just custom item rendering.
+
+- Console and in-game setup must share one durable session. In-game setup and voting must be usable through Bedrock touch/controller controls.
+- Prefer vanilla-compatible server-authoritative mechanics, short navigable menus, clear confirmation/back/close actions, and chat/command alternatives.
+- Do not assume Java inventory menus are equivalent on Bedrock. Bedrock forms are optional/conditional: use them only if the MineKeep-managed Geyser/Floodgate route exposes a supported backend API path.
+- Keep Geyser/Floodgate implementation classes out of core. Do not install duplicate backend Geyser/Floodgate jars or assume proxy filesystem/configuration access.
+- Test Mode must isolate data server-side; UI visibility does not grant action permissions.
+- Test the actual MineKeep Bedrock route and record device/client, backend Paper/Java and proxy bridge versions. The repository's configured Paper 26.1.2 / Java 25 target is not proof of the live runtime.
+- Custom Bedrock packs, mappings, custom entities, forms and proxy-side publishing remain conditional on host support. If the host cannot expose the required capability, use a vanilla/chat fallback or defer the feature.
+
+The detailed cross-system requirements and acceptance gates are in [Founding, Setup, Test Mode and Bedrock-First Plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md). No MineKeep configuration or proxy operation is authorised by this documentation.
