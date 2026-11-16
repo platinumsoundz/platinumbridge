@@ -426,9 +426,13 @@ public class Platinum extends JavaPlugin implements Listener {
                         bindCommand("dungeon-recovery", platinumCommand);
                         bindCommand("world", platinumCommand);
                         bindCommand("tester", platinumCommand);
-                        bindCommand("atlas", new AtlasCommand(this));
-                        GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
-                                this, diagnosticService, "commands");
+                        if (!moduleRegistry.storageScope().isTest()) {
+                            bindCommand("atlas", new AtlasCommand(this));
+                            GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
+                                    this, diagnosticService, "commands");
+                        } else {
+                            getLogger().warning("[Test Mode] Atlas and command inventory listeners are disabled; only the guarded chat-command control plane remains available.");
+                        }
                     }),
                     new BootstrapStageRunner.Stage("menus", () -> {
                         if (moduleRegistry.storageScope().isTest()) {
