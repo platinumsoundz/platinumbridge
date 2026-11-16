@@ -1,0 +1,74 @@
+# FND-04F — Native and cross-cutting Test Mode boundary audit
+
+Date: 2026-11-16  
+Branch: `feature/standalone-core`  
+Scope: source inspection only; no runtime claims.
+
+## Result
+
+The Test Mode boundary inventory has been widened beyond PlatinumBridge's named YAML/ledger stores. Several important state domains live outside the plugin's own profile/economy files or cross multiple stores and delayed operations. These are now explicit fail-closed entries in `TestModeIsolationRegistry`.
+
+The registry is still an assessment checklist, not a mode controller or storage router. Every entry remains `UNVERIFIED` by default. No subsystem has been marked isolated. Test Mode is not switchable and must not be activated.
+
+## Additional source-confirmed persistence owners
+
+| Area | Source owner / confirmed location | Test Mode implication |
+|---|---|---|
+| Companion purchases | `CompanionPurchaseJournal`; `adventure/companion-purchases.yml` with backup | Purchase status, inventory grants, refunds and reconciliation must share one test scope |
+| Audit records | `AuditLogService` / `AuditLogStorage`; daily JSONL segments under the plugin `audit` directory | Test activity must not contaminate the permanent live audit trail; any test audit needs an explicit segregated sink and retention policy |
+| Atlas rewards | `AtlasRewardLedger`; `atlas/rewards.yml` | Reward claims must not suppress or duplicate a real-world claim |
+| Atlas exploration | `AtlasWaypointStore` / `DiscoveryStore`; `atlas/waypoints.yml` and `atlas/discoveries.yml` | Waypoints and discovery flags must be scope-aware across player, world and profile |
+| Forge compensation | `ForgeCompensationJournal`; Forge transaction service also saves player profiles during completion/compensation | Forge journal, wallet debit/refund, item mutation and profile save must be one recoverable scope |
+| Population extraction | `PopulationExtractionJournal`; `population/extractions.yml` with backup | World-block extraction and NPC inventory delivery are a cross-domain transaction |
+| Population state | `PopulationBehaviourRepository`, `PopulationNpcInventoryRepository`, `PopulationNpcLifeRepository`, `PopulationNpcRepository`; population YAML files | NPC identity, schedules, inventories and life state must move together |
+| Boss stewardship | `BossStewardshipLedger` and boss-specific ledgers; per-boss `stewardship.yml` | Test defeats must not affect live first-defeat records or reward eligibility |
+| Guild storage | `GuildStorageService`; `community/guild-storage.yml` | Item storage and guild membership/permissions need a consistent scope |
+| Guild bank requests | `GuildBankService` / request journal under `guild-bank/requests.yml` | Request, treasury transfer and receipt must share a scope |
+| Moderation | `ModerationStore`; `moderation.yml` primary/backup persistence | Test moderation actions must not alter live sanctions or evidence |
+| Property state | `PropertyDataStore`; cached YAML plus primary/backup/temporary files | A path switch alone is insufficient; cached state and recovery must use the same scope |
+| Setup approvals and audit | `ServerSetupApprovalStore`, `ServerSetupAuditStore`, `ServerSetupTransactionJournal` | Owner approvals, setup history and transaction state are control-plane data, not player test data |
+| Setup backups | `ServerSetupConfigBackupStore` | Test configuration previews must not overwrite or restore live configuration backups |
+| Shop ledgers | `ShopOrderLedger`, `ShopSaleLedger`, `ShopLedgerPersistence` | Order, sale, stock, wallet and delivered-item state must remain transactionally aligned |
+| Spawn-village blueprints | `SpawnVillageBlueprintStorage` | Test construction/blueprint edits must not write into the live spawn setup |
+
+The earlier audit already identified native economy, player profiles, community/mail, marketplace, player trade escrow, properties, shop purchase/sale, tombstones, dungeon runs/instances, event director and other gameplay persistence. This pass adds cross-checks and records additional store owners that must be included in a complete scope map.
+
+## New fail-closed boundaries
+
+The registry now additionally requires explicit assessment for:
+
+- `VANILLA_PLAYERDATA_AND_ENDERCHESTS`: Bukkit/Minecraft player data, inventory, ender chest, location and other native player state. These are not automatically redirected by changing PlatinumBridge's plugin data folder.
+- `WORLD_CHUNKS_AND_GENERATED_WORLD_FILES`: world folders, chunks, block changes, entities, structures, generated content and world-provider side effects.
+- `SERVER_CONFIGURATION_AND_SETUP_APPROVALS`: plugin/server configuration, setup approval records, setup transaction journals and backups.
+- `RESOURCE_PACKS_AND_CLIENT_DELIVERY`: pack archives, manifests, hashes, prompts and any proxy/client delivery state.
+- `SCHEDULED_TASKS_CACHES_AND_IN_MEMORY_STATE`: delayed/repeating tasks, service caches, pending callbacks and in-memory snapshots that can outlive a mode transition.
+- `EXTERNAL_ECONOMY_AND_NETWORK_PROVIDER_STATE`: third-party economy providers, proxy/network state and external plugin-owned persistence.
+
+## Important cross-boundary findings
+
+1. **A plugin data-directory namespace is not enough.** Bukkit player data and world/chunk files are managed by the server. They require a separate world/player isolation strategy or must be disabled in Test Mode.
+2. **Transactions cross multiple stores.** Examples include Forge debit + profile save + item upgrade + compensation journal, and population block extraction + NPC inventory + extraction journal. Each participating store and recovery path must share the same scope.
+3. **Caches and scheduled work matter.** A mode change while a repeating task, queued write, delayed reward or cached YAML snapshot is active could write into the wrong environment. Future activation must drain/cancel or scope these operations and reject stale work.
+4. **Audit and moderation need deliberate policy.** Test events may need a separate test audit trail, but must not erase or alter the authoritative live audit or moderation record.
+5. **External integrations cannot be assumed isolated.** Until an adapter proves it can select a separate provider/account/namespace, external economy, proxy and other plugin features must be disabled in Test Mode.
+6. **Setup-control state is protected owner state.** Test Mode must not rewrite setup approvals, owner identity, transaction journals or configuration backups.
+
+## Next implementation gates
+
+Before a real Test Mode namespace is implemented:
+
+1. Complete the store-owner inventory for every module and all direct Bukkit/player/world mutation points.
+2. Map each writer to its readers, caches, scheduled tasks, transaction journals, backups, restore paths and startup recovery.
+3. Define an immutable operation scope captured when work starts; do not read a mutable global mode flag midway through a transaction.
+4. Prove that scope is propagated through all stores and callbacks, including restart recovery and compensation.
+5. For server-managed player/world state and external integrations, either provide a genuinely separate disposable environment or mark the feature disabled in Test Mode.
+6. Keep the activation gate closed until every boundary has evidence-backed `ISOLATED` or `DISABLED_IN_TEST` status.
+
+## Verification and limits
+
+- Added six new enum blockers to `TestModeIsolationRegistry` and assertions that they start unverified.
+- Focused tests have not been run.
+- No Gradle build, Paper runtime, Bedrock device acceptance or MineKeep verification was performed.
+- No live data was copied, migrated, redirected or modified.
+- No Test Mode controller, mode switch or store router was added.
+- No CI, JAR publication, merge, release, deployment or live-server operation was performed.
