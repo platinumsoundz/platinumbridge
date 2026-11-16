@@ -535,6 +535,9 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String root = command.getName().toLowerCase(java.util.Locale.ROOT);
+        if (isTestMode()) {
+            return com.platinum.core.setup.TestModeCommandPolicy.suggestions(root, args);
+        }
         if ("platinum".equals(root)) {
             if (args.length == 1) {
                 java.util.Set<String> availableCapabilities = new java.util.HashSet<>();

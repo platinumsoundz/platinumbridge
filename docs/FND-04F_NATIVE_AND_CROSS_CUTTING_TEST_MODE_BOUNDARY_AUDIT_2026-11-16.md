@@ -298,3 +298,7 @@ The owner setup wizard is intentionally the only retained command control surfac
 ## FND-04AP — command policy grammar verification — 2026-11-16
 
 Corrected the Test Mode command allow-list to match the real `PlatinumCommand` dispatcher. Only `/setup catalogue [category] [page]` and `/setup wizard` with the supported start/resume/status/profile/spawn/respawn/answer/preview/cancel actions are allowed, with exact argument counts. Both direct `/setup` and `/platinum setup` are covered. Setup apply/reconcile/journal, wizard help, extra arguments and separate unredacted diagnostic roots remain blocked. Tests rewritten but not run.
+
+## FND-04AQ — command suggestion information boundary — 2026-11-16
+
+`PlatinumCommand.onTabComplete` now applies the Test Mode policy before invoking the normal LIVE suggestion engine. TEST suggestions are limited to the setup root, safe catalogue categories/pages and static owner wizard/questionnaire choices. Online player names, tombstone identifiers, moderation targets, diagnostics, module failure details, plugin inventory and other LIVE suggestions are not queried or returned. Focused tests added but not run.

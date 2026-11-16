@@ -2364,3 +2364,7 @@ The plugin now constructs `ModuleRegistry` immediately after configuration loadi
 ## FND-04AP — Test Mode setup command grammar correction — 2026-11-16
 
 Corrected `TestModeCommandPolicy` against the actual command dispatcher: the safe wizard is nested under `/setup wizard ...`, not a flat `/setup start` route. The allow-list now includes profile, spawn and respawn steps and checks exact argument counts; catalogue remains separately allowed. Rewrote tests for both direct `/setup` and `/platinum setup` entry points, blocked help/apply, malformed input and unredacted diagnostics. Tests not run; Test Mode remains blocked.
+
+## FND-04AQ — Test Mode tab-completion privacy — 2026-11-16
+
+The command execution allow-list was not enough: `onTabComplete` still used the LIVE suggestion engine and could expose staff roots, online names, tombstone IDs, moderation targets and recovery records. Test Mode tab completion now returns only `/platinum setup`, safe catalogue categories/pages and the owner wizard's static questionnaire actions/options. All other command roots return no suggestions. Focused tests added but not run; Test Mode remains blocked.

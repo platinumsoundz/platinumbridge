@@ -1,5 +1,7 @@
 package com.platinum.core.setup;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -35,6 +37,72 @@ public final class TestModeCommandPolicy {
             return isAllowedSetup(setupArguments);
         }
         return false;
+    }
+
+    /** Safe, non-sensitive tab suggestions for the future TEST command surface. */
+    public static List<String> suggestions(String commandName, String[] args) {
+        if (commandName == null) return List.of();
+        String command = normalise(commandName);
+        String[] supplied = args == null ? new String[0] : args;
+        String[] route;
+        if ("setup".equals(command)) {
+            route = supplied;
+        } else if ("platinum".equals(command) && supplied.length > 0
+                && "setup".equals(normalise(supplied[0]))) {
+            route = java.util.Arrays.copyOfRange(supplied, 1, supplied.length);
+        } else if ("platinum".equals(command) && supplied.length <= 1) {
+            return filter(supplied.length == 0 ? "" : supplied[0], List.of("setup"));
+        } else {
+            return List.of();
+        }
+
+        if (route.length == 0) return List.of();
+        if (route.length == 1) {
+            return filter(route[0], List.of("catalogue", "wizard"));
+        }
+        String root = normalise(route[0]);
+        if ("catalogue".equals(root) && route.length == 2) {
+            return filter(route[1], List.of(
+                    "all", "player", "moderator", "admin", "owner", "roles", "world", "diagnostics"));
+        }
+        if ("catalogue".equals(root) && route.length == 3) {
+            return filter(route[2], List.of("1"));
+        }
+        if (!"wizard".equals(root)) return List.of();
+        if (route.length == 2) {
+            return filter(route[1], List.of(
+                    "start", "resume", "status", "profile", "spawn", "respawn",
+                    "answer", "preview", "cancel"));
+        }
+        String action = normalise(route[1]);
+        if (route.length == 3) {
+            return switch (action) {
+                case "profile" -> filter(route[2], List.of(
+                        "survival", "rpg", "town-community", "mini-games", "hardcore",
+                        "prison", "skyblock", "creative", "custom"));
+                case "spawn" -> filter(route[2], List.of("WORLD_SPAWN", "CUSTOM", "VILLAGE_HUB"));
+                case "respawn" -> filter(route[2], List.of("WORLD_DEFAULT", "SERVER_SPAWN"));
+                case "answer" -> filter(route[2], ServerSetupQuestionnaire.questions().stream()
+                        .map(ServerSetupQuestionnaire.Question::id).toList());
+                default -> List.of();
+            };
+        }
+        if (route.length == 4 && "answer".equals(action)) {
+            ServerSetupQuestionnaire.Question question =
+                    ServerSetupQuestionnaire.Question.fromId(route[2]);
+            return question == null ? List.of()
+                    : filter(route[3], question.options().keySet().stream().sorted().toList());
+        }
+        return List.of();
+    }
+
+    private static List<String> filter(String prefix, List<String> values) {
+        String needle = normalise(prefix);
+        List<String> matches = new ArrayList<>();
+        for (String value : values) {
+            if (value.toLowerCase(Locale.ROOT).startsWith(needle)) matches.add(value);
+        }
+        return List.copyOf(matches);
     }
 
     private static boolean isAllowedSetup(String[] args) {

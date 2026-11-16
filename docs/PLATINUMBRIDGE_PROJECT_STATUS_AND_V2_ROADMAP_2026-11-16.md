@@ -292,3 +292,7 @@ Added a constructor invariant requiring ModuleRegistry and DiagnosticService to 
 ## FND-04AP — setup command allow-list correction
 
 Corrected the Test Mode command policy to match the actual nested wizard route, including profile/spawn/respawn steps and strict argument counts. Tests updated but not run; no activation change.
+
+## FND-04AQ — Test Mode command suggestions
+
+Restricted tab completion to the safe setup/control surface; no LIVE player or administrative suggestions are exposed. Tests added but not run.

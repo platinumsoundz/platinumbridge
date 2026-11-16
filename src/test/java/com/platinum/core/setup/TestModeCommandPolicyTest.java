@@ -47,6 +47,27 @@ class TestModeCommandPolicyTest {
     }
 
     @Test
+    void tabSuggestionsExposeOnlyTheSafeSetupSurface() {
+        assertEquals(java.util.List.of("setup"),
+                TestModeCommandPolicy.suggestions("platinum", new String[]{""}));
+        assertEquals(java.util.List.of("catalogue", "wizard"),
+                TestModeCommandPolicy.suggestions("platinum", new String[]{"setup", ""}));
+        assertTrue(TestModeCommandPolicy.suggestions("platinum",
+                new String[]{"setup", "wizard", ""}).containsAll(
+                java.util.List.of("start", "resume", "profile", "spawn", "respawn",
+                        "answer", "preview", "cancel")));
+        assertEquals(java.util.List.of("survival", "skyblock"),
+                TestModeCommandPolicy.suggestions("setup",
+                        new String[]{"wizard", "profile", "s"}));
+        assertEquals(java.util.List.of("friends-only"),
+                TestModeCommandPolicy.suggestions("setup",
+                        new String[]{"wizard", "answer", "audience", "f"}));
+        assertTrue(TestModeCommandPolicy.suggestions("balance", new String[]{""}).isEmpty());
+        assertTrue(TestModeCommandPolicy.suggestions("platinum",
+                new String[]{"diagnostics", ""}).isEmpty());
+    }
+
+    @Test
     void rejectsGameplayEconomyAndAdministrativeMutationRoutes() {
         for (String root : new String[]{"balance", "pay", "market", "trade", "economy",
                 "admin", "moderate", "world", "tester", "menu", "feedback", "rewards"}) {

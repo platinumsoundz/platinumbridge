@@ -54,3 +54,8 @@ This command policy is defence in depth only. It is not evidence that any data b
 ## FND-04AP correction — 2026-11-16
 
 A handler-level review corrected the earlier flat-command assumption. The actual handler expects `wizard` as a nested route; the policy now matches `/setup wizard ...` and `/platinum setup wizard ...`, includes the profile/spawn/respawn questionnaire steps, and rejects unexpected argument counts. The earlier test list above has been corrected to reflect the actual implementation. See `FND-04AP_TEST_MODE_SETUP_COMMAND_GRAMMAR_2026-11-16.md` for the focused correction record.
+
+
+## FND-04AQ correction — tab completion — 2026-11-16
+
+The command policy now governs tab completion as well as execution. Under TEST scope, `PlatinumCommand.onTabComplete` returns only the setup root, safe catalogue categories/pages and static owner wizard/questionnaire options. It bypasses the LIVE suggestion engine, so it does not query or expose online player names, tombstone IDs, moderation targets, diagnostic details, plugin inventory or other LIVE records. Focused tests were added but not run. See `FND-04AQ_TEST_MODE_TAB_COMPLETION_PRIVACY_2026-11-16.md`.

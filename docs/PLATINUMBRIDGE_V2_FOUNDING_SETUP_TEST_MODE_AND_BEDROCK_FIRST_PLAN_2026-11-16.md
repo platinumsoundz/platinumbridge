@@ -569,3 +569,7 @@ The module registry and diagnostic collector must share the same immutable stora
 ## FND-04AP — safe setup command grammar
 
 The Test Mode command policy now follows the actual nested wizard grammar. It permits the read-only catalogue and the supported `/setup wizard` questionnaire actions (start, resume, status, profile, spawn, respawn, answer, preview and cancel) with exact argument counts. It denies wizard help, setup apply/reconcile/journal, extra arguments and separate diagnostic commands. Both console/in-game command forms are covered by tests, which are authored but not run.
+
+## FND-04AQ — safe tab-completion surface
+
+The Test Mode command policy now controls suggestions as well as command execution. Only the setup root, safe catalogue and static owner wizard/questionnaire choices are suggested. Live player names, recovery identifiers, moderation targets, diagnostic details and other command roots are not queried or exposed. Tests added but not run.
