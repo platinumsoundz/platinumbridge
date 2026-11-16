@@ -1,6 +1,7 @@
 package com.platinum.core.death;
 
 import com.platinum.Platinum;
+import com.platinum.core.setup.TestModeStorageScope;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -76,8 +77,26 @@ public final class TombstoneService implements Listener {
     }
 
     public TombstoneService(Platinum plugin) {
-        this(plugin, plugin.getDataFolder().toPath().resolve("tombstones"),
+        this(plugin, TestModeStorageScope.live());
+    }
+
+    /**
+     * Bootstrap-owned death recovery follows the same immutable scope as the
+     * module registry. It is deliberately unavailable in TEST until vanilla
+     * player inventories, world markers and claim recovery are isolated.
+     */
+    public TombstoneService(Platinum plugin, TestModeStorageScope storageScope) {
+        this(plugin, liveDirectory(plugin, storageScope),
                 (actor, items) -> actor.getInventory().addItem(items));
+    }
+
+    private static Path liveDirectory(Platinum plugin, TestModeStorageScope storageScope) {
+        Objects.requireNonNull(plugin, "plugin");
+        Objects.requireNonNull(storageScope, "storageScope");
+        if (storageScope.isTest()) {
+            throw new IllegalStateException("Tombstone recovery is disabled in Test Mode until player inventories, world markers and claim recovery are isolated.");
+        }
+        return plugin.getDataFolder().toPath().resolve("tombstones");
     }
 
     /** Test seam for an explicit storage directory; production behaviour is unchanged. */
