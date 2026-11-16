@@ -1,6 +1,8 @@
 package com.platinum.core.quest;
 
 import org.bukkit.Material;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -53,11 +55,14 @@ public final class PlayerChallengeGovernance {
     private final Map<String, Definition> definitions = new LinkedHashMap<>();
 
     public PlayerChallengeGovernance(Path dataFolder) throws IOException {
-        Path directory = dataFolder.toAbsolutePath().normalize().resolve("dungeons");
-        this.file = directory.resolve("player-challenges.yml");
-        this.backup = directory.resolve("player-challenges.yml.bak");
-        this.temporary = directory.resolve("player-challenges.yml.tmp");
-        this.backupTemporary = directory.resolve("player-challenges.yml.bak.tmp");
+        this(dataFolder, TestModeStorageScope.live());
+    }
+
+    public PlayerChallengeGovernance(Path dataFolder, TestModeStorageScope storageScope) throws IOException {
+        this.file = TestModeStoragePaths.resolve(dataFolder, storageScope, "dungeons/player-challenges.yml");
+        this.backup = file.resolveSibling("player-challenges.yml.bak");
+        this.temporary = file.resolveSibling("player-challenges.yml.tmp");
+        this.backupTemporary = file.resolveSibling("player-challenges.yml.bak.tmp");
         for (Definition definition : load()) {
             definitions.put(definition.id(), definition);
         }
