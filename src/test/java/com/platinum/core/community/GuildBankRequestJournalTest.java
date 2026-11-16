@@ -68,6 +68,26 @@ class GuildBankRequestJournalTest {
     }
 
     @Test
+    void manualReviewCanOnlyBeClosedAsCommittedThroughReceiptVerifiedTransition() {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal journal = journal(file);
+        assertTrue(journal.begin(member, guild, "withdraw", new BigDecimal("25.00"), 100L));
+        assertTrue(journal.markProcessing(member, guild, 110L));
+        assertTrue(journal.markManualReview(member, guild, 120L, "receipt-lookup-needed"));
+
+        assertFalse(journal.markCommitted(member, guild, 130L));
+        assertTrue(journal.markCommittedAfterReceiptEvidence(member, guild, 130L,
+                "exact-transfer-receipt-confirmed"));
+
+        GuildBankRequestJournal reopened = journal(file);
+        assertEquals(GuildBankRequestJournal.Status.COMMITTED,
+                reopened.find(member, guild).status());
+        assertTrue(reopened.clearTerminal(member, guild));
+    }
+
+    @Test
     void failedManualReviewPersistenceRollsBackTheInMemoryTransition() throws Exception {
         Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
         UUID member = UUID.randomUUID();
