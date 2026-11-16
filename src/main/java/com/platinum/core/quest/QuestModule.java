@@ -75,11 +75,11 @@ public final class QuestModule implements PlatinumModule {
             context.registerListener(service);
         }
         if (context.isFeatureEnabled("endgame.dragon")) {
-            dragonEndgameService = context.track(new DragonEndgameService(plugin));
+            dragonEndgameService = context.track(new DragonEndgameService(plugin, context.storageScope()));
             context.registerListener(dragonEndgameService);
         }
         if (context.isFeatureEnabled("endgame.wither")) {
-            witherEndgameService = context.track(new WitherEndgameService(plugin));
+            witherEndgameService = context.track(new WitherEndgameService(plugin, context.storageScope()));
             context.registerListener(witherEndgameService);
         }
         if (context.isFeatureEnabled("dungeons.parkour")) {
