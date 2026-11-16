@@ -2204,3 +2204,12 @@ Next planning/implementation sequence: shared setup session → questionnaire �
 Detailed scope: [PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
 
 No Java source, MineKeep server, proxy, production data, deployment or runtime configuration was changed by this documentation approval.
+
+
+## FND-04 — fail-closed Test Mode isolation gate foundation — 2026-11-16
+
+Added `TestModeIsolationRegistry` and focused tests. The registry covers the required data/authority boundaries (profiles, progression, currency/economy journals, items/inventory, trade/escrow, marketplace, mail, businesses, property/claims, world/spawn, rewards, analytics, permissions/unlocks and owner-tester mutations). All entries begin `UNVERIFIED`; each must be explicitly proven `ISOLATED` or marked `DISABLED_IN_TEST`. Any unverified entry blocks readiness.
+
+This is only a fail-closed assessment contract: no global mode switch, isolated store namespace, store adapter or gameplay redirection has been implemented. Test Mode must remain unavailable. The audit also found that the existing `PlayerProfileModule` owner-tester join path can mutate the owner's real profile progression and native economy balance while attaching tester permissions. That existing live-data path is explicitly included as an unverified blocker and was not changed in this batch.
+
+Focused tests were added but not run. No Gradle build, Paper runtime, Bedrock acceptance, MineKeep operation, deployment, merge or release was performed. Detailed design/status: [Founding, Setup, Test Mode and Bedrock-First Plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
