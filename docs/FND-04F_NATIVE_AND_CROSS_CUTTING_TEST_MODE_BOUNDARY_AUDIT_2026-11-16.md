@@ -182,3 +182,10 @@ Added `ShopScopedLedgerTest` covering purchase-order and sale-record separation 
 Added scope-aware construction through `PlayerProfileStore` → `PlayerProfileService` → `PlayerProfileModule`. LIVE keeps the existing `profiles/<uuid>.yml` paths. TEST stores resolve beneath the session namespace, and the existing profile backup, temporary-write and export-directory logic remains rooted under that scoped profile directory. A focused test verifies separate profile records and profile exports for LIVE and two TEST sessions.
 
 `PlayerProfileModule` itself now refuses to start under TEST scope. This is deliberate: the module also owns owner identity resolution, tester permission attachments, profile import/export/reconciliation and join/quit/periodic save side effects. Those authority and control-plane boundaries are not yet isolated. This means the profile adapter can be tested independently, but the central profile module is not yet available in a Test Mode runtime.
+
+
+## FND-04Q — native economy namespace and module guard
+
+`NativeEconomyProvider` now has a scope-aware constructor that places both `balances.yml` and `transactions.log` (plus its existing snapshot/backup/recovery files) under the captured scope. `EconomyModule` passes its module scope and refuses to start under TEST scope. A focused test verifies balance and processed-receipt separation across LIVE and independent TEST sessions.
+
+The complete economy module remains disabled in TEST because its service also owns transaction/audit side effects, profile-linked transfers, risk monitoring and potentially other provider integrations. A separate balances/journal namespace is not sufficient evidence that all economic effects are isolated.
