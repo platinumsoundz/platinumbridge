@@ -92,3 +92,15 @@ These are examples, not a complete caller inventory. They demonstrate why the sc
 ### Owner tester cleanup
 
 After FND-04E removed the automatic owner join-time live profile/economy mutation calls, this pass removed the now-unreferenced private `applyMaximumTesterProgress` and `topUpTesterBalance` implementations from `PlayerProfileModule`. The legacy offline restore/reconciliation path remains for older tester sessions. This prevents the old top-up/max-progression implementation from being casually reconnected, but the configured owner permission attachment remains a separate authority boundary and is not evidence of Test Mode isolation.
+
+
+## FND-04H — immutable operation-scope contract
+
+Added `TestModeStorageScope`, an immutable value with two valid forms:
+
+- `LIVE`: no test-session ID and a fixed `live` namespace segment.
+- `TEST`: requires a unique test-session UUID and yields a distinct `test-<uuid>` namespace segment.
+
+Invalid combinations are rejected. The intended future rule is to capture this value once when an operation starts and pass it through every store, cache, callback, journal, compensation and recovery action. A delayed task must not re-read a mutable global mode and silently change scope halfway through a transaction.
+
+Focused tests were added for validation, identity and namespace distinction. They have not been run. This type is not wired into any existing store or service, does not create directories, and does not provide isolation by itself. The activation registry remains entirely unverified and Test Mode remains unavailable.
