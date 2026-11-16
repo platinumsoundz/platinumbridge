@@ -33,6 +33,10 @@ public final class EconomyModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
+        if (context.storageScope().isTest()) {
+            plugin.getLogger().warning("[Economy] Disabled in Test Mode until native balances, transaction receipts, audit trails, external providers and all profile-linked transfers are fully isolated.");
+            return;
+        }
         AuditModule auditModule = plugin.getAuditModule();
         if (auditModule == null) {
             throw new IllegalStateException("Audit module must be registered before economy.");
@@ -43,7 +47,7 @@ public final class EconomyModule implements PlatinumModule {
                             "core.economy.monitor.large-transaction-threshold", "10000.00")),
                     plugin.getConfig().getInt("core.economy.monitor.rapid-transaction-limit", 8),
                     plugin.getConfig().getLong("core.economy.monitor.window-seconds", 60L)));
-            service.registerProvider(new NativeEconomyProvider(plugin));
+            service.registerProvider(new NativeEconomyProvider(plugin, context.storageScope()));
             service.selectProvider("platinum");
             plugin.getLogger().info("[Economy] Native Platinum balance store is ready.");
         } catch (IOException failure) {
