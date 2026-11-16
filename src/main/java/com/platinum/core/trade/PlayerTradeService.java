@@ -5,6 +5,7 @@ import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.transaction.MarkedInventoryReceipt;
 import com.platinum.core.persistence.SafeFileIO;
+import com.platinum.core.setup.TestModeStoragePaths;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -73,7 +74,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         this.moduleContext = Objects.requireNonNull(moduleContext, "moduleContext");
         this.plugin = moduleContext.plugin();
         try {
-            this.escrow = new TradeEscrowLedger(plugin.getDataFolder().toPath().resolve("trade/escrow.yml"));
+            this.escrow = new TradeEscrowLedger(TestModeStoragePaths.resolve(plugin.getDataFolder().toPath(),
+                    moduleContext.storageScope(), "trade/escrow.yml"));
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable trade escrow ledger.", failure);
         }
