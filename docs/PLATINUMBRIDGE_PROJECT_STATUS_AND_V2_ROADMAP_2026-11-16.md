@@ -197,3 +197,8 @@ FND-04F expanded the audit to native player data/ender chests, world chunks/gene
 FND-04H added an immutable `TestModeStorageScope` value; FND-04I added a safe plugin-relative scoped path resolver and scope-aware constructors for Atlas discoveries, waypoints and reward claims. FND-04J carries one captured scope through `ModuleRegistry` into every `ModuleContext`, and `ExplorerModule` passes that scope to the Atlas stores. The production Platinum bootstrap still uses LIVE by default. The Atlas adapters are not currently selected in a Test Mode session, and all global activation boundaries remain unverified. Focused tests have been added but have not been run.
 
 No Test Mode controller, owner mode switch, global store router, player/world isolation environment or external-provider adapter exists. Test Mode remains unavailable. No local build/test, Paper runtime, Bedrock device or MineKeep verification is claimed.
+
+
+
+
+FND-04K added scope-aware path constructors and module wiring for companion-purchase and population-extraction journals, with focused separation tests. Adventure and Population modules now explicitly disable themselves when a TEST scope is supplied because their remaining player/entity/inventory/NPC/world/recovery state is not isolated. This is deliberate fail-closed behaviour; neither gameplay subsystem is considered isolated or enabled in Test Mode. Tests/build/runtime checks remain unrun.
