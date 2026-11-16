@@ -19,6 +19,17 @@
 - The 5 Sleeves prototype remains excluded from V2; no Sleeve gameplay was changed.
 - Existing module start/stop order and event readiness contracts remain unchanged.
 
+## Remaining permission-audit boundaries
+
+The source review also checked the remaining direct permission calls surfaced by the repository search:
+
+- Ability activation and shop product access use per-definition permission strings; they are dynamic content permissions rather than missing global staff capabilities.
+- Community moderation reads target staff-role permissions to protect staff from moderation actions; those checks are target classification, not actor authorization.
+- DeveloperSettingsService retains a legacy null-capability constructor fallback, while the production AdminModule supplies CapabilityService.
+- The Sleeve prototype listener remains outside this approved batch and unchanged.
+
+The repository-wide authorization audit is therefore improved but not declared complete.
+
 ## Verification
 
 Tests were authored but not run. No Gradle build, Paper runtime, Java/Bedrock client, MineKeep, deployment, merge or release verification was performed.
