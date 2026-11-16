@@ -15,7 +15,12 @@ public final class PropertyModule implements PlatinumModule {
                 "properties.core", "core.properties.enabled", java.util.List.of(), true));
     }
     @Override public void enable(ModuleContext context){
-        Platinum plugin=(Platinum)context.plugin();service=new PropertyService(plugin);
+        Platinum plugin=(Platinum)context.plugin();
+        if(context.storageScope().isTest()) {
+            plugin.getLogger().warning("[Properties] Disabled in Test Mode until claims, world protection, homes, furniture entities and siege state are fully isolated.");
+            return;
+        }
+        service=new PropertyService(plugin, context.storageScope());
         if(context.isFeatureEnabled("properties.core"))context.registerListener(service);
     }
     public PropertyService service(){if(service==null)throw new IllegalStateException("Property module unavailable.");return service;}
