@@ -41,7 +41,14 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private final EconomyJournal journal;
 
     public NativeEconomyProvider(JavaPlugin plugin) throws IOException {
-        this(plugin, Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath().resolve("economy"));
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public NativeEconomyProvider(JavaPlugin plugin,
+                                 com.platinum.core.setup.TestModeStorageScope storageScope) throws IOException {
+        this(plugin, com.platinum.core.setup.TestModeStoragePaths.resolve(
+                Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
+                storageScope, "economy"));
     }
 
     NativeEconomyProvider(JavaPlugin plugin, Path directory) throws IOException {
