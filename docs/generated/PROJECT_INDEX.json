@@ -10221,7 +10221,7 @@
     "main_resources": 4,
     "markdown_documents": 332,
     "reference_jars": 52,
-    "test_java_files": 289
+    "test_java_files": 290
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -14107,6 +14107,11 @@
       "file": "ExplorerScopeListenerPolicyTest",
       "package": "com.platinum.core.explorer",
       "path": "src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java"
+    },
+    {
+      "file": "ExplorerScopeSettingsTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/ExplorerScopeSettingsTest.java"
     },
     {
       "file": "FeedbackCentreStorageRulesTest",
