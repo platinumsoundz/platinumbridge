@@ -475,3 +475,13 @@ AuditLogService and AuditModule now route append-only audit files through the ca
 ### FND-04S — community storage scope (2026-11-16)
 
 The main community and moderation documents now resolve using the captured scope, with a focused document-separation test. CommunityModule remains disabled in TEST because the wider guild, party, mail, moderation, settlement, banking, treasury and delayed-task graph is not isolated.
+
+## FND-04T — trade, marketplace, guild-bank and tombstone transaction storage scope — 2026-11-16
+
+Added captured-scope path resolution for the player trade escrow ledger, marketplace ledger and Guild Bank request journal. `PlayerTradeService` now uses the scope carried by its `ModuleContext`; `GuildBankService` receives the same immutable scope from `MarketplaceModule`. Existing LIVE paths remain unchanged.
+
+`TradeModule` and `MarketplaceModule` explicitly refuse TEST startup. This is required because the transaction paths still touch server-managed player inventories and item PersistentDataContainer markers, `Player#saveData`, marketplace mail/parcels, economy settlement, guild treasury state, delayed settlement and restart recovery. A scoped YAML journal alone is not enough to isolate those effects.
+
+`TombstoneRepository` and `TombstoneTransactionJournal` now provide explicit scope-aware constructors while preserving LIVE-default constructors. Added `TombstoneScopedStorageTest` for record and transaction-journal separation between LIVE and a distinct TEST session. This is storage-adapter support only: there is no integrated tombstone gameplay module or proof that player inventory, world marker/block state, delivery and recovery are isolated.
+
+No subsystem is marked ISOLATED by this batch. The global `ModuleRegistry` TEST-scope barrier remains unconditional. Tests were added but not executed; no build, runtime, Bedrock or MineKeep verification was performed.
