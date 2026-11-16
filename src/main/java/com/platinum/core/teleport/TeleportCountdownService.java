@@ -3,6 +3,7 @@ package com.platinum.core.teleport;
 import com.platinum.Platinum;
 import com.platinum.core.combat.CombatTagService;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.setup.TestModeStorageScope;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -31,15 +32,21 @@ public final class TeleportCountdownService implements Listener {
     private static final double MOVEMENT_EPSILON_SQUARED = 0.0001D;
 
     private final Platinum plugin;
+    private final boolean available;
     private final Map<UUID, PendingTeleport> pending = new HashMap<>();
 
     public TeleportCountdownService(Platinum plugin) {
-        this.plugin = plugin;
+        this(plugin, TestModeStorageScope.live());
+    }
+
+    public TeleportCountdownService(Platinum plugin, TestModeStorageScope storageScope) {
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        this.available = !java.util.Objects.requireNonNull(storageScope, "storageScope").isTest();
     }
 
     public boolean begin(Player player, Location destination, String successMessage,
                          BooleanSupplier destinationStillSafe, Runnable onSuccess) {
-        if (player == null || !player.isOnline() || destination == null
+        if (!available || player == null || !player.isOnline() || destination == null
                 || destination.getWorld() == null || destinationStillSafe == null
                 || pending.containsKey(player.getUniqueId()) || isCombatTagged(player)
                 || !TeleportSafetyRules.destinationIsSafe(destinationStillSafe)) {
