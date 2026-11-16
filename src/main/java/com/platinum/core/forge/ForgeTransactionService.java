@@ -83,6 +83,24 @@ public final class ForgeTransactionService {
         return compensationJournal.unresolved();
     }
 
+    /**
+     * Reconciles a manual-review record only when both the original debit and
+     * its deterministic refund have durable receipts. This never issues a refund.
+     */
+    public boolean confirmRefundReceipt(TransactionId transactionId, String reason) {
+        requirePrimaryThread();
+        if (!compensationJournal.available() || transactionId == null
+                || !"forge".equals(transactionId.namespace())
+                || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
+        RecoveryEvidence evidence = recoveryEvidence().stream()
+                .filter(candidate -> candidate.entry().transactionId().equals(transactionId))
+                .findFirst().orElse(null);
+        if (evidence == null || !evidence.receiptLookupSupported() || !evidence.receiptLookupCompleted()
+                || !evidence.debitReceiptFound() || !evidence.refundReceiptFound()) return false;
+        return compensationJournal.markRefundedAfterReceiptEvidence(
+                transactionId, System.currentTimeMillis(), reason.trim());
+    }
+
     public record RecoveryEvidence(ForgeCompensationJournal.Entry entry,
                                    boolean receiptLookupSupported,
                                    boolean receiptLookupCompleted,
