@@ -2290,3 +2290,7 @@ ModuleRegistry now rejects any TEST storage scope until the full evidence-backed
 ## FND-04O — scoped shop ledgers and Test Mode guard — 2026-11-16
 
 ShopService now resolves order and sale ledgers using the captured scope; ShopModule passes that scope and disables shop gameplay under TEST. Added a focused test for order/sale separation across LIVE and multiple TEST sessions. The whole module remains disabled because wallet debits, inventory changes, delivery and auto-sell state are not isolated. Tests/build/runtime checks remain unrun.
+
+## FND-04P — scoped player profiles and profile-module guard — 2026-11-16
+
+PlayerProfileStore, PlayerProfileService and PlayerProfileModule now carry the captured scope; profile records, backups, temporary files and profile exports resolve under the selected namespace. Added a focused test for separation across LIVE and distinct TEST sessions. PlayerProfileModule refuses TEST scope because owner identity, tester permission attachments, import/export/reconciliation and lifecycle side effects are not yet isolated. The central profile module therefore remains unavailable in Test Mode. No tests/build/runtime checks were run.
