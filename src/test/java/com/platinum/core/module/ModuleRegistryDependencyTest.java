@@ -152,8 +152,9 @@ class ModuleRegistryDependencyTest {
 
     @Test
     void testScopeCannotStartModulesBeforeTheIsolationGateIsIntegrated() {
+        org.mockbukkit.mockbukkit.MockBukkit.mock();
         org.bukkit.plugin.java.JavaPlugin plugin =
-                org.mockbukkit.mockbukkit.MockBukkit.mock().createMockPlugin();
+                org.mockbukkit.mockbukkit.MockBukkit.createMockPlugin();
         try {
             assertThrows(IllegalStateException.class, () ->
                     new ModuleRegistry(plugin, null,
