@@ -223,6 +223,7 @@ class AtlasWaypointStoreTest {
         assertEquals(1, test.list("world", "profile", player).size());
         assertTrue(live.list("world", "profile", player).isEmpty());
         assertTrue(otherTest.list("world", "profile", player).isEmpty());
-        assertTrue(test.file().startsWith(temporary.resolve("test-" + sessionId)));
+        assertTrue(java.nio.file.Files.exists(temporary.resolve("test-" + sessionId)
+                .resolve("atlas").resolve("waypoints.yml")));
     }
 }
