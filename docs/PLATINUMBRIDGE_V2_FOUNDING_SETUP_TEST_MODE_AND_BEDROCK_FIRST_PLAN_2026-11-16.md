@@ -589,3 +589,7 @@ Added defensive Test Mode guards to the direct config writers found in `AdminMod
 ## FND-04AU — detached shared config snapshot
 
 The plugin now exposes a detached in-memory config snapshot in TEST scope and blocks the ordinary JavaPlugin save, reload, default-copy and root config-resource replacement methods. Initial read requires an existing regular non-symlink LIVE config. This prevents ordinary plugin callers from changing the cached LIVE config through `getConfig()` or saving/reloading it through JavaPlugin, but it is not a hostile-plugin filesystem sandbox. The direct caller and shared configuration boundaries remain UNVERIFIED.
+
+## FND-04AV — scoped content packs and delivery boundary
+
+External content definitions and content packs now load from the selected storage namespace. LIVE retains its existing directories; TEST uses its own session-specific directories. Built-in definitions remain code-owned. Source review found no first-party player resource-pack delivery path—only local manifest and archive builders—so no Test Mode pack delivery is enabled or assumed. Bedrock/Geyser pack delivery remains unverified and the isolation register entry stays open.

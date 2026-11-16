@@ -40,6 +40,28 @@ class TestModeStoragePathsTest {
     }
 
     @Test
+    void contentDefinitionsAndPacksUseSeparateTestSessionDirectories() {
+        UUID sessionId = UUID.fromString("a3e0c22d-0f75-4f13-9a10-4a2d5c8f9e10");
+        TestModeStorageScope testScope = TestModeStorageScope.test(sessionId);
+
+        Path liveContent = TestModeStoragePaths.resolve(
+                temporaryDirectory, TestModeStorageScope.live(), "content");
+        Path livePacks = TestModeStoragePaths.resolve(
+                temporaryDirectory, TestModeStorageScope.live(), "content-packs");
+        Path testContent = TestModeStoragePaths.resolve(
+                temporaryDirectory, testScope, "content");
+        Path testPacks = TestModeStoragePaths.resolve(
+                temporaryDirectory, testScope, "content-packs");
+
+        assertEquals(temporaryDirectory.resolve("content"), liveContent);
+        assertEquals(temporaryDirectory.resolve("content-packs"), livePacks);
+        assertEquals(temporaryDirectory.resolve("test-" + sessionId).resolve("content"), testContent);
+        assertEquals(temporaryDirectory.resolve("test-" + sessionId).resolve("content-packs"), testPacks);
+        assertNotEquals(liveContent, testContent);
+        assertNotEquals(livePacks, testPacks);
+    }
+
+    @Test
     void rejectsAbsoluteAndTraversalPaths() {
         assertThrows(IllegalArgumentException.class, () ->
                 TestModeStoragePaths.resolve(temporaryDirectory,

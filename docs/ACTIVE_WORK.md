@@ -2384,3 +2384,7 @@ A targeted source search found additional direct `config.yml` writers. `AdminMod
 ## FND-04AU — inherited Bukkit config API guard — 2026-11-16
 
 `Platinum` now detaches the `getConfig()` object under TEST scope and blocks inherited `saveConfig()`, `reloadConfig()`, `saveDefaultConfig()` and root `saveResource("config.yml")` calls. Initial TEST config loading uses `super.reloadConfig()` only after checking that the existing LIVE file is a regular non-symlink file. Root config resource detection normalizes dot segments and Windows separators. A focused path test was added but not run. This protects normal Bukkit entry points, not hostile filesystem/reflection access; direct external plugin callers and server configuration remain UNVERIFIED.
+
+## FND-04AV — content definition namespace isolation — 2026-11-16
+
+`ContentModule` now resolves both `content/` and `content-packs/` through its captured `ModuleContext.storageScope()`. LIVE keeps the historical paths; TEST reads only its own session directories. Built-in definitions remain shared immutable code. A path test was added but not run. Source inspection found only local Bedrock manifest/ZIP pack builders and no first-party client pack delivery call (`setResourcePack`/send equivalent); actual Bedrock/Geyser delivery remains unsupported/unverified. `RESOURCE_PACKS_AND_CLIENT_DELIVERY` remains UNVERIFIED.

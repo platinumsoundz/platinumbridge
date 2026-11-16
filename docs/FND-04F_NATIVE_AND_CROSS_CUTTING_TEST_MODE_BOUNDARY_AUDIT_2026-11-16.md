@@ -318,3 +318,7 @@ Targeted source search found `AdminModule`, `SpawnVillageService`, `PlatinumMenu
 ## FND-04AU — inherited Bukkit configuration entry points
 
 `Platinum.getConfig()` now returns a detached in-memory snapshot under TEST, after loading only an existing regular LIVE config file. The inherited JavaPlugin `saveConfig`, `reloadConfig`, `saveDefaultConfig` and root `saveResource("config.yml")` entry points are overridden to refuse TEST writes/reloads. A normalized resource-path test was added but not run. This is not a sandbox against direct filesystem/reflection calls; the public plugin-instance and server-configuration boundaries remain UNVERIFIED.
+
+## FND-04AV — content definitions and pack delivery
+
+`ContentModule` now resolves external `content/` and `content-packs/` directories through the captured storage scope, preserving LIVE paths and separating TEST session directories. Added a focused path test, not run. The resource-pack code currently contains manifest/archive builders only; no first-party player/client delivery API call or proxy publication integration was found in the inspected source. This does not establish Bedrock/Geyser delivery support or isolate third-party delivery paths. The resource-pack/client-delivery boundary remains UNVERIFIED.

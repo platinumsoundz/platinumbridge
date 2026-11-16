@@ -312,3 +312,7 @@ Added TEST refusals for developer settings and SpawnVillage server spawn/region 
 ## FND-04AU — Bukkit config API protection
 
 Added a detached Test Mode config snapshot and blocked inherited JavaPlugin config save/reload/default/resource-copy entry points. Normalized config-resource path test added but not run. External filesystem/reflection access remains outside the guard; direct plugin caller and server config isolation remain UNVERIFIED.
+
+## FND-04AV — content namespace and resource delivery audit
+
+ContentModule external definitions/packs now load from scoped directories, with LIVE path compatibility and per-session TEST paths. Added path test, not run. Only local pack manifest/archive utilities were found; no first-party player delivery path was identified. Bedrock/Geyser delivery remains unsupported/unverified; isolation boundary stays open.
