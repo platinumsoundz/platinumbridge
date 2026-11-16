@@ -485,3 +485,12 @@ Added captured-scope path resolution for the player trade escrow ledger, marketp
 `TombstoneRepository` and `TombstoneTransactionJournal` now provide explicit scope-aware constructors while preserving LIVE-default constructors. Added `TombstoneScopedStorageTest` for record and transaction-journal separation between LIVE and a distinct TEST session. This is storage-adapter support only: there is no integrated tombstone gameplay module or proof that player inventory, world marker/block state, delivery and recovery are isolated.
 
 No subsystem is marked ISOLATED by this batch. The global `ModuleRegistry` TEST-scope barrier remains unconditional. Tests were added but not executed; no build, runtime, Bedrock or MineKeep verification was performed.
+
+
+## FND-04U — dungeon history, return anchors and challenge moderation scope — 2026-11-16
+
+Added explicit scope-aware constructors for `DungeonRunStore`, `DungeonInstanceReturnStore` and `PlayerChallengeGovernance`. Their primary, backup and temporary files now resolve beneath the captured TEST session namespace while preserving the historical LIVE paths. `QuestModule` passes its immutable `ModuleContext` scope to these stores and refuses to start quests, dungeons, arenas and endgame in TEST scope. The guard runs before challenge-store loading, dungeon recovery and orphan-entity cleanup.
+
+Added `DungeonScopedStorageTest` covering separation of run history, instance return anchors and player-created challenge governance between LIVE and two independent TEST sessions.
+
+This does not isolate the actual Bukkit world, player inventories, entity/PDC state, profile/quest rewards, NPCs, scheduled callbacks or external instance/world providers. The dungeon wave activity uses loaded server terrain and shared player/profile state; no isolated disposable dungeon world is available from this work. The quest/dungeon module remains disabled in TEST and no isolation status is promoted. The global `ModuleRegistry` TEST barrier remains unconditional. Tests were authored but not run; no build or runtime verification was performed.
