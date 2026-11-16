@@ -538,3 +538,18 @@ The current source pass then added explicit task ownership/close handling for th
 The remaining known legacy boundary is `MechanicsManager` listener registration and its handler lifecycle (no direct scheduler call was found in the eight handler files during this pass). Its bootstrap remains LIVE-only. Other global services still need a repository-wide callback/API scan before the task inventory can be called complete.
 
 This correction supersedes the older wording that described Quest, SpawnVillage, Community and MobProfile callbacks as outstanding direct scheduler paths. It does not claim every asynchronous callback across the plugin has been audited. Tests/build remain unexecuted; no runtime verification was performed.
+
+
+## FND-04X through FND-04AH — consolidated follow-up — 2026-11-16
+
+Since FND-04W, the following source-only safeguards have been added:
+
+- **Command control plane:** `TestModeCommandPolicy` permits only owner setup-session actions (`start`, `resume`, `status`, `answer`, `preview`, `cancel`, `catalogue`) and argument-free read-only diagnostics roots (`diagnostics`, `health`, `modules`, `platform`, `plugins`). `PlatinumCommand` applies this before dispatching any command route. Focused policy tests were added but not run.
+- **Global bootstrap:** TEST scope skips legacy mechanics/reward manager startup, legacy progression services, global event/death/teleport listeners, Feedback Centre, player quality-of-life and the inventory menu. Progression gameplay module registration is also LIVE-only. Each skip emits a reason.
+- **LIVE-only rewards:** `RewardsManager` now accepts an explicit storage scope and rejects TEST scope before constructing its reward ledger/provider pipeline. Platinum passes the registry's immutable scope.
+- **Listener/task ownership:** `MechanicsManager` listener registration is tracked and rolled back transactionally on partial failure; shutdown unregisters all owned listeners. `PlayerQualityOfLife`, `PlatinumMenu`, `FeedbackCentre` and `AdaptivePerformanceService` now track their one-shot/delayed tasks and expose cleanup paths called by `Platinum.onDisable()`. The global plugin-inventory refresh task is also explicitly cancelled at shutdown.
+- **Audit correction:** current source confirms QuestService, SpawnVillageService, CommunityService and MobProfileModule already use their owning `ModuleContext` for the previously flagged callback paths. Those are no longer counted as unowned direct scheduler escapes. Marketplace join recovery and player-trade retry recovery also remain ModuleContext-owned.
+
+**Important:** these are defence-in-depth boundaries only. `ModuleRegistry` still rejects every TEST storage scope before a TEST runtime can start. No owner-controlled Test Mode switch, durable mode transition, full data isolation proof, or subsystem activation has been added. The normal plugin bootstrap remains LIVE-only.
+
+All new tests remain authored but unexecuted. No Gradle build, CI, JAR, Paper runtime, Bedrock acceptance, MineKeep operation, deployment, merge or release was performed.
