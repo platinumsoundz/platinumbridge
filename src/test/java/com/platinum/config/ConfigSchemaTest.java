@@ -37,6 +37,12 @@ class ConfigSchemaTest {
                 ConfigSchema.reloadPolicy("core.explorer.scope.maximum-range"));
         assertEquals(ConfigSchema.ReloadPolicy.SERVICE_RELOAD,
                 ConfigSchema.reloadPolicy("core.explorer.scope.cooldown-ms"));
+        var serviceReloadPaths = ConfigSchema.definitions().stream()
+                .filter(definition -> definition.reloadPolicy() == ConfigSchema.ReloadPolicy.SERVICE_RELOAD)
+                .map(ConfigSchema.Definition::path)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+        assertEquals(java.util.Set.of("core.hud.update-interval-ticks",
+                "core.explorer.scope.maximum-range", "core.explorer.scope.cooldown-ms"), serviceReloadPaths);
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.community.diplomacy.war-damage-multiplier", 2.5D);
         var issues = ConfigSchema.validate(config);
