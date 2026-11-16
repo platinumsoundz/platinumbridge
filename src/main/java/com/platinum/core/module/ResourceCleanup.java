@@ -8,6 +8,19 @@ import java.util.function.Consumer;
 public final class ResourceCleanup {
     private ResourceCleanup() { }
 
+    /** Removes the exact resource instance, even when another resource compares equal. */
+    static boolean removeIdentity(Deque<? extends AutoCloseable> resources, AutoCloseable target) {
+        if (resources == null || target == null) return false;
+        java.util.Iterator<? extends AutoCloseable> iterator = resources.iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next() == target) {
+                iterator.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static int closeAll(Deque<? extends AutoCloseable> resources,
                               Consumer<Throwable> failureHandler) {
         Objects.requireNonNull(resources, "resources");
