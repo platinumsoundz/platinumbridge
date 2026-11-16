@@ -94,4 +94,24 @@ class CompanionPurchaseJournalTest {
     }
 
 
+
+    @Test
+    void testScopeKeepsCompanionPurchasesSeparateFromLiveAndOtherSessions() throws Exception {
+        UUID sessionId = UUID.randomUUID();
+        CompanionPurchaseJournal test = new CompanionPurchaseJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId));
+        CompanionPurchaseJournal live = new CompanionPurchaseJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.live());
+        CompanionPurchaseJournal other = new CompanionPurchaseJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()));
+        CompanionPurchaseRecord purchase = record();
+
+        test.create(purchase);
+
+        assertEquals(purchase, test.find(purchase.purchaseId()).orElseThrow());
+        assertTrue(live.find(purchase.purchaseId()).isEmpty());
+        assertTrue(other.find(purchase.purchaseId()).isEmpty());
+        assertTrue(java.nio.file.Files.exists(directory.resolve("test-" + sessionId)
+                .resolve("adventure").resolve("companion-purchases.yml")));
+    }
 }
