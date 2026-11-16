@@ -1,0 +1,61 @@
+package com.platinum.core.setup;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TestModeIsolationRegistryTest {
+
+    @Test
+    void startsBlockedUntilEverySubsystemIsIsolatedOrDisabled() {
+        TestModeIsolationRegistry registry = new TestModeIsolationRegistry();
+
+        assertFalse(registry.activationReady());
+        assertEquals(TestModeIsolationRegistry.Subsystem.values().length, registry.blockers().size());
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.OWNER_TESTER_PROFILE_AND_BALANCE_MUTATIONS));
+    }
+
+    @Test
+    void isolatedAndDisabledSubsystemsCanSatisfyTheGate() {
+        TestModeIsolationRegistry registry = new TestModeIsolationRegistry();
+        for (TestModeIsolationRegistry.Subsystem subsystem : TestModeIsolationRegistry.Subsystem.values()) {
+            if (subsystem.ordinal() % 2 == 0) {
+                registry.markIsolated(subsystem, "reviewed isolated test namespace");
+            } else {
+                registry.disableInTest(subsystem, "No isolated adapter exists; unavailable in Test Mode.");
+            }
+        }
+
+        assertTrue(registry.activationReady());
+        assertTrue(registry.snapshot().blockers().isEmpty());
+        assertEquals(TestModeIsolationRegistry.Status.DISABLED_IN_TEST,
+                registry.assessment(TestModeIsolationRegistry.Subsystem.PROPERTY_CLAIMS_AND_RENT).status());
+    }
+
+    @Test
+    void anUnverifiedSubsystemBlocksActivationAgainAfterReset() {
+        TestModeIsolationRegistry registry = new TestModeIsolationRegistry();
+        for (TestModeIsolationRegistry.Subsystem subsystem : TestModeIsolationRegistry.Subsystem.values()) {
+            registry.disableInTest(subsystem, "Disabled pending isolation.");
+        }
+
+        registry.resetToUnverified(TestModeIsolationRegistry.Subsystem.WALLETS_AND_CURRENCIES);
+
+        assertFalse(registry.activationReady());
+        assertEquals(java.util.List.of(TestModeIsolationRegistry.Subsystem.WALLETS_AND_CURRENCIES),
+                registry.blockers());
+    }
+
+    @Test
+    void completedAssessmentRequiresEvidenceAndSnapshotIsImmutable() {
+        TestModeIsolationRegistry registry = new TestModeIsolationRegistry();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> registry.markIsolated(TestModeIsolationRegistry.Subsystem.PLAYER_PROFILES, " "));
+        assertThrows(IllegalArgumentException.class,
+                () -> registry.disableInTest(TestModeIsolationRegistry.Subsystem.PLAYER_PROFILES, "x".repeat(513)));
+        assertThrows(UnsupportedOperationException.class,
+                () -> registry.snapshot().assessments().clear());
+    }
+}
