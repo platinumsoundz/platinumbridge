@@ -33,6 +33,10 @@ class ConfigSchemaTest {
                 ConfigSchema.reloadPolicy("core.combat.tag-duration-ms"));
         assertEquals(ConfigSchema.ReloadPolicy.SERVICE_RELOAD,
                 ConfigSchema.reloadPolicy("core.hud.update-interval-ticks"));
+        assertEquals(ConfigSchema.ReloadPolicy.SERVICE_RELOAD,
+                ConfigSchema.reloadPolicy("core.explorer.scope.maximum-range"));
+        assertEquals(ConfigSchema.ReloadPolicy.SERVICE_RELOAD,
+                ConfigSchema.reloadPolicy("core.explorer.scope.cooldown-ms"));
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.community.diplomacy.war-damage-multiplier", 2.5D);
         var issues = ConfigSchema.validate(config);
