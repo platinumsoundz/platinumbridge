@@ -57,7 +57,7 @@ public final class PlayerProfileModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         moduleContext = context;
         plugin = context.plugin();
-        profiles = new PlayerProfileService(plugin);
+        profiles = new PlayerProfileService(plugin, context.storageScope());
         onboarding = new PlayerOnboardingService();
         try {
             ownerId = new OwnerIdentityService(plugin).resolve(
