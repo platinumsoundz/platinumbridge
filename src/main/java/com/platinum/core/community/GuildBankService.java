@@ -68,6 +68,26 @@ public final class GuildBankService {
         return journal.markManualReview(request.memberId(), request.guildId(), System.currentTimeMillis(), reason.trim());
     }
 
+    /**
+     * Reconciles a manual-review request only when the exact durable transfer
+     * receipt is present. This method never retries or performs a transfer.
+     */
+    public boolean confirmTransferReceipt(com.platinum.core.transaction.TransactionId requestId, String reason) {
+        requirePrimaryThread();
+        if (!journal.available() || requestId == null
+                || !"guild-bank".equals(requestId.namespace())
+                || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
+        GuildBankRequestJournal.Request request = journal.findByRequestId(requestId);
+        if (request == null || request.status() != GuildBankRequestJournal.Status.MANUAL_REVIEW) return false;
+        RecoveryEvidence evidence = recoveryEvidence().stream()
+                .filter(candidate -> candidate.request().requestId().equals(requestId))
+                .findFirst().orElse(null);
+        if (evidence == null || !evidence.receiptLookupSupported() || !evidence.receiptLookupCompleted()
+                || !evidence.transferReceiptFound()) return false;
+        return journal.markCommittedAfterReceiptEvidence(
+                request.memberId(), request.guildId(), System.currentTimeMillis(), reason.trim());
+    }
+
     public java.util.List<GuildBankRequestJournal.Request> recoveryRequests() {
         requirePrimaryThread();
         return journal.snapshot().stream()
