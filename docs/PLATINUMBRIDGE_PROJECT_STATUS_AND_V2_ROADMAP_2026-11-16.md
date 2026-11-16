@@ -184,3 +184,6 @@ The source audit identified an existing owner-tester join path in `PlayerProfile
 
 
 FND-04B source audit confirms that economy, profiles, community/mail, guild storage/bank requests, properties, trade escrow, marketplace, shop, tombstones and dungeon runs/instances currently use separate live persistence paths. There is no common Test Mode namespace or universal scope-aware store router. World and external plugin data remain unresolved. All these boundaries remain unverified; Test Mode is unavailable. See the detailed plan for the path inventory.
+
+
+FND-04C expanded the isolation registry and source inventory to include companion purchases, forge compensation, Atlas exploration/rewards/waypoints, population/NPC repositories, world events, boss stewardship, audit/moderation, tombstone transaction journals, dungeon instance/world lifecycle, skills/gathering/quests/loadouts and external plugin/generated-world state. These all remain unverified blockers; Test Mode remains unavailable.
