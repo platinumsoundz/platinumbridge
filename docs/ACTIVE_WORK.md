@@ -2233,3 +2233,12 @@ FND-04D added `requireActivationReady()` to the isolation registry. It throws wi
 ## FND-04E — remove owner join-time live-data mutations — 2026-11-16
 
 Changed `PlayerProfileModule`: verified-owner join still receives the existing scoped owner permission attachment when configured, but it no longer automatically sets maximum profile progression/unlocks or tops up the native economy balance. The join message now states that live progression and balance are unchanged and isolated Test Mode is not yet available. The legacy tester restore/reconciliation command remains for older sessions. This removes the automatic live-data mutation side effect; it does not establish isolated test data, and the owner-tester subsystem remains unverified for Test Mode. No tests/build/runtime checks were run.
+
+
+## FND-04F — native and cross-cutting Test Mode boundary audit — 2026-11-16
+
+Expanded the isolation registry with six additional fail-closed boundaries: vanilla player data/ender chests, world chunks/generated world files, server configuration/setup approvals, resource packs/client delivery, scheduled tasks/caches/in-memory state, and external economy/network provider state. Focused tests now assert these boundaries start unverified.
+
+The source audit recorded further persistence owners and cross-store paths: companion purchase journal; audit JSONL storage; Atlas reward/waypoint/discovery stores; Forge compensation plus profile writes; population extraction plus NPC inventory; boss stewardship; guild storage/bank requests; moderation; property cache/recovery; setup approvals/audit/transaction/config backups; shop order/sale ledgers; and spawn-village blueprints. Full details and the next gates are in [FND-04F Native and Cross-Cutting Test Mode Boundary Audit](FND-04F_NATIVE_AND_CROSS_CUTTING_TEST_MODE_BOUNDARY_AUDIT_2026-11-16.md).
+
+This remains an inventory and fail-closed assessment contract. No entry is marked isolated, no mode controller or store router exists, and Test Mode remains unavailable. In particular, server-managed player/world files, caches, scheduled tasks, audit policy and external providers cannot be made safe by redirecting only PlatinumBridge's plugin data folder. Focused tests remain unrun; no Gradle build or runtime acceptance was performed.
