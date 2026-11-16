@@ -1,3 +1,5 @@
+> **Current project status — 2026-11-16:** Platinum Core V1 is closed and frozen; V2 is the active universal-platform programme. The Owner's local `clean test build` passed at source checkpoint `c7a3d679` (57 seconds). This confirms compilation, tests and JAR assembly at that checkpoint, not Paper runtime, Java/Bedrock acceptance or release readiness. The current V2 status, completed source slices and remaining roadmap are in the [Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Older dated notes below are historical unless explicitly refreshed.
+
 ## Final two-test follow-up — 2026-11-16
 
 The latest Termux run on `545490ea` passed 1,372 tests with 2 failures (9 skipped). The two remaining failures were both understood from the test output:
