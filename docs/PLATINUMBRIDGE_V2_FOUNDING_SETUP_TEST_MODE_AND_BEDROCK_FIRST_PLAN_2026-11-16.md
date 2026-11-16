@@ -290,14 +290,28 @@ Extend these. Do not create duplicate setup transactions, permission authorities
 
 | Work package | Scope | Status |
 |---|---|---|
-| FND-01 Unified setup session | Persistent questionnaire shared by console and in-game | Planned |
-| FND-02 Full setup questionnaire | Server type, features, economy, world, roles, Test Mode and review | Planned |
+| FND-01 Unified setup session | Persistent questionnaire shared by console and in-game | Source implemented on `feature/standalone-core`; local build/test and runtime acceptance pending |
+| FND-02 Full setup questionnaire | Server type, features, economy, world, roles, Test Mode and review | Initial canonical questionnaire source implemented; proposal-only; local build/test and runtime acceptance pending |
 | FND-03 Safe Control Catalogue | Read-only descriptions, roles, state, risk and safe previews | Planned; capability registry exists |
 | FND-04 Isolated Test Mode | Separate test data namespace and owner-only switching | Planned; no complete isolation verified |
 | FND-05 Shared voting engine | Common ballot state for chat, command and interactive UI | Planned |
 | FND-06 Mixed approval policy | Owner-configured binding categories and protected owner approvals | Planned |
 | FND-07 Kingdom Hub founding journey | Guide, board, results and transition to normal spawn | Planned; spawn/hub foundations exist |
 | FND-08 Bedrock-first UI acceptance | Touch/controller patterns, fallbacks and MineKeep test evidence | Ongoing cross-cutting requirement |
+
+### 10.1 First implementation batch — source status
+
+FND-01 and the initial FND-02 questionnaire slice have now been added to `feature/standalone-core`:
+
+- One durable setup draft is shared by the configured owner in-game and server console.
+- Drafts are stored under the plugin data directory with bounded, versioned binary records, atomic replacement, strict validation and fail-closed handling for malformed or linked files.
+- Draft progress survives a server restart and can be resumed from either interface. Drafts expire after 30 days; the owner can cancel and explicitly start a fresh draft.
+- The configured owner UUID remains the authority. The first player to join is never promoted. Console use requires `core.setup.owner-uuid` to be set to the intended owner's Minecraft UUID first.
+- The initial questionnaire records audience, gameplay style, feature direction, economy, world layout, Kingdom Hub, Test Mode, staff model, client priority, collaboration and accessibility preferences.
+- Answers are proposals only. The existing per-setting approval and protected transaction path remains separate; questionnaire answers do not enable features, grant roles, change worlds or alter player data.
+- Bedrock-facing interaction uses chat/commands as the dependable baseline. No Geyser/Floodgate forms or MineKeep proxy capability is assumed.
+
+This is source implementation only. No Gradle build, tests, Paper runtime, Bedrock device acceptance, MineKeep operation, deployment, merge or release has been performed for these commits.
 
 ## 11. Recommended implementation order
 
