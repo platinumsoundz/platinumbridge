@@ -2302,3 +2302,7 @@ NativeEconomyProvider now resolves balances, transaction journal and related rec
 ## FND-04R — scoped audit logs — 2026-11-16
 
 AuditLogService and AuditModule now use the captured storage scope for append-only JSONL audit files. Existing constructors remain LIVE by default. Added a test proving TEST audit events do not appear in LIVE or another TEST session. This does not complete audit policy: setup approvals, moderation, owner/security records and external audit integrations still need explicit treatment. No activation boundary is marked isolated from this adapter alone. Tests/build/runtime checks remain unrun.
+
+## FND-04S — scoped community document and social-module guard — 2026-11-16
+
+CommunityService now resolves the main community and moderation documents under the captured scope. Added a CommunityStore separation test. CommunityModule refuses TEST startup because guilds, parties, mail, reports, moderation, faction/town/nation state, guild storage/banking, treasury operations and delayed settlement tasks remain unisolated. This is only a scoped document foundation; the social subsystem remains disabled/unverified. Tests/build/runtime checks remain unrun.
