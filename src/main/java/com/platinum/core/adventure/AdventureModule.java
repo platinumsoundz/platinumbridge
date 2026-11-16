@@ -131,7 +131,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (marketplaceEnabled) {
             try {
                 companionMarketplaceService = new CompanionMarketplaceService(
-                        new CompanionPurchaseJournal(plugin), this::save,
+                        new CompanionPurchaseJournal(plugin, context.storageScope()), this::save,
                         (ownerId, action, target, result, details) -> {
                             if (plugin.getAuditModule() == null) return;
                             PostCommitAudit.record(
