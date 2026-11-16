@@ -4375,7 +4375,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             return;
         }
         String reason = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length))
-                .replaceAll("[\p{Cntrl}]", " ").replaceAll("\s+", " ").trim();
+                .replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
         if (reason.isBlank() || reason.length() > 256) {
             sender.sendMessage(LEGACY_RED + "Provide a non-empty review reason of at most 256 characters.");
             return;
