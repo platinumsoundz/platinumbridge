@@ -1,6 +1,6 @@
 # Generated PlatinumBridge Project Index
 
- > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
+> Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
 - Main Java files: **471**
 - Test Java files: **293**
