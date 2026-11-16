@@ -294,3 +294,7 @@ The owner setup wizard is intentionally the only retained command control surfac
 ## FND-04AO — bootstrap storage-scope consistency — 2026-11-16
 
 `ModuleRegistry` now requires its `DiagnosticService` to carry an equal immutable storage scope. A mismatch fails construction before modules are registered or enabled. The TEST-scope barrier still rejects activation before this consistency check. A focused test was added but not run. The main bootstrap passes one captured LIVE scope to both services.
+
+## FND-04AP — command policy grammar verification — 2026-11-16
+
+Corrected the Test Mode command allow-list to match the real `PlatinumCommand` dispatcher. Only `/setup catalogue [category] [page]` and `/setup wizard` with the supported start/resume/status/profile/spawn/respawn/answer/preview/cancel actions are allowed, with exact argument counts. Both direct `/setup` and `/platinum setup` are covered. Setup apply/reconcile/journal, wizard help, extra arguments and separate unredacted diagnostic roots remain blocked. Tests rewritten but not run.

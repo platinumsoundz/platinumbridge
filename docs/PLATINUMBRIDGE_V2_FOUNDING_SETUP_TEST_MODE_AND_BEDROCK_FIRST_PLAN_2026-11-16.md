@@ -565,3 +565,7 @@ The owner-only setup wizard remains available as a safe Test Mode control-plane 
 ## FND-04AO — shared scope invariant
 
 The module registry and diagnostic collector must share the same immutable storage scope. The registry now rejects a mismatch before module registration, preventing gameplay stores and diagnostics from silently splitting across LIVE/TEST namespaces. TEST remains unconditionally rejected; the main bootstrap passes one shared LIVE scope. Focused test added, not run.
+
+## FND-04AP — safe setup command grammar
+
+The Test Mode command policy now follows the actual nested wizard grammar. It permits the read-only catalogue and the supported `/setup wizard` questionnaire actions (start, resume, status, profile, spawn, respawn, answer, preview and cancel) with exact argument counts. It denies wizard help, setup apply/reconcile/journal, extra arguments and separate diagnostic commands. Both console/in-game command forms are covered by tests, which are authored but not run.

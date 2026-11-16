@@ -8,7 +8,8 @@ This batch adds a second-line command policy for a future isolated Test Mode. It
 
 `TestModeCommandPolicy` permits only:
 
-- The setup wizard's `start`, `resume`, `status`, `answer`, `preview`, `cancel` and `catalogue` actions.
+- The safe `/setup catalogue [category] [page]` route.
+- The nested `/setup wizard` route with `start`, `resume`, `status`, `profile`, `spawn`, `respawn`, `answer`, `preview` and `cancel` actions, using the exact argument counts required by the actual command handler.
 The separate diagnostics roots are deliberately **not** permitted: their existing output includes module failure details and diagnostic messages that are not redacted for Test Mode. Only the safe setup catalogue is exposed.
 
 The policy is applied at the start of `PlatinumCommand.onCommand`, before command-specific handlers, aliases, feedback, player status, economy, trading, marketplace, moderation, admin, tester, world or gameplay routes can execute. Both the direct `/setup` entry point and `/platinum setup ...` form are recognised. Unknown or malformed routes fail closed.
@@ -18,10 +19,11 @@ This is deliberately a small allow-list. It does not grant permission to use the
 ## Tests
 
 Added `TestModeCommandPolicyTest` for:
-- Read-only diagnostics allow-list and argument rejection.
-- Setup wizard and catalogue actions.
+- Rejection of all separate diagnostic roots because their output is not redacted.
+- Both direct `/setup` and `/platinum setup` command forms.
+- Every nested wizard action and the safe catalogue route.
+- Exact argument counts, blocked wizard help/apply and malformed catalogue input.
 - Rejection of economy, gameplay, moderation, staff and UI routes.
-- Null, unknown and malformed command inputs.
 
 Tests are authored but have not been run.
 
@@ -48,3 +50,7 @@ This command policy is defence in depth only. It is not evidence that any data b
 - Focused tests added, not executed.
 - No build, CI, JAR, Paper runtime, Bedrock acceptance or MineKeep verification.
 - No merge, release, deployment, production configuration change or live-server operation.
+
+## FND-04AP correction — 2026-11-16
+
+A handler-level review corrected the earlier flat-command assumption. The actual handler expects `wizard` as a nested route; the policy now matches `/setup wizard ...` and `/platinum setup wizard ...`, includes the profile/spawn/respawn questionnaire steps, and rejects unexpected argument counts. The earlier test list above has been corrected to reflect the actual implementation. See `FND-04AP_TEST_MODE_SETUP_COMMAND_GRAMMAR_2026-11-16.md` for the focused correction record.

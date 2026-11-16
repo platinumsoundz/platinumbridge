@@ -15,11 +15,35 @@ class TestModeCommandPolicyTest {
     }
 
     @Test
-    void permitsSetupSessionAndCatalogueActions() {
-        for (String action : new String[]{"start", "resume", "status", "answer", "preview", "cancel", "catalogue"}) {
-            assertTrue(TestModeCommandPolicy.isAllowed("setup", new String[]{action}), action);
-            assertTrue(TestModeCommandPolicy.isAllowed("platinum", new String[]{"setup", action}), action);
+    void permitsOnlyTheDocumentedOwnerWizardAndCatalogueGrammar() {
+        for (String action : new String[]{"start", "resume", "status", "preview", "cancel"}) {
+            assertTrue(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", action}), action);
+            assertTrue(TestModeCommandPolicy.isAllowed("platinum",
+                    new String[]{"setup", "wizard", action}), action);
         }
+        for (String action : new String[]{"profile", "spawn", "respawn"}) {
+            assertTrue(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", action, "value"}), action);
+            assertTrue(TestModeCommandPolicy.isAllowed("platinum",
+                    new String[]{"setup", "wizard", action, "value"}), action);
+        }
+        assertTrue(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"wizard", "answer", "audience", "friends"}));
+        assertTrue(TestModeCommandPolicy.isAllowed("platinum",
+                new String[]{"setup", "wizard", "answer", "audience", "friends"}));
+        assertTrue(TestModeCommandPolicy.isAllowed("setup", new String[]{"catalogue"}));
+        assertTrue(TestModeCommandPolicy.isAllowed("platinum",
+                new String[]{"setup", "catalogue", "owner", "2"}));
+    }
+
+    @Test
+    void rejectsWizardHelpMutationAndMalformedArgumentCounts() {
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "help"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "apply"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "start", "extra"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "profile"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "answer", "audience"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"catalogue", "owner", "2", "extra"}));
     }
 
     @Test

@@ -288,3 +288,7 @@ Scoped the durable setup wizard draft by immutable storage scope while preservin
 ## FND-04AO — scope consistency guard
 
 Added a constructor invariant requiring ModuleRegistry and DiagnosticService to share the same storage scope. Mismatch test added but not run; Test Mode activation remains blocked.
+
+## FND-04AP — setup command allow-list correction
+
+Corrected the Test Mode command policy to match the actual nested wizard route, including profile/spawn/respawn steps and strict argument counts. Tests updated but not run; no activation change.

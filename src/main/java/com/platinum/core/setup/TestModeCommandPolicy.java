@@ -13,8 +13,9 @@ import java.util.Set;
  */
 public final class TestModeCommandPolicy {
 
-    private static final Set<String> SETUP_ACTIONS =
-            Set.of("start", "resume", "status", "answer", "preview", "cancel", "catalogue");
+    private static final Set<String> WIZARD_ACTIONS =
+            Set.of("start", "resume", "status", "profile", "spawn", "respawn",
+                    "answer", "preview", "cancel");
 
     private TestModeCommandPolicy() { }
 
@@ -38,7 +39,20 @@ public final class TestModeCommandPolicy {
 
     private static boolean isAllowedSetup(String[] args) {
         if (args.length == 0) return false;
-        return SETUP_ACTIONS.contains(normalise(args[0]));
+        String route = normalise(args[0]);
+        if ("catalogue".equals(route)) {
+            return args.length >= 1 && args.length <= 3;
+        }
+        if (!"wizard".equals(route) || args.length < 2) return false;
+
+        String action = normalise(args[1]);
+        if (!WIZARD_ACTIONS.contains(action)) return false;
+        return switch (action) {
+            case "start", "resume", "status", "preview", "cancel" -> args.length == 2;
+            case "profile", "spawn", "respawn" -> args.length == 3;
+            case "answer" -> args.length == 4;
+            default -> false;
+        };
     }
 
     private static String normalise(String value) {

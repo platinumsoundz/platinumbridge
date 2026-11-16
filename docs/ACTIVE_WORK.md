@@ -2360,3 +2360,7 @@ The plugin now constructs `ModuleRegistry` immediately after configuration loadi
 ## FND-04AO — shared storage-scope invariant — 2026-11-16
 
 `ModuleRegistry` now rejects construction when its immutable scope differs from the `DiagnosticService` scope. This prevents module data and diagnostics from silently writing to different namespaces. The TEST activation rejection remains first and unchanged. Added a focused mismatch test; not run. `Platinum` supplies the same captured LIVE scope to both services.
+
+## FND-04AP — Test Mode setup command grammar correction — 2026-11-16
+
+Corrected `TestModeCommandPolicy` against the actual command dispatcher: the safe wizard is nested under `/setup wizard ...`, not a flat `/setup start` route. The allow-list now includes profile, spawn and respawn steps and checks exact argument counts; catalogue remains separately allowed. Rewrote tests for both direct `/setup` and `/platinum setup` entry points, blocked help/apply, malformed input and unredacted diagnostics. Tests not run; Test Mode remains blocked.
