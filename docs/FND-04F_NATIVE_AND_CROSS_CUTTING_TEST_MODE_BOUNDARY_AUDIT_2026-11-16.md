@@ -245,3 +245,25 @@ The plugin now constructs `ModuleRegistry` immediately after configuration loadi
 **Remaining bootstrap gap:** the two-argument `ModuleRegistry` constructor still defaults to LIVE, and no owner-controlled Test Mode selector or durable activation workflow exists. Legacy `MechanicsManager`, `RewardsManager`, progression services, menus, player quality-of-life and several global command/event services still need explicit scope-aware review before a future TEST scope can be selected. The unconditional registry TEST barrier remains in place; this batch does not enable Test Mode.
 
 **Task ownership audit:** module-owned timers/delayed work should use `ModuleContext` so partial startup rollback and module shutdown cancel them. The source scan also found older direct scheduler paths in legacy mechanics, menus, quest dialogue, spawn/community callbacks and mob-profile callbacks. Marketplace join recovery and player-trade retry recovery were rechecked in the current source and already use their owning `ModuleContext`; they are not counted as outstanding escapes. Some global services have their own `AutoCloseable` shutdown owners (UI, audit and runtime health); the remaining direct callbacks still need explicit task handles, failure handling and cancellation. This list is a follow-up audit inventory, not a claim that every callback has been migrated. Tests were authored but not run; no build, runtime, Bedrock or MineKeep verification was performed.
+
+
+
+## FND-04AC — scheduler ownership source recheck — 2026-11-16
+
+A follow-up source read corrected the outstanding-task inventory above. The following paths already use their owning `ModuleContext` and should not be counted as unowned scheduler escapes:
+
+- `QuestService` dialogue continuations and quest task scheduling.
+- `SpawnVillageService` delayed work and repeating block-application jobs.
+- `CommunityService` chat and social callback scheduling.
+- `MobProfileModule` entity refresh and nameplate scheduling.
+- Marketplace join recovery and player-trade retry recovery, as already noted above.
+
+The current source pass then added explicit task ownership/close handling for the outstanding global UI paths:
+
+- `PlayerQualityOfLife`: the repeating task and both one-shot join/food feedback tasks are cancelled on disable.
+- `PlatinumMenu`: all six scheduler call sites route through one tracked task owner; `close()` cancels outstanding tasks, clears pending chat state and unregisters listeners. `Platinum.onDisable()` invokes it.
+- `FeedbackCentre`: the asynchronous chat handoff is tracked; `close()` cancels it, clears pending state and unregisters listeners. `Platinum.onDisable()` invokes it.
+
+The remaining known legacy boundary is `MechanicsManager` listener registration and its handler lifecycle (no direct scheduler call was found in the eight handler files during this pass). Its bootstrap remains LIVE-only. Other global services still need a repository-wide callback/API scan before the task inventory can be called complete.
+
+This correction supersedes the older wording that described Quest, SpawnVillage, Community and MobProfile callbacks as outstanding direct scheduler paths. It does not claim every asynchronous callback across the plugin has been audited. Tests/build remain unexecuted; no runtime verification was performed.
