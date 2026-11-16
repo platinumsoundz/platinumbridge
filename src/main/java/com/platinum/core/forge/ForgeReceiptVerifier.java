@@ -2,8 +2,6 @@ package com.platinum.core.forge;
 
 import com.platinum.core.transaction.TransactionId;
 
-import java.util.Objects;
-
 /**
  * Fail-closed adapter for checking the exact debit/refund receipts of a Forge
  * compensation record. This only reads provider evidence; it never issues money.
