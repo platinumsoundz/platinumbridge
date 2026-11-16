@@ -443,3 +443,7 @@ This is the first module-level propagation seam. It does not yet prove isolation
 ### FND-04K — companion and population journal scope adapters (2026-11-16)
 
 Added TEST-session path support to the companion purchase and population extraction journals and passed the captured module scope into their constructors. Added tests for separation across LIVE and TEST sessions. The Adventure and Population modules now refuse to enable when given a TEST scope because the journals alone do not isolate player profiles, entity/inventory state, NPC repositories, world mutations or recovery. Their gameplay is therefore fail-closed under TEST scope until those complete boundaries are addressed. No tests/build/runtime acceptance was performed.
+
+### FND-04L — Forge compensation scope adapter (2026-11-16)
+
+Forge compensation storage now supports the captured operation scope and ForgeModule disables the entire Forge gameplay module in TEST scope until profile, wallet, inventory, item identity and recovery state can all be isolated. Focused source tests cover journal separation. The compensation journal alone does not make Forge safe; no isolation claim or runtime acceptance is made.
