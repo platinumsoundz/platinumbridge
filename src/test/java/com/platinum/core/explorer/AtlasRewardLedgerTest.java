@@ -58,4 +58,25 @@ class AtlasRewardLedgerTest {
                 new AtlasRewardLedger.Claim("world", "profile", UUID.randomUUID(),
                         "landmark", 0, java.time.Instant.EPOCH));
     }
+    @Test
+    void testScopeKeepsRewardClaimsOutOfLiveAndOtherTestSessions() throws Exception {
+        UUID player = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        AtlasRewardLedger test = new AtlasRewardLedger(temporary,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId),
+                Logger.getLogger("AtlasRewardLedgerTest"));
+        AtlasRewardLedger live = new AtlasRewardLedger(temporary,
+                Logger.getLogger("AtlasRewardLedgerTest"));
+        AtlasRewardLedger otherTest = new AtlasRewardLedger(temporary,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()),
+                Logger.getLogger("AtlasRewardLedgerTest"));
+
+        assertEquals(AtlasRewardLedger.ClaimResult.AWARDED,
+                test.claim("world", "profile", player, "test-only", 7));
+
+        assertEquals(7L, test.balance("world", "profile", player));
+        assertEquals(0L, live.balance("world", "profile", player));
+        assertEquals(0L, otherTest.balance("world", "profile", player));
+        assertTrue(test.file().startsWith(temporary.resolve("test-" + sessionId)));
+    }
 }
