@@ -137,6 +137,15 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void explorerScopeCapabilityUsesItsExistingPermissionNode() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.explorer.scope", service.find("explorer.scope").permission());
+        assertTrue(service.allows("explorer.scope", "platinum.explorer.scope"::equals));
+        assertFalse(service.allows("explorer.scope", "platinum.admin"::equals));
+        assertFalse(service.allows("explorer.scope", "platinum.moderator.reports"::equals));
+    }
+
+    @Test
     void vipAndAtlasCapabilitiesUseTheirDedicatedPermissionNodes() {
         CapabilityService service = CapabilityService.standard();
         assertEquals("platinum.vip", service.find("vip.ender-chest").permission());
