@@ -40,6 +40,14 @@ tasks.named('test') {
     // Recycle the shared MockBukkit/JUnit JVM periodically so server state and
     // retained test fixtures cannot accumulate across the entire test suite.
     forkEvery = 50
+
+    // MockBukkit's Byte Buddy runtime currently uses Unsafe field offsets.
+    // On JDK 24+, allow that third-party compatibility path without emitting
+    // the JDK 25 terminal-deprecation warning. Remove when the dependency no
+    // longer invokes the deprecated Unsafe memory-access methods.
+    if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_24)) {
+        jvmArgs '--sun-misc-unsafe-memory-access=allow'
+    }
 }
 
 // Clear, stable name for the V1 core plugin distributable.
