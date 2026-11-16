@@ -144,9 +144,11 @@ public final class ExplorerModule implements PlatinumModule, ConfigReloadPartici
             double range = context.plugin().getConfig().getDouble("core.explorer.scope.maximum-range", 24.0);
             long cooldown = context.plugin().getConfig().getLong("core.explorer.scope.cooldown-ms", 1200L);
             if (context.plugin() instanceof com.platinum.Platinum platinum) {
-                scopeListener = new ExplorerScopeListener(context, scopeService,
+                ExplorerScopeListener listener = new ExplorerScopeListener(context, scopeService,
                         platinum.getCapabilityService(), range, cooldown);
-                context.registerFeatureListener("explorer.scope", scopeListener);
+                if (context.registerFeatureListener("explorer.scope", listener).isPresent()) {
+                    scopeListener = listener;
+                }
             }
         }
     }
