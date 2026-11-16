@@ -4244,9 +4244,15 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
     }
 
     private void handleRecovery(CommandSender sender, String[] args) {
+        if (args.length >= 2 && ("forge-review".equalsIgnoreCase(args[1])
+                || "guildbank-review".equalsIgnoreCase(args[1]))) {
+            handleRecoveryManualReview(sender, args,
+                    "forge-review".equalsIgnoreCase(args[1]) ? "forge" : "guildbank");
+            return;
+        }
         if (!requireCapability(sender, "admin.panel")) return;
         if (args.length > 2) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank|marketplace]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery [all|forge|guildbank|marketplace] | forge-review <transaction-id> <reason> | guildbank-review <request-id> <reason>");
             return;
         }
         String scope = args.length == 2 ? args[1].toLowerCase(java.util.Locale.ROOT) : "all";
@@ -4334,6 +4340,68 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             }
         }
         sender.sendMessage(LEGACY_GRAY + "This view does not retry, refund, clear or alter any transaction.");
+    }
+
+    /** Staff may explicitly move a known in-flight record to MANUAL_REVIEW; no compensation is executed. */
+    private void handleRecoveryManualReview(CommandSender sender, String[] args, String store) {
+        if (!requireCapability(sender, "admin.recovery.reconcile")) return;
+        if (args.length < 4) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum recovery "
+                    + ("forge".equals(store) ? "forge-review <forge:transaction-id>" : "guildbank-review <guild-bank:request-id>")
+                    + " <reason (max 256 characters)>");
+            return;
+        }
+        final com.platinum.core.transaction.TransactionId transactionId;
+        try {
+            transactionId = com.platinum.core.transaction.TransactionId.parse(args[2]);
+        } catch (IllegalArgumentException invalid) {
+            sender.sendMessage(LEGACY_RED + "That transaction ID is invalid.");
+            return;
+        }
+        String expectedNamespace = "forge".equals(store) ? "forge" : "guild-bank";
+        if (!expectedNamespace.equals(transactionId.namespace())) {
+            sender.sendMessage(LEGACY_RED + "That ID belongs to a different transaction store.");
+            return;
+        }
+        String reason = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length))
+                .replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
+        if (reason.isBlank() || reason.length() > 256) {
+            sender.sendMessage(LEGACY_RED + "Provide a non-empty review reason of at most 256 characters.");
+            return;
+        }
+
+        boolean marked;
+        try {
+            if ("forge".equals(store)) {
+                marked = plugin.getForgeModule().transactions().markManualReview(transactionId, reason);
+            } else {
+                marked = plugin.getMarketplaceModule().guildBank().markManualReview(transactionId, reason);
+            }
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(LEGACY_RED + "The " + store + " recovery journal is unavailable; no review state was changed.");
+            return;
+        }
+        if (!marked) {
+            sender.sendMessage(LEGACY_YELLOW + "No eligible unresolved " + store
+                    + " transaction was changed. Check its exact ID and current status.");
+            return;
+        }
+
+        sender.sendMessage(LEGACY_GREEN + "Transaction moved to MANUAL_REVIEW: " + transactionId);
+        sender.sendMessage(LEGACY_GRAY + "Reason: " + reason);
+        sender.sendMessage(LEGACY_GRAY + "No refund, transfer, retry, inventory change or record deletion was performed.");
+        if (plugin.getAuditModule() != null) {
+            try {
+                plugin.getAuditModule().audit().record(sender.getName(),
+                        sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "recovery.manual_review.escalate", store, "SUCCESS",
+                        transactionId + " | " + reason);
+            } catch (RuntimeException auditFailure) {
+                sender.sendMessage(LEGACY_RED + "The review state was saved, but its audit event could not be recorded. Escalate this immediately.");
+                plugin.getLogger().severe("[Recovery] Manual-review state saved but audit recording failed for "
+                        + transactionId + ": " + auditFailure.getMessage());
+            }
+        }
     }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
