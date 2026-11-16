@@ -41,7 +41,11 @@ public final class TeleportCountdownService implements Listener {
 
     public TeleportCountdownService(Platinum plugin, TestModeStorageScope storageScope) {
         this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
-        this.available = !java.util.Objects.requireNonNull(storageScope, "storageScope").isTest();
+        this.available = allowsTeleport(storageScope);
+    }
+
+    static boolean allowsTeleport(TestModeStorageScope storageScope) {
+        return !java.util.Objects.requireNonNull(storageScope, "storageScope").isTest();
     }
 
     public boolean begin(Player player, Location destination, String successMessage,
