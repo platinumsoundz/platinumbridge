@@ -4363,6 +4363,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             sender.sendMessage(LEGACY_RED + "That ID belongs to a different transaction store.");
             return;
         }
+        if (plugin.getAuditModule() == null) {
+            sender.sendMessage(LEGACY_RED + "The audit service is unavailable; no recovery state was changed.");
+            return;
+        }
         String reason = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length))
                 .replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
         if (reason.isBlank() || reason.length() > 256) {
