@@ -2247,3 +2247,8 @@ This remains an inventory and fail-closed assessment contract. No entry is marke
 ## FND-04G — remove retired owner live-mutation code — 2026-11-16
 
 Removed the now-unreferenced private `applyMaximumTesterProgress` and `topUpTesterBalance` routines from `PlayerProfileModule`. These routines had previously been the code paths that could export/modify the real owner profile and top up the native balance for tester use. Their automatic join-time call sites had already been removed in FND-04E; this follow-up removes the dormant mutation implementation so it cannot be accidentally reconnected as a convenience path. The existing offline restore/reconciliation flow remains intact for legacy sessions. This still does not create isolated test data or make the owner-tester subsystem Test Mode safe. No tests/build/runtime checks were run.
+
+
+### FND-04G — module lifecycle and cross-store mutation trace — 2026-11-16
+
+Traced representative module construction and task ownership across Adventure, Explorer, Population, Forge, Audit, Shop, Spawn Village and Dungeon. These modules combine persistent stores with shared profile writes, item/world mutations, delayed callbacks, repeating tasks, recovery queues and chunk/world lifecycle. The audit now records why a future immutable operation scope must be captured and propagated through the full transaction and every callback, rather than consulting a mutable global mode flag. The same audit records removal of the retired private owner max-progression and balance-top-up methods; the legacy offline restore path remains. See the FND-04F audit document for detail. No new Test Mode routing or activation was added; all boundaries remain unverified.
