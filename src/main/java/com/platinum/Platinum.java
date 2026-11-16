@@ -309,8 +309,12 @@ public class Platinum extends JavaPlugin implements Listener {
             sleeveModule = moduleRegistry.registerSafely(
                     "sleeves", () -> new SleeveModule(playerProfileModule));
             placeholderModule = moduleRegistry.registerSafely("placeholders", PlaceholderModule::new);
-            ProgressionGameplayModule progressionGameplayModule = moduleRegistry.registerSafely(
-                    "progression-gameplay", () -> new ProgressionGameplayModule(this, progressionService));
+            if (!moduleRegistry.storageScope().isTest()) {
+                moduleRegistry.registerSafely(
+                        "progression-gameplay", () -> new ProgressionGameplayModule(this, progressionService));
+            } else {
+                getLogger().warning("[Test Mode] Progression gameplay listeners and XP reward writes are disabled until their profile and reward transaction boundaries are isolated.");
+            }
             survivalModule = moduleRegistry.registerSafely(
                     "survival", () -> new SurvivalModule(playerProfileModule, itemModule));
             moduleRegistry.registerSafely("vitality",
