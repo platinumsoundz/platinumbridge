@@ -2,6 +2,16 @@
 
 > **Finalised V2 handover — 2026-11-16:** The agreed position and next-work sequence are now captured in [Finalised V2 Position and Next Work Checkpoint](PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md). V2 is already in progress; V1 stays closed. Continue existing systems without duplication. Immediate next priority is V2-01/V2-03/V2-04 action-level authority, lifecycle, recovery and configuration-reload gaps, followed by V2-06/V2-07 player journeys and the connected RPG vertical. This is planning documentation; no Java source, build, test, CI, runtime, release or deployment is implied.
 
+## Founding setup implementation — 2026-11-16
+
+FND-01 and the initial FND-02 questionnaire slice are now source-implemented on `feature/standalone-core`. The owner can use one durable setup draft from server console or in-game; the same session and answers persist across restarts. The initial questionnaire captures audience, gameplay, feature direction, economy, world layout, Kingdom Hub, Test Mode, staff model, client priority, future collaboration and accessibility.
+
+The implementation remains proposal-only. Existing per-setting approval and the protected setup transaction remain separate. Console use requires the intended owner's UUID to be configured in `core.setup.owner-uuid`; first-join ownership is not used. Chat/commands are the dependable Bedrock/MineKeep interface baseline; forms and proxy capabilities remain unverified.
+
+Source changes and focused tests have been committed, but no local Gradle build/test, Paper runtime, Bedrock device acceptance or MineKeep verification has been performed for this work. Next planned package: FND-03 Safe Control Catalogue, extending the existing feature and capability registries.
+
+---
+
 ## V2 source-to-roadmap reconciliation — 2026-11-16
 
 V2 is already in active source development; this is not a greenfield start. Reconciled the current status document and detailed V2 phase plan against the active branch's source-development records.
