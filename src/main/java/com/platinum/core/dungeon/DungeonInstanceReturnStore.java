@@ -1,6 +1,8 @@
 package com.platinum.core.dungeon;
 
 import com.platinum.core.persistence.SafeFileIO;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -42,12 +44,14 @@ public final class DungeonInstanceReturnStore {
     private final Map<UUID, ReturnPoint> records = new LinkedHashMap<>();
 
     public DungeonInstanceReturnStore(Path dataFolder) {
-        Path root = dataFolder.toAbsolutePath().normalize();
-        Path directory = root.resolve("dungeons");
-        file = directory.resolve("return-points.yml");
-        backup = directory.resolve("return-points.yml.bak");
-        temporary = directory.resolve("return-points.yml.tmp");
-        backupTemporary = directory.resolve("return-points.yml.bak.tmp");
+        this(dataFolder, TestModeStorageScope.live());
+    }
+
+    public DungeonInstanceReturnStore(Path dataFolder, TestModeStorageScope storageScope) {
+        file = TestModeStoragePaths.resolve(dataFolder, storageScope, "dungeons/return-points.yml");
+        backup = file.resolveSibling("return-points.yml.bak");
+        temporary = file.resolveSibling("return-points.yml.tmp");
+        backupTemporary = file.resolveSibling("return-points.yml.bak.tmp");
     }
 
     public synchronized List<ReturnPoint> load() throws IOException {
