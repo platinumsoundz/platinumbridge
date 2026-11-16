@@ -29,14 +29,18 @@ Tests are authored but have not been run.
 
 ## Remaining bootstrap boundaries
 
-The source review confirms additional services still need explicit future scope handling before Test Mode can be selected:
+The later FND-04AD through FND-04AQ batches have closed several of the original gaps:
 
-- `MechanicsManager` registers legacy Bukkit listeners directly and has no captured storage scope or owned listener/task lifecycle.
-- `RewardsManager` constructs `RewardTransactionLedger` using the LIVE-default constructor and may invoke provider side effects.
-- `EventsRegister` is currently a compatibility no-op; its global bootstrap stage itself is harmless, but must not be treated as a safety boundary.
-- `FeedbackCentre`, `PlayerQualityOfLife` and `PlatinumMenu` are constructed outside `ModuleRegistry`; their persistence, player-data reads/writes, inventory mutations and click actions need separate classification.
-- `PlatinumCommand` exposes many command aliases. This batch guards command dispatch, but menus/listeners and direct Bukkit APIs remain separate surfaces.
-- Progression services and several legacy callbacks are still constructed outside the module graph.
+- `MechanicsManager` now tracks its listener instances, rolls back partial registration and unregisters them at shutdown. It remains LIVE-only; handler cooldown/state and world/player effects are not isolated.
+- `RewardsManager` now receives an explicit scope and rejects TEST before constructing its reward ledger/provider pipeline.
+- `EventsRegister` is a compatibility no-op; the global events stage skips death, teleport and legacy event listener registration under TEST.
+- `FeedbackCentre`, `PlayerQualityOfLife` and `PlatinumMenu` now own/cancel their pending tasks and are skipped by the TEST bootstrap.
+- `PlatinumCommand` applies a strict nested setup-wizard allow-list to execution and tab completion. Atlas and the inventory listener are not registered under TEST.
+- Bukkit service-provider registration of `PlatinumApi` is disabled under TEST. Direct access through the plugin instance and public getters remains a separate UNVERIFIED boundary.
+- Legacy progression services, progression gameplay listeners, adaptive performance auditing and runtime health monitoring are LIVE-only.
+- Diagnostic report files and setup wizard drafts now resolve under the captured session namespace. Server console/log output, shared configuration and external provider diagnostics are not isolated.
+
+The central `TestModeIsolationRegistry` now includes explicit boundaries for diagnostics/health, setup drafts, command/tab-completion, external API/direct callers and shared server logs. All remain UNVERIFIED.
 
 ## Activation status
 

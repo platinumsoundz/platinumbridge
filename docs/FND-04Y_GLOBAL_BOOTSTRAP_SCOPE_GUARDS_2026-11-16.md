@@ -19,11 +19,15 @@ The command dispatch allow-list from FND-04X remains in place. Menus, listeners 
 
 ## Remaining work
 
-- Review all progression modules and their dependencies before any TEST scope can be passed to ModuleRegistry.
-- Continue auditing global event listeners, menu callbacks, scheduled tasks and direct Bukkit/player-data APIs.
+- Continue reviewing every module's persistence, world/player side effects, external providers and scheduled work before any TEST scope can be passed to `ModuleRegistry`.
+- Resolve the unverified direct plugin-instance/public-getter path and shared server logs/external diagnostics.
 - Complete durable owner-controlled mode selection, evidence-backed subsystem assessment and a tested activation/exit workflow before changing the registry barrier.
-- Ensure the setup wizard control plane is owner-only and cannot apply server configuration while a test session is active.
+- Keep the owner setup wizard limited to its scoped draft, preview and catalogue controls; setup approval/apply/reconcile/config mutation remain blocked in TEST.
 
 ## Verification
 
 Focused command-policy tests were added but not executed. These bootstrap branches were source-edited only; no build, tests, CI, runtime, Paper, Bedrock or MineKeep verification was performed. No deployment, merge, release or live-server change was made.
+
+## Follow-up corrections — 2026-11-16
+
+Later batches added listener/task ownership for `MechanicsManager`, `PlatinumMenu`, `FeedbackCentre`, `PlayerQualityOfLife` and `AdaptivePerformanceService`; added a LIVE-only `RewardsManager` scope contract; restricted command execution and tab completion; scoped diagnostic reports and setup drafts; and made runtime health monitoring LIVE-only. These additions are documented in FND-04AD through FND-04AQ. They are source safeguards, not activation evidence.
