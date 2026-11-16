@@ -38,6 +38,7 @@ public final class ModuleContext implements AutoCloseable {
     private final JavaPlugin plugin;
     private final String moduleId;
     private final DiagnosticService diagnostics;
+    private final com.platinum.core.setup.TestModeStorageScope storageScope;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
     private final Map<BukkitTask, AutoCloseable> taskResources = new IdentityHashMap<>();
     private final java.util.concurrent.atomic.AtomicBoolean acceptingTasks =
@@ -46,13 +47,19 @@ public final class ModuleContext implements AutoCloseable {
     private String blockedReason;
 
     ModuleContext(JavaPlugin plugin, String moduleId) {
-        this(plugin, moduleId, null);
+        this(plugin, moduleId, null, com.platinum.core.setup.TestModeStorageScope.live());
     }
 
     ModuleContext(JavaPlugin plugin, String moduleId, DiagnosticService diagnostics) {
+        this(plugin, moduleId, diagnostics, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    ModuleContext(JavaPlugin plugin, String moduleId, DiagnosticService diagnostics,
+                  com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.moduleId = Objects.requireNonNull(moduleId, "moduleId");
         this.diagnostics = diagnostics;
+        this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
     }
 
     public JavaPlugin plugin() {
@@ -65,6 +72,11 @@ public final class ModuleContext implements AutoCloseable {
 
     public DiagnosticService diagnostics() {
         return diagnostics;
+    }
+
+    /** Immutable storage scope captured for this module's entire lifecycle. */
+    public com.platinum.core.setup.TestModeStorageScope storageScope() {
+        return storageScope;
     }
 
     /** Returns true only for a feature whose module, config and feature dependencies resolved. */
