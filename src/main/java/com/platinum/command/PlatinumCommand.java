@@ -7,6 +7,7 @@ import com.platinum.core.setup.ServerSetupProfile;
 import com.platinum.core.setup.ServerSetupWizardSession;
 import com.platinum.core.setup.ServerSetupWizardSessionStore;
 import com.platinum.core.setup.ServerSetupQuestionnaire;
+import com.platinum.core.setup.ServerSetupControlCatalogue;
 import com.platinum.core.setup.ServerPresetPreview;
 import com.platinum.core.setup.ServerPresetPreviewBuilder;
 import com.platinum.core.setup.ServerSetupPlan;
@@ -2441,7 +2442,71 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
      * Owner-gated entry point for setup preview, individual approvals,
      * read-only review and the protected transaction executor.
      */
+    private void handleSetupCatalogue(CommandSender sender, String[] args) {
+        String category = args.length >= 3 ? args[2] : "all";
+        int page = 1;
+        if (args.length > 4) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum setup catalogue [all|player|moderator|admin|owner|roles|world|diagnostics] [page]");
+            return;
+        }
+        if (args.length == 4) {
+            try {
+                page = Integer.parseInt(args[3]);
+                if (page < 1) throw new NumberFormatException("page must be positive");
+            } catch (NumberFormatException invalid) {
+                sender.sendMessage(LEGACY_RED + "Catalogue page must be a positive whole number.");
+                return;
+            }
+        }
+        if (!ServerSetupControlCatalogue.isKnownCategory(category)) {
+            sender.sendMessage(LEGACY_YELLOW + "Categories: all, player, moderator, admin, owner, roles, world, diagnostics.");
+            return;
+        }
+
+        var capabilities = plugin.getCapabilityService();
+        var modules = plugin.getModuleRegistry();
+        if (capabilities == null && modules == null) {
+            sender.sendMessage(LEGACY_RED + "The read-only control catalogue is temporarily unavailable.");
+            return;
+        }
+        var entries = ServerSetupControlCatalogue.build(
+                capabilities == null ? Map.of() : capabilities.capabilities(),
+                modules == null ? List.of() : modules.snapshots(),
+                modules == null ? Map.of() : modules.featureSnapshots());
+        List<ServerSetupControlCatalogue.Entry> filtered =
+                ServerSetupControlCatalogue.inCategory(entries, category);
+        int pageSize = 10;
+        int pages = Math.max(1, (filtered.size() + pageSize - 1) / pageSize);
+        if (page > pages) {
+            sender.sendMessage(LEGACY_YELLOW + "That page does not exist. Available pages: 1-" + pages + ".");
+            return;
+        }
+
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Read-only Control Catalogue");
+        sender.sendMessage(LEGACY_GRAY + "Category: " + category.toLowerCase(java.util.Locale.ROOT)
+                + " | Page " + page + "/" + pages + " | " + filtered.size() + " entries");
+        sender.sendMessage(LEGACY_DARK_GRAY + "View only: no permissions, settings or actions are granted here.");
+        int start = (page - 1) * pageSize;
+        int end = Math.min(filtered.size(), start + pageSize);
+        for (int i = start; i < end; i++) {
+            ServerSetupControlCatalogue.Entry entry = filtered.get(i);
+            sender.sendMessage(LEGACY_WHITE + entry.id() + LEGACY_GRAY + " | "
+                    + entry.status() + " | " + entry.controllingRole() + " | Risk: " + entry.risk());
+            sender.sendMessage(LEGACY_DARK_GRAY + entry.description()
+                    + " | Safe preview: " + (entry.safePreviewSupported() ? "available" : "not available here"));
+        }
+        if (pages > 1) {
+            sender.sendMessage(LEGACY_AQUA + "Next page: /platinum setup catalogue "
+                    + category.toLowerCase(java.util.Locale.ROOT) + " " + Math.min(pages, page + 1));
+        }
+        sender.sendMessage(LEGACY_DARK_GRAY + "Secrets, permission-node values, private player records and diagnostic error details are not displayed.");
+    }
+
     private void handleSetupCommand(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "catalogue".equalsIgnoreCase(args[1])) {
+            handleSetupCatalogue(sender, args);
+            return;
+        }
         if (args.length >= 2 && "wizard".equalsIgnoreCase(args[1])) {
             handleSetupWizard(sender, args);
             return;
