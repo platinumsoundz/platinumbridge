@@ -1,6 +1,9 @@
 > **Current roadmap authority — 2026-11-16:** V1 is closed. Use the [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) for the authoritative completed/remaining V2 register. This file retains the detailed phase and batch specifications; older status banners and execution notes are historical where they conflict with the current status. Active branch: `feature/standalone-core`; `master` is preserved as the legacy/reference line.
 
-# PlatinumBridge V2 — Phases and Batches
+# PlatinumBridge V2 — Phases and Batches\n
+> **Finalised planning checkpoint — 2026-11-16:** The current V2 position and agreed dependency-aware execution order are recorded in [Finalised V2 Position and Next Work Checkpoint](PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md). V2 is already underway; continue existing source and do not restart or duplicate implemented systems. Immediate priority: remaining V2-01/V2-03/V2-04 action-authority, lifecycle, recovery and config-reload gaps; then V2-06/V2-07 player journey; then connect the V2-08/09/10 RPG vertical. Later phases remain in the dependency order recorded in that checkpoint. This is a planning baseline, not runtime or release certification.
+
+
 
 **Version:** V2  
 **Approved direction:** 2026-11-12  
