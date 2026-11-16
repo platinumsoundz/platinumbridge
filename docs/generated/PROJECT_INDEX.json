@@ -10217,11 +10217,11 @@
   "counts": {
     "configuration_entries": 1460,
     "github_workflows": 5,
-    "main_java_files": 469,
+    "main_java_files": 471,
     "main_resources": 4,
     "markdown_documents": 332,
     "reference_jars": 52,
-    "test_java_files": 291
+    "test_java_files": 293
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -11607,6 +11607,11 @@
       "path": "src/main/java/com/platinum/core/community/FactionService.java"
     },
     {
+      "file": "GuildBankReceiptVerifier",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/GuildBankReceiptVerifier.java"
+    },
+    {
       "file": "GuildBankRequestJournal",
       "package": "com.platinum.core.community",
       "path": "src/main/java/com/platinum/core/community/GuildBankRequestJournal.java"
@@ -12095,6 +12100,11 @@
       "file": "ForgeModule",
       "package": "com.platinum.core.forge",
       "path": "src/main/java/com/platinum/core/forge/ForgeModule.java"
+    },
+    {
+      "file": "ForgeReceiptVerifier",
+      "package": "com.platinum.core.forge",
+      "path": "src/main/java/com/platinum/core/forge/ForgeReceiptVerifier.java"
     },
     {
       "file": "ForgeTransactionService",
@@ -12867,6 +12877,11 @@
       "path": "src/main/java/com/platinum/core/quest/WitherStewardshipLedger.java"
     },
     {
+      "file": "RecoveryReceiptPolicy",
+      "package": "com.platinum.core.recovery",
+      "path": "src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java"
+    },
+    {
       "file": "CapabilityService",
       "package": "com.platinum.core.security",
       "path": "src/main/java/com/platinum/core/security/CapabilityService.java"
@@ -13540,11 +13555,6 @@
       "file": "SkillsAPI",
       "package": "com.platinum.skills",
       "path": "src/main/java/com/platinum/skills/SkillsAPI.java"
-    },
-    {
-      "file": "RecoveryReceiptPolicy",
-      "package": "com.platinum.core.recovery",
-      "path": "src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java"
     }
   ],
   "test_files": [
@@ -13767,6 +13777,11 @@
       "file": "CommunityStoreTest",
       "package": "com.platinum.core.community",
       "path": "src/test/java/com/platinum/core/community/CommunityStoreTest.java"
+    },
+    {
+      "file": "GuildBankReceiptVerifierTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/GuildBankReceiptVerifierTest.java"
     },
     {
       "file": "GuildBankRequestJournalTest",
@@ -14137,6 +14152,11 @@
       "file": "ForgeEquipmentIdentityServiceTest",
       "package": "com.platinum.core.forge",
       "path": "src/test/java/com/platinum/core/forge/ForgeEquipmentIdentityServiceTest.java"
+    },
+    {
+      "file": "ForgeReceiptVerifierTest",
+      "package": "com.platinum.core.forge",
+      "path": "src/test/java/com/platinum/core/forge/ForgeReceiptVerifierTest.java"
     },
     {
       "file": "ForgeTransactionIdentityTest",
@@ -14562,6 +14582,11 @@
       "file": "WitherStewardshipLedgerTest",
       "package": "com.platinum.core.quest",
       "path": "src/test/java/com/platinum/core/quest/WitherStewardshipLedgerTest.java"
+    },
+    {
+      "file": "RecoveryReceiptPolicyTest",
+      "package": "com.platinum.core.recovery",
+      "path": "src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java"
     },
     {
       "file": "CapabilityPermissionCoverageTest",
@@ -14997,11 +15022,6 @@
       "file": "MockBukkitExtension",
       "package": "com.platinum.test",
       "path": "src/test/java/com/platinum/test/MockBukkitExtension.java"
-    },
-    {
-      "file": "RecoveryReceiptPolicyTest",
-      "package": "com.platinum.core.recovery",
-      "path": "src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java"
     }
   ],
   "workflows": [
