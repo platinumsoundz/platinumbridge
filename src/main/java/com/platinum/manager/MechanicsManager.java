@@ -17,7 +17,11 @@ public class MechanicsManager {
     private boolean initialized;
 
     public MechanicsManager(Platinum plugin) {
-        this.plugin = plugin;
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException(
+                    "Legacy mechanics cannot be constructed in Test Mode until their listeners and effects are isolated.");
+        }
     }
 
     public void init() {

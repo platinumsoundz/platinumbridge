@@ -77,7 +77,7 @@ public final class TombstoneService implements Listener {
     }
 
     public TombstoneService(Platinum plugin) {
-        this(plugin, TestModeStorageScope.live());
+        this(plugin, Objects.requireNonNull(plugin, "plugin").storageScope());
     }
 
     /**

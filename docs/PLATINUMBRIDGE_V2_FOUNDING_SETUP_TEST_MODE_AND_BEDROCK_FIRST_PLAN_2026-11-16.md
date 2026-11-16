@@ -641,3 +641,7 @@ Test-session diagnostic report write failures now remain in the session-scoped d
 ## FND-04BH — Test Mode status in the safe catalogue
 
 The read-only catalogue now tells administrators that Test Mode remains BLOCKED and shows the count of unverified isolation boundaries. It also makes clear that the source inventory is not yet a durable owner-reviewed workflow and that no mode switch is exposed. This is visibility only; no activation authority is added.
+
+## FND-04BI — default constructors inherit captured scope
+
+Convenience constructors for the core registry, configuration engine, audit log, reward manager and tombstone service now inherit the immutable scope from the Platinum plugin instance instead of defaulting to LIVE. MechanicsManager rejects TEST at construction. This closes an internal convenience-constructor bypass only; it does not sandbox third-party code or path-only stores.

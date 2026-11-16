@@ -47,7 +47,7 @@ public class RewardsManager {
     private final RewardTransactionLedger ledger;
 
     public RewardsManager(Platinum plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, Objects.requireNonNull(plugin, "plugin").storageScope());
     }
 
     public RewardsManager(Platinum plugin,

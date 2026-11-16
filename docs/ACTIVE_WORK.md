@@ -2436,3 +2436,7 @@ The owner setup wizard's scoped draft store could still emit raw `IOException` p
 ## FND-04BH — safe Test Mode readiness catalogue entry — 2026-11-16
 
 The read-only control catalogue now includes a synthetic `testmode.isolation` entry in the `diagnostics` category. It clearly reports Test Mode as CRITICAL/BLOCKED and shows the number of source-defined isolation boundaries still unverified, without exposing private data, exception details, permission nodes or actions. It explicitly states that the inventory is not yet connected to a durable owner-reviewed assessment workflow and no mode switch is exposed. A focused catalogue test was extended; not run.
+
+## FND-04BI — prevent LIVE-default constructor bypasses — 2026-11-16
+
+Added `Platinum.storageScope()` and changed convenience constructors for `ModuleRegistry`, `ConfigurationEngine`, `AuditLogService`, `RewardsManager` and `TombstoneService` to inherit the Platinum instance's captured scope rather than silently defaulting to LIVE. `MechanicsManager` now rejects TEST at construction as well as during `init()`. Non-Platinum compatibility constructors retain LIVE defaults. This closes accidental first-party constructor bypasses, not arbitrary third-party filesystem/API access. No tests/build/runtime run.

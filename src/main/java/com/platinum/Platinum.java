@@ -806,6 +806,12 @@ public class Platinum extends JavaPlugin implements Listener {
         return instance;
     }
 
+    /** Immutable storage scope captured before any plugin-owned service is constructed. */
+    public com.platinum.core.setup.TestModeStorageScope storageScope() {
+        return java.util.Objects.requireNonNull(storageScope,
+                "PlatinumBridge storage scope has not been captured yet.");
+    }
+
     public MechanicsManager getMechanicsManager() {
         return mechanicsManager;
     }

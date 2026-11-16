@@ -38,11 +38,16 @@ public final class AuditLogService implements AutoCloseable {
     private String flushFailureDiagnosticId;
 
     public AuditLogService(JavaPlugin plugin) {
-        this(plugin, null, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, null, defaultStorageScope(plugin));
     }
 
     public AuditLogService(JavaPlugin plugin, DiagnosticService diagnostics) {
-        this(plugin, diagnostics, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, diagnostics, defaultStorageScope(plugin));
+    }
+
+    private static com.platinum.core.setup.TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof com.platinum.Platinum platinum) return platinum.storageScope();
+        return com.platinum.core.setup.TestModeStorageScope.live();
     }
 
     public AuditLogService(JavaPlugin plugin, DiagnosticService diagnostics,

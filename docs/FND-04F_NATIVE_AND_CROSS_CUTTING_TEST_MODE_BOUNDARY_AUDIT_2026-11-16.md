@@ -370,3 +370,7 @@ A report-write failure could still leak TEST filesystem details through the shar
 ## FND-04BH — owner-visible Test Mode readiness status
 
 Added a safe synthetic catalogue entry `testmode.isolation` in the diagnostics category. It reports BLOCKED/CRITICAL and the count of unverified source-defined boundaries, while explicitly disclosing that assessments are not yet durable or connected to an owner approval workflow. No action or private diagnostic details are exposed. Catalogue test updated, not run; the global activation barrier remains.
+
+## FND-04BI — scope-aware convenience constructors
+
+Convenience constructors that accepted a Platinum plugin instance previously selected LIVE unconditionally. They now inherit `Platinum.storageScope()` for ModuleRegistry, ConfigurationEngine, AuditLogService, RewardsManager and TombstoneService. MechanicsManager also refuses TEST construction. This prevents an accidental LIVE-default path from being created by a first-party service constructor. Path-only stores and arbitrary third-party filesystem/API callers remain outside this guarantee; the external-caller boundary stays UNVERIFIED. No tests/runtime performed.
