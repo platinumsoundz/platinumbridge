@@ -28,6 +28,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,7 +47,8 @@ public final class FeedbackCentre implements Listener, AutoCloseable {
     private final Platinum plugin;
     private final Map<UUID, Boolean> awaitingMessage = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastSubmissionAt = new ConcurrentHashMap<>();
-    private final Set<BukkitTask> pendingTasks = ConcurrentHashMap.newKeySet();
+    private final Object taskLock = new Object();
+    private final Set<BukkitTask> pendingTasks = new HashSet<>();
     private volatile boolean closed;
 
     public FeedbackCentre(Platinum plugin) {
@@ -91,27 +93,33 @@ public final class FeedbackCentre implements Listener, AutoCloseable {
     }
 
     private boolean scheduleTask(Runnable action) {
-        if (closed || !plugin.isEnabled()) return false;
-        final BukkitTask[] scheduled = new BukkitTask[1];
-        try {
-            scheduled[0] = Bukkit.getScheduler().runTask(plugin, () -> {
-                BukkitTask completed = scheduled[0];
-                if (completed != null) pendingTasks.remove(completed);
-                if (!closed && plugin.isEnabled()) action.run();
-            });
-            pendingTasks.add(scheduled[0]);
-            return true;
-        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
-            if (scheduled[0] != null) scheduled[0].cancel();
-            return false;
+        synchronized (taskLock) {
+            if (closed || !plugin.isEnabled()) return false;
+            final BukkitTask[] scheduled = new BukkitTask[1];
+            try {
+                scheduled[0] = Bukkit.getScheduler().runTask(plugin, () -> {
+                    synchronized (taskLock) {
+                        if (scheduled[0] != null) pendingTasks.remove(scheduled[0]);
+                    }
+                    if (!closed && plugin.isEnabled()) action.run();
+                });
+                if (closed) scheduled[0].cancel();
+                else pendingTasks.add(scheduled[0]);
+                return !closed;
+            } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+                if (scheduled[0] != null) scheduled[0].cancel();
+                return false;
+            }
         }
     }
 
     @Override
     public void close() {
-        closed = true;
-        for (BukkitTask task : Set.copyOf(pendingTasks)) task.cancel();
-        pendingTasks.clear();
+        synchronized (taskLock) {
+            closed = true;
+            for (BukkitTask task : Set.copyOf(pendingTasks)) task.cancel();
+            pendingTasks.clear();
+        }
         awaitingMessage.clear();
         lastSubmissionAt.clear();
         org.bukkit.event.HandlerList.unregisterAll(this);

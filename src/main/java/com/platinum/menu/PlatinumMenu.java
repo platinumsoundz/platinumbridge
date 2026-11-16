@@ -46,6 +46,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -79,7 +80,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int SELL_CANCEL_SLOT = 53;
 
     private final Platinum plugin;
-    private final Set<BukkitTask> scheduledTasks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Object taskLock = new Object();
+    private final Set<BukkitTask> scheduledTasks = new HashSet<>();
     private volatile boolean closed;
     private final NamespacedKey menuItemKey;
     private final NamespacedKey menuItemValue;
@@ -215,30 +217,36 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private boolean scheduleTask(Runnable action, long delayTicks) {
-        if (closed || !plugin.isEnabled()) return false;
-        final BukkitTask[] scheduled = new BukkitTask[1];
-        try {
-            Runnable guarded = () -> {
-                BukkitTask completed = scheduled[0];
-                if (completed != null) scheduledTasks.remove(completed);
-                if (!closed && plugin.isEnabled()) action.run();
-            };
-            scheduled[0] = delayTicks <= 0L
-                    ? Bukkit.getScheduler().runTask(plugin, guarded)
-                    : Bukkit.getScheduler().runTaskLater(plugin, guarded, delayTicks);
-            scheduledTasks.add(scheduled[0]);
-            return true;
-        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
-            if (scheduled[0] != null) scheduled[0].cancel();
-            return false;
+        synchronized (taskLock) {
+            if (closed || !plugin.isEnabled()) return false;
+            final BukkitTask[] scheduled = new BukkitTask[1];
+            try {
+                Runnable guarded = () -> {
+                    synchronized (taskLock) {
+                        if (scheduled[0] != null) scheduledTasks.remove(scheduled[0]);
+                    }
+                    if (!closed && plugin.isEnabled()) action.run();
+                };
+                scheduled[0] = delayTicks <= 0L
+                        ? Bukkit.getScheduler().runTask(plugin, guarded)
+                        : Bukkit.getScheduler().runTaskLater(plugin, guarded, delayTicks);
+                if (closed) scheduled[0].cancel();
+                else scheduledTasks.add(scheduled[0]);
+                return !closed;
+            } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+                if (scheduled[0] != null) scheduled[0].cancel();
+                return false;
+            }
         }
     }
 
     @Override
     public void close() {
-        closed = true;
-        for (BukkitTask task : Set.copyOf(scheduledTasks)) task.cancel();
-        scheduledTasks.clear();
+        synchronized (taskLock) {
+            closed = true;
+            for (BukkitTask task : Set.copyOf(scheduledTasks)) task.cancel();
+            scheduledTasks.clear();
+        }
         pendingShopSearch.clear();
         pendingFactionCreate.clear();
         pendingSettlementName.clear();
