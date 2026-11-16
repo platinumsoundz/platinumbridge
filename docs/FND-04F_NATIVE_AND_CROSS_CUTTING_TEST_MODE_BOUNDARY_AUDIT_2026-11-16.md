@@ -196,3 +196,10 @@ The complete economy module remains disabled in TEST because its service also ow
 `AuditLogService` now accepts the captured storage scope and resolves its append-only JSONL audit directory through `TestModeStoragePaths`. `AuditModule` passes the same immutable scope. Existing constructors retain LIVE as their default. A focused storage test verifies that a TEST audit event is written only to its own session directory and is not visible in LIVE or another TEST session.
 
 This gives audit persistence a segregated storage destination, but the broader audit/control-plane policy is not complete: setup approvals, moderation records, owner/security events and external audit integrations still require explicit classification and review. No activation boundary is marked isolated solely by this store adapter.
+
+
+## FND-04S — community and moderation document scope; social module guard
+
+`CommunityService` now resolves its community and moderation document directory through the captured scope. A focused `CommunityStore` test verifies document separation across LIVE and independent TEST sessions.
+
+`CommunityModule` refuses to start in TEST scope because it also owns guilds, parties, mail, reports, moderation, faction/town/nation state, guild storage/banking, treasury/economy operations and delayed settlement tasks. Several of those stores/services still have independent constructors and side effects. The one community document's scoped path must not be mistaken for complete social-system isolation.
