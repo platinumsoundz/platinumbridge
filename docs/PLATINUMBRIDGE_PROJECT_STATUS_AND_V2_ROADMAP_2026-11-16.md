@@ -230,3 +230,7 @@ FND-04Q added scoped native economy balance/journal storage and a fail-closed Ec
 
 
 FND-04R added scoped append-only audit log storage and a separation test. Setup approvals, moderation, owner/security records and external audit integrations remain separate unverified boundaries; the audit adapter alone does not mark them isolated.
+
+
+
+FND-04S added scoped community/moderation document paths and a separation test. CommunityModule remains disabled in TEST because guild/party/mail/moderation, faction/town/nation, storage/banking, treasury and scheduled settlement paths remain unisolated.
