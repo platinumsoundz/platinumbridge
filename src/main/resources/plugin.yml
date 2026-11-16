@@ -252,7 +252,7 @@ commands:
     usage: "/config [preview|...]"
   setup:
     description: "Preview and manage server setup."
-    usage: "/setup [preview|wizard|...]"
+    usage: "/setup [catalogue [category] [page]|wizard start|resume|profile|spawn|respawn|answer|preview|cancel|preview|...]"
   rewards:
     description: "View reward diagnostics."
     usage: "/rewards"
