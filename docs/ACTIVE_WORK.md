@@ -2228,3 +2228,8 @@ Expanded `TestModeIsolationRegistry` with additional fail-closed blockers for co
 
 
 FND-04D added `requireActivationReady()` to the isolation registry. It throws with the unresolved subsystem list and is covered by the updated focused test, so a future mode controller has an explicit fail-closed assertion rather than relying on a caller to interpret a boolean or partial snapshot. No mode controller is wired and no Test Mode activation path exists. Tests remain unrun.
+
+
+## FND-04E — remove owner join-time live-data mutations — 2026-11-16
+
+Changed `PlayerProfileModule`: verified-owner join still receives the existing scoped owner permission attachment when configured, but it no longer automatically sets maximum profile progression/unlocks or tops up the native economy balance. The join message now states that live progression and balance are unchanged and isolated Test Mode is not yet available. The legacy tester restore/reconciliation command remains for older sessions. This removes the automatic live-data mutation side effect; it does not establish isolated test data, and the owner-tester subsystem remains unverified for Test Mode. No tests/build/runtime checks were run.
