@@ -34,7 +34,7 @@ class GuildBankReceiptVerifierTest {
         assertTrue(evidence.lookupSupported());
         assertTrue(evidence.lookupCompleted());
         assertTrue(evidence.transferReceiptFound());
-        assertEquals(List.of(member, GuildBankService.accountId(guild), amount,
+        assertEquals(java.util.Arrays.asList(member, GuildBankService.accountId(guild), amount,
                 BigDecimal.ZERO, null, requestId), actual);
     }
 
