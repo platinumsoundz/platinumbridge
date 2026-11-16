@@ -2213,3 +2213,10 @@ Added `TestModeIsolationRegistry` and focused tests. The registry covers the req
 This is only a fail-closed assessment contract: no global mode switch, isolated store namespace, store adapter or gameplay redirection has been implemented. Test Mode must remain unavailable. The audit also found that the existing `PlayerProfileModule` owner-tester join path can mutate the owner's real profile progression and native economy balance while attaching tester permissions. That existing live-data path is explicitly included as an unverified blocker and was not changed in this batch.
 
 Focused tests were added but not run. No Gradle build, Paper runtime, Bedrock acceptance, MineKeep operation, deployment, merge or release was performed. Detailed design/status: [Founding, Setup, Test Mode and Bedrock-First Plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
+
+
+## FND-04B — first live-store path audit — 2026-11-16
+
+Audited the current persistence entry points for native economy, profiles/owner tester, community/mail, guild storage/bank requests, properties, player trade escrow, marketplace, shop purchases/sales, tombstones and dungeon run/instance registries. Confirmed these are separate live stores under different directories/files; no common Test Mode namespace or universal store-routing layer exists. World data and external plugin-owned data are additional unresolved boundaries. Every listed subsystem remains unverified for Test Mode. A partial profile/economy-only switch would be unsafe because caches, journals, recovery, item delivery and world state must all use the same scope.
+
+The detailed path inventory and remaining audit scope are recorded in the Founding/Setup/Test Mode/Bedrock-first plan. No store paths were changed, no live data was copied or migrated, and Test Mode remains unavailable. No build/tests/runtime checks were run.
