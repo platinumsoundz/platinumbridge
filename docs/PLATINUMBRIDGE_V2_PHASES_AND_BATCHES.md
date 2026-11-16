@@ -410,3 +410,21 @@ P3 adds a bounded versioned network state envelope, durable at-least-once transp
 > **V2-16 P6-03 checkpoint — 2026-11-14:** Added disabled-by-default configured parkour courses with ordered marker checkpoints, session-safe movement rules, profile-backed best times and weekly Trailblazer progress. No terrain generation/editor or tournament system. See [P6-03](PLATINUMBRIDGE_V2_16_P6_03_CONFIGURED_PARKOUR_COURSES_2026-11-14.md).
 
 > **V2-16 P6-04 checkpoint — 2026-11-14:** Added disabled-by-default ordered puzzle sequence courses with bounded exact marker coordinates, session reset rules and weekly Puzzle Solver progress. Owner-built blocks only; no scripts or terrain edits. See [P6-04](PLATINUMBRIDGE_V2_16_P6_04_CONFIGURED_PUZZLE_COURSES_2026-11-14.md).
+## Owner-approved addition — Founding and Bedrock-first workstream (2026-11-16)
+
+Add the following cross-cutting V2 work packages; they extend existing phases and do not replace or duplicate them:
+
+- **FND-01:** persistent unified setup session shared by console and in-game.
+- **FND-02:** full server-profile/gameplay/economy/world/role/Test Mode questionnaire and review.
+- **FND-03:** safe read-only Control Catalogue built from existing feature/capability registries.
+- **FND-04:** isolated Test Mode data namespace and owner-only mode switching.
+- **FND-05:** shared voting service for chat, command and supported interactive UI.
+- **FND-06:** mixed voting authority with owner-configured binding categories and protected approvals.
+- **FND-07:** Kingdom Hub founding guide, board, results and transition to normal spawn.
+- **FND-08:** Bedrock-first touch/controller usability and MineKeep acceptance for each vertical.
+
+Initial launch remains solo-owner; collaborative founding is disabled. Future votes use mixed authority; console and in-game onboarding share one durable session; administrative visibility in Test Mode is safe and does not grant permissions.
+
+Implementation dependency: prove data isolation before enabling test unlocks; connect all effective changes to the existing setup transaction and individual owner approval flow; keep voting disabled until the shared ballot/permission model is verified.
+
+Bedrock-first and MineKeep constraints apply to every batch. Prefer vanilla-compatible Paper gameplay, touch/controller-friendly controls and chat/command fallback. Bedrock forms, custom packs/mappings, proxy APIs and cross-server capabilities remain conditional on the actual MineKeep-managed Geyser/Floodgate route. The configured Paper/Java compile target is not runtime evidence. See [the detailed founding and Bedrock-first plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
