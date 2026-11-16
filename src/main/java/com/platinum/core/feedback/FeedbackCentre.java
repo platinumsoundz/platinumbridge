@@ -7,6 +7,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -30,11 +31,12 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Player-facing, persistent feedback inbox. Submissions are private to staff. */
-public final class FeedbackCentre implements Listener {
+public final class FeedbackCentre implements Listener, AutoCloseable {
     private static final int MAX_MESSAGE_LENGTH = 500;
     private static final int MAX_DAILY_ENTRIES = 2_000;
     private static final long MAX_DAILY_FILE_BYTES = 2_000_000L;
@@ -44,6 +46,8 @@ public final class FeedbackCentre implements Listener {
     private final Platinum plugin;
     private final Map<UUID, Boolean> awaitingMessage = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastSubmissionAt = new ConcurrentHashMap<>();
+    private final Set<BukkitTask> pendingTasks = ConcurrentHashMap.newKeySet();
+    private volatile boolean closed;
 
     public FeedbackCentre(Platinum plugin) {
         this.plugin = plugin;
@@ -65,33 +69,52 @@ public final class FeedbackCentre implements Listener {
         if (!awaitingMessage.remove(playerId, Boolean.TRUE)) return;
         event.setCancelled(true);
         String raw = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
-        try {
-            if (!plugin.isEnabled()) {
-                awaitingMessage.remove(playerId);
+        if (!scheduleTask(() -> {
+            Player player = Bukkit.getPlayer(playerId);
+            if (player == null || !player.isOnline()) return;
+            if (raw.equalsIgnoreCase("cancel")) {
+                player.sendMessage("§7Feedback submission cancelled.");
                 return;
             }
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                Player player = Bukkit.getPlayer(playerId);
-                if (!plugin.isEnabled() || player == null || !player.isOnline()) return;
-                if (raw.equalsIgnoreCase("cancel")) {
-                    player.sendMessage("§7Feedback submission cancelled.");
-                    return;
-                }
-                String[] parsed = parse(raw);
-                if (parsed == null) {
-                    player.sendMessage("§cPlease start with 'good:' or 'bad:' followed by your review. You can try again with /feedback.");
-                    return;
-                }
-                submit(player, parsed[0], parsed[1]);
-            });
-        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
-            awaitingMessage.remove(playerId);
-        }
+            String[] parsed = parse(raw);
+            if (parsed == null) {
+                player.sendMessage("§cPlease start with 'good:' or 'bad:' followed by your review. You can try again with /feedback.");
+                return;
+            }
+            submit(player, parsed[0], parsed[1]);
+        })) awaitingMessage.remove(playerId);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         awaitingMessage.remove(event.getPlayer().getUniqueId());
+    }
+
+    private boolean scheduleTask(Runnable action) {
+        if (closed || !plugin.isEnabled()) return false;
+        final BukkitTask[] scheduled = new BukkitTask[1];
+        try {
+            scheduled[0] = Bukkit.getScheduler().runTask(plugin, () -> {
+                BukkitTask completed = scheduled[0];
+                if (completed != null) pendingTasks.remove(completed);
+                if (!closed && plugin.isEnabled()) action.run();
+            });
+            pendingTasks.add(scheduled[0]);
+            return true;
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            if (scheduled[0] != null) scheduled[0].cancel();
+            return false;
+        }
+    }
+
+    @Override
+    public void close() {
+        closed = true;
+        for (BukkitTask task : Set.copyOf(pendingTasks)) task.cancel();
+        pendingTasks.clear();
+        awaitingMessage.clear();
+        lastSubmissionAt.clear();
+        org.bukkit.event.HandlerList.unregisterAll(this);
     }
 
     public boolean handleCommand(CommandSender sender, String[] args) {
