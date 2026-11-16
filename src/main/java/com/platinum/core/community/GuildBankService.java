@@ -79,11 +79,19 @@ public final class GuildBankService {
                 || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
         GuildBankRequestJournal.Request request = journal.findByRequestId(requestId);
         if (request == null || request.status() != GuildBankRequestJournal.Status.MANUAL_REVIEW) return false;
-        RecoveryEvidence evidence = recoveryEvidence().stream()
-                .filter(candidate -> candidate.request().requestId().equals(requestId))
-                .findFirst().orElse(null);
-        if (evidence == null || !evidence.receiptLookupSupported() || !evidence.receiptLookupCompleted()
-                || !evidence.transferReceiptFound()) return false;
+        if (!economy.supportsDurableTransferReceipts()) return false;
+        UUID sender = "deposit".equals(request.action())
+                ? request.memberId() : accountId(request.guildId());
+        UUID recipient = "deposit".equals(request.action())
+                ? accountId(request.guildId()) : request.memberId();
+        try {
+            if (!economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                    BigDecimal.ZERO, null, request.requestId())) return false;
+        } catch (RuntimeException lookupFailure) {
+            plugin.getLogger().warning("[Guild Bank] Could not confirm exact transfer receipt for "
+                    + requestId + ": " + lookupFailure.getMessage());
+            return false;
+        }
         return journal.markCommittedAfterReceiptEvidence(
                 request.memberId(), request.guildId(), System.currentTimeMillis(), reason.trim());
     }
