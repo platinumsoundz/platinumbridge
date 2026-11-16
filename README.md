@@ -130,7 +130,7 @@ A successful source compile is only one verification level:
 |---|---|
 | Implemented | Relevant source exists and is connected to the current architecture. |
 | Code reviewed | Logic, dependencies and failure handling have been inspected. |
-| Build verified | Clean CI compile, tests and packaging succeeded. |
+| Build verified | A clean compile/test/package passed at a recorded commit; record whether verification was owner-run locally or in CI. |
 | Runtime verified | Plugin enabled/disabled cleanly on the target Paper runtime. |
 | Feature verified | The player/staff workflow and important edge cases passed acceptance tests. |
 | Release ready | All release gates and Owner approvals are satisfied. |
