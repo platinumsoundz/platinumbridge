@@ -25,7 +25,9 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -72,9 +74,11 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private final DiagnosticService diagnostics;
     private final Path auditFile;
     private BukkitTask task;
+    private final Object taskLock = new Object();
+    private final Set<BukkitTask> pendingTasks = new HashSet<>();
     private Snapshot latest;
     private Pressure pressure = Pressure.NORMAL;
-    private boolean closed;
+    private volatile boolean closed;
     private boolean notifyAdmins;
     private boolean notifyAffectedPlayers;
     private boolean adaptiveBackgroundWork;
@@ -230,8 +234,8 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         Item item = event.getEntity();
         var ownerId = item.getOwner();
         var location = item.getLocation().clone();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (closed || !plugin.isEnabled() || item.isValid()) return;
+        scheduleOwnedTask(() -> {
+            if (item.isValid()) return;
             String message = "A dropped item despawned naturally near "
                     + location.getBlockX() + ", " + location.getBlockY() + ", "
                     + location.getBlockZ() + ". Platinum did not remove it.";
@@ -252,12 +256,12 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                 lastAdminItemNoticeMillis = now;
                 notifyAdmins("Natural dropped-item despawns have been observed. See /performance for current dropped-item counts; Platinum did not run item cleanup.");
             }
-        });
+        }, false);
     }
 
     private void appendAudit(String message) {
         String line = Instant.now() + " | " + message + System.lineSeparator();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        scheduleOwnedTask(() -> {
             try {
                 Files.createDirectories(auditFile.getParent());
                 Files.writeString(auditFile, line, StandardCharsets.UTF_8,
@@ -266,7 +270,34 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                 diagnostics.record(DiagnosticSeverity.WARNING, "adaptive-performance",
                         DiagnosticPhase.RUNTIME, "Could not append the adaptive performance audit log.", failure);
             }
-        });
+        }, true);
+    }
+
+    private boolean scheduleOwnedTask(Runnable action, boolean asynchronous) {
+        if (closed || !plugin.isEnabled()) return false;
+        final BukkitTask[] handle = new BukkitTask[1];
+        final boolean[] completed = {false};
+        Runnable guarded = () -> {
+            synchronized (taskLock) {
+                completed[0] = true;
+                if (handle[0] != null) pendingTasks.remove(handle[0]);
+            }
+            if (!closed && plugin.isEnabled()) action.run();
+        };
+        try {
+            BukkitTask scheduled = asynchronous
+                    ? Bukkit.getScheduler().runTaskAsynchronously(plugin, guarded)
+                    : Bukkit.getScheduler().runTask(plugin, guarded);
+            synchronized (taskLock) {
+                handle[0] = scheduled;
+                if (closed) scheduled.cancel();
+                else if (!completed[0]) pendingTasks.add(scheduled);
+            }
+            return !closed;
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            if (handle[0] != null) handle[0].cancel();
+            return false;
+        }
     }
 
     public Snapshot latestSnapshot() {
@@ -305,5 +336,10 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             task.cancel();
             task = null;
         }
+        synchronized (taskLock) {
+            for (BukkitTask pending : Set.copyOf(pendingTasks)) pending.cancel();
+            pendingTasks.clear();
+        }
+        org.bukkit.event.HandlerList.unregisterAll(this);
     }
 }
