@@ -21,7 +21,7 @@ permissions:
     description: Access validated Platinum developer tools.
     default: op
   platinum.performance.notify:
-    description: Receive Platinum adaptive performance and server-wide adjustment notices.
+    description: Receive Platinum performance diagnostics and pressure notices.
     default: op
   platinum.population.view:
     description: View registered Living Population NPC information.
