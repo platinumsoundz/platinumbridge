@@ -1,0 +1,116 @@
+package com.platinum.core.setup;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Fail-closed evidence gate for the future isolated Test Mode.
+ *
+ * This registry does not switch modes, redirect stores, or make any existing
+ * persistence path safe. A subsystem is eligible only after an explicit
+ * isolation assessment, or when it is explicitly disabled in Test Mode.
+ */
+public final class TestModeIsolationRegistry {
+
+    public enum Subsystem {
+        PLAYER_PROFILES,
+        PROGRESSION_AND_UNLOCKS,
+        WALLETS_AND_CURRENCIES,
+        ECONOMY_JOURNALS_AND_RECEIPTS,
+        INVENTORY_AND_ITEM_OWNERSHIP,
+        PLAYER_TRADES_AND_ESCROW,
+        MARKETPLACE_AUCTIONS_AND_SHOPS,
+        MAIL_AND_PARCELS,
+        BUSINESSES_AND_STOCK,
+        PROPERTY_CLAIMS_AND_RENT,
+        WORLD_AND_SPAWN_STATE,
+        REWARDS_AND_ACHIEVEMENTS,
+        STATISTICS_AND_ANALYTICS,
+        PERMISSIONS_AND_FEATURE_UNLOCKS,
+        OWNER_TESTER_PROFILE_AND_BALANCE_MUTATIONS
+    }
+
+    public enum Status {
+        UNVERIFIED,
+        ISOLATED,
+        DISABLED_IN_TEST
+    }
+
+    public record Assessment(Status status, String evidence) {
+        public Assessment {
+            Objects.requireNonNull(status, "status");
+            evidence = normalizeEvidence(evidence);
+            if (status == Status.UNVERIFIED && !evidence.isEmpty()) {
+                throw new IllegalArgumentException("Unverified entries cannot claim isolation evidence.");
+            }
+            if (status != Status.UNVERIFIED && evidence.isBlank()) {
+                throw new IllegalArgumentException("A completed assessment requires a reason or evidence reference.");
+            }
+        }
+    }
+
+    public record Snapshot(Map<Subsystem, Assessment> assessments,
+                           boolean activationReady,
+                           List<Subsystem> blockers) {
+        public Snapshot {
+            assessments = Collections.unmodifiableMap(new LinkedHashMap<>(assessments));
+            blockers = List.copyOf(blockers);
+        }
+    }
+
+    private final Map<Subsystem, Assessment> assessments = new LinkedHashMap<>();
+
+    public TestModeIsolationRegistry() {
+        for (Subsystem subsystem : Subsystem.values()) {
+            assessments.put(subsystem, new Assessment(Status.UNVERIFIED, ""));
+        }
+    }
+
+    public synchronized void markIsolated(Subsystem subsystem, String evidence) {
+        set(subsystem, new Assessment(Status.ISOLATED, evidence));
+    }
+
+    public synchronized void disableInTest(Subsystem subsystem, String reason) {
+        set(subsystem, new Assessment(Status.DISABLED_IN_TEST, reason));
+    }
+
+    public synchronized void resetToUnverified(Subsystem subsystem) {
+        set(subsystem, new Assessment(Status.UNVERIFIED, ""));
+    }
+
+    public synchronized Assessment assessment(Subsystem subsystem) {
+        return assessments.get(Objects.requireNonNull(subsystem, "subsystem"));
+    }
+
+    public synchronized boolean activationReady() {
+        return blockers().isEmpty();
+    }
+
+    public synchronized List<Subsystem> blockers() {
+        return assessments.entrySet().stream()
+                .filter(entry -> entry.getValue().status() == Status.UNVERIFIED)
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
+    public synchronized Snapshot snapshot() {
+        List<Subsystem> blockers = blockers();
+        return new Snapshot(assessments, blockers.isEmpty(), blockers);
+    }
+
+    private void set(Subsystem subsystem, Assessment assessment) {
+        assessments.put(Objects.requireNonNull(subsystem, "subsystem"),
+                Objects.requireNonNull(assessment, "assessment"));
+    }
+
+    private static String normalizeEvidence(String value) {
+        String normalized = Objects.requireNonNullElse(value, "").trim();
+        if (normalized.length() > 512) {
+            throw new IllegalArgumentException("Assessment evidence must be 512 characters or fewer.");
+        }
+        return normalized;
+    }
+}
