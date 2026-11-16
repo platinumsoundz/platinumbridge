@@ -206,3 +206,7 @@ FND-04K added scope-aware path constructors and module wiring for companion-purc
 
 
 FND-04L added a scoped Forge compensation-journal path and a Forge Test Mode fail-closed guard. Forge remains disabled/unverified in TEST scope because its player profile/XP, economy, inventory, item identity and recovery dependencies are not isolated. Focused tests were added but not run.
+
+
+
+FND-04M added scope-aware spawn-village blueprint and property-claim paths, plus fail-closed Test Mode guards for both modules. Their world block edits, claims/protection, homes, furniture, siege and rollback state remain unisolated, so both are disabled under TEST scope. A property store separation test was added but not run.
