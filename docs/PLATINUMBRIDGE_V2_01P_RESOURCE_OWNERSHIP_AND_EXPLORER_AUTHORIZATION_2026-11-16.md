@@ -7,6 +7,7 @@
 ## Delivered
 
 - Added the named `explorer.scope` capability and routed the Scope listener through `CapabilityService` rather than a direct permission check.
+- Routed Auto-Sell Chest and native spawner administrator bypasses through the existing `admin.shop.manage` capability. Both services now fail closed if the capability service is unavailable.
 - Declared the existing `platinum.explorer.scope` permission with `default: op`, preserving the previous operator-only fallback rather than broadening default access.
 - Hardened `ModuleContext` resource tracking with identity-based ownership. The same resource instance cannot be tracked twice, and untracking/removing a task cleanup handle removes the exact instance even if another resource compares equal.
 - Added focused tests for permission isolation and identity-safe resource removal.
