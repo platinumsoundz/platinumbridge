@@ -12,6 +12,8 @@ import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import com.platinum.core.spawn.SpawnVillageSafetyRules;
 import com.platinum.core.vehicle.MountTraversalRules;
+import io.papermc.paper.registry.RegistryKey;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.Material;
@@ -325,7 +327,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     && result != CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE) return result;
         }
         if (entry.acquisitionSources().contains(CompanionAcquisitionSource.EXPLORATION)) {
-            for (org.bukkit.block.Biome biome : org.bukkit.Registry.BIOME) {
+            for (org.bukkit.block.Biome biome : Bukkit.getRegistryAccess().getRegistry(RegistryKey.BIOME)) {
                 String reference = biome.getKey().getKey().toLowerCase(Locale.ROOT);
                 if (owner.longStatistic("adventure.biomes." + reference) != 1L) continue;
                 var result = acquireCompanion(player, catalogueId,
