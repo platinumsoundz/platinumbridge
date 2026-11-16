@@ -39,7 +39,11 @@ public final class ShopModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
-        service = new ShopService(plugin);
+        if (context.storageScope().isTest()) {
+            plugin.getLogger().warning("[Shop] Disabled in Test Mode until wallets, inventories, item delivery, auto-sell chest state and transaction recovery are fully isolated.");
+            return;
+        }
+        service = new ShopService(plugin, context.storageScope());
         context.registerListener(service);
         if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
         if (context.isFeatureEnabled("shop.spawners")) {
