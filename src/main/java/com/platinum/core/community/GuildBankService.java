@@ -4,6 +4,8 @@ import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyService;
 import com.platinum.core.economy.EconomyTransferResult;
 import com.platinum.core.transaction.TransactionId;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 import org.bukkit.Bukkit;
 
 import java.math.BigDecimal;
@@ -18,12 +20,13 @@ public final class GuildBankService {
     private final CommunityService community;
     private final GuildBankRequestJournal journal;
 
-    public GuildBankService(Platinum plugin, EconomyService economy, CommunityService community) {
+    public GuildBankService(Platinum plugin, EconomyService economy, CommunityService community,
+                           TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.economy = Objects.requireNonNull(economy, "economy");
         this.community = Objects.requireNonNull(community, "community");
         this.journal = new GuildBankRequestJournal(
-                plugin.getDataFolder().toPath().resolve("guild-bank").resolve("requests.yml"),
+                TestModeStoragePaths.resolve(plugin.getDataFolder().toPath(), storageScope, "guild-bank/requests.yml"),
                 plugin.getLogger());
     }
 
