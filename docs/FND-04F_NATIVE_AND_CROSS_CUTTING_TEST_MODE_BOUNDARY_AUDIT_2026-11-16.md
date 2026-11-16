@@ -128,3 +128,17 @@ The captured scope is now carried by `ModuleRegistry` into each `ModuleContext` 
 The normal `Platinum` bootstrap still uses the existing default constructor, so the running application remains LIVE-only. No Test Mode switch or owner command can select a TEST scope. This creates a controlled future injection point without reading a mutable global flag. A focused MockBukkit test was added for registry-to-module identity propagation; it has not been run.
 
 Correction to FND-04I: ExplorerModule no longer calls the LIVE-default store constructors directly. It now passes `context.storageScope()`; because the production bootstrap supplies LIVE scope, existing runtime file paths remain unchanged.
+
+
+## FND-04K — companion and population journal adapters; module fail-closed guards
+
+Added explicit scope-aware constructors for:
+
+- `CompanionPurchaseJournal` — TEST sessions use `test-<session>/adventure/companion-purchases.yml`; LIVE keeps the historical `adventure/companion-purchases.yml`.
+- `PopulationExtractionJournal` — TEST sessions use `test-<session>/population/extractions.yml`; LIVE keeps the historical `population/extractions.yml`.
+
+`AdventureModule` and `PopulationModule` now pass their captured `ModuleContext.storageScope()` into those journals. Focused tests were added to verify a purchase/extraction record in one TEST session is not visible from LIVE or another TEST session.
+
+**Fail-closed module boundary:** the journal is only one part of each gameplay subsystem. Adventure still shares live player profiles, entity/inventory state and other progress. Population still has unscoped NPC repositories, world-block mutation, entity state, inventory and recovery. Both modules now return without enabling their gameplay when given a TEST scope, logging why. This prevents the newly scoped journal from creating a false impression that either entire gameplay subsystem is safe to run in Test Mode.
+
+The new journal constructors and tests are source changes only. No Test Mode session is currently selected by the normal Platinum bootstrap. No test/build/runtime verification has been performed. The relevant registry boundaries remain unverified until all related state is isolated or the module is formally disabled by the Test Mode activation assessment.
