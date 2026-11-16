@@ -553,3 +553,7 @@ Since FND-04W, the following source-only safeguards have been added:
 **Important:** these are defence-in-depth boundaries only. `ModuleRegistry` still rejects every TEST storage scope before a TEST runtime can start. No owner-controlled Test Mode switch, durable mode transition, full data isolation proof, or subsystem activation has been added. The normal plugin bootstrap remains LIVE-only.
 
 All new tests remain authored but unexecuted. No Gradle build, CI, JAR, Paper runtime, Bedrock acceptance, MineKeep operation, deployment, merge or release was performed.
+
+## FND-04AM — diagnostic separation and scope capture — 2026-11-16
+
+The bootstrap now captures one immutable LIVE storage scope before creating `DiagnosticService`, then passes the same scope into `ModuleRegistry`. Diagnostic report output is session-aware: TEST scope would write only under its own `test-<session-uuid>` namespace, with symlink checks and atomic replacement. Runtime health monitoring remains LIVE-only because it inspects shared configuration and the root plugin data folder; it is skipped and explicitly rejected for TEST. The new focused test is authored but not run. Server logs, shared configuration, setup recovery and third-party diagnostics remain outside this boundary. The `ModuleRegistry` TEST barrier remains unconditional; Test Mode is not enabled.

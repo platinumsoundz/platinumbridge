@@ -9,7 +9,7 @@ import java.util.Set;
  * <p>This is a second-line command guard, not an activation mechanism. The
  * ModuleRegistry still rejects TEST scope until the complete isolation
  * assessment is integrated. Only owner setup-session controls, the safe
- * catalogue and read-only diagnostic entry points are permitted here.</p>
+ * safe catalogue are permitted here. Separate diagnostic commands are blocked</p>
  */
 public final class TestModeCommandPolicy {
 

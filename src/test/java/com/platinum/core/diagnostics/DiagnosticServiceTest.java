@@ -78,6 +78,26 @@ class DiagnosticServiceTest {
     }
 
     @Test
+    void writesTestModeReportsOnlyInsideTheSelectedSessionNamespace() throws Exception {
+        java.util.UUID session = java.util.UUID.fromString("a3e0c22d-0f75-4f13-9a10-4a2d5c8f9e10");
+        var scope = com.platinum.core.setup.TestModeStorageScope.test(session);
+        DiagnosticService diagnostics = new DiagnosticService(
+                quietLogger("diagnostic-test-scoped"), temporaryDirectory, scope);
+        diagnostics.record(DiagnosticSeverity.WARNING, "test-mode",
+                DiagnosticPhase.RUNTIME, "Isolated session check", null);
+
+        Path report = diagnostics.writeReport();
+        Path expected = temporaryDirectory.resolve("test-" + session)
+                .resolve("diagnostics").resolve("latest-report.txt");
+
+        assertEquals(scope, diagnostics.storageScope());
+        assertEquals(expected, report);
+        assertTrue(Files.exists(expected));
+        assertFalse(Files.exists(temporaryDirectory.resolve("diagnostics").resolve("latest-report.txt")));
+        assertTrue(Files.readString(expected).contains("Isolated session check"));
+    }
+
+    @Test
     void boundsTheNumberOfUniqueEntries() {
         DiagnosticService diagnostics = new DiagnosticService(
                 quietLogger("diagnostic-test-bound"), temporaryDirectory);

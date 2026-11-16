@@ -36,6 +36,9 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
         this.diagnostics = Objects.requireNonNull(diagnostics, "diagnostics");
         this.modules = Objects.requireNonNull(modules, "modules");
         this.configuration = configuration;
+        if (diagnostics.storageScope().isTest()) {
+            throw new IllegalStateException("Runtime health monitoring reads LIVE configuration and root storage; it is disabled until those observations are scoped.");
+        }
         modules.states().forEach(previousStates::put);
     }
 

@@ -100,6 +100,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
     private DiagnosticService diagnosticService;
+    private com.platinum.core.setup.TestModeStorageScope storageScope;
     private RuntimeHealthMonitor runtimeHealthMonitor;
     private AdaptivePerformanceService adaptivePerformanceService;
     private CapabilityService capabilityService;
@@ -222,7 +223,12 @@ public class Platinum extends JavaPlugin implements Listener {
             return;
         }
         instance = this;
-        diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
+        // Capture one immutable scope before diagnostics or any service is created.
+        // LIVE remains the only selectable scope until the owner-controlled
+        // Test Mode activation and complete isolation gate are implemented.
+        storageScope = com.platinum.core.setup.TestModeStorageScope.live();
+        diagnosticService = new DiagnosticService(
+                getLogger(), getDataFolder().toPath(), storageScope);
         capabilityService = CapabilityService.standard();
         pluginInventoryService = new PluginInventoryService(
                 getServer().getPluginManager(), getServer().getServicesManager());
@@ -233,7 +239,7 @@ public class Platinum extends JavaPlugin implements Listener {
 
             // Establish the single immutable storage scope before any legacy
             // gameplay bootstrap, provider recovery or world-provider setup.
-            moduleRegistry = new ModuleRegistry(this, diagnosticService);
+            moduleRegistry = new ModuleRegistry(this, diagnosticService, storageScope);
             initialiseDungeonInstanceWorldProvider(moduleRegistry.storageScope());
             String configuredServerId = getConfig().getString("core.network.server-id", "standalone");
             try {
@@ -350,13 +356,17 @@ public class Platinum extends JavaPlugin implements Listener {
                 getLogger().warning("[Test Mode] Public Platinum API registration is disabled until external callers can be isolated from LIVE services.");
             }
             teleportCountdownService = new TeleportCountdownService(this, moduleRegistry.storageScope());
-            try {
-                runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
-                runtimeHealthMonitor.start();
-            } catch (RuntimeException | LinkageError failure) {
-                runtimeHealthMonitor = null;
-                diagnosticService.record(DiagnosticSeverity.ERROR, "health-monitor", DiagnosticPhase.BOOTSTRAP,
-                        "Periodic health monitoring could not start; independent startup will continue.", failure);
+            if (!storageScope.isTest()) {
+                try {
+                    runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
+                    runtimeHealthMonitor.start();
+                } catch (RuntimeException | LinkageError failure) {
+                    runtimeHealthMonitor = null;
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "health-monitor", DiagnosticPhase.BOOTSTRAP,
+                            "Periodic health monitoring could not start; independent startup will continue.", failure);
+                }
+            } else {
+                getLogger().warning("[Test Mode] Runtime health monitoring is disabled until its configuration and storage observations are session-scoped.");
             }
 
             if (!moduleRegistry.storageScope().isTest()) {

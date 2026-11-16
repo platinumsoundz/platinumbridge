@@ -36,20 +36,43 @@ public final class DiagnosticService {
 
     private final Logger logger;
     private final Path reportFile;
+    private final Path storageRoot;
+    private final com.platinum.core.setup.TestModeStorageScope storageScope;
     private final Clock clock;
     private final Map<String, MutableEntry> entries = new LinkedHashMap<>();
     private long sequence;
     private long droppedEntries;
 
     public DiagnosticService(Logger logger, Path pluginDataFolder) {
-        this(logger, pluginDataFolder, Clock.systemUTC());
+        this(logger, pluginDataFolder, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public DiagnosticService(Logger logger, Path pluginDataFolder,
+                             com.platinum.core.setup.TestModeStorageScope storageScope) {
+        this(logger, pluginDataFolder, Clock.systemUTC(), storageScope);
     }
 
     DiagnosticService(Logger logger, Path pluginDataFolder, Clock clock) {
+        this(logger, pluginDataFolder, clock,
+                com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    DiagnosticService(Logger logger, Path pluginDataFolder, Clock clock,
+                      com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.logger = Objects.requireNonNull(logger, "logger");
-        this.reportFile = Objects.requireNonNull(pluginDataFolder, "pluginDataFolder")
-                .resolve("diagnostics").resolve("latest-report.txt");
+        Path dataRoot = Objects.requireNonNull(pluginDataFolder, "pluginDataFolder")
+                .toAbsolutePath().normalize();
+        this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
+        this.storageRoot = storageScope.isTest()
+                ? dataRoot.resolve(storageScope.namespaceSegment()).normalize() : dataRoot;
+        this.reportFile = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                dataRoot, storageScope, "diagnostics/latest-report.txt");
         this.clock = Objects.requireNonNull(clock, "clock");
+    }
+
+    /** Immutable storage scope used for this collector's persisted report. */
+    public com.platinum.core.setup.TestModeStorageScope storageScope() {
+        return storageScope;
     }
 
     public synchronized DiagnosticEntry record(DiagnosticSeverity severity,
@@ -183,10 +206,13 @@ public final class DiagnosticService {
      */
     public synchronized Path writeReport() throws IOException {
         Path parent = reportFile.getParent();
+        if (Files.isSymbolicLink(storageRoot)) {
+            throw new IOException("Diagnostic storage scope root is a symbolic link.");
+        }
         Files.createDirectories(parent);
         Path temporary = parent.resolve("latest-report.txt.tmp");
-        if (Files.isSymbolicLink(parent) || Files.isSymbolicLink(reportFile)
-                || Files.isSymbolicLink(temporary)) {
+        if (Files.isSymbolicLink(storageRoot) || Files.isSymbolicLink(parent)
+                || Files.isSymbolicLink(reportFile) || Files.isSymbolicLink(temporary)) {
             throw new IOException("Diagnostic report storage contains a symbolic link.");
         }
         List<DiagnosticEntry> snapshot = entries.values().stream()
