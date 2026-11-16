@@ -40,12 +40,24 @@ public final class PlayerProfileStore {
     private final Path profileDirectory;
 
     public PlayerProfileStore(JavaPlugin plugin) {
-        this(plugin.getDataFolder().toPath(), plugin.getLogger());
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public PlayerProfileStore(JavaPlugin plugin,
+                              com.platinum.core.setup.TestModeStorageScope storageScope) {
+        this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
+                plugin.getLogger(), storageScope);
     }
 
     PlayerProfileStore(Path dataFolder, Logger logger) {
+        this(dataFolder, logger, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    PlayerProfileStore(Path dataFolder, Logger logger,
+                       com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.logger = Objects.requireNonNull(logger, "logger");
-        this.profileDirectory = Objects.requireNonNull(dataFolder, "dataFolder").resolve("profiles");
+        this.profileDirectory = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                Objects.requireNonNull(dataFolder, "dataFolder"), storageScope, "profiles");
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
