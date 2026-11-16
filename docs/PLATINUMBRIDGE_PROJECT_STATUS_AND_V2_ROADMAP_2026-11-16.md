@@ -210,3 +210,7 @@ FND-04L added a scoped Forge compensation-journal path and a Forge Test Mode fai
 
 
 FND-04M added scope-aware spawn-village blueprint and property-claim paths, plus fail-closed Test Mode guards for both modules. Their world block edits, claims/protection, homes, furniture, siege and rollback state remain unisolated, so both are disabled under TEST scope. A property store separation test was added but not run.
+
+
+
+FND-04N adds an unconditional global barrier: ModuleRegistry refuses TEST scope until the complete isolation assessment and activation gate are integrated. This prevents a partially scoped module graph from running against LIVE dependencies. Existing bootstrap remains LIVE-only. A focused test was added but not run.
