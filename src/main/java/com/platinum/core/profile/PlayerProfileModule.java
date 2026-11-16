@@ -185,67 +185,6 @@ public final class PlayerProfileModule implements PlatinumModule {
     }
 
 
-    private void applyMaximumTesterProgress(Player player) throws IOException {
-        UUID id = player.getUniqueId();
-        Path backup = plugin.getDataFolder().toPath().resolve("profile-exports").resolve(id + ".profile.yml");
-        Path statePath = testerStatePath();
-        YamlConfiguration state = loadTesterState(statePath);
-        String stateOwner = state.getString("owner-uuid", "");
-        if (!stateOwner.isBlank() && !stateOwner.equalsIgnoreCase(id.toString())) {
-            throw new IOException("Tester state belongs to another owner UUID.");
-        }
-        boolean backupReady = state.getBoolean("profile-backup-ready", false);
-        if (!backupReady) {
-            if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
-                throw new IOException("A profile export already exists and is not marked as the tester restore point; refusing to use or overwrite it.");
-            }
-            profiles.exportProfile(id);
-            state.set("owner-uuid", id.toString());
-            state.set("profile-backup-ready", true);
-            saveTesterState(statePath, state);
-        } else if (Files.isSymbolicLink(backup) || !Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)
-                || Files.size(backup) > 16L * 1024L * 1024L) {
-            throw new IOException("The saved tester profile restore point is unsafe or missing.");
-        }
-
-        PlayerProfile profile = profiles.get(id).orElseThrow(
-                () -> new IllegalStateException("Owner profile is not loaded."));
-        var progression = ((Platinum) plugin).getProgressionService();
-        progression.setLevel(profile, progression.maximumLevel());
-        var skills = ((Platinum) plugin).getSkillProgressionModule().service();
-        for (String skill : skills.skills()) {
-            int max = skills.definition(skill).maximumLevel();
-            profile.setLongStatistic("skills." + skill + ".experience",
-                    skills.xpRequiredForLevel(skill, max));
-            profile.setLongStatistic("skills." + skill + ".level", max);
-        }
-        var abilities = ((Platinum) plugin).getAbilityModule().service().definitions();
-        abilities.keySet().forEach(profile::unlockAbility);
-        profiles.save(id);
-    }
-
-    private void topUpTesterBalance(Player player) throws IOException {
-        var economy = ((Platinum) plugin).getEconomyModule().service();
-        BigDecimal current = economy.balance(player.getUniqueId());
-        if (current == null) throw new IOException("Native economy is unavailable.");
-        Path state = testerStatePath();
-        YamlConfiguration yaml = loadTesterState(state);
-        String storedOwner = yaml.getString("owner-uuid", "");
-        if (storedOwner.isBlank()) {
-            yaml.set("owner-uuid", player.getUniqueId().toString());
-            yaml.set("starting-balance", current.toPlainString());
-            saveTesterState(state, yaml);
-        } else if (!storedOwner.equalsIgnoreCase(player.getUniqueId().toString())) {
-            throw new IOException("Tester state belongs to a different owner UUID.");
-        }
-        BigDecimal target = new BigDecimal("1000000000000.00");
-        if (current.compareTo(target) >= 0) return;
-        BigDecimal amount = target.subtract(current).setScale(2);
-        EconomyResult result = economy.deposit(player.getUniqueId(), amount,
-                "owner-tester-topup-" + UUID.randomUUID(), "Owner Tester balance top-up; audited test funds.");
-        if (!result.successful()) throw new IOException("Audited tester balance top-up failed: " + result.message());
-    }
-
     private Path testerStatePath() {
         return plugin.getDataFolder().toPath().resolve("owner-tester-state.yml");
     }
