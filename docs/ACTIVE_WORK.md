@@ -1,3 +1,13 @@
+## Persistence recovery path follow-up — 2026-11-16
+
+The next XML review identified two further path-handling distinctions:
+- PropertyDataStore can now replace a symlinked primary after loading a validated backup, without following the link or changing its external target.
+- PlayerProfileStore and PropertyDataStore read paths no longer reject unrelated write-temporary symlinks during a read-only load. Their save paths continue to reject unsafe temporary paths before writing. This lets an existing valid primary remain readable while still blocking an unsafe save.
+
+Commits: `4a79a56d`, `699fc6cf`. These remain source-only and unverified; no Gradle/test/CI/JAR/runtime/live-server/deployment/merge/release operation was performed.
+
+---
+
 ## Termux test-failure follow-up — 2026-11-16
 
 Latest user-provided XML was from the 49-failure run. The access-rule stack traces correspond to the previous test assertions; the current branch corrects those expectations in commit `4c731e10`.
