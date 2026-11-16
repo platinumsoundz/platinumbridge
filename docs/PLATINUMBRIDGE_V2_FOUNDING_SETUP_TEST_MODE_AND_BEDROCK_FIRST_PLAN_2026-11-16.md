@@ -351,6 +351,27 @@ This is a first-pass source audit, not a complete inventory of every persistence
 
 The current implementation must not attempt a partial mode switch by changing only the economy or profile path. A mode transition is unsafe until every active subsystem has a tested scope-aware adapter, or is explicitly disabled in Test Mode, and world/external-plugin boundaries are proven.
 
+
+### 10.4 FND-04C — expanded persistent-gameplay boundary inventory
+
+The source inventory was expanded beyond the initial economy/community/marketplace pass. Additional persistent owners include:
+
+| Source area | Confirmed persistence location or ownership | Test Mode status |
+|---|---|---|
+| Companion purchases | `adventure/companion-purchases.yml` | Unverified; purchase journal, companion roster and any item/currency effects must be scoped together |
+| Atlas exploration | `atlas/rewards.yml`, `atlas/waypoints.yml`, `atlas/discoveries.yml` | Unverified; discovery, waypoint and reward state must not leak between modes |
+| Population/NPC state | `population/` repositories for NPC records, inventories and life states | Unverified; NPC state, held items, extracted resources and generated entities need test-world ownership |
+| World events | `events/director.yml` | Unverified; scheduled/active events and reward claims need isolated state |
+| Forge compensation | Dedicated forge compensation journal (path supplied by its owning service) | Unverified; item compensation and replay protection need a separate journal |
+| Boss/endgame stewardship | Per-boss stewardship ledger under the plugin data directory | Unverified; boss lifecycle and reward/claim state need isolation |
+| Moderation/audit | Separate audit storage and moderation store | Unverified; sensitive staff evidence must remain private and should generally be disabled in ordinary player Test Mode |
+| Tombstone transactions | Tombstone records plus a separate tombstone transaction journal | Unverified; item recovery, claim and transaction records must be scoped together |
+| Dungeon instances | Run, lease and return stores plus the world provider | Unverified; test instances must never use production worlds or production player inventories |
+
+The isolation registry now explicitly includes companion purchases/rosters, forge compensation, exploration/discovery, population/NPC state, world events, boss stewardship/endgame state, audit/moderation, death recovery/tombstones, dungeon instances/world lifecycle, skills/gathering/quests/loadouts, and external plugin/generated-world state. All new entries begin `UNVERIFIED` and block readiness.
+
+This is still an inventory of source-owned boundaries, not a claim that every path or side effect has been traced. Service constructors, caches, delayed tasks, item metadata/PDC, Bukkit world files, vanilla player inventories/ender chests, external economy providers, other plugins, and recovery/reconciliation paths need an explicit end-to-end scope decision. The test-mode implementation must not infer isolation merely because a YAML file lives in a separate directory.
+
 ## 11. Recommended implementation order
 
 1. Finish and document existing V2-07 setup/spawn foundations; retain owner-only protected approval.
