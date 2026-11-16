@@ -62,10 +62,10 @@ public final class PlayerProfileStore {
         }
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
-        if (!isSafeParentPath(file)
-                || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))
-                || !isSafePath(profileDirectory.resolve(playerId + ".yml.bak.tmp"))) {
-            throw new IOException("Profile storage paths are unsafe for " + playerId);
+        // Loading does not write temporary files. Check those reserved paths
+        // in save(), so an unsafe temp link cannot block reading a valid primary.
+        if (!isSafeParentPath(file)) {
+            throw new IOException("Profile storage parent path is unsafe for " + playerId);
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
