@@ -184,9 +184,11 @@ public final class SpawnVillageService implements Listener {
     public SpawnVillageService(ModuleContext moduleContext) {
         this.moduleContext = java.util.Objects.requireNonNull(moduleContext, "moduleContext");
         this.plugin = (Platinum) moduleContext.plugin();
-        File directory = new File(plugin.getDataFolder(), "spawn-village");
-        this.blueprintFile = new File(directory, "blueprints.yml");
-        this.backupFile = new File(directory, "blueprints.yml.bak");
+        java.nio.file.Path blueprintPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                plugin.getDataFolder().toPath(), moduleContext.storageScope(),
+                "spawn-village/blueprints.yml");
+        this.blueprintFile = blueprintPath.toFile();
+        this.backupFile = blueprintPath.resolveSibling("blueprints.yml.bak").toFile();
         this.npcRoleKey = com.platinum.core.persistence.PersistentDataKeys.key("spawn_npc_role");
         this.regionWandKey = com.platinum.core.persistence.PersistentDataKeys.key("spawn_region_wand");
     }
