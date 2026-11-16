@@ -474,6 +474,10 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             sender.sendMessage(LEGACY_GOLD + "Staff");
             sender.sendMessage(LEGACY_YELLOW + "/admin | /recovery | /dungeon-recovery | /world | /tester reset"
                     + LEGACY_GRAY + " — Staff controls and read-only recovery/world checks");
+            if (allows(sender, "admin.recovery.reconcile")) {
+                sender.sendMessage(LEGACY_YELLOW + "/platinum recovery forge-review|guildbank-review <id> <reason>"
+                        + LEGACY_GRAY + " — Escalate an unresolved transaction to staff manual review");
+            }
         }
         if (allows(sender, "admin.config")) {
             sender.sendMessage(LEGACY_YELLOW + "/config | /setup"
