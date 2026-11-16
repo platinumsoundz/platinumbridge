@@ -2,6 +2,7 @@ package com.platinum.core.forge;
 
 import com.platinum.core.transaction.TransactionId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
@@ -76,6 +77,28 @@ class ForgeCompensationJournalTest {
         assertTrue(reopened.hasUnresolved());
         assertEquals(ForgeCompensationJournal.Status.MANUAL_REVIEW,
                 reopened.unresolved().get(0).status());
+    }
+
+    @Test
+    void failedManualReviewPersistenceRollsBackTheInMemoryTransition() throws Exception {
+        Path file = temporaryDirectory.resolve("forge").resolve("operations.yml");
+        TransactionId operation = TransactionId.deterministic("forge", "review-persist-failure");
+        ForgeCompensationJournal journal = journal(file);
+        assertTrue(journal.begin(operation, ForgeTransactionService.refundTransactionId(operation),
+                UUID.randomUUID(), "platinum_sword_temper", new BigDecimal("2.00"), 100L));
+        Path protectedTarget = temporaryDirectory.resolve("protected-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.delete(file);
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.abort("Symbolic links are unavailable in this test environment.");
+        }
+
+        assertFalse(journal.markManualReview(operation, 110L, "staff-review"));
+        assertFalse(journal.available());
+        assertEquals(ForgeCompensationJournal.Status.PREPARED, journal.unresolved().get(0).status());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
     }
 
     @Test
