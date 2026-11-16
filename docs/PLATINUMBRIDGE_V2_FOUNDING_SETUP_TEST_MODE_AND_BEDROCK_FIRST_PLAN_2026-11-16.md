@@ -451,3 +451,7 @@ Forge compensation storage now supports the captured operation scope and ForgeMo
 ### FND-04M — world-store path scoping and module guards (2026-11-16)
 
 Spawn-village blueprint/backup storage and property claim storage now resolve through the captured scope. Both corresponding modules fail closed under TEST scope because their world mutations and related entity/player state are not isolated. A property-store separation test was added. This does not make either world subsystem safe to activate in Test Mode.
+
+### FND-04N — global Test Mode activation barrier (2026-11-16)
+
+ModuleRegistry rejects TEST scope until every required boundary has a durable evidence-backed assessment and the activation gate is integrated. Existing constructors remain LIVE by default. This prevents any module graph from starting in TEST while unscoped modules or external state could still mutate LIVE data. A focused rejection test was added but not run.
