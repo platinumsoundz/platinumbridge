@@ -455,3 +455,7 @@ Spawn-village blueprint/backup storage and property claim storage now resolve th
 ### FND-04N — global Test Mode activation barrier (2026-11-16)
 
 ModuleRegistry rejects TEST scope until every required boundary has a durable evidence-backed assessment and the activation gate is integrated. Existing constructors remain LIVE by default. This prevents any module graph from starting in TEST while unscoped modules or external state could still mutate LIVE data. A focused rejection test was added but not run.
+
+### FND-04O — shop ledger scope adapter (2026-11-16)
+
+Shop order and sale ledgers now use the captured module scope. ShopModule disables all shop functionality in TEST scope because wallet, inventory, item delivery, auto-sell and recovery paths remain unisolated. Added a store-separation test; not executed.
