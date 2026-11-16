@@ -80,6 +80,24 @@ class ForgeCompensationJournalTest {
     }
 
     @Test
+    void manualReviewCanOnlyBeClosedAsRefundedThroughReceiptVerifiedTransition() {
+        Path file = temporaryDirectory.resolve("forge").resolve("operations.yml");
+        TransactionId operation = TransactionId.deterministic("forge", "review-refund-confirmed");
+        ForgeCompensationJournal journal = journal(file);
+        assertTrue(journal.begin(operation, ForgeTransactionService.refundTransactionId(operation),
+                UUID.randomUUID(), "platinum_sword_temper", new BigDecimal("2.00"), 100L));
+        assertTrue(journal.markManualReview(operation, 110L, "receipt-lookup-needed"));
+
+        assertFalse(journal.markRefunded(operation, 120L));
+        assertTrue(journal.markRefundedAfterReceiptEvidence(operation, 120L, "exact-refund-receipt-confirmed"));
+
+        ForgeCompensationJournal reopened = journal(file);
+        assertEquals(ForgeCompensationJournal.Status.REFUNDED,
+                reopened.snapshot().get(0).status());
+        assertFalse(reopened.hasUnresolved());
+    }
+
+    @Test
     void failedManualReviewPersistenceRollsBackTheInMemoryTransition() throws Exception {
         Path file = temporaryDirectory.resolve("forge").resolve("operations.yml");
         TransactionId operation = TransactionId.deterministic("forge", "review-persist-failure");
