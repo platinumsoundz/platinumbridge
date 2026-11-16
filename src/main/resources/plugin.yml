@@ -7,6 +7,9 @@ description: "Platinum Core V1: standalone survival, gameplay, and server system
 permissions:
   platinum.explorer.atlas:
     description: Access the personal World Atlas and waypoint commands.
+  platinum.explorer.scope:
+    description: Use the visible-target Explorer Scope.
+    default: op
     default: true
   platinum.vip:
     description: VIP cosmetics and reward eligibility only; grants no staff capabilities.
