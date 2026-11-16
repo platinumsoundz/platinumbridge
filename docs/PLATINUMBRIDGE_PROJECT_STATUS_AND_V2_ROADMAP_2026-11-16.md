@@ -352,3 +352,7 @@ Added 11 explicit UNVERIFIED first-party boundaries for UI, items/PDC, combat, a
 ## FND-04BE — detached config copy test
 
 Added a focused test for detached Test Mode config snapshot behavior and defaults preservation. Not run; external plugin and filesystem access remains unverified.
+
+## FND-04BF — setup wizard error containment
+
+Test-session draft storage failures now use scoped diagnostics and no longer write raw path details to the shared server logger. No tests/runtime performed.

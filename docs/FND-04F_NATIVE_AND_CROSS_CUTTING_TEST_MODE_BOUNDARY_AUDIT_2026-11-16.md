@@ -358,3 +358,7 @@ Expanded the fail-closed registry with 11 module-specific boundaries covering HU
 ## FND-04BE — detached config snapshot test
 
 The Test Mode config-copy operation is now a small testable helper. A focused regression test mutates the detached YAML object and asserts the loaded LIVE config remains unchanged while defaults remain available in the detached copy. Test not run. This does not establish direct plugin-caller or filesystem isolation.
+
+## FND-04BF — setup draft failure logs
+
+The TEST-scoped setup wizard now routes draft-store `IOException` evidence through the session-scoped diagnostic collector instead of writing raw filesystem details to the shared server logger. LIVE logging is unchanged. The owner-facing error remains generic. No runtime/test verification performed.

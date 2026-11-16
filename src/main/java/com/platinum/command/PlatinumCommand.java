@@ -3103,8 +3103,16 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                 return;
             }
         } catch (IOException failure) {
-            plugin.getLogger().severe("[Setup] Saved wizard draft could not be read or written safely: "
-                    + failure.getMessage());
+            if (isTestMode() && plugin.getDiagnosticService() != null) {
+                plugin.getDiagnosticService().record(
+                        com.platinum.core.diagnostics.DiagnosticSeverity.ERROR,
+                        "setup-wizard",
+                        com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                        "Test-session setup draft could not be read or written safely.", failure);
+            } else {
+                plugin.getLogger().severe("[Setup] Saved wizard draft could not be read or written safely: "
+                        + failure.getMessage());
+            }
             sender.sendMessage(LEGACY_RED + "Setup draft storage is unavailable. No configuration changes were made; ask an administrator to inspect the plugin data folder.");
             return;
         } catch (SecurityException | IllegalArgumentException | IllegalStateException failure) {

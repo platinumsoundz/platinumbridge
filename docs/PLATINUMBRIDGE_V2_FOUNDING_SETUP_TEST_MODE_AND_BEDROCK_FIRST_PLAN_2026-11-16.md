@@ -629,3 +629,7 @@ The Test Mode isolation registry now separately tracks UI/HUD preferences, item 
 ## FND-04BE — detached config snapshot verification
 
 Added a regression test for the detached in-memory config copy: changing the TEST snapshot must not alter the loaded LIVE configuration object, and inherited defaults remain readable. Test authored but not run; external filesystem and plugin-caller boundaries remain open.
+
+## FND-04BF — scoped setup draft errors
+
+Setup wizard storage failures in TEST now go to the session-scoped diagnostic report rather than the shared server log. The owner receives a generic storage-unavailable message; LIVE logging remains unchanged. No runtime verification performed.

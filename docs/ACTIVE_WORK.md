@@ -2424,3 +2424,7 @@ Added explicit UNVERIFIED Test Mode boundaries for player UI/HUD preferences, it
 ## FND-04BE — detached config snapshot regression coverage — 2026-11-16
 
 Extracted `Platinum.detachedConfigSnapshot(FileConfiguration)` and added a focused test proving that mutating the returned YAML snapshot does not mutate the loaded LIVE config object and that inherited defaults remain readable. Test is authored but not run; it proves the copy helper only, not filesystem sandboxing or third-party plugin isolation.
+
+## FND-04BF — setup wizard failure logging scope — 2026-11-16
+
+The owner setup wizard's scoped draft store could still emit raw `IOException` path/details to the shared Bukkit logger. In TEST scope, `PlatinumCommand` now records a generic setup-draft failure through the scoped `DiagnosticService`; LIVE retains its existing detailed log behavior. The in-game/console response remains generic. No Test Mode command or runtime was executed; no tests run.
