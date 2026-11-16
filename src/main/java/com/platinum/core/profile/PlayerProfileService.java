@@ -23,8 +23,13 @@ public final class PlayerProfileService {
     private final Map<UUID, PlayerProfile> loaded = new LinkedHashMap<>();
 
     public PlayerProfileService(JavaPlugin plugin) {
-        this.plugin = plugin;
-        this.store = new PlayerProfileStore(plugin);
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public PlayerProfileService(JavaPlugin plugin,
+                                com.platinum.core.setup.TestModeStorageScope storageScope) {
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        this.store = new PlayerProfileStore(plugin, storageScope);
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
