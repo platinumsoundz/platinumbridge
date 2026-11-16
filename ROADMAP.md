@@ -1,8 +1,9 @@
 > **Current roadmap authority — 2026-11-16:** V1 is closed. Use the [Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) for the authoritative completed/remaining V2 register. This file retains the detailed phase and batch specifications; older status banners and execution notes are historical where they conflict with the current status. Active branch: `feature/standalone-core`; `master` is preserved as the legacy/reference line.
 
-# PlatinumBridge Master Roadmap
+# PlatinumBridge — Historical Master Roadmap Snapshot (2026-11-12)
 
 **Historical working branch at the time of this snapshot:** `master`  
+**Current status authority:** [Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). This file is retained for historical Batch 0–19 context; it is not the active V2 work queue.  
 **Last status review:** 2026-11-12  
 **Overall status:** Batches 0–13 and 15–16 are source-complete for their documented boundaries. Batch 14 has been reopened for its supported companion/mount/starter-vehicle source slice; Batch 18/19 source audits and fixes are in progress. Batch 17 build/JAR/Paper verification is paused by the Owner. The successful clean build/test at `457b0f4` is historical baseline evidence only; the current branch head is unverified. Release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
