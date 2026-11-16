@@ -161,3 +161,10 @@ These stores back world-affecting gameplay, so their modules now fail closed und
 - `PropertyModule` does not construct/register claims in TEST scope; chunk protection, homes, furniture entities, siege runtime state and world effects are not isolated.
 
 A focused property-store test checks separation of claim documents between LIVE and distinct TEST sessions. Spawn-village path resolution is covered by the shared scoped-path tests; no world-edit simulation was run. Neither world module is considered isolated.
+
+
+## FND-04N — global module-start barrier for TEST scope
+
+A critical safety correction: individual module guards are defence in depth, but they cannot guarantee safety while any other registered module may still write to LIVE player, economy, world or external state. `ModuleRegistry` now rejects construction with a TEST storage scope until the complete isolation assessment and activation gate are integrated. Existing constructors still use LIVE scope. A focused test asserts that a TEST-scoped registry cannot start.
+
+This means no module graph can currently be started under TEST scope through the standard registry, even if some individual stores already have TEST path support. Store-level separation tests remain useful in isolation, but they are not evidence that a running Test Mode server is safe. The activation barrier is intentionally unconditional for TEST scope until the registry can consume durable, evidence-backed assessments for every boundary.
