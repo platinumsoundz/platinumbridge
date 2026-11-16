@@ -49,7 +49,7 @@ public final class ExplorerModule implements PlatinumModule {
         discoveries = new DiscoveryRegistry();
         boolean discoveryPersistenceReady = true;
         discoveryStore = new DiscoveryStore(context.plugin().getDataFolder().toPath(),
-                context.plugin().getLogger());
+                context.storageScope(), context.plugin().getLogger());
         try {
             for (DiscoveryRecord record : discoveryStore.load(discoveries.maximumRecords())) {
                 discoveries.record(record);
@@ -69,7 +69,7 @@ public final class ExplorerModule implements PlatinumModule {
         discoveryService = new DiscoveryService(discoveries, discoveryStore,
                 context.plugin().getLogger());
         rewardLedger = new AtlasRewardLedger(context.plugin().getDataFolder().toPath(),
-                context.plugin().getLogger());
+                context.storageScope(), context.plugin().getLogger());
         try {
             rewardLedger.load();
         } catch (IOException failure) {
@@ -85,7 +85,7 @@ public final class ExplorerModule implements PlatinumModule {
             rewardLedger = null;
         }
         waypointStore = new AtlasWaypointStore(context.plugin().getDataFolder().toPath(),
-                context.plugin().getLogger());
+                context.storageScope(), context.plugin().getLogger());
         try {
             waypointStore.load();
         } catch (IOException failure) {
