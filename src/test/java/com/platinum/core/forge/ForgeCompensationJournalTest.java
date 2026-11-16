@@ -90,4 +90,32 @@ class ForgeCompensationJournalTest {
                 "platinum_sword_temper", new BigDecimal("1.00"), 100L));
         assertEquals("operations: [", Files.readString(file));
     }
+
+    @Test
+    void testScopeKeepsForgeCompensationRecordsSeparateFromLiveAndOtherSessions() {
+        UUID sessionId = UUID.randomUUID();
+        Path testPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(sessionId),
+                "forge/operations.yml");
+        Path livePath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.live(),
+                "forge/operations.yml");
+        Path otherPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()),
+                "forge/operations.yml");
+        ForgeCompensationJournal test = journal(testPath);
+        ForgeCompensationJournal live = journal(livePath);
+        ForgeCompensationJournal other = journal(otherPath);
+        TransactionId operation = TransactionId.deterministic("forge", "scoped-test-operation");
+        TransactionId refund = ForgeTransactionService.refundTransactionId(operation);
+
+        assertTrue(test.begin(operation, refund, UUID.randomUUID(), "platinum_sword_temper",
+                new BigDecimal("3.00"), 100L));
+
+        assertEquals(1, test.snapshot().size());
+        assertTrue(live.snapshot().isEmpty());
+        assertTrue(other.snapshot().isEmpty());
+        assertTrue(Files.exists(temporaryDirectory.resolve("test-" + sessionId)
+                .resolve("forge").resolve("operations.yml")));
+    }
 }
