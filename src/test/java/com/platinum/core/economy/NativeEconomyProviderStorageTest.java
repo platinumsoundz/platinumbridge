@@ -390,4 +390,30 @@ class NativeEconomyProviderStorageTest {
     }
 
 
+
+    @Test
+    void scopedNativeEconomySeparatesBalancesAndReceiptsAcrossSessions() throws Exception {
+        UUID account = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        NativeEconomyProvider test = new NativeEconomyProvider(plugin,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId));
+        NativeEconomyProvider live = new NativeEconomyProvider(plugin,
+                com.platinum.core.setup.TestModeStorageScope.live());
+        NativeEconomyProvider other = new NativeEconomyProvider(plugin,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()));
+
+        assertEquals(EconomyTransactionOutcome.Status.APPLIED,
+                test.transact(account, new BigDecimal("12.00"), "scoped-test-deposit", true).status());
+
+        assertEquals(new BigDecimal("12.00"), test.balance(account));
+        assertEquals(BigDecimal.ZERO.setScale(2), live.balance(account));
+        assertEquals(BigDecimal.ZERO.setScale(2), other.balance(account));
+        assertTrue(test.hasProcessedTransaction("scoped-test-deposit"));
+        assertFalse(live.hasProcessedTransaction("scoped-test-deposit"));
+        assertFalse(other.hasProcessedTransaction("scoped-test-deposit"));
+        assertTrue(Files.exists(plugin.getDataFolder().toPath().resolve("test-" + sessionId)
+                .resolve("economy").resolve("balances.yml")));
+        assertTrue(Files.exists(plugin.getDataFolder().toPath().resolve("test-" + sessionId)
+                .resolve("economy").resolve("transactions.log")));
+    }
 }
