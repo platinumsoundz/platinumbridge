@@ -1,6 +1,8 @@
 package com.platinum.core.shop;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.platinum.test.MockBukkitExtension;
 import org.junit.jupiter.api.io.TempDir;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -36,6 +38,7 @@ class AutoSellSaleIdentityTest {
 }
 
 
+@ExtendWith(MockBukkitExtension.class)
 class ShopOrderLedgerRecoveryTest {
     @TempDir Path directory;
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -100,6 +103,7 @@ class SpawnerOwnershipRulesTest {
 }
 
 
+@ExtendWith(MockBukkitExtension.class)
 class ShopSaleLedgerRecoveryTest {
     @TempDir Path directory;
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
