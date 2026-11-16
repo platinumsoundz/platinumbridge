@@ -27,7 +27,10 @@ public final class AtlasCommand implements CommandExecutor, TabCompleter {
     private final Platinum plugin;
 
     public AtlasCommand(Platinum plugin) {
-        this.plugin = plugin;
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException("The World Atlas command is unavailable in Test Mode.");
+        }
     }
 
     @Override

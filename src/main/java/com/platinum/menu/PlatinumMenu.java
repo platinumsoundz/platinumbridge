@@ -93,6 +93,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException("The player inventory menu is unavailable in Test Mode.");
+        }
         this.menuItemKey = com.platinum.core.persistence.PersistentDataKeys.key("menu_item");
         this.menuItemValue = com.platinum.core.persistence.PersistentDataKeys.key("menu_item_type");
     }

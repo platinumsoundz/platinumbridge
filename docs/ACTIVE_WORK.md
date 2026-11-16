@@ -2440,3 +2440,7 @@ The read-only control catalogue now includes a synthetic `testmode.isolation` en
 ## FND-04BI — prevent LIVE-default constructor bypasses — 2026-11-16
 
 Added `Platinum.storageScope()` and changed convenience constructors for `ModuleRegistry`, `ConfigurationEngine`, `AuditLogService`, `RewardsManager` and `TombstoneService` to inherit the Platinum instance's captured scope rather than silently defaulting to LIVE. `MechanicsManager` now rejects TEST at construction as well as during `init()`. Non-Platinum compatibility constructors retain LIVE defaults. This closes accidental first-party constructor bypasses, not arbitrary third-party filesystem/API access. No tests/build/runtime run.
+
+## FND-04BJ — direct public constructor guards — 2026-11-16
+
+Added TEST-scope constructor rejection to `DefaultPlatinumApi`, `AtlasCommand`, `FeedbackCentre`, `PlatinumMenu` and `PlayerQualityOfLife`. This prevents a third-party plugin holding the Platinum instance from bypassing bootstrap skips by directly constructing these known first-party API/player-facing components. The owner setup command and safe catalogue remain the intended control surface. Arbitrary external plugin, reflection, Bukkit and path-only store access remain UNVERIFIED. No tests/build/runtime run.

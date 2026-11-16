@@ -52,7 +52,10 @@ public final class FeedbackCentre implements Listener, AutoCloseable {
     private volatile boolean closed;
 
     public FeedbackCentre(Platinum plugin) {
-        this.plugin = plugin;
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException("The player Feedback Centre is unavailable in Test Mode.");
+        }
     }
 
     public void begin(Player player) {

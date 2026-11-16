@@ -374,3 +374,7 @@ Added a safe synthetic catalogue entry `testmode.isolation` in the diagnostics c
 ## FND-04BI — scope-aware convenience constructors
 
 Convenience constructors that accepted a Platinum plugin instance previously selected LIVE unconditionally. They now inherit `Platinum.storageScope()` for ModuleRegistry, ConfigurationEngine, AuditLogService, RewardsManager and TombstoneService. MechanicsManager also refuses TEST construction. This prevents an accidental LIVE-default path from being created by a first-party service constructor. Path-only stores and arbitrary third-party filesystem/API callers remain outside this guarantee; the external-caller boundary stays UNVERIFIED. No tests/runtime performed.
+
+## FND-04BJ — public component constructor boundaries
+
+Known public constructors for the default Platinum API facade, Atlas command, Feedback Centre, player inventory menu and player quality-of-life listener now reject TEST scope directly. This complements bootstrap skips and reduces bypass by direct third-party construction. It is not a sandbox against arbitrary plugins, reflection, Bukkit APIs or path-only stores; the external caller boundary remains UNVERIFIED. No tests/runtime performed.

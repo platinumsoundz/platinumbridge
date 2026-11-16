@@ -645,3 +645,7 @@ The read-only catalogue now tells administrators that Test Mode remains BLOCKED 
 ## FND-04BI — default constructors inherit captured scope
 
 Convenience constructors for the core registry, configuration engine, audit log, reward manager and tombstone service now inherit the immutable scope from the Platinum plugin instance instead of defaulting to LIVE. MechanicsManager rejects TEST at construction. This closes an internal convenience-constructor bypass only; it does not sandbox third-party code or path-only stores.
+
+## FND-04BJ — direct player/API construction is blocked in TEST
+
+The default public API facade, Atlas command, Feedback Centre, Platinum Menu and player quality-of-life listener now refuse direct construction under TEST scope. This prevents known bootstrap-skip bypasses but does not sandbox third-party code or arbitrary Bukkit/filesystem access.

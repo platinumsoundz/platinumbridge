@@ -41,7 +41,10 @@ public final class PlayerQualityOfLife implements Listener {
     private record FoodSnapshot(int food, float saturation, double virtualHunger, double virtualSaturation) { }
 
     public PlayerQualityOfLife(Platinum plugin) {
-        this.plugin = plugin;
+        this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException("Player quality-of-life listeners are unavailable in Test Mode.");
+        }
     }
 
     public void enable() {

@@ -23,6 +23,9 @@ public final class DefaultPlatinumApi implements PlatinumApi {
 
     public DefaultPlatinumApi(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        if (this.plugin.storageScope().isTest()) {
+            throw new IllegalStateException("The public Platinum API is unavailable in Test Mode.");
+        }
     }
 
     @Override

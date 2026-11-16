@@ -368,3 +368,7 @@ Added a read-only catalogue entry showing Test Mode as BLOCKED/CRITICAL with the
 ## FND-04BI — constructor scope inheritance
 
 Core plugin-based convenience constructors now inherit Platinum's captured storage scope; MechanicsManager rejects TEST construction. This closes a first-party default-LIVE bypass, not external direct filesystem access. Tests/runtime not run.
+
+## FND-04BJ — direct constructor bypass guards
+
+Known public API/player-facing constructors now reject TEST scope even when called directly rather than through Platinum bootstrap. External plugin and filesystem access remains unverified; tests/runtime not run.
