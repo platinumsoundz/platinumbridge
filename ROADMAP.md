@@ -1,4 +1,4 @@
-> **Current roadmap authority — 2026-11-16:** V1 is closed. Use the [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) for the authoritative completed/remaining V2 register. This file retains the detailed phase and batch specifications; older status banners and execution notes are historical where they conflict with the current status. Active branch: `feature/standalone-core`; `master` is preserved as the legacy/reference line.
+> **Current roadmap authority — 2026-11-16:** V1 is closed. Use the [Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) for the authoritative completed/remaining V2 register. This file retains the detailed phase and batch specifications; older status banners and execution notes are historical where they conflict with the current status. Active branch: `feature/standalone-core`; `master` is preserved as the legacy/reference line.
 
 # PlatinumBridge Master Roadmap
 
