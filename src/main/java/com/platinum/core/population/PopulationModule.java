@@ -111,7 +111,7 @@ public final class PopulationModule implements PlatinumModule {
         behaviourDirectory = loadedBehaviourDirectory;
         lifeDirectory = loadedLifeDirectory;
         inventoryDirectory = loadedInventoryDirectory;
-        extractionJournal = new PopulationExtractionJournal(plugin);
+        extractionJournal = new PopulationExtractionJournal(plugin, context.storageScope());
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         extractionService = new PopulationResourceExtractionService(loadedDirectory, loadedBehaviourDirectory,
                 loadedInventoryDirectory, extractionJournal, entityAdapter);
