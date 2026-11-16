@@ -103,12 +103,21 @@ public final class ForgeCompensationJournal {
         return transition(id, Status.MANUAL_REVIEW, now, note);
     }
 
+    /** Package-owned transition available only after the service verifies the exact refund receipt. */
+    synchronized boolean markRefundedAfterReceiptEvidence(TransactionId id, long now, String note) {
+        return transition(id, Status.REFUNDED, now, note, true);
+    }
+
     private boolean transition(TransactionId id, Status next, long now, String note) {
+        return transition(id, next, now, note, false);
+    }
+
+    private boolean transition(TransactionId id, Status next, long now, String note, boolean receiptEvidenceVerified) {
         if (!available || id == null || now < 0L) return false;
         String key = id.toString();
         Entry previous = entries.get(key);
         if (previous == null || now < previous.updatedAtMillis()
-                || !allowed(previous.status(), next)) return false;
+                || !allowed(previous.status(), next, receiptEvidenceVerified)) return false;
         entries.put(key, new Entry(previous.transactionId(), previous.refundTransactionId(),
                 previous.playerId(), previous.upgradeId(), previous.amount(), next,
                 previous.createdAtMillis(), now, safeNote(note)));
@@ -117,7 +126,8 @@ public final class ForgeCompensationJournal {
         return false;
     }
 
-    private static boolean allowed(Status current, Status next) {
+    private static boolean allowed(Status current, Status next, boolean receiptEvidenceVerified) {
+        if (receiptEvidenceVerified && current == Status.MANUAL_REVIEW && next == Status.REFUNDED) return true;
         if (next == Status.MANUAL_REVIEW) return !terminal(current) && current != Status.MANUAL_REVIEW;
         return switch (current) {
             case PREPARED -> next == Status.DEBITED || next == Status.ABORTED;
