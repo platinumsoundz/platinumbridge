@@ -463,3 +463,7 @@ Shop order and sale ledgers now use the captured module scope. ShopModule disabl
 ### FND-04P — player profile storage scope (2026-11-16)
 
 Player profile records, backups, temporary writes and exports now use the captured storage scope. Focused tests cover separation across LIVE and multiple TEST sessions. PlayerProfileModule remains fail-closed under TEST because owner identity, tester permissions, import/export/reconciliation and lifecycle side effects have not been isolated.
+
+### FND-04Q — native economy storage scope (2026-11-16)
+
+Native balances, transaction journal and recovery files now support per-session storage scope. EconomyModule disables itself in TEST scope until audit, profile-linked transfers, risk monitoring and external-provider state are isolated. Focused source tests cover balance and receipt separation; they have not been run.
