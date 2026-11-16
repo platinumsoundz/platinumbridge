@@ -214,3 +214,7 @@ FND-04M added scope-aware spawn-village blueprint and property-claim paths, plus
 
 
 FND-04N adds an unconditional global barrier: ModuleRegistry refuses TEST scope until the complete isolation assessment and activation gate are integrated. This prevents a partially scoped module graph from running against LIVE dependencies. Existing bootstrap remains LIVE-only. A focused test was added but not run.
+
+
+
+FND-04O added scoped shop order/sale ledger paths and a fail-closed ShopModule guard. Shop gameplay remains unavailable in TEST scope because wallet, inventory, item delivery, auto-sell and recovery paths are not isolated. A focused test was added but not run.
