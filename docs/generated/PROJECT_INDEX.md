@@ -4,7 +4,7 @@
 
 - Main Java files: **468**
 - Test Java files: **289**
-- Markdown documents: **328**
+- Markdown documents: **329**
 - Main resources: **4**
 - GitHub workflows: **5**
 - Configuration entries: **1460**
