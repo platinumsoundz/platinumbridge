@@ -40,6 +40,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -56,7 +58,7 @@ import java.util.UUID;
  * reserved hotbar slot. Menu actions are server-authoritative and profile
  * changes are persisted before success is reported.
  */
-public final class PlatinumMenu implements Listener {
+public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private static final int MENU_SIZE = 54;
     private static final int SHOP_SLOT = 10;
@@ -77,6 +79,8 @@ public final class PlatinumMenu implements Listener {
     private static final int SELL_CANCEL_SLOT = 53;
 
     private final Platinum plugin;
+    private final Set<BukkitTask> scheduledTasks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private volatile boolean closed;
     private final NamespacedKey menuItemKey;
     private final NamespacedKey menuItemValue;
     private final java.util.Set<UUID> pendingShopSearch = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -202,12 +206,44 @@ public final class PlatinumMenu implements Listener {
                 clearPendingChatState(playerId);
                 return;
             }
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (plugin.isEnabled() && player.isOnline()) action.run();
-            });
+            if (!scheduleTask(() -> {
+                if (player.isOnline()) action.run();
+            }, 0L)) clearPendingChatState(playerId);
         } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
             clearPendingChatState(playerId);
         }
+    }
+
+    private boolean scheduleTask(Runnable action, long delayTicks) {
+        if (closed || !plugin.isEnabled()) return false;
+        final BukkitTask[] scheduled = new BukkitTask[1];
+        try {
+            Runnable guarded = () -> {
+                BukkitTask completed = scheduled[0];
+                if (completed != null) scheduledTasks.remove(completed);
+                if (!closed && plugin.isEnabled()) action.run();
+            };
+            scheduled[0] = delayTicks <= 0L
+                    ? Bukkit.getScheduler().runTask(plugin, guarded)
+                    : Bukkit.getScheduler().runTaskLater(plugin, guarded, delayTicks);
+            scheduledTasks.add(scheduled[0]);
+            return true;
+        } catch (org.bukkit.plugin.IllegalPluginAccessException shuttingDown) {
+            if (scheduled[0] != null) scheduled[0].cancel();
+            return false;
+        }
+    }
+
+    @Override
+    public void close() {
+        closed = true;
+        for (BukkitTask task : Set.copyOf(scheduledTasks)) task.cancel();
+        scheduledTasks.clear();
+        pendingShopSearch.clear();
+        pendingFactionCreate.clear();
+        pendingSettlementName.clear();
+        pendingSettlementTreasury.clear();
+        org.bukkit.event.HandlerList.unregisterAll(this);
     }
 
     @EventHandler
@@ -224,7 +260,7 @@ public final class PlatinumMenu implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        Bukkit.getScheduler().runTask(plugin, () -> giveAccessItem(event.getPlayer()));
+        scheduleTask(() -> giveAccessItem(event.getPlayer()), 0L);
     }
 
     @EventHandler
@@ -246,9 +282,9 @@ public final class PlatinumMenu implements Listener {
 
         event.setCancelled(true);
         // Route the Nether Star through the same simple command players can type.
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        scheduleTask(() -> {
             if (player.isOnline()) openPlayerMenu(player);
-        });
+        }, 0L);
     }
 
     @EventHandler
@@ -5446,9 +5482,9 @@ public final class PlatinumMenu implements Listener {
             if (slot == SELL_BACK_SLOT) {
                 event.setCancelled(true);
                 player.closeInventory();
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                scheduleTask(() -> {
                     if (player.isOnline()) openEconomyCategory(player);
-                });
+                }, 0L);
                 return;
             }
             if (slot == SELL_CONFIRM_SLOT) {
@@ -5579,11 +5615,11 @@ public final class PlatinumMenu implements Listener {
     }
 
     private void scheduleSellRefresh(Player player, Inventory inventory) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        scheduleTask(() -> {
             if (player.isOnline() && player.getOpenInventory().getTopInventory() == inventory) {
                 refreshSellInventory(player, inventory);
             }
-        });
+        }, 0L);
     }
 
     private void refreshSellInventory(Player player, Inventory inventory) {
@@ -5774,7 +5810,7 @@ public final class PlatinumMenu implements Listener {
         if (slot == 4) {
             UUID searcher = player.getUniqueId();
             pendingShopSearch.add(searcher);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> pendingShopSearch.remove(searcher), 1200L);
+            scheduleTask(() -> pendingShopSearch.remove(searcher), 1200L);
             player.closeInventory();
             player.sendMessage(legacy(NamedTextColor.AQUA, "")
                     + "Type an item name, material or category to search the shop. Type 'cancel' to return.");

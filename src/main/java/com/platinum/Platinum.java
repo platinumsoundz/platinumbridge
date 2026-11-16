@@ -584,6 +584,7 @@ public class Platinum extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (playerQualityOfLife != null) playerQualityOfLife.disable();
+        if (platinumMenu != null) platinumMenu.close();
         if (platinumApi != null) {
             getServer().getServicesManager().unregister(PlatinumApi.class, this);
             platinumApi = null;
