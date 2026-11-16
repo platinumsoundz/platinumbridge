@@ -417,3 +417,10 @@ The source audit has expanded beyond plugin-owned YAML/ledger stores. The isolat
 Additional store owners reviewed include companion purchases, audit JSONL, Atlas reward/waypoint/discovery, Forge compensation, population extraction/NPC repositories, boss stewardship, guild storage/bank requests, moderation, property cache/recovery, setup approval/audit/transaction/config backup, shop order/sale ledgers, and spawn-village blueprints. See [FND-04F Native and Cross-Cutting Test Mode Boundary Audit](FND-04F_NATIVE_AND_CROSS_CUTTING_TEST_MODE_BOUNDARY_AUDIT_2026-11-16.md) for the source-owner table and remaining implementation gates.
 
 These are blockers, not proof of isolation. All entries remain unverified; no subsystem has been marked isolated or disabled, and Test Mode remains unavailable. The next step is to complete the writer/reader/cache/task/recovery/compensation map and define immutable per-operation scope before implementing any storage routing. Native player/world state and external providers require a separate disposable environment or must be disabled in Test Mode.
+
+
+### FND-04H — immutable operation scope (2026-11-16)
+
+Added `TestModeStorageScope`: a LIVE scope has no test-session identity; a TEST scope requires a unique session UUID and a separate namespace segment. Invalid combinations are rejected. The intended architecture is to capture this scope once at operation start and pass it through stores, caches, delayed tasks, journals, compensation and recovery.
+
+This is a contract-only foundation. No current store or service consumes it, no directory/router is created, and it does not prove isolation. All Test Mode boundaries remain unverified and activation remains blocked. Focused tests were added but have not been run.
