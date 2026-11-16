@@ -20,7 +20,14 @@ public final class DiscoveryStore {
     private final AtlasYamlPersistence persistence;
 
     public DiscoveryStore(Path pluginDataFolder, Logger logger) {
-        this.file = pluginDataFolder.resolve("atlas").resolve("discoveries.yml");
+        this(pluginDataFolder, com.platinum.core.setup.TestModeStorageScope.live(), logger);
+    }
+
+    public DiscoveryStore(Path pluginDataFolder,
+                          com.platinum.core.setup.TestModeStorageScope scope,
+                          Logger logger) {
+        this.file = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                pluginDataFolder, scope, "atlas/discoveries.yml");
         this.logger = logger;
         this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "discovery history", logger);
     }
