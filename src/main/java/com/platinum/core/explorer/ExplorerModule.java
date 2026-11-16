@@ -1,6 +1,10 @@
 package com.platinum.core.explorer;
 
 import com.platinum.core.module.ModuleContext;
+import com.platinum.config.ConfigReloadParticipant;
+import org.bukkit.configuration.ConfigurationSection;
+
+import java.util.Set;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
@@ -13,7 +17,7 @@ import java.util.logging.Logger;
  * Player-facing listeners are opt-in and ownership-gated. Automatic chunk
  * scanning remains inactive until a verified protection adapter is available.
  */
-public final class ExplorerModule implements PlatinumModule {
+public final class ExplorerModule implements PlatinumModule, ConfigReloadParticipant {
     private DiscoveryRegistry discoveries;
     private AtlasScanBudget scanBudget;
     private ExplorerScopeService scopeService;
@@ -23,6 +27,7 @@ public final class ExplorerModule implements PlatinumModule {
     private AtlasLandmarkCatalog landmarkCatalog;
     private AtlasRewardLedger rewardLedger;
     private AtlasWaypointStore waypointStore;
+    private ExplorerScopeListener scopeListener;
 
     @Override
     public String id() {
@@ -138,9 +143,45 @@ public final class ExplorerModule implements PlatinumModule {
         if (context.isFeatureEnabled("explorer.scope")) {
             double range = context.plugin().getConfig().getDouble("core.explorer.scope.maximum-range", 24.0);
             long cooldown = context.plugin().getConfig().getLong("core.explorer.scope.cooldown-ms", 1200L);
-            context.registerFeatureListener("explorer.scope",
-                    new ExplorerScopeListener(context, scopeService, range, cooldown));
+            if (context.plugin() instanceof com.platinum.Platinum platinum) {
+                scopeListener = new ExplorerScopeListener(context, scopeService,
+                        platinum.getCapabilityService(), range, cooldown);
+                context.registerFeatureListener("explorer.scope", scopeListener);
+            }
         }
+    }
+
+    @Override
+    public String participantId() {
+        return "explorer-scope";
+    }
+
+    @Override
+    public boolean owns(String path) {
+        return "core.explorer.scope.maximum-range".equals(path)
+                || "core.explorer.scope.cooldown-ms".equals(path);
+    }
+
+    @Override
+    public PreparedChange prepare(ConfigurationSection current, ConfigurationSection candidate,
+                                  Set<String> changedPaths) {
+        if (scopeListener == null || changedPaths.isEmpty()
+                || changedPaths.stream().anyMatch(path -> !owns(path))) {
+            throw new IllegalStateException("Explorer Scope is unavailable for a service-owned reload.");
+        }
+        ExplorerScopeListener.Settings previous = scopeListener.settings();
+        ExplorerScopeListener.Settings requested = new ExplorerScopeListener.Settings(
+                candidate.getDouble("core.explorer.scope.maximum-range", 24.0D),
+                candidate.getLong("core.explorer.scope.cooldown-ms", 1_200L));
+        return new PreparedChange() {
+            @Override public void apply() { scopeListener.applySettings(requested); }
+            @Override public void rollback() { scopeListener.applySettings(previous); }
+            @Override public boolean verify() { return requested.equals(scopeListener.settings()); }
+        };
+    }
+
+    public boolean isScopeConfigReloadAvailable() {
+        return scopeListener != null;
     }
 
     public DiscoveryRegistry discoveries() {
