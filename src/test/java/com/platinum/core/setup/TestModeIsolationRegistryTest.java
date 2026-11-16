@@ -14,6 +14,12 @@ class TestModeIsolationRegistryTest {
         assertEquals(TestModeIsolationRegistry.Subsystem.values().length, registry.blockers().size());
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.OWNER_TESTER_PROFILE_AND_BALANCE_MUTATIONS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.COMPANION_ROSTERS_AND_PURCHASES));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.POPULATION_NPC_STATE_AND_INVENTORIES));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.EXTERNAL_PLUGIN_AND_GENERATED_WORLD_STATE));
     }
 
     @Test
