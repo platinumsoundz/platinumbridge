@@ -353,7 +353,7 @@ public class Platinum extends JavaPlugin implements Listener {
             BootstrapStageRunner.runAll(diagnosticService,
                     new BootstrapStageRunner.Stage("events", () -> {
                         new com.platinum.events.EventsRegister(this).registerAll();
-                        tombstoneService = new TombstoneService(this);
+                        tombstoneService = new TombstoneService(this, moduleRegistry.storageScope());
                         GuardedEventRegistrar.register(getServer().getPluginManager(), tombstoneService,
                                 this, diagnosticService, "tombstones");
                         GuardedEventRegistrar.register(getServer().getPluginManager(), teleportCountdownService,
