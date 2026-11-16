@@ -2274,3 +2274,7 @@ Extended `ModuleRegistry` and `ModuleContext` so one immutable storage scope can
 ## FND-04K — scoped companion/population journals and fail-closed modules — 2026-11-16
 
 Added scope-aware constructor paths for the companion purchase journal and population extraction journal. Adventure and Population modules pass their immutable context scope into these stores. Focused tests cover separation from LIVE and other TEST sessions. Because these journals are only one part of the corresponding gameplay transactions, both modules now refuse to enable gameplay when supplied a TEST scope: Adventure still depends on live profiles/entity/inventory state; Population still depends on unscoped NPC repositories, world mutations and recovery. This is an explicit fail-closed guard, not a completed isolated subsystem. No tests/build/runtime checks were run.
+
+## FND-04L — scoped Forge compensation and module guard — 2026-11-16
+
+Added a scope-aware Forge transaction-service constructor and routed the compensation journal path through the immutable module scope. ForgeModule passes its scope and disables Forge gameplay under TEST scope. A focused journal test covers separation between LIVE and independent TEST sessions. Forge remains unverified/disabled for Test Mode because player profiles/XP, economy, inventory, item identity and recovery are not yet isolated. No tests/build/runtime checks were run.
