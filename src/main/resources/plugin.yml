@@ -168,7 +168,7 @@ permissions:
 commands:
   platinum:
     description: Platinum Core player menu and command root; use /platinum admin for staff controls.
-    usage: /platinum help | /balance | /pay | /skills | /market | /trade | /admin
+    usage: /platinum help | /balance | /pay | /skills | /market | /trade | /admin | /recovery
   menu:
     description: Opens the Platinum Core main menu.
     usage: /menu
