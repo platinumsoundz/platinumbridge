@@ -459,3 +459,7 @@ ModuleRegistry rejects TEST scope until every required boundary has a durable ev
 ### FND-04O — shop ledger scope adapter (2026-11-16)
 
 Shop order and sale ledgers now use the captured module scope. ShopModule disables all shop functionality in TEST scope because wallet, inventory, item delivery, auto-sell and recovery paths remain unisolated. Added a store-separation test; not executed.
+
+### FND-04P — player profile storage scope (2026-11-16)
+
+Player profile records, backups, temporary writes and exports now use the captured storage scope. Focused tests cover separation across LIVE and multiple TEST sessions. PlayerProfileModule remains fail-closed under TEST because owner identity, tester permissions, import/export/reconciliation and lifecycle side effects have not been isolated.
