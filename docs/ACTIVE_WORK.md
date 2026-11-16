@@ -2264,3 +2264,8 @@ Added `TestModeStorageScope`, an immutable LIVE/TEST value. A TEST scope require
 Added `TestModeStoragePaths` and explicit scope-aware constructor overloads for Atlas discoveries, waypoints and reward claims. LIVE scope resolves to the existing historical file paths; TEST scope resolves below a unique per-session directory. The path helper rejects absolute/traversal paths and leaves directory creation and the existing safe persistence/recovery checks to the store. Focused tests now cover path separation and that Atlas test records do not appear in LIVE or another test session.
 
 The Explorer module still constructs the LIVE-default stores; no runtime Test Mode selection or scope propagation is wired. This is an adapter foundation, not a completed isolated gameplay subsystem, so the exploration boundary remains unverified and the global Test Mode gate remains closed. Tests/build/runtime checks remain unrun.
+
+
+## FND-04J — module-wide immutable scope propagation — 2026-11-16
+
+Extended `ModuleRegistry` and `ModuleContext` so one immutable storage scope can be captured at registry construction and passed unchanged to every module context. Existing constructors default to LIVE. `ExplorerModule` now passes its captured context scope into all three Atlas stores. The normal `Platinum` bootstrap still uses the default LIVE constructor, so no Test Mode selection or activation is exposed. Added a focused MockBukkit test for scope identity propagation; it has not been run. This is a controlled injection point for future module-scoped adapters, not proof that the remaining module graph is isolated.
