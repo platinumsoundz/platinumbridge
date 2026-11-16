@@ -23,6 +23,18 @@ class TestModeIsolationRegistryTest {
                 TestModeIsolationRegistry.Subsystem.POPULATION_NPC_STATE_AND_INVENTORIES));
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.EXTERNAL_PLUGIN_AND_GENERATED_WORLD_STATE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.VANILLA_PLAYERDATA_AND_ENDERCHESTS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.WORLD_CHUNKS_AND_GENERATED_WORLD_FILES));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.SERVER_CONFIGURATION_AND_SETUP_APPROVALS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.RESOURCE_PACKS_AND_CLIENT_DELIVERY));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.SCHEDULED_TASKS_CACHES_AND_IN_MEMORY_STATE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.EXTERNAL_ECONOMY_AND_NETWORK_PROVIDER_STATE));
     }
 
     @Test
