@@ -57,6 +57,17 @@ public final class GuildBankService {
 
     public boolean journalAvailable() { return journal.available(); }
 
+    /** Explicit staff escalation only; this never retries or performs a transfer. */
+    public boolean markManualReview(com.platinum.core.transaction.TransactionId requestId, String reason) {
+        requirePrimaryThread();
+        if (!journal.available() || requestId == null
+                || !"guild-bank".equals(requestId.namespace())
+                || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
+        GuildBankRequestJournal.Request request = journal.findByRequestId(requestId);
+        if (request == null || request.status() != GuildBankRequestJournal.Status.PROCESSING) return false;
+        return journal.markManualReview(request.memberId(), request.guildId(), System.currentTimeMillis(), reason.trim());
+    }
+
     public java.util.List<GuildBankRequestJournal.Request> recoveryRequests() {
         requirePrimaryThread();
         return journal.snapshot().stream()
