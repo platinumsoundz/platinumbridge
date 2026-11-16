@@ -53,10 +53,18 @@ public final class ShopService implements Listener {
     private final NamespacedKey saleKey;
 
     public ShopService(Platinum plugin) {
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public ShopService(Platinum plugin, com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         try {
-            this.orders = new ShopOrderLedger(plugin.getDataFolder().toPath().resolve("shop/purchases.yml"));
-            this.sales = new ShopSaleLedger(plugin.getDataFolder().toPath().resolve("shop/sales.yml"));
+            java.nio.file.Path ordersPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                    plugin.getDataFolder().toPath(), storageScope, "shop/purchases.yml");
+            java.nio.file.Path salesPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                    plugin.getDataFolder().toPath(), storageScope, "shop/sales.yml");
+            this.orders = new ShopOrderLedger(ordersPath);
+            this.sales = new ShopSaleLedger(salesPath);
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable shop purchase ledger.", failure);
         }
