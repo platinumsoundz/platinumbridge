@@ -208,3 +208,19 @@ Test source files exist for XP curves, skills, build arithmetic/respec/prestige,
 ### Phase 2 class and catalogue findings (2026-11-12)
 
 No dedicated class/subclass/multiclass service or definition catalogue was found in the inspected source inventory. The generic content registry supports namespaced metadata/extensions but has no CLASS or SKILL_TREE content kind and does not itself implement class progression. Skill progression currently loads a configurable ID list and one shared curve, not full versioned per-skill definitions. Maximum level caps the level display while cumulative XP can continue increasing; prestige is currently a one-time maximum-level milestone. Final overflow, prestige reset/preservation and multiclass policies remain design decisions. Phase 2 estimate remains 25%.
+## Owner-approved cross-cutting feature family — Founding and Bedrock-first (2026-11-16)
+
+Add a planned cross-cutting family spanning setup, permissions, UI, persistence/recovery and spawn/world ownership. Do not inflate the existing 90 stable feature-ID count: these are planning work packages, not registered source feature IDs.
+
+| Work package | Planned capability | Source status |
+|---|---|---|
+| FND-01 | Persistent shared console/in-game setup session | Partial foundation; full shared session not present |
+| FND-02 | Full server founding questionnaire and review | Limited owner wizard/profile preview exists |
+| FND-03 | Safe administrative Control Catalogue | Capability registry exists; complete safe catalogue not present |
+| FND-04 | Isolated Test Mode | No complete isolated test data environment verified |
+| FND-05 | Shared voting service | Not found |
+| FND-06 | Mixed voting authority and owner approval integration | Protected owner setup approval exists; voting policy not present |
+| FND-07 | Kingdom Hub founding journey | Spawn/hub foundations exist; complete founding journey not present |
+| FND-08 | Bedrock-first UI and MineKeep acceptance | Cross-platform abstractions exist; complete MineKeep Bedrock acceptance remains open |
+
+All rows remain planned/partial until source and runtime evidence are recorded. Per-feature Java/Bedrock capability, fallback and host limitations remain required fields in the register. Detailed requirements are in [the Founding and Bedrock-First Plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
