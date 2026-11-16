@@ -96,6 +96,11 @@ public final class GuildBankRequestJournal {
         return transition(memberId, guildId, Status.MANUAL_REVIEW, now, note);
     }
 
+    /** Package-owned transition available only after the service verifies the exact transfer receipt. */
+    synchronized boolean markCommittedAfterReceiptEvidence(UUID memberId, UUID guildId, long now, String note) {
+        return transition(memberId, guildId, Status.COMMITTED, now, note, true);
+    }
+
     public synchronized boolean clearTerminal(UUID memberId, UUID guildId) {
         if (!available || memberId == null || guildId == null) return false;
         String key = key(memberId, guildId);
@@ -108,11 +113,16 @@ public final class GuildBankRequestJournal {
     }
 
     private boolean transition(UUID memberId, UUID guildId, Status next, long now, String note) {
+        return transition(memberId, guildId, next, now, note, false);
+    }
+
+    private boolean transition(UUID memberId, UUID guildId, Status next, long now, String note,
+                               boolean receiptEvidenceVerified) {
         if (!available || memberId == null || guildId == null || now < 0L) return false;
         String key = key(memberId, guildId);
         Request previous = requests.get(key);
         if (previous == null || now < previous.updatedAtMillis()
-                || !allowed(previous.status(), next)) return false;
+                || !allowed(previous.status(), next, receiptEvidenceVerified)) return false;
         requests.put(key, new Request(previous.requestId(), previous.memberId(), previous.guildId(),
                 previous.action(), previous.amount(), next, previous.createdAtMillis(), now, safeNote(note)));
         if (persist()) return true;
@@ -120,7 +130,8 @@ public final class GuildBankRequestJournal {
         return false;
     }
 
-    private static boolean allowed(Status current, Status next) {
+    private static boolean allowed(Status current, Status next, boolean receiptEvidenceVerified) {
+        if (receiptEvidenceVerified && current == Status.MANUAL_REVIEW && next == Status.COMMITTED) return true;
         if (next == Status.MANUAL_REVIEW) return current == Status.PREPARED || current == Status.PROCESSING;
         return switch (current) {
             case PREPARED -> next == Status.PROCESSING || next == Status.FAILED || next == Status.CANCELLED;
