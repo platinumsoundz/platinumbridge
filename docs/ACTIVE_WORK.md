@@ -2420,3 +2420,7 @@ The inherited `JavaPlugin.saveResource(...)` API always writes beneath the share
 ## FND-04BD — first-party gameplay isolation registry expansion — 2026-11-16
 
 Added explicit UNVERIFIED Test Mode boundaries for player UI/HUD preferences, item factories/identity/PDC, combat/encounters, abilities/movement/cooldowns, mob AI/entity metadata, health/food/attributes, world time/weather/sleep, vehicles/entity ownership, starter-kit join delivery/receipts, placeholder player-data exposure, and plugin data migration/shutdown writers. Extended the registry test to assert these remain blockers. No status promoted; test not run.
+
+## FND-04BE — detached config snapshot regression coverage — 2026-11-16
+
+Extracted `Platinum.detachedConfigSnapshot(FileConfiguration)` and added a focused test proving that mutating the returned YAML snapshot does not mutate the loaded LIVE config object and that inherited defaults remain readable. Test is authored but not run; it proves the copy helper only, not filesystem sandboxing or third-party plugin isolation.

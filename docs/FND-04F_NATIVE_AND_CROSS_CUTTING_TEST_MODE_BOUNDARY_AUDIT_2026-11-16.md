@@ -354,3 +354,7 @@ Shutdown no longer attempts a guarded server-wide config save under TEST scope. 
 ## FND-04BD — explicit player/world gameplay boundaries
 
 Expanded the fail-closed registry with 11 module-specific boundaries covering HUD/preferences, item identity/PDC, combat, abilities/movement, mob AI/entity metadata, health/attributes, world time/weather/sleep, vehicles, starter-kit delivery, placeholders and plugin migration/shutdown writers. Every new entry starts UNVERIFIED and is asserted in the registry test. No isolation status was promoted; test not run.
+
+## FND-04BE — detached config snapshot test
+
+The Test Mode config-copy operation is now a small testable helper. A focused regression test mutates the detached YAML object and asserts the loaded LIVE config remains unchanged while defaults remain available in the detached copy. Test not run. This does not establish direct plugin-caller or filesystem isolation.

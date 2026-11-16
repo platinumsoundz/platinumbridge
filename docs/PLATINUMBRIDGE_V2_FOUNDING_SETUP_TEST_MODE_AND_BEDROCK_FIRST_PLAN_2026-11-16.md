@@ -625,3 +625,7 @@ The shutdown path now skips the shared config save entirely under TEST and recor
 ## FND-04BD — explicit gameplay subsystem gates
 
 The Test Mode isolation registry now separately tracks UI/HUD preferences, item identity/PDC, combat/encounters, player abilities/movement, mob AI/entity metadata, health/attributes, world time/weather/sleep, vehicles, starter-kit join delivery, placeholder exposure and plugin migration/shutdown writers. All remain UNVERIFIED blockers; no subsystem was approved by this expansion.
+
+## FND-04BE — detached config snapshot verification
+
+Added a regression test for the detached in-memory config copy: changing the TEST snapshot must not alter the loaded LIVE configuration object, and inherited defaults remain readable. Test authored but not run; external filesystem and plugin-caller boundaries remain open.

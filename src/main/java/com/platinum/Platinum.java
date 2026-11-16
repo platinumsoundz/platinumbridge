@@ -253,21 +253,24 @@ public class Platinum extends JavaPlugin implements Listener {
             // Load the real file once through JavaPlugin, then return only a
             // detached copy to plugin code running inside this test session.
             super.reloadConfig();
-            org.bukkit.configuration.file.YamlConfiguration detached =
-                    new org.bukkit.configuration.file.YamlConfiguration();
-            try {
-                org.bukkit.configuration.file.FileConfiguration loaded = super.getConfig();
-                detached.loadFromString(loaded.saveToString());
-                if (loaded.getDefaults() != null) {
-                    detached.setDefaults(loaded.getDefaults());
-                }
-            } catch (org.bukkit.configuration.InvalidConfigurationException malformed) {
-                throw new IllegalStateException(
-                        "The existing LIVE config.yml could not be copied into the Test Mode read-only snapshot.",
-                        malformed);
-            }
-            testModeConfigSnapshot = detached;
+            testModeConfigSnapshot = detachedConfigSnapshot(super.getConfig());
             return testModeConfigSnapshot;
+        }
+    }
+
+    static org.bukkit.configuration.file.YamlConfiguration detachedConfigSnapshot(
+            org.bukkit.configuration.file.FileConfiguration loaded) {
+        java.util.Objects.requireNonNull(loaded, "loaded");
+        org.bukkit.configuration.file.YamlConfiguration detached =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            detached.loadFromString(loaded.saveToString());
+            if (loaded.getDefaults() != null) detached.setDefaults(loaded.getDefaults());
+            return detached;
+        } catch (org.bukkit.configuration.InvalidConfigurationException malformed) {
+            throw new IllegalStateException(
+                    "The existing LIVE config.yml could not be copied into the Test Mode read-only snapshot.",
+                    malformed);
         }
     }
 

@@ -26,6 +26,26 @@ class PlatinumConfigResourceGuardTest {
     }
 
     @Test
+    void detachedTestSnapshotCannotMutateTheLoadedLiveConfiguration() {
+        org.bukkit.configuration.file.YamlConfiguration live =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        live.set("core.setup.owner-uuid", "live-owner");
+        org.bukkit.configuration.file.YamlConfiguration defaults =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        defaults.set("core.network.server-id", "default-server");
+        live.setDefaults(defaults);
+
+        var detached = Platinum.detachedConfigSnapshot(live);
+        detached.set("core.setup.owner-uuid", "test-owner");
+        detached.set("core.network.server-id", "test-server");
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "live-owner", live.getString("core.setup.owner-uuid"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "default-server", detached.getString("core.network.server-id"));
+    }
+
+    @Test
     void rejectsMissingScopeBeforeBootstrapHasCapturedItsStorageScope() {
         assertThrows(NullPointerException.class,
                 () -> Platinum.requireLivePluginResourceCopyScope(null));

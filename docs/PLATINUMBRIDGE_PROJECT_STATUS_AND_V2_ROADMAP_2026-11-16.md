@@ -348,3 +348,7 @@ Test Mode shutdown now skips the LIVE configuration save and records a scoped in
 ## FND-04BD — registry coverage expansion
 
 Added 11 explicit UNVERIFIED first-party boundaries for UI, items/PDC, combat, abilities/movement, mobs/entities, player attributes, world time/weather, vehicles, starter kits, placeholders and plugin migration/shutdown writes. Registry test assertions added but not run.
+
+## FND-04BE — detached config copy test
+
+Added a focused test for detached Test Mode config snapshot behavior and defaults preservation. Not run; external plugin and filesystem access remains unverified.
