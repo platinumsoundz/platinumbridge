@@ -3162,6 +3162,8 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
         sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Guided Setup Preview");
         sender.sendMessage(LEGACY_WHITE + "Profile: " + session.profile().displayName());
         sender.sendMessage(LEGACY_WHITE + "Founding questionnaire:");
+        sender.sendMessage(LEGACY_DARK_GRAY
+                + "Saved planning inputs only; they are not yet mapped to module or gameplay configuration changes.");
         for (ServerSetupQuestionnaire.Question question : ServerSetupQuestionnaire.questions()) {
             String answer = session.answers().get(question.id());
             String label = answer == null ? "not answered" : question.options().get(answer);
