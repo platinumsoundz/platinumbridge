@@ -189,3 +189,10 @@ Added scope-aware construction through `PlayerProfileStore` → `PlayerProfileSe
 `NativeEconomyProvider` now has a scope-aware constructor that places both `balances.yml` and `transactions.log` (plus its existing snapshot/backup/recovery files) under the captured scope. `EconomyModule` passes its module scope and refuses to start under TEST scope. A focused test verifies balance and processed-receipt separation across LIVE and independent TEST sessions.
 
 The complete economy module remains disabled in TEST because its service also owns transaction/audit side effects, profile-linked transfers, risk monitoring and potentially other provider integrations. A separate balances/journal namespace is not sufficient evidence that all economic effects are isolated.
+
+
+## FND-04R — audit log scope
+
+`AuditLogService` now accepts the captured storage scope and resolves its append-only JSONL audit directory through `TestModeStoragePaths`. `AuditModule` passes the same immutable scope. Existing constructors retain LIVE as their default. A focused storage test verifies that a TEST audit event is written only to its own session directory and is not visible in LIVE or another TEST session.
+
+This gives audit persistence a segregated storage destination, but the broader audit/control-plane policy is not complete: setup approvals, moderation records, owner/security events and external audit integrations still require explicit classification and review. No activation boundary is marked isolated solely by this store adapter.
