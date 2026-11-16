@@ -308,7 +308,7 @@ FND-01 and the initial FND-02 questionnaire slice have now been added to `featur
 - Draft progress survives a server restart and can be resumed from either interface. Drafts expire after 30 days; the owner can cancel and explicitly start a fresh draft.
 - The configured owner UUID remains the authority. The first player to join is never promoted. Console use requires `core.setup.owner-uuid` to be set to the intended owner's Minecraft UUID first.
 - The initial questionnaire records audience, gameplay style, feature direction, economy, world layout, Kingdom Hub, Test Mode, staff model, client priority, collaboration and accessibility preferences.
-- Answers are proposals only. The existing per-setting approval and protected transaction path remains separate; questionnaire answers do not enable features, grant roles, change worlds or alter player data.
+- Answers are saved planning inputs and shown in the read-only preview; they are not yet mapped into module or gameplay configuration proposals. The existing per-setting approval and protected transaction path remains separate; questionnaire answers do not enable features, grant roles, change worlds or alter player data.
 - Bedrock-facing interaction uses chat/commands as the dependable baseline. No Geyser/Floodgate forms or MineKeep proxy capability is assumed.
 - FND-03 adds a paginated `/platinum setup catalogue` view with category filters and command suggestions. It combines registered capabilities, module states and feature states; it omits permission-node values, private player data, exception details and execution actions. No per-entry safe preview is claimed.
 
