@@ -63,4 +63,27 @@ class PopulationExtractionJournalTest {
     }
 
 
+
+    @Test
+    void testScopeKeepsExtractionJournalSeparateFromLiveAndOtherSessions() throws Exception {
+        UUID sessionId = UUID.randomUUID();
+        PopulationExtractionJournal test = new PopulationExtractionJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId));
+        PopulationExtractionJournal live = new PopulationExtractionJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.live());
+        PopulationExtractionJournal other = new PopulationExtractionJournal(directory,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()));
+        UUID transactionId = UUID.randomUUID();
+        var record = PopulationExtractionRecord.prepared(transactionId, UUID.randomUUID(),
+                "minecraft:overworld", 4, 65, 8, "minecraft:oak_log[axis=y]",
+                List.of(new ItemStack(Material.OAK_LOG, 2)), 1_800_000_000_000L);
+
+        test.create(record);
+
+        assertEquals(record, test.find(transactionId).orElseThrow());
+        assertTrue(live.find(transactionId).isEmpty());
+        assertTrue(other.find(transactionId).isEmpty());
+        assertTrue(Files.exists(directory.resolve("test-" + sessionId)
+                .resolve("population").resolve("extractions.yml")));
+    }
 }
