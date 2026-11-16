@@ -35,17 +35,21 @@ public final class QuestModule implements PlatinumModule {
                 new com.platinum.core.module.FeatureRegistry.Definition("endgame.wither", "core.endgame.wither.enabled", java.util.List.of(), false));
     }
     @Override public void enable(ModuleContext context){
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Quests, dungeons, arenas and endgame remain disabled in Test Mode until profile rewards, challenge moderation, player/world state and restart recovery are isolated.");
+            return;
+        }
         Platinum plugin=(Platinum)context.plugin();
         try {
-            challengeGovernance = new PlayerChallengeGovernance(plugin.getDataFolder().toPath());
+            challengeGovernance = new PlayerChallengeGovernance(plugin.getDataFolder().toPath(), context.storageScope());
         } catch (java.io.IOException | RuntimeException failure) {
             challengeGovernance = null;
             plugin.getLogger().severe("[Challenges] Player-created challenge moderation storage is unavailable; submissions and approvals are disabled: "
                     + failure.getMessage());
         }
         service=new QuestService(context,plugin.getPlayerProfileModule(),challengeGovernance);
-        dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath());
-        dungeonInstanceReturnStore = new DungeonInstanceReturnStore(plugin.getDataFolder().toPath());
+        dungeonRunStore = new DungeonRunStore(plugin.getDataFolder().toPath(), context.storageScope());
+        dungeonInstanceReturnStore = new DungeonInstanceReturnStore(plugin.getDataFolder().toPath(), context.storageScope());
         try {
             dungeonInstanceReturnStore.load();
         } catch (java.io.IOException | RuntimeException failure) {
