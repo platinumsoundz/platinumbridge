@@ -124,4 +124,24 @@ class DiscoveryStoreTest {
                 .toList();
         assertThrows(java.io.IOException.class, () -> store.save(records));
     }
+    @Test
+    void testScopePersistsSeparatelyFromLiveAndOtherTestSessions() throws Exception {
+        UUID sessionId = UUID.randomUUID();
+        DiscoveryRecord record = new DiscoveryRecord("world", "platinum", "test-only",
+                UUID.randomUUID(), Instant.EPOCH);
+        DiscoveryStore test = new DiscoveryStore(temporaryDirectory,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId),
+                Logger.getLogger("atlas-test"));
+        DiscoveryStore live = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
+        DiscoveryStore otherTest = new DiscoveryStore(temporaryDirectory,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()),
+                Logger.getLogger("atlas-test"));
+
+        test.save(List.of(record));
+
+        assertEquals(List.of(record), test.load(100));
+        assertTrue(live.load(100).isEmpty());
+        assertTrue(otherTest.load(100).isEmpty());
+        assertTrue(test.file().startsWith(temporaryDirectory.resolve("test-" + sessionId)));
+    }
 }
