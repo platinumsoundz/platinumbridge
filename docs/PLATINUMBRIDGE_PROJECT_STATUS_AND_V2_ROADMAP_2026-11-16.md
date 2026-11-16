@@ -222,3 +222,7 @@ FND-04O added scoped shop order/sale ledger paths and a fail-closed ShopModule g
 
 
 FND-04P added scope-aware player profile persistence through the store/service/module stack, including backup/temp/export paths, with separation tests. PlayerProfileModule is disabled under TEST scope because owner identity, tester permissions, imports/exports, reconciliation and lifecycle side effects remain unverified. This is not yet a usable Test Mode profile service.
+
+
+
+FND-04Q added scoped native economy balance/journal storage and a fail-closed EconomyModule guard. The economy module remains disabled under TEST because audit trails, profile-linked transfers, risk monitoring and external-provider state are not isolated. A focused test was added but not run.
