@@ -408,3 +408,12 @@ The owner retains individual approval over each effective configuration change. 
 
 ---
 **Decision record:** Mixed future voting; console + in-game onboarding; SAFE administrative visibility; solo-owner initial setup; Bedrock-first playability; MineKeep as the current hosting constraint.
+
+
+### FND-04F — Native and cross-cutting boundary expansion (2026-11-16)
+
+The source audit has expanded beyond plugin-owned YAML/ledger stores. The isolation registry now includes explicit blockers for native Minecraft player data/ender chests, world chunks/generated world files, server configuration/setup approvals, resource-pack/client delivery, scheduled tasks/caches/in-memory state, and external economy/network provider state.
+
+Additional store owners reviewed include companion purchases, audit JSONL, Atlas reward/waypoint/discovery, Forge compensation, population extraction/NPC repositories, boss stewardship, guild storage/bank requests, moderation, property cache/recovery, setup approval/audit/transaction/config backup, shop order/sale ledgers, and spawn-village blueprints. See [FND-04F Native and Cross-Cutting Test Mode Boundary Audit](FND-04F_NATIVE_AND_CROSS_CUTTING_TEST_MODE_BOUNDARY_AUDIT_2026-11-16.md) for the source-owner table and remaining implementation gates.
+
+These are blockers, not proof of isolation. All entries remain unverified; no subsystem has been marked isolated or disabled, and Test Mode remains unavailable. The next step is to complete the writer/reader/cache/task/recovery/compensation map and define immutable per-operation scope before implementing any storage routing. Native player/world state and external providers require a separate disposable environment or must be disabled in Test Mode.
