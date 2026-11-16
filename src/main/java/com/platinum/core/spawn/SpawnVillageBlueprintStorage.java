@@ -60,7 +60,11 @@ final class SpawnVillageBlueprintStorage {
         requireSafeFile(primary);
         requireSafeFile(backup);
         Path temporary = sibling(primary, ".tmp");
+        Path backupTemporary = sibling(backup, ".tmp");
         requireSafeFile(temporary);
+        // A stale or attacker-planted backup temporary must not be left
+        // beside the storage transaction, even when this save does not rotate it.
+        requireSafeFile(backupTemporary);
         byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) {
             throw new IOException("Spawn-village blueprint exceeds the 16 MiB safety limit.");
