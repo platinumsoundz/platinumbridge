@@ -300,3 +300,7 @@ Restricted tab completion to the safe setup/control surface; no LIVE player or a
 ## FND-04AR — isolation register expanded
 
 Added five unverified control-plane/observability boundaries to the Test Mode gate. Direct plugin getter access and shared server logs remain unresolved; all new boundaries block activation. Tests updated but not run.
+
+## FND-04AS — protected setup/config LIVE-only boundary — 2026-11-16
+
+Added scope-aware configuration engine restrictions and blocked LIVE setup recovery/transaction paths under TEST. Missing shared config is not auto-created in TEST; configuration preview/reload/save are blocked. Startup does not inspect LIVE setup journal/backups in TEST. Setup transaction executor rejects TEST before opening LIVE stores. Shared config is only a read-only LIVE dependency and remains unverified for Test Mode. Focused tests added but not run; Test Mode activation remains blocked.

@@ -26,9 +26,14 @@ public final class ServerSetupTransactionExecutor {
     private final ServerSetupConfigBackupStore backups;
     private final ServerSetupAuditStore audit;
     private final ServerSetupTransactionJournal journal;
+    private final TestModeStorageScope storageScope;
 
     public ServerSetupTransactionExecutor(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        var registry = Objects.requireNonNull(plugin.getModuleRegistry(),
+                "module registry must be initialised before setup transactions");
+        this.storageScope = registry.storageScope();
+        requireLiveScope(this.storageScope);
         this.configFile = plugin.getDataFolder().toPath().resolve("config.yml");
         this.approvals = new ServerSetupApprovalWorkflow(
                 plugin.getDataFolder().toPath().resolve("setup-approvals.bin"));
@@ -40,9 +45,27 @@ public final class ServerSetupTransactionExecutor {
                 plugin.getDataFolder().toPath().resolve("setup-transaction.journal"));
     }
 
+    /**
+     * Protected setup transactions mutate the one shared server config.yml and
+     * inspect LIVE recovery evidence. They are not session-scoped and therefore
+     * must never be constructed or invoked from a Test Mode runtime.
+     */
+    static void requireLiveScope(TestModeStorageScope scope) {
+        Objects.requireNonNull(scope, "scope");
+        if (scope.isTest()) {
+            throw new IllegalStateException(
+                    "Protected setup apply and recovery are unavailable in Test Mode because config.yml and recovery evidence are server-wide.");
+        }
+    }
+
     public Result apply(Player player, ServerSetupPlan plan) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(plan, "plan");
+        try {
+            requireLiveScope(storageScope);
+        } catch (IllegalStateException testMode) {
+            return Result.failed(testMode.getMessage(), null, false);
+        }
         if (!plugin.getServer().isPrimaryThread()) {
             return Result.failed("Setup apply must run on the Paper primary thread.", null, false);
         }

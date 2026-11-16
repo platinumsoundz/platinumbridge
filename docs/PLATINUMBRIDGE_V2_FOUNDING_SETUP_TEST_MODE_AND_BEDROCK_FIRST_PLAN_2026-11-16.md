@@ -577,3 +577,7 @@ The Test Mode command policy now controls suggestions as well as command executi
 ## FND-04AR — expanded isolation checklist
 
 The central Test Mode register now separately tracks diagnostics/health, setup wizard drafts, command/tab-completion exposure, external API/direct plugin callers, and server logs/external diagnostics. All remain UNVERIFIED and block activation. Disabling the Bukkit service-provider API is not treated as proof against direct plugin-instance access. Focused tests added but not run.
+
+## FND-04AS — shared configuration and setup transaction boundary — 2026-11-16
+
+A future TEST bootstrap may not create or mutate the server-wide `config.yml`, nor inspect LIVE setup recovery records as test data. `ConfigurationEngine` now receives the shared scope, requires an existing regular config under TEST, validates without writing defaults, and blocks config preview/reload/save operations. Startup recovery skips the LIVE setup journal and backup inspection under TEST. The protected setup transaction executor refuses TEST before opening LIVE approval/backup/audit/journal stores. Shared config remains a LIVE read-only dependency, not an isolated TEST copy; the central boundary remains UNVERIFIED. Tests added but not run; Test Mode stays blocked.

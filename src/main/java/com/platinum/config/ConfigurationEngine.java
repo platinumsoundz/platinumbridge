@@ -43,15 +43,37 @@ public final class ConfigurationEngine {
 
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
+    private final com.platinum.core.setup.TestModeStorageScope storageScope;
     private final Map<String, ConfigReloadParticipant> reloadParticipants = new LinkedHashMap<>();
 
     public ConfigurationEngine(JavaPlugin plugin) {
-        this(plugin, null);
+        this(plugin, null, com.platinum.core.setup.TestModeStorageScope.live());
     }
 
     public ConfigurationEngine(JavaPlugin plugin, DiagnosticService diagnostics) {
+        this(plugin, diagnostics, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public ConfigurationEngine(JavaPlugin plugin, DiagnosticService diagnostics,
+                               com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = diagnostics;
+        this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
+        if (diagnostics != null && !diagnostics.storageScope().equals(storageScope)) {
+            throw new IllegalArgumentException("Configuration engine and diagnostics must share one immutable storage scope.");
+        }
+    }
+
+    static void requireLiveMutationScope(com.platinum.core.setup.TestModeStorageScope scope) {
+        Objects.requireNonNull(scope, "scope");
+        if (scope.isTest()) {
+            throw new IllegalStateException(
+                    "Server-wide config.yml is read-only in Test Mode; configuration mutation and setup apply are unavailable.");
+        }
+    }
+
+    private boolean isTestScope() {
+        return storageScope.isTest();
     }
 
     /**
@@ -73,6 +95,16 @@ public final class ConfigurationEngine {
     }
 
     public void loadConfigurations() {
+        if (isTestScope()) {
+            File config = new File(plugin.getDataFolder(), "config.yml");
+            if (Files.isSymbolicLink(config.toPath())
+                    || !Files.isRegularFile(config.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw new IllegalStateException(
+                        "Test Mode requires an existing regular LIVE config.yml; it will not create or repair server-wide configuration.");
+            }
+            validateCurrent();
+            return;
+        }
         plugin.saveDefaultConfig();
         validateCurrent();
     }
@@ -94,6 +126,10 @@ public final class ConfigurationEngine {
      * which paths can reload live and which still require restart or a service-owned lifecycle. This is read-only.
      */
     public ChangeImpact previewChangeImpact() {
+        if (isTestScope()) {
+            return new ChangeImpact(false, List.of(), List.of(),
+                    "Server-wide configuration inspection is unavailable in Test Mode.");
+        }
         File file = new File(plugin.getDataFolder(), "config.yml");
         YamlConfiguration candidate = new YamlConfiguration();
         try {
@@ -135,6 +171,10 @@ public final class ConfigurationEngine {
      * receive safe in-memory fallbacks; the file is not silently rewritten.
      */
     public PreviewResult previewReload() {
+        if (isTestScope()) {
+            return new PreviewResult(false, List.of(),
+                    "Server-wide configuration inspection is unavailable in Test Mode.");
+        }
         File file = new File(plugin.getDataFolder(), "config.yml");
         YamlConfiguration candidate = new YamlConfiguration();
         try {
@@ -161,6 +201,10 @@ public final class ConfigurationEngine {
      * in-memory configuration.
      */
     public boolean reloadValidated() {
+        if (isTestScope()) {
+            logReloadRefusal("Server-wide configuration reload is unavailable in Test Mode.");
+            return false;
+        }
         if (!plugin.getServer().isPrimaryThread()) {
             logReloadRefusal("Runtime config reload refused outside the Paper primary thread.");
             return false;
@@ -299,6 +343,10 @@ public final class ConfigurationEngine {
      */
     public boolean reloadSetupSettings(ServerSetupSnapshot expectedRuntimeSnapshot) {
         Objects.requireNonNull(expectedRuntimeSnapshot, "expectedRuntimeSnapshot");
+        if (isTestScope()) {
+            logReloadRefusal("Protected setup configuration reload is unavailable in Test Mode.");
+            return false;
+        }
         if (!plugin.getServer().isPrimaryThread()) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
@@ -385,6 +433,7 @@ public final class ConfigurationEngine {
     }
 
     public void saveConfigurations() {
+        requireLiveMutationScope(storageScope);
         try {
             AtomicConfigStore.save(new File(plugin.getDataFolder(), "config.yml"), plugin.getConfig());
         } catch (IOException failure) {

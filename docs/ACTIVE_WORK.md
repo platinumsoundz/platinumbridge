@@ -2372,3 +2372,7 @@ The command execution allow-list was not enough: `onTabComplete` still used the 
 ## FND-04AR — expanded isolation register — 2026-11-16
 
 Added five unverified boundaries to the central Test Mode isolation register: diagnostic reports/runtime health, setup wizard drafts, command and tab-completion surface, external API/direct plugin callers, and server logs/external diagnostics. All remain UNVERIFIED; no status was promoted merely because adapters or guards were added. The direct plugin-instance/public getter path remains explicitly unresolved despite disabling Bukkit service-provider registration. Focused registry assertions added but not run.
+
+## FND-04AS — server-wide configuration and setup recovery guard — 2026-11-16
+
+`ConfigurationEngine` now captures the same immutable scope as diagnostics and the module registry. Under TEST, startup requires an existing regular `config.yml` and validates it without calling `saveDefaultConfig`; config preview/impact, runtime reload, protected setup reload and save are blocked. Startup setup journal/config-digest/backup inspection is skipped under TEST. `ServerSetupTransactionExecutor` rejects TEST before constructing LIVE approval/backup/audit/journal stores and repeats the guard before apply. Added pure scope-policy tests, not run. The shared configuration remains a read-only LIVE input, not an isolated TEST config; `SERVER_CONFIGURATION_AND_SETUP_APPROVALS` remains UNVERIFIED and the global TEST activation barrier remains.

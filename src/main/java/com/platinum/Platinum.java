@@ -162,6 +162,10 @@ public class Platinum extends JavaPlugin implements Listener {
      * automatic restore. Ambiguous states are left untouched for manual review.
      */
     private void inspectSetupTransactionJournalAtStartup() {
+        if (storageScope == null || storageScope.isTest()) {
+            getLogger().warning("[Test Mode] LIVE setup transaction journal, config digest and backup recovery inspection are disabled; protected setup apply/recovery is unavailable.");
+            return;
+        }
         try {
             var journal = new ServerSetupTransactionJournal(
                     getDataFolder().toPath().resolve("setup-transaction.journal"));
@@ -234,7 +238,7 @@ public class Platinum extends JavaPlugin implements Listener {
                 getServer().getPluginManager(), getServer().getServicesManager());
 
         try {
-            configEngine = new ConfigurationEngine(this, diagnosticService);
+            configEngine = new ConfigurationEngine(this, diagnosticService, storageScope);
             configEngine.loadConfigurations();
 
             // Establish the single immutable storage scope before any legacy

@@ -306,3 +306,7 @@ Corrected the Test Mode command allow-list to match the real `PlatinumCommand` d
 ## FND-04AR — register the new control-plane and observability boundaries — 2026-11-16
 
 Expanded `TestModeIsolationRegistry` with five additional required boundaries: diagnostic reports/runtime health, setup wizard drafts, command/tab-completion surface, external API/direct plugin callers, and server logs/external diagnostics. Every new entry begins UNVERIFIED and blocks activation. Public Bukkit API registration is disabled under TEST, but direct plugin-instance references/public getters remain unverified and are not claimed to be blocked. Registry tests were extended but not run.
+
+## FND-04AS — shared config and protected setup recovery — 2026-11-16
+
+Closed the remaining setup transaction bootstrap escape for a future TEST runtime: `ConfigurationEngine` receives the captured scope, refuses to create a missing shared config under TEST, blocks config inspection/reload/save entry points, and keeps LIVE defaults unchanged. `Platinum` skips startup inspection of the LIVE setup journal/config digest/backups under TEST. `ServerSetupTransactionExecutor` rejects TEST before it constructs any LIVE approval/backup/audit/journal stores and rechecks before apply. Focused scope-policy tests added but not run. The shared `config.yml` is still a LIVE read-only dependency, not isolated; the central `SERVER_CONFIGURATION_AND_SETUP_APPROVALS` boundary stays UNVERIFIED and Test Mode remains unavailable.
