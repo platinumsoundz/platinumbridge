@@ -5,7 +5,7 @@
 V2 is already in active source development; this is not a greenfield start. Reconciled the current status document and detailed V2 phase plan against the active branch's source-development records.
 
 Key corrections and confirmed existing work:
-- V2-02D is source-complete at the documented module/feature scope: **85 stable feature IDs across 21 feature-owning modules; all 35 registered module entry points reviewed**. Corrected an inconsistent 90-ID figure in the feature register/status.
+- V2-02D is source-complete at the documented module/feature scope: **90 stable feature IDs across 21 feature-owning modules; all 35 registered module entry points reviewed**. The V2-02D completion record is the count authority; older 85-ID summaries were stale.
 - V2-03 already has typed identity/transaction/schema foundations, store-specific recovery design, Forge compensation and Guild Bank intent receipts; read-only receipt/recovery evidence exists. Staff reconciliation actions and fault-injection/restart acceptance remain open.
 - V2-04 already has API 1.1/event/capability work and transactional config reload, but only the HUD refresh setting is registered as a service-owned live-reload participant; the wider action-route matrix and remaining reload owners remain open.
 - V2-05A–F is source-authored. V2-07 includes spawn modes, guided owner setup, transaction-safe onboarding progress and player help directory; starter-kit receipts, information points, optional portal/server selector and reversible NPC hub templates remain.
