@@ -493,6 +493,9 @@ public class Platinum extends JavaPlugin implements Listener {
             if (hudModule != null && hudModule.isConfigReloadAvailable()) {
                 configEngine.registerReloadParticipant(hudModule);
             }
+            if (explorerModule != null && explorerModule.isScopeConfigReloadAvailable()) {
+                configEngine.registerReloadParticipant(explorerModule);
+            }
             if (!moduleRegistry.storageScope().isTest()) {
                 platinumApi = new DefaultPlatinumApi(this);
                 getServer().getServicesManager().register(
