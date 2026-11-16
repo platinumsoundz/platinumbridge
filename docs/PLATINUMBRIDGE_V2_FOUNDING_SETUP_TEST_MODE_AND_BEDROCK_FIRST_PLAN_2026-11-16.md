@@ -447,3 +447,7 @@ Added TEST-session path support to the companion purchase and population extract
 ### FND-04L — Forge compensation scope adapter (2026-11-16)
 
 Forge compensation storage now supports the captured operation scope and ForgeModule disables the entire Forge gameplay module in TEST scope until profile, wallet, inventory, item identity and recovery state can all be isolated. Focused source tests cover journal separation. The compensation journal alone does not make Forge safe; no isolation claim or runtime acceptance is made.
+
+### FND-04M — world-store path scoping and module guards (2026-11-16)
+
+Spawn-village blueprint/backup storage and property claim storage now resolve through the captured scope. Both corresponding modules fail closed under TEST scope because their world mutations and related entity/player state are not isolated. A property-store separation test was added. This does not make either world subsystem safe to activate in Test Mode.
