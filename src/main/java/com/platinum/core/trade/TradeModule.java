@@ -26,6 +26,10 @@ public final class TradeModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Player trading remains disabled in Test Mode until inventory, item metadata, escrow recovery and player-data mutations are isolated.");
+            return;
+        }
         if (!context.isFeatureEnabled("trade.escrow")) {
             context.markBlocked(
                     "Persistent escrow has not yet passed staging restart and duplication acceptance.");
