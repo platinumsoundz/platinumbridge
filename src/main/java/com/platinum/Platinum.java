@@ -229,7 +229,11 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
-            initialiseDungeonInstanceWorldProvider();
+
+            // Establish the single immutable storage scope before any legacy
+            // gameplay bootstrap, provider recovery or world-provider setup.
+            moduleRegistry = new ModuleRegistry(this, diagnosticService);
+            initialiseDungeonInstanceWorldProvider(moduleRegistry.storageScope());
             String configuredServerId = getConfig().getString("core.network.server-id", "standalone");
             try {
                 networkIdentityService = new NetworkIdentityService(
@@ -274,7 +278,6 @@ public class Platinum extends JavaPlugin implements Listener {
             // First-party modules are constructed and registered independently.
             // A failed constructor is recorded; dependent modules are then blocked
             // by the registry while unrelated modules continue.
-            moduleRegistry = new ModuleRegistry(this, diagnosticService);
             playerProfileModule = moduleRegistry.registerSafely("profiles", PlayerProfileModule::new);
             abilityModule = moduleRegistry.registerSafely("abilities", AbilityModule::new);
             combatModule = moduleRegistry.registerSafely("combat", CombatModule::new);
@@ -487,9 +490,14 @@ public class Platinum extends JavaPlugin implements Listener {
         }
     }
 
-    private void initialiseDungeonInstanceWorldProvider() {
+    private void initialiseDungeonInstanceWorldProvider(
+            com.platinum.core.setup.TestModeStorageScope storageScope) {
         dungeonInstanceLeaseRegistry = null;
         dungeonInstanceWorldProvider = null;
+        if (storageScope.isTest()) {
+            getLogger().warning("[Dungeon Instances] Disabled in Test Mode; world leases, generated worlds and restart recovery are not isolated.");
+            return;
+        }
         // The registry/provider are also loaded in recovery-only mode. This lets
         // staff inspect old orphan records while all dungeon gameplay switches
         // remain disabled; allocation is still blocked by the gameplay gate and
