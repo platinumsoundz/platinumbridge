@@ -2282,3 +2282,7 @@ Added a scope-aware Forge transaction-service constructor and routed the compens
 ## FND-04M — scoped spawn-village/property paths and world-module guards — 2026-11-16
 
 Added scoped paths for spawn-village blueprints/backups and property claims. SpawnVillageService and PropertyService now resolve their plugin-owned data using the captured scope. SpawnVillageModule and PropertyModule refuse to enable in TEST scope because their world edits, chunk protection, homes, furniture, siege and rollback effects are not isolated. Added a property-store separation test. These are scoped persistence foundations only; neither world module is isolated. Tests/build/runtime checks remain unrun.
+
+## FND-04N — global Test Mode activation barrier — 2026-11-16
+
+ModuleRegistry now rejects any TEST storage scope until the full evidence-backed isolation assessment and activation gate are integrated. This closes a gap where a TEST-scoped registry could otherwise start modules that still wrote to LIVE stores. Existing constructors remain LIVE by default. Added a focused test for the rejection. This is an unconditional fail-closed barrier; individual scoped store adapters do not permit a live Test Mode session. Test/build/runtime checks remain unrun.
