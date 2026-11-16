@@ -100,6 +100,18 @@ public final class TestModeIsolationRegistry {
         return blockers().isEmpty();
     }
 
+    /**
+     * Throws with the exact unresolved boundaries instead of allowing callers
+     * to interpret a partial assessment as permission to activate Test Mode.
+     */
+    public synchronized void requireActivationReady() {
+        List<Subsystem> unresolved = blockers();
+        if (!unresolved.isEmpty()) {
+            throw new IllegalStateException("Test Mode is blocked by unverified isolation boundaries: "
+                    + unresolved);
+        }
+    }
+
     public synchronized List<Subsystem> blockers() {
         return assessments.entrySet().stream()
                 .filter(entry -> entry.getValue().status() == Status.UNVERIFIED)
