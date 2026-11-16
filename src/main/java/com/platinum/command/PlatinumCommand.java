@@ -601,8 +601,38 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
                     case "config" -> allows(sender, "admin.config")
                             ? matching(args[1], List.of("validate", "preview", "reload"))
                             : List.of();
+                    case "setup" -> matching(args[1], List.of(
+                            "catalogue", "wizard", "preview", "review", "approve", "apply", "reconcile"));
                     default -> List.of();
                 };
+            }
+            if (args.length == 3 && "setup".equalsIgnoreCase(args[0])) {
+                if ("catalogue".equalsIgnoreCase(args[1])) {
+                    return matching(args[2], List.of("all", "player", "moderator", "admin",
+                            "owner", "roles", "world", "diagnostics"));
+                }
+                if ("wizard".equalsIgnoreCase(args[1])) {
+                    return matching(args[2], List.of("start", "resume", "profile", "spawn",
+                            "respawn", "answer", "preview", "cancel"));
+                }
+            }
+            if (args.length == 4 && "setup".equalsIgnoreCase(args[0])
+                    && "wizard".equalsIgnoreCase(args[1])) {
+                return switch (args[2].toLowerCase(java.util.Locale.ROOT)) {
+                    case "profile" -> matching(args[3], List.of("survival", "rpg", "town-community",
+                            "mini-games", "hardcore", "prison", "skyblock", "creative", "custom"));
+                    case "spawn" -> matching(args[3], List.of("WORLD_SPAWN", "CUSTOM", "VILLAGE_HUB"));
+                    case "respawn" -> matching(args[3], List.of("WORLD_DEFAULT", "SERVER_SPAWN"));
+                    case "answer" -> matching(args[3], ServerSetupQuestionnaire.questions().stream()
+                            .map(ServerSetupQuestionnaire.Question::id).toList());
+                    default -> List.of();
+                };
+            }
+            if (args.length == 5 && "setup".equalsIgnoreCase(args[0])
+                    && "wizard".equalsIgnoreCase(args[1]) && "answer".equalsIgnoreCase(args[2])) {
+                ServerSetupQuestionnaire.Question question = ServerSetupQuestionnaire.Question.fromId(args[3]);
+                return question == null ? List.of() : matching(args[4],
+                        question.options().keySet().stream().sorted().toList());
             }
             if (args.length == 3 && "trade".equalsIgnoreCase(args[0])
                     && !List.of("accept", "deny", "cancel", "help").contains(args[1].toLowerCase(java.util.Locale.ROOT))) {
