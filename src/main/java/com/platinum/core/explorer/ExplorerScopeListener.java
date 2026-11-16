@@ -1,6 +1,7 @@
 package com.platinum.core.explorer;
 
 import com.platinum.core.module.ModuleContext;
+import com.platinum.core.security.CapabilityService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -31,16 +32,31 @@ public final class ExplorerScopeListener implements Listener {
 
     private final ModuleContext context;
     private final ExplorerScopeService scope;
-    private final double maximumRange;
-    private final long cooldownMillis;
+    public record Settings(double maximumRange, long cooldownMillis) {
+        public Settings {
+            maximumRange = clampRange(maximumRange);
+            cooldownMillis = clampCooldown(cooldownMillis);
+        }
+    }
+
+    private final CapabilityService capabilities;
+    private volatile Settings settings;
     private final Map<UUID, Long> lastUse = new HashMap<>();
 
     public ExplorerScopeListener(ModuleContext context, ExplorerScopeService scope,
-                                 double maximumRange, long cooldownMillis) {
-        this.context = context;
-        this.scope = scope;
-        this.maximumRange = clampRange(maximumRange);
-        this.cooldownMillis = clampCooldown(cooldownMillis);
+                                 CapabilityService capabilities, double maximumRange, long cooldownMillis) {
+        this.context = java.util.Objects.requireNonNull(context, "context");
+        this.scope = java.util.Objects.requireNonNull(scope, "scope");
+        this.capabilities = java.util.Objects.requireNonNull(capabilities, "capabilities");
+        this.settings = new Settings(maximumRange, cooldownMillis);
+    }
+
+    public Settings settings() {
+        return settings;
+    }
+
+    public void applySettings(Settings next) {
+        settings = java.util.Objects.requireNonNull(next, "next");
     }
 
     static double clampRange(double value) {
@@ -60,24 +76,25 @@ public final class ExplorerScopeListener implements Listener {
         if (item == null || item.getType() != Material.SPYGLASS) return;
 
         Player player = event.getPlayer();
-        if (!player.hasPermission("platinum.explorer.scope")
+        if (!capabilities.allows(player, "explorer.scope")
                 || !context.isPlatinumFeatureEnabled("explorer.scope", player)) return;
 
+        Settings active = settings;
         long now = System.currentTimeMillis();
         Long previous = lastUse.get(player.getUniqueId());
-        if (previous != null && now - previous < cooldownMillis) return;
+        if (previous != null && now - previous < active.cooldownMillis()) return;
         lastUse.put(player.getUniqueId(), now);
 
         RayTraceResult trace = player.getWorld().rayTraceEntities(
                 player.getEyeLocation(), player.getEyeLocation().getDirection(),
-                maximumRange, 0.25, entity -> entity != player);
+                active.maximumRange(), 0.25, entity -> entity != player);
         Entity target = trace == null ? null : trace.getHitEntity();
         if (target == null) {
             player.sendMessage(legacyColor(NamedTextColor.GRAY) + "Explorer's Scope: no visible target in range.");
             return;
         }
 
-        scope.inspect(player, target, maximumRange).ifPresentOrElse(observation ->
+        scope.inspect(player, target, active.maximumRange()).ifPresentOrElse(observation ->
                 player.sendMessage(legacyColor(NamedTextColor.AQUA) + "Scope: " + legacyColor(NamedTextColor.WHITE)
                         + observation.entityType().name().toLowerCase(java.util.Locale.ROOT)
                         + legacyColor(NamedTextColor.GRAY) + " | " + String.format(java.util.Locale.ROOT, "%.1f", observation.distance())
