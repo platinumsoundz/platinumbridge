@@ -4,6 +4,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
@@ -38,12 +40,21 @@ public final class TombstoneTransactionJournal {
     private boolean loaded;
 
     public TombstoneTransactionJournal(JavaPlugin plugin) {
+        this(plugin, TestModeStorageScope.live());
+    }
+
+    public TombstoneTransactionJournal(JavaPlugin plugin, TestModeStorageScope storageScope) {
         this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
-                plugin.getLogger());
+                plugin.getLogger(), storageScope);
     }
 
     TombstoneTransactionJournal(Path dataFolder, Logger logger) {
-        this.directory = Objects.requireNonNull(dataFolder, "dataFolder").resolve("tombstones");
+        this(dataFolder, logger, TestModeStorageScope.live());
+    }
+
+    TombstoneTransactionJournal(Path dataFolder, Logger logger, TestModeStorageScope storageScope) {
+        this.directory = TestModeStoragePaths.resolve(
+                Objects.requireNonNull(dataFolder, "dataFolder"), storageScope, "tombstones");
         this.logger = Objects.requireNonNull(logger, "logger");
     }
 
