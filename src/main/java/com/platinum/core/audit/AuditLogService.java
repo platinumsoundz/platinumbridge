@@ -28,6 +28,7 @@ public final class AuditLogService implements AutoCloseable {
     private final JavaPlugin plugin;
     private final AuditLogStorage storage;
     private final DiagnosticService diagnostics;
+    private final boolean testScope;
     private final Queue<AuditRecord> pending = new ArrayDeque<>();
     private final BukkitTask flushTask;
     private boolean closed;
@@ -47,7 +48,14 @@ public final class AuditLogService implements AutoCloseable {
     public AuditLogService(JavaPlugin plugin, DiagnosticService diagnostics,
                            com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        com.platinum.core.setup.TestModeStorageScope selectedScope =
+                Objects.requireNonNull(storageScope, "storageScope");
+        if (diagnostics != null && !diagnostics.storageScope().equals(selectedScope)) {
+            throw new IllegalArgumentException(
+                    "Audit service and diagnostic collector must share the same immutable storage scope.");
+        }
         this.diagnostics = diagnostics;
+        this.testScope = selectedScope.isTest();
         java.nio.file.Path auditDirectory = com.platinum.core.setup.TestModeStoragePaths.resolve(
                 plugin.getDataFolder().toPath(), storageScope, "audit");
         this.storage = new AuditLogStorage(auditDirectory);
@@ -68,7 +76,7 @@ public final class AuditLogService implements AutoCloseable {
             if (diagnostics != null) {
                 queueFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                         DiagnosticPhase.RUNTIME, message, null).id();
-            } else if (!queueFailureActive) {
+            } else if (!testScope && !queueFailureActive) {
                 plugin.getLogger().severe(message);
             }
             queueFailureActive = true;
@@ -96,7 +104,7 @@ public final class AuditLogService implements AutoCloseable {
                 flushFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.ERROR, "audit",
                         DiagnosticPhase.RUNTIME,
                         "Audit flush failed; records not yet persisted remain queued for retry.", exception).id();
-            } else if (!flushFailureActive) {
+            } else if (!testScope && !flushFailureActive) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE,
                         "Could not flush Platinum audit log; queued records are retained where not already persisted.", exception);
             }
@@ -118,7 +126,7 @@ public final class AuditLogService implements AutoCloseable {
         if (flushFailureActive) {
             if (diagnostics != null && flushFailureDiagnosticId != null) {
                 diagnostics.markRecovered(flushFailureDiagnosticId, "Audit log writes resumed and the pending queue flushed.");
-            } else {
+            } else if (!testScope) {
                 plugin.getLogger().info("Platinum audit log persistence has recovered.");
             }
             flushFailureDiagnosticId = null;
@@ -186,7 +194,7 @@ public final class AuditLogService implements AutoCloseable {
         } catch (RuntimeException | LinkageError cancellationFailure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "audit",
                     DiagnosticPhase.MODULE_SHUTDOWN, "Audit flush task cancellation failed.", cancellationFailure);
-            else plugin.getLogger().log(java.util.logging.Level.WARNING,
+            else if (!testScope) plugin.getLogger().log(java.util.logging.Level.WARNING,
                     "Audit flush task cancellation failed.", cancellationFailure);
         }
         try {
@@ -195,7 +203,7 @@ public final class AuditLogService implements AutoCloseable {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                     DiagnosticPhase.MODULE_SHUTDOWN,
                     "Final audit flush failed; " + pending.size() + " record(s) remain queued.", exception);
-            else if (!flushFailureActive) plugin.getLogger().log(java.util.logging.Level.SEVERE,
+            else if (!testScope && !flushFailureActive) plugin.getLogger().log(java.util.logging.Level.SEVERE,
                     "Final audit flush failed; " + pending.size() + " record(s) remain queued.", exception);
             flushFailureActive = true;
         }

@@ -2400,3 +2400,7 @@ Under TEST scope, `DiagnosticService` now keeps detailed events/recovery notes i
 ## FND-04AY — isolation registry coverage and blocked-state regression — 2026-11-16
 
 Added `CONTENT_DEFINITIONS_AND_CUSTOM_PACKS` and `MODULE_REGISTRY_AND_FEATURE_READINESS` to the fail-closed isolation registry; both remain UNVERIFIED. Extended the registry test to assert they block activation. Added a ModuleRegistry lifecycle test proving `markBlocked()` reports BLOCKED and rolls back tracked resources exactly once. Tests not run; no assessment status promoted.
+
+## FND-04AZ — scoped diagnostics fallback and content/audit log containment — 2026-11-16
+
+`ModuleContext` now creates its fallback `DiagnosticService` with the exact captured storage scope instead of silently defaulting to LIVE, and rejects a collector from a different scope. This also means `AuditModule` receives a scope-matched collector even when a registry is constructed without an explicit diagnostics service. `AuditLogService` validates collector/scope agreement and suppresses direct shared-logger fallback messages in TEST scope. `ContentModule` routes loader messages through a non-parenting logger into the session-scoped diagnostic report in TEST, while LIVE retains the normal plugin logger. Focused tests were added for scoped fallback and mismatch rejection; they have not been run.

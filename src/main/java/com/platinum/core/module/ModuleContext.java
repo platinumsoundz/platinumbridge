@@ -58,8 +58,15 @@ public final class ModuleContext implements AutoCloseable {
                   com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.moduleId = Objects.requireNonNull(moduleId, "moduleId");
-        this.diagnostics = diagnostics;
         this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
+        // A missing collector must never silently fall back to LIVE report
+        // paths or shared detailed logging when a scoped module is created.
+        if (diagnostics != null && !diagnostics.storageScope().equals(this.storageScope)) {
+            throw new IllegalArgumentException(
+                    "Module context and diagnostic collector must share the same immutable storage scope.");
+        }
+        this.diagnostics = diagnostics != null ? diagnostics
+                : new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath(), this.storageScope);
     }
 
     public JavaPlugin plugin() {

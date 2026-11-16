@@ -334,3 +334,7 @@ Scoped diagnostic report files alone were insufficient because `DiagnosticServic
 ## FND-04AY — explicit registry boundaries
 
 The isolation registry now separately tracks external content/custom packs and module-registry/feature-readiness lifecycle. Both are UNVERIFIED by default and covered by the initial-blocker test. Added a ModuleRegistry lifecycle regression proving an intentionally blocked module is reported BLOCKED and its tracked resources are rolled back exactly once. Tests are authored but not run; the activation barrier remains.
+
+## FND-04AZ — diagnostic scope consistency and shared-log containment
+
+A nullable diagnostic collector could previously cause `ModuleContext.registerListener()` to create a default LIVE collector even when the context held a TEST scope. The context now creates a scope-matched fallback collector and rejects a collector with a different scope. `AuditLogService` also validates scope agreement and suppresses direct logger fallbacks for TEST. Content-definition and content-pack loader details are routed through a non-parenting logger to session-scoped diagnostics instead of the shared server log. Tests cover fallback scope and mismatch rejection, but are not run. Third-party loggers, Bukkit/Paper/Geyser host logs and direct external file access remain outside these first-party safeguards.

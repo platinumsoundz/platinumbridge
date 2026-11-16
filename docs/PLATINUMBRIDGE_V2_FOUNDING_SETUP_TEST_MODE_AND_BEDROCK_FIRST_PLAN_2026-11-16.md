@@ -605,3 +605,7 @@ Test-session diagnostics remain in the session report and no longer emit detaile
 ## FND-04AY — content and module-readiness assessment gates
 
 Added explicit fail-closed assessment entries for external content/custom packs and module-registry/feature-readiness state. Added regression coverage for blocked module state and resource rollback. Both assessment entries remain UNVERIFIED; no Test Mode activation or status promotion.
+
+## FND-04AZ — diagnostics and content-log isolation
+
+Scoped modules no longer fall back to a LIVE diagnostic collector when a collector was omitted: `ModuleContext` creates one with its captured scope and rejects mismatches. `AuditLogService` applies the same scope consistency check and avoids direct shared-log fallback messages in TEST. Content loader messages and validation details are sent to the session diagnostic report rather than the shared server logger. Focused context tests were added but not run. External host and third-party logging remains unverified.

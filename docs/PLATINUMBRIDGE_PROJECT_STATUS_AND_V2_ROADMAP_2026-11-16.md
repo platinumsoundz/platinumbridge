@@ -328,3 +328,7 @@ Test-scoped DiagnosticService no longer writes detailed diagnostic/recovery mess
 ## FND-04AY — isolation registry expansion
 
 Added separate UNVERIFIED gates for content/custom packs and module lifecycle/feature readiness. Added tests for blocker registration and intentional module BLOCKED/rollback semantics; tests not run.
+
+## FND-04AZ — scoped diagnostic fallbacks
+
+`ModuleContext` now preserves its immutable scope when constructing fallback diagnostics and rejects mismatched collectors. Audit logging validates scope agreement and suppresses direct TEST logger fallbacks. Content loader output is routed to session-scoped diagnostics in TEST. Tests added, not run; external host/third-party logging remains unverified.

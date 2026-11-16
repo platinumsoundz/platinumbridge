@@ -34,3 +34,7 @@ Tests/build were not run. No module was started in TEST scope, and no live playe
 ## Focused lifecycle regression test
 
 Added `ModuleRegistryDependencyTest.intentionallyBlockedModuleIsReportedBlockedAndItsResourcesAreRolledBack`. It exercises `ModuleContext.markBlocked()`, confirms the registry publishes `BLOCKED` rather than `ENABLED`, and verifies partial-startup resources are closed exactly once. Test is authored but not run.
+
+## FND-04AZ — module diagnostic context consistency
+
+The module context now guarantees its diagnostic collector shares the exact immutable storage scope, creating a scoped fallback when none is supplied and rejecting mismatches. This closes a future path where module event-registration failures could have been written to the LIVE diagnostic report from a TEST context. Content and audit services now keep their fallback log details scoped as well. Focused tests are authored but not run.
