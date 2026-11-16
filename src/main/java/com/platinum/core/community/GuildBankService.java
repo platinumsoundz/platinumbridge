@@ -81,24 +81,14 @@ public final class GuildBankService {
         GuildBankRequestJournal.Request request = journal.findByRequestId(requestId);
         if (request == null || request.status() != GuildBankRequestJournal.Status.MANUAL_REVIEW) return false;
         boolean lookupSupported = economy.supportsDurableTransferReceipts();
-        boolean lookupCompleted = false;
-        boolean transferReceiptFound = false;
-        if (lookupSupported) {
-            UUID sender = "deposit".equals(request.action())
-                    ? request.memberId() : accountId(request.guildId());
-            UUID recipient = "deposit".equals(request.action())
-                    ? accountId(request.guildId()) : request.memberId();
-            try {
-                transferReceiptFound = economy.hasProcessedTransfer(sender, recipient, request.amount(),
-                        BigDecimal.ZERO, null, request.requestId());
-                lookupCompleted = true;
-            } catch (RuntimeException lookupFailure) {
-                plugin.getLogger().warning("[Guild Bank] Could not confirm exact transfer receipt for "
-                        + requestId + ": " + lookupFailure.getMessage());
-            }
+        GuildBankReceiptVerifier.Evidence evidence = GuildBankReceiptVerifier.inspect(
+                lookupSupported, request.action(), request.memberId(), request.guildId(),
+                request.amount(), request.requestId(), economy::hasProcessedTransfer);
+        if (evidence.lookupSupported() && !evidence.lookupCompleted()) {
+            plugin.getLogger().warning("[Guild Bank] Could not confirm exact transfer receipt for " + requestId);
         }
         if (!RecoveryReceiptPolicy.canConfirmGuildBankCommit(
-                lookupSupported, lookupCompleted, transferReceiptFound)) return false;
+                evidence.lookupSupported(), evidence.lookupCompleted(), evidence.transferReceiptFound())) return false;
         return journal.markCommittedAfterReceiptEvidence(
                 request.memberId(), request.guildId(), System.currentTimeMillis(), reason.trim());
     }
@@ -122,23 +112,14 @@ public final class GuildBankService {
         boolean supported = economy.supportsDurableTransferReceipts();
         java.util.List<RecoveryEvidence> result = new java.util.ArrayList<>();
         for (GuildBankRequestJournal.Request request : recoveryRequests()) {
-            boolean found = false;
-            boolean completed = false;
-            if (supported) {
-                try {
-                    UUID sender = "deposit".equals(request.action())
-                            ? request.memberId() : accountId(request.guildId());
-                    UUID recipient = "deposit".equals(request.action())
-                            ? accountId(request.guildId()) : request.memberId();
-                    found = economy.hasProcessedTransfer(sender, recipient, request.amount(),
-                            BigDecimal.ZERO, null, request.requestId());
-                    completed = true;
-                } catch (RuntimeException lookupFailure) {
-                    plugin.getLogger().warning("[Guild Bank] Could not inspect transfer receipt for "
-                            + request.requestId() + ": " + lookupFailure.getMessage());
-                }
+            GuildBankReceiptVerifier.Evidence evidence = GuildBankReceiptVerifier.inspect(
+                    supported, request.action(), request.memberId(), request.guildId(),
+                    request.amount(), request.requestId(), economy::hasProcessedTransfer);
+            if (evidence.lookupSupported() && !evidence.lookupCompleted()) {
+                plugin.getLogger().warning("[Guild Bank] Could not inspect transfer receipt for " + request.requestId());
             }
-            result.add(new RecoveryEvidence(request, supported, completed, found));
+            result.add(new RecoveryEvidence(request, evidence.lookupSupported(),
+                    evidence.lookupCompleted(), evidence.transferReceiptFound()));
         }
         return java.util.List.copyOf(result);
     }
