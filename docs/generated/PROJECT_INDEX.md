@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **468**
-- Test Java files: **290**
+- Main Java files: **469**
+- Test Java files: **291**
 - Markdown documents: **329**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -330,6 +330,7 @@
 | com.platinum.core.property | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
 | com.platinum.core.property | PropertyService | [src/main/java/com/platinum/core/property/PropertyService.java](../../src/main/java/com/platinum/core/property/PropertyService.java) |
 | com.platinum.core.property | SiegePresenceRules | [src/main/java/com/platinum/core/property/SiegePresenceRules.java](../../src/main/java/com/platinum/core/property/SiegePresenceRules.java) |
+| com.platinum.core.recovery | RecoveryReceiptPolicy | [src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java](../../src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java) |
 | com.platinum.core.quest | BossStewardshipLedger | [src/main/java/com/platinum/core/quest/BossStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/BossStewardshipLedger.java) |
 | com.platinum.core.quest | ChallengePeriods | [src/main/java/com/platinum/core/quest/ChallengePeriods.java](../../src/main/java/com/platinum/core/quest/ChallengePeriods.java) |
 | com.platinum.core.quest | DialogueChoiceRules | [src/main/java/com/platinum/core/quest/DialogueChoiceRules.java](../../src/main/java/com/platinum/core/quest/DialogueChoiceRules.java) |
@@ -681,6 +682,7 @@
 | com.platinum.core.property | ClaimProtectionRulesTest | [src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java](../../src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java) |
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
+| com.platinum.core.recovery | RecoveryReceiptPolicyTest | [src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java](../../src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java) |
 | com.platinum.core.quest | ChallengePeriodsTest | [src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java](../../src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java) |
 | com.platinum.core.quest | DialogueChoiceRulesTest | [src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java](../../src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java) |
 | com.platinum.core.quest | DialogueGraphTest | [src/test/java/com/platinum/core/quest/DialogueGraphTest.java](../../src/test/java/com/platinum/core/quest/DialogueGraphTest.java) |
