@@ -718,4 +718,30 @@ class PlayerProfileStoreTest {
     }
 
 
+
+    @Test
+    void testScopeKeepsPlayerProfilesAndExportsSeparateFromLiveAndOtherSessions() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        PlayerProfileStore test = new PlayerProfileStore(temporaryDirectory,
+                Logger.getLogger("profile-test-scope"),
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId));
+        PlayerProfileStore live = new PlayerProfileStore(temporaryDirectory,
+                Logger.getLogger("profile-test-scope"),
+                com.platinum.core.setup.TestModeStorageScope.live());
+        PlayerProfileStore other = new PlayerProfileStore(temporaryDirectory,
+                Logger.getLogger("profile-test-scope"),
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()));
+
+        PlayerProfile profile = new PlayerProfile(playerId);
+        profile.setExperience(321L);
+        test.save(profile);
+
+        assertEquals(321L, test.load(playerId).experience());
+        assertEquals(0L, live.load(playerId).experience());
+        assertEquals(0L, other.load(playerId).experience());
+        Path scopedRoot = temporaryDirectory.resolve("test-" + sessionId);
+        assertTrue(Files.exists(scopedRoot.resolve("profiles").resolve(playerId + ".yml")));
+        assertTrue(test.exportProfile(playerId).startsWith(scopedRoot.resolve("profile-exports")));
+    }
 }
