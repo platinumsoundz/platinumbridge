@@ -21,7 +21,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.Platinum;
 
 import java.util.List;
 import java.util.Set;
@@ -35,12 +35,12 @@ public final class NativeSpawnerService implements Listener {
     private static final Set<EntityType> ALLOWED_TYPES = Set.of(
             EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SPIDER, EntityType.CREEPER);
 
-    private final JavaPlugin plugin;
+    private final Platinum plugin;
     private final NamespacedKey itemTypeKey;
     private final NamespacedKey blockTypeKey;
     private final NamespacedKey ownerKey;
 
-    public NativeSpawnerService(JavaPlugin plugin) {
+    public NativeSpawnerService(Platinum plugin) {
         this.plugin = plugin;
         this.itemTypeKey = com.platinum.core.persistence.PersistentDataKeys.key("spawner_type");
         this.blockTypeKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_spawner_type");
@@ -98,7 +98,7 @@ public final class NativeSpawnerService implements Listener {
         if (type == null) return;
         String owner = state.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
         if (!SpawnerOwnershipRules.canBreak(owner, event.getPlayer().getUniqueId(),
-                event.getPlayer().hasPermission("platinum.admin"))) {
+                plugin.getCapabilityService().allows(event.getPlayer(), "admin.shop.manage"))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cYou cannot break another player's Platinum spawner.");
             return;
