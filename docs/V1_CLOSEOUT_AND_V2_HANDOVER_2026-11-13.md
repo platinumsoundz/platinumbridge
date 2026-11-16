@@ -1,3 +1,5 @@
+> **Status refresh — 2026-11-16:** This document remains the historical V1 boundary and transition record. Platinum Core V1 is now formally treated as closed/frozen. The Owner's local clean test build passed at `c7a3d679`; Paper runtime and release acceptance remain separate. For the current completed/remaining V2 work, use [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Historical 2026-11-13 verification statements below describe the evidence available on that date and are not the latest build status.
+
 > **Working-line reconciliation — 2026-11-13:** This handover now reflects `feature/standalone-core` as the active development branch. `master` remains a legacy/reference branch; no merge or branch creation is authorised by this handover. See the [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) for the branch comparison and selective tombstone reconciliation.
 
 # PlatinumBridge — V1 Closeout and V2 Handover
