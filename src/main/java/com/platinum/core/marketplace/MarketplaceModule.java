@@ -20,6 +20,10 @@ public final class MarketplaceModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Marketplace and Guild Bank remain disabled in Test Mode until listing escrow, mail/parcels, economy settlement, guild treasury and recovery are isolated.");
+            return;
+        }
         Platinum plugin = (Platinum) context.plugin();
         service = new MarketplaceService(context, plugin.getEconomyModule().service());
         guildBank = new GuildBankService(plugin, plugin.getEconomyModule().service(),
