@@ -17,6 +17,8 @@ The following settings now have typed bounds and an explicit `SERVICE_RELOAD` po
 
 The listener reads one immutable volatile settings snapshot per interaction, avoiding a mixed range/cooldown pair during reload. If the Explorer module or Scope listener is unavailable, no participant is registered and the service-owned change remains blocked by the configuration engine.
 
+The complete current `SERVICE_RELOAD` schema inventory is now exactly three paths: `core.hud.update-interval-ticks` (owned by `HudModule`) plus the two Explorer Scope paths above (owned by `ExplorerModule`). The configuration schema test asserts this complete set, so adding a service-reloadable key requires an accompanying owner and test update.
+
 ## Safety
 
 - No module hot-reload or listener re-registration is attempted.
