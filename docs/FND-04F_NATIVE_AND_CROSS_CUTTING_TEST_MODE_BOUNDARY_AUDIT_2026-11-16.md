@@ -104,3 +104,18 @@ Added `TestModeStorageScope`, an immutable value with two valid forms:
 Invalid combinations are rejected. The intended future rule is to capture this value once when an operation starts and pass it through every store, cache, callback, journal, compensation and recovery action. A delayed task must not re-read a mutable global mode and silently change scope halfway through a transaction.
 
 Focused tests were added for validation, identity and namespace distinction. They have not been run. This type is not wired into any existing store or service, does not create directories, and does not provide isolation by itself. The activation registry remains entirely unverified and Test Mode remains unavailable.
+
+
+## FND-04I — first plugin-owned scoped persistence adapters
+
+Added `TestModeStoragePaths`, a plugin-relative path resolver that preserves the exact historical data location for LIVE scope and places TEST scope data beneath a unique `test-<session-uuid>` directory. It rejects absolute paths, empty paths and traversal segments. It does not create directories or weaken the existing persistence layer's symlink, backup, validation or atomic-write checks.
+
+Integrated explicit scope-aware constructor overloads into the three Atlas stores:
+
+- `DiscoveryStore`
+- `AtlasWaypointStore`
+- `AtlasRewardLedger`
+
+Their existing constructors still select LIVE scope, preserving the current production path and behaviour. New overloads accept a captured `TestModeStorageScope`. Focused tests were added to prove that a test session's discoveries, waypoints and reward claims remain separate from LIVE and from another test session.
+
+**Important limitation:** `ExplorerModule` still constructs these stores through their existing LIVE-default constructors. No runtime Test Mode selection or module-wide scope propagation is wired. Therefore Atlas has explicit isolated-store construction support, but the live application does not currently enter it, and the broader exploration boundary remains `UNVERIFIED`. Tests have not been run.
