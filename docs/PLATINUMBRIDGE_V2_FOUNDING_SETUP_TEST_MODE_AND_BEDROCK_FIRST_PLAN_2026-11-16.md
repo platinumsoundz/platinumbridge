@@ -467,3 +467,7 @@ Player profile records, backups, temporary writes and exports now use the captur
 ### FND-04Q — native economy storage scope (2026-11-16)
 
 Native balances, transaction journal and recovery files now support per-session storage scope. EconomyModule disables itself in TEST scope until audit, profile-linked transfers, risk monitoring and external-provider state are isolated. Focused source tests cover balance and receipt separation; they have not been run.
+
+### FND-04R — audit log storage scope (2026-11-16)
+
+AuditLogService and AuditModule now route append-only audit files through the captured storage scope. A focused test covers separation between LIVE and independent TEST sessions. Setup approval, moderation, owner/security and external audit boundaries remain separately unverified.
