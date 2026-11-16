@@ -2278,3 +2278,7 @@ Added scope-aware constructor paths for the companion purchase journal and popul
 ## FND-04L — scoped Forge compensation and module guard — 2026-11-16
 
 Added a scope-aware Forge transaction-service constructor and routed the compensation journal path through the immutable module scope. ForgeModule passes its scope and disables Forge gameplay under TEST scope. A focused journal test covers separation between LIVE and independent TEST sessions. Forge remains unverified/disabled for Test Mode because player profiles/XP, economy, inventory, item identity and recovery are not yet isolated. No tests/build/runtime checks were run.
+
+## FND-04M — scoped spawn-village/property paths and world-module guards — 2026-11-16
+
+Added scoped paths for spawn-village blueprints/backups and property claims. SpawnVillageService and PropertyService now resolve their plugin-owned data using the captured scope. SpawnVillageModule and PropertyModule refuse to enable in TEST scope because their world edits, chunk protection, homes, furniture, siege and rollback effects are not isolated. Added a property-store separation test. These are scoped persistence foundations only; neither world module is isolated. Tests/build/runtime checks remain unrun.
