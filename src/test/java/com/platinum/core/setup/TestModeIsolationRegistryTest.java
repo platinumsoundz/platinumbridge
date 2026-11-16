@@ -11,6 +11,9 @@ class TestModeIsolationRegistryTest {
         TestModeIsolationRegistry registry = new TestModeIsolationRegistry();
 
         assertFalse(registry.activationReady());
+        IllegalStateException blocked = assertThrows(IllegalStateException.class,
+                registry::requireActivationReady);
+        assertTrue(blocked.getMessage().contains("WALLETS_AND_CURRENCIES"));
         assertEquals(TestModeIsolationRegistry.Subsystem.values().length, registry.blockers().size());
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.OWNER_TESTER_PROFILE_AND_BALANCE_MUTATIONS));
@@ -34,6 +37,7 @@ class TestModeIsolationRegistryTest {
         }
 
         assertTrue(registry.activationReady());
+        assertDoesNotThrow(registry::requireActivationReady);
         assertTrue(registry.snapshot().blockers().isEmpty());
         assertEquals(TestModeIsolationRegistry.Status.DISABLED_IN_TEST,
                 registry.assessment(TestModeIsolationRegistry.Subsystem.PROPERTY_CLAIMS_AND_RENT).status());
