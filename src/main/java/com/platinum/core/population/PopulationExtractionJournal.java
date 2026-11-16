@@ -40,18 +40,17 @@ public final class PopulationExtractionJournal {
 
     public PopulationExtractionJournal(JavaPlugin plugin,
                                        com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
-        this(com.platinum.core.setup.TestModeStoragePaths.resolve(
-                Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(),
-                scope, "population/extractions.yml"));
+        this(Objects.requireNonNull(plugin, "plugin").getDataFolder().toPath(), scope);
     }
 
     PopulationExtractionJournal(Path path) throws IOException {
         this(path, com.platinum.core.setup.TestModeStorageScope.live());
     }
 
-    PopulationExtractionJournal(Path path,
+    PopulationExtractionJournal(Path dataFolder,
                                 com.platinum.core.setup.TestModeStorageScope scope) throws IOException {
-        file = Objects.requireNonNull(path, "path").toAbsolutePath().normalize();
+        file = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                dataFolder, scope, "population/extractions.yml");
         backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!safePath(file)) throw new IOException("Population extraction journal path is unsafe.");
         Files.createDirectories(file.getParent());
