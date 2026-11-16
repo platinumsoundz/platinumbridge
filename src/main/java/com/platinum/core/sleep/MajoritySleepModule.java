@@ -3,7 +3,7 @@ package com.platinum.core.sleep;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import org.bukkit.Bukkit;
-import org.bukkit.GameRule;
+import org.bukkit.GameRules;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -68,7 +68,7 @@ public final class MajoritySleepModule implements PlatinumModule, Listener {
         if (world.getEnvironment() != World.Environment.NORMAL) {
             return;
         }
-        if (!world.setGameRule(GameRule.PLAYERS_SLEEPING_PERCENTAGE, percentage)) {
+        if (!world.setGameRule(GameRules.PLAYERS_SLEEPING_PERCENTAGE, percentage)) {
             plugin.getLogger().warning("[Majority Sleep] Could not apply sleep percentage to world "
                     + world.getName() + ".");
         }
