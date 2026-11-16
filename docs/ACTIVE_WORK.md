@@ -2294,3 +2294,7 @@ ShopService now resolves order and sale ledgers using the captured scope; ShopMo
 ## FND-04P — scoped player profiles and profile-module guard — 2026-11-16
 
 PlayerProfileStore, PlayerProfileService and PlayerProfileModule now carry the captured scope; profile records, backups, temporary files and profile exports resolve under the selected namespace. Added a focused test for separation across LIVE and distinct TEST sessions. PlayerProfileModule refuses TEST scope because owner identity, tester permission attachments, import/export/reconciliation and lifecycle side effects are not yet isolated. The central profile module therefore remains unavailable in Test Mode. No tests/build/runtime checks were run.
+
+## FND-04Q — scoped native economy and module guard — 2026-11-16
+
+NativeEconomyProvider now resolves balances, transaction journal and related recovery files using the captured scope. EconomyModule passes that scope and refuses TEST startup because audit, profile-linked transfers, risk monitoring and provider side effects are not yet isolated. Added a test for balances and processed receipts across LIVE and distinct TEST sessions. The economy module remains disabled/unverified for Test Mode. No tests/build/runtime checks were run.
