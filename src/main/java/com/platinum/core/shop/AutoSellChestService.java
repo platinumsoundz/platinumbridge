@@ -125,7 +125,7 @@ public final class AutoSellChestService implements Listener {
                 || !chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
         UUID owner = ownerId(chest);
         if (owner == null || (!owner.equals(player.getUniqueId())
-                && !plugin.getCapabilityService().allows(player, "admin.shop.manage"))) {
+                && !isShopAdministrator(player))) {
             event.setCancelled(true);
             player.sendMessage("§cOnly the owner or a Platinum administrator can access this Auto-Sell Chest.");
         }
@@ -136,6 +136,11 @@ public final class AutoSellChestService implements Listener {
         if (isAutoSellChest(event.getSource()) || isAutoSellChest(event.getDestination())) {
             event.setCancelled(true);
         }
+    }
+
+    private boolean isShopAdministrator(Player player) {
+        return plugin.getCapabilityService() != null
+                && plugin.getCapabilityService().allows(player, "admin.shop.manage");
     }
 
     private Block inventoryBlock(org.bukkit.inventory.Inventory inventory) {
@@ -200,7 +205,7 @@ public final class AutoSellChestService implements Listener {
 
         UUID owner = ownerId(chest);
         if (owner == null || (!owner.equals(event.getPlayer().getUniqueId())
-                && !plugin.getCapabilityService().allows(event.getPlayer(), "admin.shop.manage"))) {
+                && !isShopAdministrator(event.getPlayer()))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cOnly the owner or a Platinum administrator can reclaim this Auto-Sell Chest.");
             return;
