@@ -43,13 +43,19 @@ public final class ForgeTransactionService {
     private final ForgeCompensationJournal compensationJournal;
 
     public ForgeTransactionService(Platinum plugin) {
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public ForgeTransactionService(Platinum plugin,
+                                   com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.pathKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_path");
         this.tierKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_tier");
         this.equipmentIdentities = new ForgeEquipmentIdentityService(plugin.getItemModule().identities());
+        java.nio.file.Path journalPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                plugin.getDataFolder().toPath(), storageScope, "forge/operations.yml");
         this.compensationJournal = new ForgeCompensationJournal(
-                plugin.getDataFolder().toPath().resolve("forge").resolve("operations.yml"),
-                plugin.getLogger());
+                journalPath, plugin.getLogger());
         if (compensationJournal.available() && compensationJournal.hasUnresolved()) {
             for (ForgeCompensationJournal.Entry entry : compensationJournal.unresolved()) {
                 plugin.getLogger().severe("[Forge] Unresolved paid operation " + entry.transactionId()
