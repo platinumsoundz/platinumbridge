@@ -70,6 +70,15 @@ public final class ForgeTransactionService {
         return compensationJournal.available();
     }
 
+    /** Explicit staff escalation only; this never retries, refunds or changes inventory. */
+    public boolean markManualReview(TransactionId transactionId, String reason) {
+        requirePrimaryThread();
+        if (!compensationJournal.available() || transactionId == null
+                || !"forge".equals(transactionId.namespace())
+                || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
+        return compensationJournal.markManualReview(transactionId, System.currentTimeMillis(), reason.trim());
+    }
+
     public java.util.List<ForgeCompensationJournal.Entry> recoveryEntries() {
         return compensationJournal.unresolved();
     }
