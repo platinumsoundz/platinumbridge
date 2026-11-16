@@ -55,7 +55,13 @@ public final class ForgeModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         registry = new ForgeUpgradeRegistry();
-        transactions = new ForgeTransactionService((com.platinum.Platinum) context.plugin());
+        if (context.storageScope().isTest()) {
+            enabled = false;
+            context.plugin().getLogger().warning("[Forge] Disabled in Test Mode until profile, wallet, inventory, item identity and compensation state are fully isolated.");
+            return;
+        }
+        transactions = new ForgeTransactionService(
+                (com.platinum.Platinum) context.plugin(), context.storageScope());
         enabled = context.isFeatureEnabled("forge.core");
         ConfigurationSection upgrades = context.plugin().getConfig()
                 .getConfigurationSection("core.forge.upgrades");
