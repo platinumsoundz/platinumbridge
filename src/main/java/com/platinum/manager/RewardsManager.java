@@ -47,7 +47,16 @@ public class RewardsManager {
     private final RewardTransactionLedger ledger;
 
     public RewardsManager(Platinum plugin) {
+        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public RewardsManager(Platinum plugin,
+                          com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        Objects.requireNonNull(storageScope, "storageScope");
+        if (storageScope.isTest()) {
+            throw new IllegalStateException("Reward providers and their external side effects are not isolated for Test Mode.");
+        }
         this.ledger = new RewardTransactionLedger(plugin);
     }
 

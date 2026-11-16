@@ -258,7 +258,7 @@ public class Platinum extends JavaPlugin implements Listener {
                         new BootstrapStageRunner.Stage("legacy-mechanics", mechanicsManager::init));
 
                 try {
-                    rewardsManager = new RewardsManager(this);
+                    rewardsManager = new RewardsManager(this, moduleRegistry.storageScope());
                 } catch (RuntimeException | LinkageError failure) {
                     rewardsManager = null;
                     diagnosticService.record(DiagnosticSeverity.ERROR, "rewards",
