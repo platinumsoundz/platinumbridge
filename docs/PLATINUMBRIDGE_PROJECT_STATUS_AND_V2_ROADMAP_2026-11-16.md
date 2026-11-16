@@ -174,3 +174,10 @@ Decisions: future voting = **mixed**; onboarding = **console and in-game using o
 Extend existing V2-07 setup/spawn, V2-02 profile previews, V2-04 capability/configuration contracts, V2-03 persistence/recovery and existing UI/platform abstractions. Do not duplicate these systems. The detailed scope, source mapping, work packages and acceptance criteria are in [the Founding/Setup/Test Mode/Bedrock-first plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
 
 Suggested work order: shared durable console/in-game setup session → full questionnaire → safe Control Catalogue → proven isolated Test Mode → protected approval integration → shared voting service (disabled initially) → mixed vote policy → Kingdom Hub journey → MineKeep Bedrock acceptance. No source changes, live server changes or deployment are included in this planning approval.
+
+
+## 15. FND-04 Test Mode isolation gate — source foundation only
+
+FND-01 shared setup session, FND-02 initial questionnaire and FND-03 read-only Control Catalogue are source-implemented but remain unbuilt/unaccepted. FND-04 now adds a fail-closed `TestModeIsolationRegistry`: all required data/authority subsystems begin unverified, and readiness requires each to be proven isolated or explicitly disabled in Test Mode. This registry does not switch modes or redirect stores; Test Mode is not implemented and must not be activated.
+
+The source audit identified an existing owner-tester join path in `PlayerProfileModule` that can modify the owner's real profile progression and native economy balance while attaching tester permissions. This is not isolated test data. It is tracked as a mandatory unverified blocker; no change to that existing path was made in FND-04. Focused tests have been added but not run. No build/runtime/Bedrock/MineKeep verification is claimed.
