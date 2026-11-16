@@ -218,3 +218,7 @@ FND-04N adds an unconditional global barrier: ModuleRegistry refuses TEST scope 
 
 
 FND-04O added scoped shop order/sale ledger paths and a fail-closed ShopModule guard. Shop gameplay remains unavailable in TEST scope because wallet, inventory, item delivery, auto-sell and recovery paths are not isolated. A focused test was added but not run.
+
+
+
+FND-04P added scope-aware player profile persistence through the store/service/module stack, including backup/temp/export paths, with separation tests. PlayerProfileModule is disabled under TEST scope because owner identity, tester permissions, imports/exports, reconciliation and lifecycle side effects remain unverified. This is not yet a usable Test Mode profile service.
