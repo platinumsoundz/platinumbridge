@@ -152,9 +152,9 @@ class PropertyDataStoreTest {
             return;
         }
 
-        PropertyDataStore unsafe = store();
-        assertThrows(IllegalStateException.class, unsafe::load);
-        assertThrows(java.io.IOException.class, () -> unsafe.save(data("blocked")));
+        PropertyDataStore safeRead = store();
+        assertEquals("valid-primary", safeRead.load().getString("claims.example.owner"));
+        assertThrows(java.io.IOException.class, () -> safeRead.save(data("blocked")));
         assertEquals("outside data must remain unchanged", Files.readString(outside));
         assertEquals("valid-primary", YamlConfiguration.loadConfiguration(primary.toFile())
                 .getString("claims.example.owner"));
