@@ -333,7 +333,7 @@ public class Platinum extends JavaPlugin implements Listener {
             platinumApi = new DefaultPlatinumApi(this);
             getServer().getServicesManager().register(
                     PlatinumApi.class, platinumApi, this, ServicePriority.Normal);
-            teleportCountdownService = new TeleportCountdownService(this);
+            teleportCountdownService = new TeleportCountdownService(this, moduleRegistry.storageScope());
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
                 runtimeHealthMonitor.start();
