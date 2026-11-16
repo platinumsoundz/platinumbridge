@@ -204,4 +204,25 @@ class AtlasWaypointStoreTest {
                 store.add(new AtlasWaypoint("world", "profile", player, "extra",
                         0, 64, 0, 0, 0, Instant.EPOCH)));
     }
+    @Test
+    void testScopeKeepsWaypointsOutOfLiveAndOtherTestSessions() throws Exception {
+        UUID player = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        AtlasWaypointStore test = new AtlasWaypointStore(temporary,
+                com.platinum.core.setup.TestModeStorageScope.test(sessionId),
+                Logger.getLogger("AtlasWaypointStoreTest"));
+        AtlasWaypointStore live = new AtlasWaypointStore(temporary,
+                Logger.getLogger("AtlasWaypointStoreTest"));
+        AtlasWaypointStore otherTest = new AtlasWaypointStore(temporary,
+                com.platinum.core.setup.TestModeStorageScope.test(UUID.randomUUID()),
+                Logger.getLogger("AtlasWaypointStoreTest"));
+
+        test.add(new AtlasWaypoint("world", "profile", player, "test-home",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+
+        assertEquals(1, test.list("world", "profile", player).size());
+        assertTrue(live.list("world", "profile", player).isEmpty());
+        assertTrue(otherTest.list("world", "profile", player).isEmpty());
+        assertTrue(test.file().startsWith(temporary.resolve("test-" + sessionId)));
+    }
 }
