@@ -223,4 +223,29 @@ class PropertyDataStoreTest {
         assertEquals("second", YamlConfiguration.loadConfiguration(primary.toFile())
                 .getString("claims.example.owner"));
     }
+
+    @Test
+    void testScopeKeepsPropertyClaimsSeparateFromLiveAndOtherSessions() throws Exception {
+        java.util.UUID sessionId = java.util.UUID.randomUUID();
+        Path testPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(sessionId),
+                "properties/properties.yml");
+        Path livePath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.live(),
+                "properties/properties.yml");
+        Path otherPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(java.util.UUID.randomUUID()),
+                "properties/properties.yml");
+        PropertyDataStore test = new PropertyDataStore(testPath, Logger.getLogger("property-test-scope"));
+        PropertyDataStore live = new PropertyDataStore(livePath, Logger.getLogger("property-test-scope"));
+        PropertyDataStore other = new PropertyDataStore(otherPath, Logger.getLogger("property-test-scope"));
+
+        test.save(data("test-owner"));
+
+        assertEquals("test-owner", test.load().getString("claims.example.owner"));
+        assertNull(live.load().getString("claims.example.owner"));
+        assertNull(other.load().getString("claims.example.owner"));
+        assertTrue(Files.exists(temporaryDirectory.resolve("test-" + sessionId)
+                .resolve("properties").resolve("properties.yml")));
+    }
 }
