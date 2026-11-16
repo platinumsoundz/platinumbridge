@@ -149,3 +149,15 @@ The new journal constructors and tests are source changes only. No Test Mode ses
 The Forge compensation journal now receives a path resolved from the module's captured scope. `ForgeTransactionService` has a scope-aware constructor while retaining LIVE as the compatibility default. `ForgeModule` passes its module scope and refuses to enable Forge gameplay for TEST scope.
 
 A focused test verifies that a compensation record written under one TEST session is not visible from LIVE or a second TEST session. Forge remains disabled in TEST because the compensation journal is only one part of its transaction: the module still depends on live player profiles/XP, native economy, inventory, item identity/PersistentDataContainer state and compensation/recovery. No Forge isolation status is claimed.
+
+
+## FND-04M — spawn-village blueprint and property-claim paths; world modules disabled
+
+Added scope-aware path resolution for the spawn-village blueprint/backup pair and the property-claim YAML store. `SpawnVillageService` resolves its blueprint path using the immutable `ModuleContext` scope. `PropertyService` accepts a scope-aware constructor and resolves `properties/properties.yml` through the same helper. Existing LIVE paths remain unchanged.
+
+These stores back world-affecting gameplay, so their modules now fail closed under TEST scope:
+
+- `SpawnVillageModule` does not construct/register the builder in TEST scope; its block placement, blueprint apply/undo and world rollback state are not isolated.
+- `PropertyModule` does not construct/register claims in TEST scope; chunk protection, homes, furniture entities, siege runtime state and world effects are not isolated.
+
+A focused property-store test checks separation of claim documents between LIVE and distinct TEST sessions. Spawn-village path resolution is covered by the shared scoped-path tests; no world-edit simulation was run. Neither world module is considered isolated.
