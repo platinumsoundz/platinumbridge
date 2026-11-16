@@ -15,8 +15,12 @@ public final class WitherEndgameService implements Listener, AutoCloseable {
     private final WitherStewardshipLedger ledger;
 
     public WitherEndgameService(JavaPlugin plugin) {
+        this(plugin, TestModeStorageScope.live());
+    }
+
+    public WitherEndgameService(JavaPlugin plugin, TestModeStorageScope storageScope) {
         this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
-        this.ledger = new WitherStewardshipLedger(plugin);
+        this.ledger = new WitherStewardshipLedger(plugin, storageScope);
     }
 
     public boolean available() { return ledger.available(); }
