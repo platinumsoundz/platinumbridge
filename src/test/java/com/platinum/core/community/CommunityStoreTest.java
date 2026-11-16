@@ -196,4 +196,28 @@ class CommunityStoreTest {
         yaml.set(path, value);
         yaml.save(file);
     }
+
+    @Test
+    void communityDocumentsAreSeparatedAcrossLiveAndTestScopes() throws Exception {
+        java.util.UUID session = java.util.UUID.randomUUID();
+        Path testPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                directory, com.platinum.core.setup.TestModeStorageScope.test(session),
+                "community/community.yml");
+        Path livePath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                directory, com.platinum.core.setup.TestModeStorageScope.live(),
+                "community/community.yml");
+        Path otherPath = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                directory, com.platinum.core.setup.TestModeStorageScope.test(java.util.UUID.randomUUID()),
+                "community/community.yml");
+        YamlConfiguration testData = new YamlConfiguration();
+        testData.set("guilds.example.name", "Test Guild");
+
+        CommunityStore.save(testPath.toFile(), testData);
+
+        assertEquals("Test Guild", CommunityStore.load(testPath.toFile()).getString("guilds.example.name"));
+        assertNull(CommunityStore.load(livePath.toFile()).getString("guilds.example.name"));
+        assertNull(CommunityStore.load(otherPath.toFile()).getString("guilds.example.name"));
+        assertTrue(Files.exists(directory.resolve("test-" + session)
+                .resolve("community").resolve("community.yml")));
+    }
 }
