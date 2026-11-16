@@ -41,7 +41,12 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private final EconomyJournal journal;
 
     public NativeEconomyProvider(JavaPlugin plugin) throws IOException {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, defaultStorageScope(plugin));
+    }
+
+    private static com.platinum.core.setup.TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof com.platinum.Platinum platinum) return platinum.storageScope();
+        return com.platinum.core.setup.TestModeStorageScope.live();
     }
 
     public NativeEconomyProvider(JavaPlugin plugin,

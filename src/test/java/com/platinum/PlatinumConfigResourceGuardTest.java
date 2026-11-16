@@ -43,6 +43,9 @@ class PlatinumConfigResourceGuardTest {
                 "live-owner", live.getString("core.setup.owner-uuid"));
         org.junit.jupiter.api.Assertions.assertEquals(
                 "default-server", detached.getString("core.network.server-id"));
+        detached.getDefaults().set("core.network.server-id", "test-default-server");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "default-server", defaults.getString("core.network.server-id"));
     }
 
     @Test

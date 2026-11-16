@@ -53,7 +53,7 @@ public final class ShopService implements Listener {
     private final NamespacedKey saleKey;
 
     public ShopService(Platinum plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, plugin.storageScope());
     }
 
     public ShopService(Platinum plugin, com.platinum.core.setup.TestModeStorageScope storageScope) {

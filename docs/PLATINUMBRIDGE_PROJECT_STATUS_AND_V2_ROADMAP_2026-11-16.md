@@ -372,3 +372,7 @@ Core plugin-based convenience constructors now inherit Platinum's captured stora
 ## FND-04BJ — direct constructor bypass guards
 
 Known public API/player-facing constructors now reject TEST scope even when called directly rather than through Platinum bootstrap. External plugin and filesystem access remains unverified; tests/runtime not run.
+
+## FND-04BK — captured-scope constructor hardening
+
+Plugin-bound convenience constructors now inherit the Platinum instance's captured scope across profiles, economy, properties, shop, forge and boss stewardship; ModuleContext convenience constructors inherit scope as well. Removed an unreachable LIVE diagnostic fallback. Test Mode config defaults are detached rather than shared. Tests/build not run; low-level path-only constructors remain caller-scoped and external direct file access remains outside these guards.

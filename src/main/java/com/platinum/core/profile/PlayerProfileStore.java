@@ -40,7 +40,12 @@ public final class PlayerProfileStore {
     private final Path profileDirectory;
 
     public PlayerProfileStore(JavaPlugin plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, defaultStorageScope(plugin));
+    }
+
+    private static com.platinum.core.setup.TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof com.platinum.Platinum platinum) return platinum.storageScope();
+        return com.platinum.core.setup.TestModeStorageScope.live();
     }
 
     public PlayerProfileStore(JavaPlugin plugin,

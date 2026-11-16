@@ -45,7 +45,12 @@ public class BossStewardshipLedger {
     private boolean available = true;
 
     public BossStewardshipLedger(JavaPlugin plugin, String bossId) {
-        this(plugin, bossId, TestModeStorageScope.live());
+        this(plugin, bossId, defaultStorageScope(plugin));
+    }
+
+    private static TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof com.platinum.Platinum platinum) return platinum.storageScope();
+        return TestModeStorageScope.live();
     }
 
     public BossStewardshipLedger(JavaPlugin plugin, String bossId, TestModeStorageScope storageScope) {

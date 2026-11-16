@@ -265,13 +265,68 @@ public class Platinum extends JavaPlugin implements Listener {
                 new org.bukkit.configuration.file.YamlConfiguration();
         try {
             detached.loadFromString(loaded.saveToString());
-            if (loaded.getDefaults() != null) detached.setDefaults(loaded.getDefaults());
+            if (loaded.getDefaults() != null) {
+                detached.setDefaults(detachedDefaults(loaded.getDefaults()));
+            }
             return detached;
         } catch (org.bukkit.configuration.InvalidConfigurationException malformed) {
             throw new IllegalStateException(
                     "The existing LIVE config.yml could not be copied into the Test Mode read-only snapshot.",
                     malformed);
         }
+    }
+
+    private static org.bukkit.configuration.file.YamlConfiguration detachedDefaults(
+            org.bukkit.configuration.Configuration source)
+            throws org.bukkit.configuration.InvalidConfigurationException {
+        org.bukkit.configuration.file.YamlConfiguration copy =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        if (source instanceof org.bukkit.configuration.file.FileConfiguration file) {
+            copy.loadFromString(file.saveToString());
+            return copy;
+        }
+        copyConfigurationSection(source, copy);
+        return copy;
+    }
+
+    private static void copyConfigurationSection(
+            org.bukkit.configuration.ConfigurationSection source,
+            org.bukkit.configuration.ConfigurationSection target) {
+        for (String key : source.getKeys(false)) {
+            Object value = source.get(key);
+            if (value instanceof org.bukkit.configuration.ConfigurationSection child) {
+                copyConfigurationSection(child, target.createSection(key));
+            } else {
+                target.set(key, copyConfigurationValue(value));
+            }
+        }
+    }
+
+    private static Object copyConfigurationValue(Object value) {
+        if (value instanceof java.util.Map<?, ?> map) {
+            java.util.Map<Object, Object> copy = new java.util.LinkedHashMap<>();
+            map.forEach((key, item) -> copy.put(key, copyConfigurationValue(item)));
+            return copy;
+        }
+        if (value instanceof java.util.List<?> list) {
+            java.util.List<Object> copy = new java.util.ArrayList<>(list.size());
+            for (Object item : list) copy.add(copyConfigurationValue(item));
+            return copy;
+        }
+        if (value instanceof java.util.Set<?> set) {
+            java.util.Set<Object> copy = new java.util.LinkedHashSet<>();
+            for (Object item : set) copy.add(copyConfigurationValue(item));
+            return copy;
+        }
+        if (value instanceof byte[] array) return array.clone();
+        if (value instanceof int[] array) return array.clone();
+        if (value instanceof long[] array) return array.clone();
+        if (value instanceof double[] array) return array.clone();
+        if (value instanceof boolean[] array) return array.clone();
+        if (value instanceof char[] array) return array.clone();
+        if (value instanceof short[] array) return array.clone();
+        if (value instanceof float[] array) return array.clone();
+        return value;
     }
 
     @Override

@@ -43,7 +43,7 @@ public final class ForgeTransactionService {
     private final ForgeCompensationJournal compensationJournal;
 
     public ForgeTransactionService(Platinum plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, plugin.storageScope());
     }
 
     public ForgeTransactionService(Platinum plugin,

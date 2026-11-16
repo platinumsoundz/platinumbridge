@@ -47,11 +47,18 @@ public final class ModuleContext implements AutoCloseable {
     private String blockedReason;
 
     ModuleContext(JavaPlugin plugin, String moduleId) {
-        this(plugin, moduleId, null, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, moduleId, null, defaultStorageScope(plugin));
     }
 
     ModuleContext(JavaPlugin plugin, String moduleId, DiagnosticService diagnostics) {
-        this(plugin, moduleId, diagnostics, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, moduleId, diagnostics, defaultStorageScope(plugin));
+    }
+
+    private static com.platinum.core.setup.TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof Platinum platinum) {
+            return Objects.requireNonNull(platinum.storageScope(), "Platinum storage scope");
+        }
+        return com.platinum.core.setup.TestModeStorageScope.live();
     }
 
     ModuleContext(JavaPlugin plugin, String moduleId, DiagnosticService diagnostics,
@@ -138,15 +145,11 @@ public final class ModuleContext implements AutoCloseable {
     public synchronized <T extends Listener> T registerListener(T listener) {
         ensureOpen();
         Objects.requireNonNull(listener, "listener");
-        DiagnosticService collector = diagnostics;
-        if (collector == null) {
-            collector = new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath());
-        }
         PluginManager manager = Bukkit.getPluginManager();
         // Register cleanup before touching Bukkit so even a partial registration
         // failure is rolled back with the rest of this module's resources.
         track(() -> org.bukkit.event.HandlerList.unregisterAll(listener));
-        GuardedEventRegistrar.register(manager, listener, plugin, collector, moduleId + ".events");
+        GuardedEventRegistrar.register(manager, listener, plugin, diagnostics, moduleId + ".events");
         return listener;
     }
 

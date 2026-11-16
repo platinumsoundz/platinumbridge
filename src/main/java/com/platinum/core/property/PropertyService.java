@@ -71,7 +71,7 @@ public final class PropertyService implements Listener {
     private final Map<UUID,Set<String>> activeSiegesByAttacker=new HashMap<>();
     private final String siegeRuntimeId=UUID.randomUUID().toString();
     public PropertyService(Platinum plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, plugin.storageScope());
     }
     public PropertyService(Platinum plugin, com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin=plugin;

@@ -378,3 +378,7 @@ Convenience constructors that accepted a Platinum plugin instance previously sel
 ## FND-04BJ — public component constructor boundaries
 
 Known public constructors for the default Platinum API facade, Atlas command, Feedback Centre, player inventory menu and player quality-of-life listener now reject TEST scope directly. This complements bootstrap skips and reduces bypass by direct third-party construction. It is not a sandbox against arbitrary plugins, reflection, Bukkit APIs or path-only stores; the external caller boundary remains UNVERIFIED. No tests/runtime performed.
+
+## FND-04BK — plugin-bound constructor scope inheritance
+
+Plugin-bound convenience constructors now inherit Platinum's captured storage scope instead of defaulting to LIVE: PlayerProfileService, PlayerProfileStore, NativeEconomyProvider, PropertyService, ShopService, ForgeTransactionService and BossStewardshipLedger. ModuleContext convenience constructors also inherit scope; its redundant LIVE diagnostic fallback was removed. Explicit scope overloads remain authoritative. Path-only compatibility constructors cannot infer scope and must be passed a scope by any future TEST-capable first-party caller. The detached Test Mode configuration snapshot now clones Bukkit defaults and nested mutable values. Focused test updated, not run. No registry entry promoted.

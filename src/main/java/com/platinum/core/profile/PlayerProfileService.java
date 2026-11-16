@@ -23,7 +23,12 @@ public final class PlayerProfileService {
     private final Map<UUID, PlayerProfile> loaded = new LinkedHashMap<>();
 
     public PlayerProfileService(JavaPlugin plugin) {
-        this(plugin, com.platinum.core.setup.TestModeStorageScope.live());
+        this(plugin, defaultStorageScope(plugin));
+    }
+
+    private static com.platinum.core.setup.TestModeStorageScope defaultStorageScope(JavaPlugin plugin) {
+        if (plugin instanceof com.platinum.Platinum platinum) return platinum.storageScope();
+        return com.platinum.core.setup.TestModeStorageScope.live();
     }
 
     public PlayerProfileService(JavaPlugin plugin,

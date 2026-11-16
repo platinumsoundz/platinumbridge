@@ -649,3 +649,7 @@ Convenience constructors for the core registry, configuration engine, audit log,
 ## FND-04BJ — direct player/API construction is blocked in TEST
 
 The default public API facade, Atlas command, Feedback Centre, Platinum Menu and player quality-of-life listener now refuse direct construction under TEST scope. This prevents known bootstrap-skip bypasses but does not sandbox third-party code or arbitrary Bukkit/filesystem access.
+
+## FND-04BK — scope inheritance and detached defaults
+
+Plugin-bound service convenience constructors and ModuleContext now inherit the Platinum instance's immutable storage scope instead of silently choosing LIVE. The Test Mode config snapshot also clones the defaults tree. This reduces accidental first-party LIVE writes if a scoped service is constructed through a convenience overload, but does not isolate low-level path-only constructors or hostile external filesystem/API access. The global Test Mode activation barrier remains closed.

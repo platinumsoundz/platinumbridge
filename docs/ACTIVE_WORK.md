@@ -2444,3 +2444,7 @@ Added `Platinum.storageScope()` and changed convenience constructors for `Module
 ## FND-04BJ — direct public constructor guards — 2026-11-16
 
 Added TEST-scope constructor rejection to `DefaultPlatinumApi`, `AtlasCommand`, `FeedbackCentre`, `PlatinumMenu` and `PlayerQualityOfLife`. This prevents a third-party plugin holding the Platinum instance from bypassing bootstrap skips by directly constructing these known first-party API/player-facing components. The owner setup command and safe catalogue remain the intended control surface. Arbitrary external plugin, reflection, Bukkit and path-only store access remain UNVERIFIED. No tests/build/runtime run.
+
+## FND-04BK — plugin-bound constructor scope inheritance — 2026-11-16
+
+Closed a convenience-constructor scope bypass: plugin-bound PlayerProfileService, PlayerProfileStore, NativeEconomyProvider, PropertyService, ShopService, ForgeTransactionService and BossStewardshipLedger constructors now inherit the captured Platinum scope. ModuleContext's convenience constructors do likewise, and its unreachable LIVE diagnostic fallback was removed. The Test Mode config snapshot now deep-copies defaults rather than sharing the LIVE defaults object; its focused test was extended. Low-level path-only compatibility constructors still require callers to choose/pass a scope explicitly. External direct filesystem/API access remains unverified. Tests/build were not run.
