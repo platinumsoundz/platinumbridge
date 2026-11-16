@@ -92,11 +92,20 @@ public final class ForgeTransactionService {
         if (!compensationJournal.available() || transactionId == null
                 || !"forge".equals(transactionId.namespace())
                 || reason == null || reason.isBlank() || reason.trim().length() > 256) return false;
-        RecoveryEvidence evidence = recoveryEvidence().stream()
-                .filter(candidate -> candidate.entry().transactionId().equals(transactionId))
+        ForgeCompensationJournal.Entry entry = recoveryEntries().stream()
+                .filter(candidate -> candidate.transactionId().equals(transactionId))
                 .findFirst().orElse(null);
-        if (evidence == null || !evidence.receiptLookupSupported() || !evidence.receiptLookupCompleted()
-                || !evidence.debitReceiptFound() || !evidence.refundReceiptFound()) return false;
+        if (entry == null || entry.status() != ForgeCompensationJournal.Status.MANUAL_REVIEW) return false;
+        var economy = plugin.getEconomyModule().service();
+        if (!economy.supportsDurableTransferReceipts()) return false;
+        try {
+            if (!economy.hasProcessedTransaction(entry.transactionId())
+                    || !economy.hasProcessedTransaction(entry.refundTransactionId())) return false;
+        } catch (RuntimeException lookupFailure) {
+            plugin.getLogger().warning("[Forge] Could not confirm exact refund receipts for "
+                    + transactionId + ": " + lookupFailure.getMessage());
+            return false;
+        }
         return compensationJournal.markRefundedAfterReceiptEvidence(
                 transactionId, System.currentTimeMillis(), reason.trim());
     }
