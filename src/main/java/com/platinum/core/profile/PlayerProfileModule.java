@@ -176,16 +176,12 @@ public final class PlayerProfileModule implements PlatinumModule {
         attachment.setPermission("platinum.population.admin", true);
         attachment.setPermission("platinum.dungeons.instance.bypass", true);
         testerAttachments.put(player.getUniqueId(), attachment);
-        try {
-            applyMaximumTesterProgress(player);
-            topUpTesterBalance(player);
-            player.sendMessage("§bPlatinum Owner Tester access enabled: maximum progression, registered abilities and test funds are ready.");
-        } catch (Exception failure) {
-            PermissionAttachment failedAttachment = testerAttachments.remove(player.getUniqueId());
-            if (failedAttachment != null) failedAttachment.remove();
-            player.sendMessage("§cOwner Tester setup was incomplete. Tester permissions were withheld; the existing backup has been preserved.");
-            plugin.getLogger().severe("[Owner Tester] Setup failed for " + player.getUniqueId() + ": " + failure.getMessage());
-        }
+        // Do not mutate the verified owner's live profile or native economy as a
+        // side effect of joining. Isolated Test Mode has not yet been implemented.
+        // The legacy restore command remains available for an owner who needs to
+        // reconcile an older tester session.
+        player.sendMessage("§bPlatinum Owner access enabled. Live profile progression and native balance were left unchanged; isolated Test Mode is not yet available.");
+        plugin.getLogger().info("[Owner Tester] Scoped owner permissions enabled without changing live profile or economy data.");
     }
 
 
