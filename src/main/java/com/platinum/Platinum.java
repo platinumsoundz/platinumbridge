@@ -154,6 +154,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private TombstoneService tombstoneService;
     private com.platinum.core.dungeon.DungeonInstanceLeaseRegistry dungeonInstanceLeaseRegistry;
     private com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider dungeonInstanceWorldProvider;
+    private org.bukkit.scheduler.BukkitTask pluginInventoryRefreshTask;
 
     /**
      * Classifies an interrupted setup transaction without attempting an
@@ -446,7 +447,8 @@ public class Platinum extends JavaPlugin implements Listener {
             writeDiagnosticReport();
             getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
             // Scan on the next tick so plugins later in the enable order have reported their final state.
-            getServer().getScheduler().runTaskLater(this, this::refreshPluginInventory, 1L);
+            pluginInventoryRefreshTask = getServer().getScheduler().runTaskLater(
+                    this, this::refreshPluginInventory, 1L);
         } catch (Exception | LinkageError failure) {
             if (diagnosticService != null) {
                 diagnosticService.record(DiagnosticSeverity.CRITICAL, "core", DiagnosticPhase.BOOTSTRAP,
@@ -587,6 +589,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (pluginInventoryRefreshTask != null) {
+            pluginInventoryRefreshTask.cancel();
+            pluginInventoryRefreshTask = null;
+        }
         if (playerQualityOfLife != null) playerQualityOfLife.disable();
         if (feedbackCentre != null) feedbackCentre.close();
         if (platinumMenu != null) platinumMenu.close();
