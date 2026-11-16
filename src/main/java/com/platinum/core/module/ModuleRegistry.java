@@ -56,6 +56,11 @@ public final class ModuleRegistry {
         }
     }
 
+    /** Immutable storage scope shared by every module and bootstrap-owned gameplay service. */
+    public com.platinum.core.setup.TestModeStorageScope storageScope() {
+        return storageScope;
+    }
+
     public synchronized void register(PlatinumModule module) {
         Objects.requireNonNull(module, "module");
         if (started || closed) {
