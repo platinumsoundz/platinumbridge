@@ -99,21 +99,14 @@ public final class ForgeTransactionService {
         if (entry == null || entry.status() != ForgeCompensationJournal.Status.MANUAL_REVIEW) return false;
         var economy = plugin.getEconomyModule().service();
         boolean lookupSupported = economy.supportsDurableTransferReceipts();
-        boolean lookupCompleted = false;
-        boolean debitReceiptFound = false;
-        boolean refundReceiptFound = false;
-        if (lookupSupported) {
-            try {
-                debitReceiptFound = economy.hasProcessedTransaction(entry.transactionId());
-                refundReceiptFound = economy.hasProcessedTransaction(entry.refundTransactionId());
-                lookupCompleted = true;
-            } catch (RuntimeException lookupFailure) {
-                plugin.getLogger().warning("[Forge] Could not confirm exact refund receipts for "
-                        + transactionId + ": " + lookupFailure.getMessage());
-            }
+        ForgeReceiptVerifier.Evidence evidence = ForgeReceiptVerifier.inspect(
+                lookupSupported, entry.transactionId(), entry.refundTransactionId(),
+                economy::hasProcessedTransaction);
+        if (evidence.lookupSupported() && !evidence.lookupCompleted()) {
+            plugin.getLogger().warning("[Forge] Could not confirm exact refund receipts for " + transactionId);
         }
-        if (!RecoveryReceiptPolicy.canConfirmForgeRefund(lookupSupported, lookupCompleted,
-                debitReceiptFound, refundReceiptFound)) return false;
+        if (!RecoveryReceiptPolicy.canConfirmForgeRefund(evidence.lookupSupported(),
+                evidence.lookupCompleted(), evidence.debitReceiptFound(), evidence.refundReceiptFound())) return false;
         return compensationJournal.markRefundedAfterReceiptEvidence(
                 transactionId, System.currentTimeMillis(), reason.trim());
     }
@@ -131,20 +124,14 @@ public final class ForgeTransactionService {
         boolean supported = economy.supportsDurableTransferReceipts();
         java.util.List<RecoveryEvidence> result = new java.util.ArrayList<>();
         for (ForgeCompensationJournal.Entry entry : recoveryEntries()) {
-            boolean debit = false;
-            boolean refund = false;
-            boolean completed = false;
-            if (supported) {
-                try {
-                    debit = economy.hasProcessedTransaction(entry.transactionId());
-                    refund = economy.hasProcessedTransaction(entry.refundTransactionId());
-                    completed = true;
-                } catch (RuntimeException lookupFailure) {
-                    plugin.getLogger().warning("[Forge] Could not inspect economy receipts for "
-                            + entry.transactionId() + ": " + lookupFailure.getMessage());
-                }
+            ForgeReceiptVerifier.Evidence evidence = ForgeReceiptVerifier.inspect(
+                    supported, entry.transactionId(), entry.refundTransactionId(),
+                    economy::hasProcessedTransaction);
+            if (evidence.lookupSupported() && !evidence.lookupCompleted()) {
+                plugin.getLogger().warning("[Forge] Could not inspect economy receipts for " + entry.transactionId());
             }
-            result.add(new RecoveryEvidence(entry, supported, completed, debit, refund));
+            result.add(new RecoveryEvidence(entry, evidence.lookupSupported(), evidence.lookupCompleted(),
+                    evidence.debitReceiptFound(), evidence.refundReceiptFound()));
         }
         return java.util.List.copyOf(result);
     }
