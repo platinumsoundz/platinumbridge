@@ -48,4 +48,33 @@ class AdaptivePerformanceServiceTest {
         assertEquals(true, adminOnly.admins());
     }
 
+
+    @Test
+    void classifiesPressureAtDocumentedBoundaries() {
+        assertEquals(AdaptivePerformanceService.Pressure.NORMAL,
+                AdaptivePerformanceService.classifyPressure(20.0, 84.9, 1499, 1199));
+        assertEquals(AdaptivePerformanceService.Pressure.ELEVATED,
+                AdaptivePerformanceService.classifyPressure(17.0, 85.0, 0, 0));
+        assertEquals(AdaptivePerformanceService.Pressure.ELEVATED,
+                AdaptivePerformanceService.classifyPressure(16.99, 80.0, 0, 0));
+        assertEquals(AdaptivePerformanceService.Pressure.ELEVATED,
+                AdaptivePerformanceService.classifyPressure(20.0, 80.0, 1500, 0));
+        assertEquals(AdaptivePerformanceService.Pressure.ELEVATED,
+                AdaptivePerformanceService.classifyPressure(20.0, 80.0, 0, 1200));
+        assertEquals(AdaptivePerformanceService.Pressure.CRITICAL,
+                AdaptivePerformanceService.classifyPressure(11.99, 80.0, 0, 0));
+        assertEquals(AdaptivePerformanceService.Pressure.CRITICAL,
+                AdaptivePerformanceService.classifyPressure(20.0, 95.0, 0, 0));
+    }
+
+    @Test
+    void reportsRecommendationsWithoutEnablingAutomaticAdjustments() {
+        assertEquals(100, AdaptivePerformanceService.recommendedWorkBudgetPercent(
+                AdaptivePerformanceService.Pressure.NORMAL));
+        assertEquals(75, AdaptivePerformanceService.recommendedWorkBudgetPercent(
+                AdaptivePerformanceService.Pressure.ELEVATED));
+        assertEquals(50, AdaptivePerformanceService.recommendedWorkBudgetPercent(
+                AdaptivePerformanceService.Pressure.CRITICAL));
+    }
+
 }
