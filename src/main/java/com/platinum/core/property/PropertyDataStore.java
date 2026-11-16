@@ -41,8 +41,10 @@ final class PropertyDataStore {
     synchronized YamlConfiguration load() {
         if (cache != null) return cache;
         Path backup = backupPath();
-        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())
-                || !isSafePath(backupTemporaryPath())) {
+        // Loading reads only the primary/backup pair. Write-temporary paths
+        // are checked at save time so an unrelated stale temp symlink cannot
+        // prevent safe read-only recovery from a validated backup.
+        if (!isSafeParentPath(file) || !isSafePath(backup)) {
             throw new IllegalStateException("Property storage paths are unsafe: " + file);
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -87,8 +89,9 @@ final class PropertyDataStore {
             throw new IOException("Property storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
-        if (!isSafeParentPath(file) || !isSafePath(file) || !isSafePath(backup)
-                || !isSafePath(temporary) || !isSafePath(backupTemporary)) {
+        if (!isSafeParentPath(file)
+                || (!isSafePath(file) && !(recoveredFromBackup && Files.isSymbolicLink(file)))
+                || !isSafePath(backup) || !isSafePath(temporary) || !isSafePath(backupTemporary)) {
             throw new IOException("Property storage paths became unsafe after directory creation.");
         }
         byte[] snapshot = updated.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
