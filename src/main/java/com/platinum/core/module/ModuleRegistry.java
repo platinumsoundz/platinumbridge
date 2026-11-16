@@ -26,6 +26,7 @@ public final class ModuleRegistry {
 
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
+    private final com.platinum.core.setup.TestModeStorageScope storageScope;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final FeatureRegistry featureRegistry = new FeatureRegistry();
     private Map<String, FeatureRegistry.Snapshot> featureSnapshots = Map.of();
@@ -38,12 +39,18 @@ public final class ModuleRegistry {
     public record ModuleSnapshot(String id, String displayName, ModuleState state, String lastError) { }
 
     public ModuleRegistry(JavaPlugin plugin) {
-        this(plugin, null);
+        this(plugin, null, com.platinum.core.setup.TestModeStorageScope.live());
     }
 
     public ModuleRegistry(JavaPlugin plugin, DiagnosticService diagnostics) {
+        this(plugin, diagnostics, com.platinum.core.setup.TestModeStorageScope.live());
+    }
+
+    public ModuleRegistry(JavaPlugin plugin, DiagnosticService diagnostics,
+                          com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = diagnostics;
+        this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
     }
 
     public synchronized void register(PlatinumModule module) {
@@ -146,7 +153,7 @@ public final class ModuleRegistry {
                 continue;
             }
 
-            entry.context = new ModuleContext(plugin, id, diagnostics);
+            entry.context = new ModuleContext(plugin, id, diagnostics, storageScope);
             entry.state = ModuleState.ENABLING;
             resolveFeatureStates(false);
 
