@@ -342,9 +342,13 @@ public class Platinum extends JavaPlugin implements Listener {
             if (hudModule != null && hudModule.isConfigReloadAvailable()) {
                 configEngine.registerReloadParticipant(hudModule);
             }
-            platinumApi = new DefaultPlatinumApi(this);
-            getServer().getServicesManager().register(
-                    PlatinumApi.class, platinumApi, this, ServicePriority.Normal);
+            if (!moduleRegistry.storageScope().isTest()) {
+                platinumApi = new DefaultPlatinumApi(this);
+                getServer().getServicesManager().register(
+                        PlatinumApi.class, platinumApi, this, ServicePriority.Normal);
+            } else {
+                getLogger().warning("[Test Mode] Public Platinum API registration is disabled until external callers can be isolated from LIVE services.");
+            }
             teleportCountdownService = new TeleportCountdownService(this, moduleRegistry.storageScope());
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
