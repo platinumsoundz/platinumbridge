@@ -114,13 +114,6 @@
     },
     {
       "file": "src/main/resources/config.yml",
-      "key": "core.performance.adaptive-background-work",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
       "key": "core.setup.owner-uuid",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -8559,14 +8552,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u25c6\""
+      "value": "\"◆\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u2502\""
+      "value": "\"│\""
     },
     {
       "file": "src/main/resources/config.yml",
