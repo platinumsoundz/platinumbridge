@@ -3,7 +3,7 @@
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
 - Main Java files: **468**
-- Test Java files: **289**
+- Test Java files: **290**
 - Markdown documents: **329**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -600,6 +600,7 @@
 | com.platinum.core.explorer | DiscoveryStoreTest | [src/test/java/com/platinum/core/explorer/DiscoveryStoreTest.java](../../src/test/java/com/platinum/core/explorer/DiscoveryStoreTest.java) |
 | com.platinum.core.explorer | ExplorerModuleFeatureTest | [src/test/java/com/platinum/core/explorer/ExplorerModuleFeatureTest.java](../../src/test/java/com/platinum/core/explorer/ExplorerModuleFeatureTest.java) |
 | com.platinum.core.explorer | ExplorerScopeListenerPolicyTest | [src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java](../../src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java) |
+| com.platinum.core.explorer | ExplorerScopeSettingsTest | [src/test/java/com/platinum/core/explorer/ExplorerScopeSettingsTest.java](../../src/test/java/com/platinum/core/explorer/ExplorerScopeSettingsTest.java) |
 | com.platinum.core.feedback | FeedbackCentreStorageRulesTest | [src/test/java/com/platinum/core/feedback/FeedbackCentreStorageRulesTest.java](../../src/test/java/com/platinum/core/feedback/FeedbackCentreStorageRulesTest.java) |
 | com.platinum.core.forge | ForgeCatalogueConfigTest | [src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java](../../src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java) |
 | com.platinum.core.forge | ForgeCompensationJournalTest | [src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java](../../src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java) |
