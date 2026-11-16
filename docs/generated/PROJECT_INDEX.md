@@ -2,9 +2,9 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **469**
-- Test Java files: **291**
-- Markdown documents: **329**
+- Main Java files: **471**
+- Test Java files: **293**
+- Markdown documents: **332**
 - Main resources: **4**
 - GitHub workflows: **5**
 - Configuration entries: **1460**
@@ -95,6 +95,7 @@
 | com.platinum.core.community | CommunitySettlementEconomyRules | [src/main/java/com/platinum/core/community/CommunitySettlementEconomyRules.java](../../src/main/java/com/platinum/core/community/CommunitySettlementEconomyRules.java) |
 | com.platinum.core.community | CommunityStore | [src/main/java/com/platinum/core/community/CommunityStore.java](../../src/main/java/com/platinum/core/community/CommunityStore.java) |
 | com.platinum.core.community | FactionService | [src/main/java/com/platinum/core/community/FactionService.java](../../src/main/java/com/platinum/core/community/FactionService.java) |
+| com.platinum.core.community | GuildBankReceiptVerifier | [src/main/java/com/platinum/core/community/GuildBankReceiptVerifier.java](../../src/main/java/com/platinum/core/community/GuildBankReceiptVerifier.java) |
 | com.platinum.core.community | GuildBankRequestJournal | [src/main/java/com/platinum/core/community/GuildBankRequestJournal.java](../../src/main/java/com/platinum/core/community/GuildBankRequestJournal.java) |
 | com.platinum.core.community | GuildBankService | [src/main/java/com/platinum/core/community/GuildBankService.java](../../src/main/java/com/platinum/core/community/GuildBankService.java) |
 | com.platinum.core.community | GuildProgression | [src/main/java/com/platinum/core/community/GuildProgression.java](../../src/main/java/com/platinum/core/community/GuildProgression.java) |
@@ -193,6 +194,7 @@
 | com.platinum.core.forge | ForgeCompensationJournal | [src/main/java/com/platinum/core/forge/ForgeCompensationJournal.java](../../src/main/java/com/platinum/core/forge/ForgeCompensationJournal.java) |
 | com.platinum.core.forge | ForgeEquipmentIdentityService | [src/main/java/com/platinum/core/forge/ForgeEquipmentIdentityService.java](../../src/main/java/com/platinum/core/forge/ForgeEquipmentIdentityService.java) |
 | com.platinum.core.forge | ForgeModule | [src/main/java/com/platinum/core/forge/ForgeModule.java](../../src/main/java/com/platinum/core/forge/ForgeModule.java) |
+| com.platinum.core.forge | ForgeReceiptVerifier | [src/main/java/com/platinum/core/forge/ForgeReceiptVerifier.java](../../src/main/java/com/platinum/core/forge/ForgeReceiptVerifier.java) |
 | com.platinum.core.forge | ForgeTransactionService | [src/main/java/com/platinum/core/forge/ForgeTransactionService.java](../../src/main/java/com/platinum/core/forge/ForgeTransactionService.java) |
 | com.platinum.core.forge | ForgeUpgradeDefinition | [src/main/java/com/platinum/core/forge/ForgeUpgradeDefinition.java](../../src/main/java/com/platinum/core/forge/ForgeUpgradeDefinition.java) |
 | com.platinum.core.forge | ForgeUpgradeRegistry | [src/main/java/com/platinum/core/forge/ForgeUpgradeRegistry.java](../../src/main/java/com/platinum/core/forge/ForgeUpgradeRegistry.java) |
@@ -330,7 +332,6 @@
 | com.platinum.core.property | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
 | com.platinum.core.property | PropertyService | [src/main/java/com/platinum/core/property/PropertyService.java](../../src/main/java/com/platinum/core/property/PropertyService.java) |
 | com.platinum.core.property | SiegePresenceRules | [src/main/java/com/platinum/core/property/SiegePresenceRules.java](../../src/main/java/com/platinum/core/property/SiegePresenceRules.java) |
-| com.platinum.core.recovery | RecoveryReceiptPolicy | [src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java](../../src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java) |
 | com.platinum.core.quest | BossStewardshipLedger | [src/main/java/com/platinum/core/quest/BossStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/BossStewardshipLedger.java) |
 | com.platinum.core.quest | ChallengePeriods | [src/main/java/com/platinum/core/quest/ChallengePeriods.java](../../src/main/java/com/platinum/core/quest/ChallengePeriods.java) |
 | com.platinum.core.quest | DialogueChoiceRules | [src/main/java/com/platinum/core/quest/DialogueChoiceRules.java](../../src/main/java/com/platinum/core/quest/DialogueChoiceRules.java) |
@@ -348,6 +349,7 @@
 | com.platinum.core.quest | VanillaStructureDiscoveryRules | [src/main/java/com/platinum/core/quest/VanillaStructureDiscoveryRules.java](../../src/main/java/com/platinum/core/quest/VanillaStructureDiscoveryRules.java) |
 | com.platinum.core.quest | WitherEndgameService | [src/main/java/com/platinum/core/quest/WitherEndgameService.java](../../src/main/java/com/platinum/core/quest/WitherEndgameService.java) |
 | com.platinum.core.quest | WitherStewardshipLedger | [src/main/java/com/platinum/core/quest/WitherStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/WitherStewardshipLedger.java) |
+| com.platinum.core.recovery | RecoveryReceiptPolicy | [src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java](../../src/main/java/com/platinum/core/recovery/RecoveryReceiptPolicy.java) |
 | com.platinum.core.security | CapabilityService | [src/main/java/com/platinum/core/security/CapabilityService.java](../../src/main/java/com/platinum/core/security/CapabilityService.java) |
 | com.platinum.core.setup | ServerPresetCatalog | [src/main/java/com/platinum/core/setup/ServerPresetCatalog.java](../../src/main/java/com/platinum/core/setup/ServerPresetCatalog.java) |
 | com.platinum.core.setup | ServerPresetPreview | [src/main/java/com/platinum/core/setup/ServerPresetPreview.java](../../src/main/java/com/platinum/core/setup/ServerPresetPreview.java) |
@@ -532,6 +534,7 @@
 | com.platinum.core.community | CommunityInviteExpiryRulesTest | [src/test/java/com/platinum/core/community/CommunityInviteExpiryRulesTest.java](../../src/test/java/com/platinum/core/community/CommunityInviteExpiryRulesTest.java) |
 | com.platinum.core.community | CommunitySettlementEconomyRulesTest | [src/test/java/com/platinum/core/community/CommunitySettlementEconomyRulesTest.java](../../src/test/java/com/platinum/core/community/CommunitySettlementEconomyRulesTest.java) |
 | com.platinum.core.community | CommunityStoreTest | [src/test/java/com/platinum/core/community/CommunityStoreTest.java](../../src/test/java/com/platinum/core/community/CommunityStoreTest.java) |
+| com.platinum.core.community | GuildBankReceiptVerifierTest | [src/test/java/com/platinum/core/community/GuildBankReceiptVerifierTest.java](../../src/test/java/com/platinum/core/community/GuildBankReceiptVerifierTest.java) |
 | com.platinum.core.community | GuildBankRequestJournalTest | [src/test/java/com/platinum/core/community/GuildBankRequestJournalTest.java](../../src/test/java/com/platinum/core/community/GuildBankRequestJournalTest.java) |
 | com.platinum.core.community | GuildBankServiceTest | [src/test/java/com/platinum/core/community/GuildBankServiceTest.java](../../src/test/java/com/platinum/core/community/GuildBankServiceTest.java) |
 | com.platinum.core.community | GuildProgressionTest | [src/test/java/com/platinum/core/community/GuildProgressionTest.java](../../src/test/java/com/platinum/core/community/GuildProgressionTest.java) |
@@ -606,6 +609,7 @@
 | com.platinum.core.forge | ForgeCatalogueConfigTest | [src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java](../../src/test/java/com/platinum/core/forge/ForgeCatalogueConfigTest.java) |
 | com.platinum.core.forge | ForgeCompensationJournalTest | [src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java](../../src/test/java/com/platinum/core/forge/ForgeCompensationJournalTest.java) |
 | com.platinum.core.forge | ForgeEquipmentIdentityServiceTest | [src/test/java/com/platinum/core/forge/ForgeEquipmentIdentityServiceTest.java](../../src/test/java/com/platinum/core/forge/ForgeEquipmentIdentityServiceTest.java) |
+| com.platinum.core.forge | ForgeReceiptVerifierTest | [src/test/java/com/platinum/core/forge/ForgeReceiptVerifierTest.java](../../src/test/java/com/platinum/core/forge/ForgeReceiptVerifierTest.java) |
 | com.platinum.core.forge | ForgeTransactionIdentityTest | [src/test/java/com/platinum/core/forge/ForgeTransactionIdentityTest.java](../../src/test/java/com/platinum/core/forge/ForgeTransactionIdentityTest.java) |
 | com.platinum.core.forge | ForgeUpgradeRegistryTest | [src/test/java/com/platinum/core/forge/ForgeUpgradeRegistryTest.java](../../src/test/java/com/platinum/core/forge/ForgeUpgradeRegistryTest.java) |
 | com.platinum.core.identity | IdentityKeyTest | [src/test/java/com/platinum/core/identity/IdentityKeyTest.java](../../src/test/java/com/platinum/core/identity/IdentityKeyTest.java) |
@@ -682,7 +686,6 @@
 | com.platinum.core.property | ClaimProtectionRulesTest | [src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java](../../src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java) |
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
-| com.platinum.core.recovery | RecoveryReceiptPolicyTest | [src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java](../../src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java) |
 | com.platinum.core.quest | ChallengePeriodsTest | [src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java](../../src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java) |
 | com.platinum.core.quest | DialogueChoiceRulesTest | [src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java](../../src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java) |
 | com.platinum.core.quest | DialogueGraphTest | [src/test/java/com/platinum/core/quest/DialogueGraphTest.java](../../src/test/java/com/platinum/core/quest/DialogueGraphTest.java) |
@@ -692,6 +695,7 @@
 | com.platinum.core.quest | QuestPrerequisiteRulesTest | [src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java) |
 | com.platinum.core.quest | VanillaStructureDiscoveryRulesTest | [src/test/java/com/platinum/core/quest/VanillaStructureDiscoveryRulesTest.java](../../src/test/java/com/platinum/core/quest/VanillaStructureDiscoveryRulesTest.java) |
 | com.platinum.core.quest | WitherStewardshipLedgerTest | [src/test/java/com/platinum/core/quest/WitherStewardshipLedgerTest.java](../../src/test/java/com/platinum/core/quest/WitherStewardshipLedgerTest.java) |
+| com.platinum.core.recovery | RecoveryReceiptPolicyTest | [src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java](../../src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java) |
 | com.platinum.core.security | CapabilityPermissionCoverageTest | [src/test/java/com/platinum/core/security/CapabilityPermissionCoverageTest.java](../../src/test/java/com/platinum/core/security/CapabilityPermissionCoverageTest.java) |
 | com.platinum.core.security | CapabilityServiceTest | [src/test/java/com/platinum/core/security/CapabilityServiceTest.java](../../src/test/java/com/platinum/core/security/CapabilityServiceTest.java) |
 | com.platinum.core.setup | ServerPresetCatalogTest | [src/test/java/com/platinum/core/setup/ServerPresetCatalogTest.java](../../src/test/java/com/platinum/core/setup/ServerPresetCatalogTest.java) |
@@ -782,7 +786,7 @@
 
 ## Module candidates
 
-> Filename-based candidates only; verify registration and runtime readiness in source.
+ > Filename-based candidates only; verify registration and runtime readiness in source.
 
 | Candidate | File |
 |---|---|
@@ -828,7 +832,7 @@
 
 ## Shared service / provider candidates
 
-> Filename-based navigation only; this is not a dependency graph.
+ > Filename-based navigation only; this is not a dependency graph.
 
 | Candidate | File |
 |---|---|
@@ -2314,33 +2318,33 @@
 | src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.description | Apply and remove time-limited player bans. |
 | src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.default | false |
 | src/main/resources/plugin.yml | commands.platinum.description | Platinum Core player menu and command root; use /platinum admin for staff controls. |
-| src/main/resources/plugin.yml | commands.platinum.usage | /platinum help | /balance | /pay | /skills | /market | /trade | /admin |
+| src/main/resources/plugin.yml | commands.platinum.usage | /platinum help \| /balance \| /pay \| /skills \| /market \| /trade \| /admin |
 | src/main/resources/plugin.yml | commands.menu.description | Opens the Platinum Core main menu. |
 | src/main/resources/plugin.yml | commands.menu.usage | /menu |
 | src/main/resources/plugin.yml | commands.population.description | Manages Living Population NPCs and read-only diagnostics. |
-| src/main/resources/plugin.yml | commands.population.usage | /population [status|create|spawn] |
+| src/main/resources/plugin.yml | commands.population.usage | /population [status\|create\|spawn] |
 | src/main/resources/plugin.yml | commands.grave.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.grave.usage | /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
+| src/main/resources/plugin.yml | commands.grave.usage | /grave [list [page]\|public [page]\|open <tombstone-uuid>\|review [tombstone-uuid]] |
 | src/main/resources/plugin.yml | commands.tombstones.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.tombstones.usage | /tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
+| src/main/resources/plugin.yml | commands.tombstones.usage | /tombstones [list [page]\|public [page]\|open <tombstone-uuid>\|review [tombstone-uuid]] |
 | src/main/resources/plugin.yml | commands.atlas.description | Opens your World Atlas and manages personal waypoints. |
-| src/main/resources/plugin.yml | commands.atlas.usage | /atlas [list|waypoint] |
+| src/main/resources/plugin.yml | commands.atlas.usage | /atlas [list\|waypoint] |
 | src/main/resources/plugin.yml | commands.feedback.description | Submit positive or negative feedback to the Platinum team. |
-| src/main/resources/plugin.yml | commands.feedback.usage | /feedback [good|bad <message>|review] |
+| src/main/resources/plugin.yml | commands.feedback.usage | /feedback [good\|bad <message>\|review] |
 | src/main/resources/plugin.yml | commands.vitals.description | View your current Platinum survival status. |
 | src/main/resources/plugin.yml | commands.vitals.usage | /vitals |
 | src/main/resources/plugin.yml | commands.balance.description | "View your Platinum account balance and transaction history." |
-| src/main/resources/plugin.yml | commands.balance.usage | "/balance [player] | history [1-50]" |
+| src/main/resources/plugin.yml | commands.balance.usage | "/balance [player] \| history [1-50]" |
 | src/main/resources/plugin.yml | commands.pay.description | "Send Platinum currency to another online player." |
 | src/main/resources/plugin.yml | commands.pay.usage | "/pay <player> <amount>" |
 | src/main/resources/plugin.yml | commands.market.description | "Browse and manage the player marketplace." |
-| src/main/resources/plugin.yml | commands.market.usage | "/market [help|...]" |
+| src/main/resources/plugin.yml | commands.market.usage | "/market [help\|...]" |
 | src/main/resources/plugin.yml | commands.guildbank.description | "Manage your guild treasury." |
-| src/main/resources/plugin.yml | commands.guildbank.usage | "/guildbank balance|deposit|withdraw|status|new" |
+| src/main/resources/plugin.yml | commands.guildbank.usage | "/guildbank balance\|deposit\|withdraw\|status\|new" |
 | src/main/resources/plugin.yml | commands.trade.description | "Request and manage player trades." |
-| src/main/resources/plugin.yml | commands.trade.usage | "/trade <player>|accept|deny|cancel" |
+| src/main/resources/plugin.yml | commands.trade.usage | "/trade <player>\|accept\|deny\|cancel" |
 | src/main/resources/plugin.yml | commands.companions.description | "Manage your companion roster." |
-| src/main/resources/plugin.yml | commands.companions.usage | "/companions [roster|inspect|summon|stable]" |
+| src/main/resources/plugin.yml | commands.companions.usage | "/companions [roster\|inspect\|summon\|stable]" |
 | src/main/resources/plugin.yml | commands.progress.description | "View Platinum progression." |
 | src/main/resources/plugin.yml | commands.progress.usage | "/progress" |
 | src/main/resources/plugin.yml | commands.xp.description | "View or administer Platinum experience." |
@@ -2348,21 +2352,21 @@
 | src/main/resources/plugin.yml | commands.level.description | "View Platinum level." |
 | src/main/resources/plugin.yml | commands.level.usage | "/level" |
 | src/main/resources/plugin.yml | commands.skills.description | "View skills or administer skill XP." |
-| src/main/resources/plugin.yml | commands.skills.usage | "/skills [give|...]" |
+| src/main/resources/plugin.yml | commands.skills.usage | "/skills [give\|...]" |
 | src/main/resources/plugin.yml | commands.abilities.description | "View unlocked abilities." |
 | src/main/resources/plugin.yml | commands.abilities.usage | "/abilities" |
 | src/main/resources/plugin.yml | commands.ability.description | "Use or inspect an ability." |
 | src/main/resources/plugin.yml | commands.ability.usage | "/ability <...>" |
 | src/main/resources/plugin.yml | commands.survival.description | "View and manage survival systems." |
-| src/main/resources/plugin.yml | commands.survival.usage | "/survival [status|...]" |
+| src/main/resources/plugin.yml | commands.survival.usage | "/survival [status\|...]" |
 | src/main/resources/plugin.yml | commands.event.description | "View or manage Platinum events." |
-| src/main/resources/plugin.yml | commands.event.usage | "/event [status|...]" |
+| src/main/resources/plugin.yml | commands.event.usage | "/event [status\|...]" |
 | src/main/resources/plugin.yml | commands.moderate.description | "Use permission-gated moderation tools." |
-| src/main/resources/plugin.yml | commands.moderate.usage | "/moderate [reports|warn|mute|kick|tempban]" |
+| src/main/resources/plugin.yml | commands.moderate.usage | "/moderate [reports\|warn\|mute\|kick\|tempban]" |
 | src/main/resources/plugin.yml | commands.admin.description | "Open the Platinum staff control panel." |
 | src/main/resources/plugin.yml | commands.admin.usage | "/admin" |
 | src/main/resources/plugin.yml | commands.diagnostics.description | "View Platinum diagnostic reports." |
-| src/main/resources/plugin.yml | commands.diagnostics.usage | "/diagnostics [search|...]" |
+| src/main/resources/plugin.yml | commands.diagnostics.usage | "/diagnostics [search\|...]" |
 | src/main/resources/plugin.yml | commands.health.description | "View Platinum health diagnostics." |
 | src/main/resources/plugin.yml | commands.health.usage | "/health" |
 | src/main/resources/plugin.yml | commands.modules.description | "View Platinum module readiness." |
@@ -2370,15 +2374,15 @@
 | src/main/resources/plugin.yml | commands.platform.description | "View platform diagnostics." |
 | src/main/resources/plugin.yml | commands.platform.usage | "/platform" |
 | src/main/resources/plugin.yml | commands.config.description | "Preview and manage Platinum configuration." |
-| src/main/resources/plugin.yml | commands.config.usage | "/config [preview|...]" |
+| src/main/resources/plugin.yml | commands.config.usage | "/config [preview\|...]" |
 | src/main/resources/plugin.yml | commands.setup.description | "Preview and manage server setup." |
-| src/main/resources/plugin.yml | commands.setup.usage | "/setup [preview|wizard|...]" |
+| src/main/resources/plugin.yml | commands.setup.usage | "/setup [preview\|wizard\|...]" |
 | src/main/resources/plugin.yml | commands.rewards.description | "View reward diagnostics." |
 | src/main/resources/plugin.yml | commands.rewards.usage | "/rewards" |
 | src/main/resources/plugin.yml | commands.money.description | "Administer Platinum balances." |
-| src/main/resources/plugin.yml | commands.money.usage | "/money <player> <add|take> <amount>" |
+| src/main/resources/plugin.yml | commands.money.usage | "/money <player> <add\|take> <amount>" |
 | src/main/resources/plugin.yml | commands.economy.description | "Inspect and reconcile the Platinum economy." |
-| src/main/resources/plugin.yml | commands.economy.usage | "/economy [status|reconcile|...]" |
+| src/main/resources/plugin.yml | commands.economy.usage | "/economy [status\|reconcile\|...]" |
 | src/main/resources/plugin.yml | commands.plugins.description | "Inspect the plugin inventory." |
 | src/main/resources/plugin.yml | commands.plugins.usage | "/plugins" |
 | src/main/resources/plugin.yml | commands.debug.description | "Open Platinum developer diagnostics." |
@@ -2386,17 +2390,17 @@
 | src/main/resources/plugin.yml | commands.performance.description | "View adaptive performance diagnostics." |
 | src/main/resources/plugin.yml | commands.performance.usage | "/performance" |
 | src/main/resources/plugin.yml | commands.onboarding.description | "Review or resume optional player onboarding." |
-| src/main/resources/plugin.yml | commands.onboarding.usage | "/onboarding [status|complete|skip|resume]" |
+| src/main/resources/plugin.yml | commands.onboarding.usage | "/onboarding [status\|complete\|skip\|resume]" |
 | src/main/resources/plugin.yml | commands.profile.description | "Export or import a same-UUID player profile." |
-| src/main/resources/plugin.yml | commands.profile.usage | "/profile export|import <uuid>" |
+| src/main/resources/plugin.yml | commands.profile.usage | "/profile export\|import <uuid>" |
 | src/main/resources/plugin.yml | commands.challenge.description | "Submit or moderate player challenges." |
-| src/main/resources/plugin.yml | commands.challenge.usage | "/challenge [help|...]" |
+| src/main/resources/plugin.yml | commands.challenge.usage | "/challenge [help\|...]" |
 | src/main/resources/plugin.yml | commands.recovery.description | "Inspect or reconcile recovery records." |
-| src/main/resources/plugin.yml | commands.recovery.usage | "/recovery [help|...]" |
+| src/main/resources/plugin.yml | commands.recovery.usage | "/recovery [help\|...]" |
 | src/main/resources/plugin.yml | commands.dungeon-recovery.description | "Review managed dungeon recovery state." |
-| src/main/resources/plugin.yml | commands.dungeon-recovery.usage | "/dungeon-recovery [help|...]" |
+| src/main/resources/plugin.yml | commands.dungeon-recovery.usage | "/dungeon-recovery [help\|...]" |
 | src/main/resources/plugin.yml | commands.world.description | "Preview managed world lifecycle state." |
-| src/main/resources/plugin.yml | commands.world.usage | "/world [help|...]" |
+| src/main/resources/plugin.yml | commands.world.usage | "/world [help\|...]" |
 | src/main/resources/plugin.yml | commands.tester.description | "Reset the owner tester profile and balance." |
 | src/main/resources/plugin.yml | commands.tester.usage | "/tester reset" |
 
@@ -2752,7 +2756,7 @@
 
 ## Retained reference JARs
 
-> These are not declared as Gradle dependencies and must not be bundled without licence and provenance review.
+ > These are not declared as Gradle dependencies and must not be bundled without licence and provenance review.
 - [PP] Plugin Portal (MODRINTH).jar
 - AuraMobs_A_mob_levels_add-on_for_AuraSkills-2.2.1.jar
 - AuraSkills-2.3.12.jar
