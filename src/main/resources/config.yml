@@ -30,8 +30,7 @@ core:
     # Natural vanilla item despawns are routine. Keep per-item chat notices off unless explicitly requested.
     notify-item-despawn-players: false
     notify-item-despawn-admins: false
-    # Automatic controls may only reduce Platinum-owned background workload, never delete player content.
-    adaptive-background-work: true
+    # Observation-only: the service reports a recommended workload budget but never applies it automatically.
   setup:
     # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
