@@ -35,6 +35,16 @@ class TestModeIsolationRegistryTest {
                 TestModeIsolationRegistry.Subsystem.SCHEDULED_TASKS_CACHES_AND_IN_MEMORY_STATE));
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.EXTERNAL_ECONOMY_AND_NETWORK_PROVIDER_STATE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.DIAGNOSTIC_REPORTS_AND_RUNTIME_HEALTH));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.SETUP_WIZARD_DRAFTS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.COMMAND_AND_TAB_COMPLETION_SURFACE));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.EXTERNAL_API_AND_DIRECT_PLUGIN_CALLERS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.SERVER_LOGS_AND_EXTERNAL_DIAGNOSTICS));
     }
 
     @Test

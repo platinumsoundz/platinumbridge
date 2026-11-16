@@ -296,3 +296,7 @@ Corrected the Test Mode command policy to match the actual nested wizard route, 
 ## FND-04AQ — Test Mode command suggestions
 
 Restricted tab completion to the safe setup/control surface; no LIVE player or administrative suggestions are exposed. Tests added but not run.
+
+## FND-04AR — isolation register expanded
+
+Added five unverified control-plane/observability boundaries to the Test Mode gate. Direct plugin getter access and shared server logs remain unresolved; all new boundaries block activation. Tests updated but not run.

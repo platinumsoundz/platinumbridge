@@ -2368,3 +2368,7 @@ Corrected `TestModeCommandPolicy` against the actual command dispatcher: the saf
 ## FND-04AQ — Test Mode tab-completion privacy — 2026-11-16
 
 The command execution allow-list was not enough: `onTabComplete` still used the LIVE suggestion engine and could expose staff roots, online names, tombstone IDs, moderation targets and recovery records. Test Mode tab completion now returns only `/platinum setup`, safe catalogue categories/pages and the owner wizard's static questionnaire actions/options. All other command roots return no suggestions. Focused tests added but not run; Test Mode remains blocked.
+
+## FND-04AR — expanded isolation register — 2026-11-16
+
+Added five unverified boundaries to the central Test Mode isolation register: diagnostic reports/runtime health, setup wizard drafts, command and tab-completion surface, external API/direct plugin callers, and server logs/external diagnostics. All remain UNVERIFIED; no status was promoted merely because adapters or guards were added. The direct plugin-instance/public getter path remains explicitly unresolved despite disabling Bukkit service-provider registration. Focused registry assertions added but not run.

@@ -302,3 +302,7 @@ Corrected the Test Mode command allow-list to match the real `PlatinumCommand` d
 ## FND-04AQ — command suggestion information boundary — 2026-11-16
 
 `PlatinumCommand.onTabComplete` now applies the Test Mode policy before invoking the normal LIVE suggestion engine. TEST suggestions are limited to the setup root, safe catalogue categories/pages and static owner wizard/questionnaire choices. Online player names, tombstone identifiers, moderation targets, diagnostics, module failure details, plugin inventory and other LIVE suggestions are not queried or returned. Focused tests added but not run.
+
+## FND-04AR — register the new control-plane and observability boundaries — 2026-11-16
+
+Expanded `TestModeIsolationRegistry` with five additional required boundaries: diagnostic reports/runtime health, setup wizard drafts, command/tab-completion surface, external API/direct plugin callers, and server logs/external diagnostics. Every new entry begins UNVERIFIED and blocks activation. Public Bukkit API registration is disabled under TEST, but direct plugin-instance references/public getters remain unverified and are not claimed to be blocked. Registry tests were extended but not run.

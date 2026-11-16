@@ -573,3 +573,7 @@ The Test Mode command policy now follows the actual nested wizard grammar. It pe
 ## FND-04AQ — safe tab-completion surface
 
 The Test Mode command policy now controls suggestions as well as command execution. Only the setup root, safe catalogue and static owner wizard/questionnaire choices are suggested. Live player names, recovery identifiers, moderation targets, diagnostic details and other command roots are not queried or exposed. Tests added but not run.
+
+## FND-04AR — expanded isolation checklist
+
+The central Test Mode register now separately tracks diagnostics/health, setup wizard drafts, command/tab-completion exposure, external API/direct plugin callers, and server logs/external diagnostics. All remain UNVERIFIED and block activation. Disabling the Bukkit service-provider API is not treated as proof against direct plugin-instance access. Focused tests added but not run.
