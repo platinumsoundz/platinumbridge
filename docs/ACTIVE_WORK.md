@@ -2298,3 +2298,7 @@ PlayerProfileStore, PlayerProfileService and PlayerProfileModule now carry the c
 ## FND-04Q — scoped native economy and module guard — 2026-11-16
 
 NativeEconomyProvider now resolves balances, transaction journal and related recovery files using the captured scope. EconomyModule passes that scope and refuses TEST startup because audit, profile-linked transfers, risk monitoring and provider side effects are not yet isolated. Added a test for balances and processed receipts across LIVE and distinct TEST sessions. The economy module remains disabled/unverified for Test Mode. No tests/build/runtime checks were run.
+
+## FND-04R — scoped audit logs — 2026-11-16
+
+AuditLogService and AuditModule now use the captured storage scope for append-only JSONL audit files. Existing constructors remain LIVE by default. Added a test proving TEST audit events do not appear in LIVE or another TEST session. This does not complete audit policy: setup approvals, moderation, owner/security records and external audit integrations still need explicit treatment. No activation boundary is marked isolated from this adapter alone. Tests/build/runtime checks remain unrun.
