@@ -1,5 +1,8 @@
 package com.platinum.core.survival;
 
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
+
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -33,9 +36,12 @@ public final class EventDirectorStore {
     private final Path backup;
 
     public EventDirectorStore(Path dataFolder) {
-        Path root = dataFolder.toAbsolutePath().normalize();
-        file = root.resolve("events").resolve("director.yml");
-        backup = root.resolve("events").resolve("director.yml.bak");
+        this(dataFolder, TestModeStorageScope.live());
+    }
+
+    public EventDirectorStore(Path dataFolder, TestModeStorageScope storageScope) {
+        file = TestModeStoragePaths.resolve(dataFolder, storageScope, "events/director.yml");
+        backup = file.resolveSibling("director.yml.bak");
     }
 
     public synchronized void save(EventDirectorService director) throws IOException {
