@@ -585,3 +585,7 @@ A future TEST bootstrap may not create or mutate the server-wide `config.yml`, n
 ## FND-04AT — direct configuration mutation surfaces
 
 Added defensive Test Mode guards to the direct config writers found in `AdminModule` and `SpawnVillageService`. The menu and command direct writers are currently excluded by existing Test Mode bootstrap and command/listener guards. This is a targeted scan only: direct calls through the public plugin instance/getConfig API remain unresolved, so server configuration remains UNVERIFIED and the global activation barrier stays closed.
+
+## FND-04AU — detached shared config snapshot
+
+The plugin now exposes a detached in-memory config snapshot in TEST scope and blocks the ordinary JavaPlugin save, reload, default-copy and root config-resource replacement methods. Initial read requires an existing regular non-symlink LIVE config. This prevents ordinary plugin callers from changing the cached LIVE config through `getConfig()` or saving/reloading it through JavaPlugin, but it is not a hostile-plugin filesystem sandbox. The direct caller and shared configuration boundaries remain UNVERIFIED.

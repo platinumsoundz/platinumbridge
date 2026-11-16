@@ -64,7 +64,7 @@ public final class ConfigurationEngine {
         }
     }
 
-    static void requireLiveMutationScope(com.platinum.core.setup.TestModeStorageScope scope) {
+    public static void requireLiveMutationScope(com.platinum.core.setup.TestModeStorageScope scope) {
         Objects.requireNonNull(scope, "scope");
         if (scope.isTest()) {
             throw new IllegalStateException(

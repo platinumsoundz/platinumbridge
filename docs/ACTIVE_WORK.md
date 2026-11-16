@@ -2380,3 +2380,7 @@ Added five unverified boundaries to the central Test Mode isolation register: di
 ## FND-04AT — direct config-writer audit — 2026-11-16
 
 A targeted source search found additional direct `config.yml` writers. `AdminModule` now skips developer-setting registration under TEST because those settings save the shared LIVE config. `SpawnVillageService.setServerSpawn()` and `saveRegionSelection()` refuse TEST before mutation; its module already refuses TEST startup because world state is not isolated. `PlatinumMenu` direct writers remain behind its TEST bootstrap skip; `PlatinumCommand` direct writers remain behind the strict command policy and absent inventory listener. This is a targeted search, not an exhaustive guarantee. The public plugin instance/getConfig getter remains an unresolved direct-caller boundary; server configuration and setup approvals remain UNVERIFIED.
+
+## FND-04AU — inherited Bukkit config API guard — 2026-11-16
+
+`Platinum` now detaches the `getConfig()` object under TEST scope and blocks inherited `saveConfig()`, `reloadConfig()`, `saveDefaultConfig()` and root `saveResource("config.yml")` calls. Initial TEST config loading uses `super.reloadConfig()` only after checking that the existing LIVE file is a regular non-symlink file. Root config resource detection normalizes dot segments and Windows separators. A focused path test was added but not run. This protects normal Bukkit entry points, not hostile filesystem/reflection access; direct external plugin callers and server configuration remain UNVERIFIED.

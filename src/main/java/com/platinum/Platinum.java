@@ -101,6 +101,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ModuleRegistry moduleRegistry;
     private DiagnosticService diagnosticService;
     private com.platinum.core.setup.TestModeStorageScope storageScope;
+    private volatile org.bukkit.configuration.file.FileConfiguration testModeConfigSnapshot;
     private RuntimeHealthMonitor runtimeHealthMonitor;
     private AdaptivePerformanceService adaptivePerformanceService;
     private CapabilityService capabilityService;
@@ -218,6 +219,95 @@ public class Platinum extends JavaPlugin implements Listener {
                     + "Setup apply must remain blocked; no recovery write was attempted. "
                     + journalFailure.getMessage());
         }
+    }
+
+    private boolean isTestStorageScope() {
+        return storageScope != null && storageScope.isTest();
+    }
+
+    private void requireLivePluginConfigMutation() {
+        if (storageScope != null) {
+            ConfigurationEngine.requireLiveMutationScope(storageScope);
+        }
+    }
+
+    /**
+     * In Test Mode, expose a detached in-memory snapshot of the existing LIVE
+     * configuration. Mutating that snapshot cannot alter JavaPlugin's cached
+     * LIVE configuration object or the on-disk server-wide config.yml.
+     */
+    @Override
+    public org.bukkit.configuration.file.FileConfiguration getConfig() {
+        if (!isTestStorageScope()) return super.getConfig();
+        org.bukkit.configuration.file.FileConfiguration snapshot = testModeConfigSnapshot;
+        if (snapshot != null) return snapshot;
+        synchronized (this) {
+            if (testModeConfigSnapshot != null) return testModeConfigSnapshot;
+            java.nio.file.Path configPath = getDataFolder().toPath().resolve("config.yml");
+            if (java.nio.file.Files.isSymbolicLink(configPath)
+                    || !java.nio.file.Files.isRegularFile(
+                            configPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw new IllegalStateException(
+                        "Test Mode requires an existing regular LIVE config.yml; no default file will be created.");
+            }
+            // Load the real file once through JavaPlugin, then return only a
+            // detached copy to plugin code running inside this test session.
+            super.reloadConfig();
+            org.bukkit.configuration.file.YamlConfiguration detached =
+                    new org.bukkit.configuration.file.YamlConfiguration();
+            try {
+                org.bukkit.configuration.file.FileConfiguration loaded = super.getConfig();
+                detached.loadFromString(loaded.saveToString());
+                if (loaded.getDefaults() != null) {
+                    detached.setDefaults(loaded.getDefaults());
+                }
+            } catch (org.bukkit.configuration.InvalidConfigurationException malformed) {
+                throw new IllegalStateException(
+                        "The existing LIVE config.yml could not be copied into the Test Mode read-only snapshot.",
+                        malformed);
+            }
+            testModeConfigSnapshot = detached;
+            return testModeConfigSnapshot;
+        }
+    }
+
+    @Override
+    public void saveConfig() {
+        requireLivePluginConfigMutation();
+        super.saveConfig();
+    }
+
+    @Override
+    public void reloadConfig() {
+        requireLivePluginConfigMutation();
+        super.reloadConfig();
+    }
+
+    @Override
+    public void saveDefaultConfig() {
+        requireLivePluginConfigMutation();
+        super.saveDefaultConfig();
+    }
+
+    static boolean targetsRootConfigResource(String resourcePath) {
+        if (resourcePath == null || resourcePath.isBlank()) return false;
+        try {
+            java.nio.file.Path normalised = java.nio.file.Path.of(
+                    resourcePath.replace('\\', '/').trim()).normalize();
+            return !normalised.isAbsolute() && normalised.getNameCount() == 1
+                    && "config.yml".equalsIgnoreCase(normalised.getFileName().toString());
+        } catch (java.nio.file.InvalidPathException invalid) {
+            return false;
+        }
+    }
+
+    @Override
+    public void saveResource(String resourcePath, boolean replace) {
+        if (isTestStorageScope() && targetsRootConfigResource(resourcePath)) {
+            throw new IllegalStateException(
+                    "The shared LIVE config.yml cannot be replaced from Test Mode.");
+        }
+        super.saveResource(resourcePath, replace);
     }
 
     @Override

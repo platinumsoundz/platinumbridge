@@ -314,3 +314,7 @@ Closed the remaining setup transaction bootstrap escape for a future TEST runtim
 ## FND-04AT — direct config writers
 
 Targeted source search found `AdminModule`, `SpawnVillageService`, `PlatinumMenu` and `PlatinumCommand` direct config writes. Admin developer settings are now not registered in TEST. SpawnVillage spawn/region config writes now refuse TEST at the service method as well as the module-level TEST skip. PlatinumMenu remains skipped; PlatinumCommand direct config-writing command routes remain denied by the TEST command allow-list and its inventory listener is absent. This is not an exhaustive scan; the public plugin instance and `getConfig()` API remain an unresolved external caller path. `SERVER_CONFIGURATION_AND_SETUP_APPROVALS` remains UNVERIFIED.
+
+## FND-04AU — inherited Bukkit configuration entry points
+
+`Platinum.getConfig()` now returns a detached in-memory snapshot under TEST, after loading only an existing regular LIVE config file. The inherited JavaPlugin `saveConfig`, `reloadConfig`, `saveDefaultConfig` and root `saveResource("config.yml")` entry points are overridden to refuse TEST writes/reloads. A normalized resource-path test was added but not run. This is not a sandbox against direct filesystem/reflection calls; the public plugin-instance and server-configuration boundaries remain UNVERIFIED.

@@ -28,3 +28,7 @@ No configuration file, setup approval, backup, audit record, transaction journal
 ## Follow-up — FND-04AT direct writer audit
 
 The follow-up search found direct writers in AdminModule and SpawnVillageService in addition to ConfigurationEngine. AdminModule now leaves its developer-setting service unavailable under TEST; SpawnVillage spawn/region config write methods refuse TEST directly. PlatinumMenu and PlatinumCommand remain guarded by their existing TEST exclusions. This is a targeted source search only; public plugin-instance/getConfig access remains unverified.
+
+## Follow-up — FND-04AU inherited Bukkit config API
+
+`Platinum` now returns a detached config snapshot under TEST and blocks inherited save/reload/default config copy and root config resource replacement. This protects ordinary JavaPlugin entry points but does not sandbox filesystem/reflection access. The direct external plugin caller and server-configuration boundaries remain UNVERIFIED.
