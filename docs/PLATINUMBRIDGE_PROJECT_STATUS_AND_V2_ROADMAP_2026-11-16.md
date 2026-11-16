@@ -163,4 +163,14 @@ The V2 source/roadmap reconciliation is now treated as the agreed planning basel
 7. [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) — historical V1 boundary and V2 transition.
 8. [Archive Review](PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md) — preserved candidate disposition.
 9. [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) — historical reliability/source evidence; not an open V1 roadmap.
+## 14. Owner-approved V2 workstream — Founding, Setup and Test Mode
 
+On 2026-11-16 the Owner approved the planning direction for a unified founding/setup assistant, safe administrative Control Catalogue, isolated Test Mode, future collaborative founding/voting and Kingdom Hub journey. This is an approved roadmap direction, **not implemented feature status**.
+
+Decisions: future voting = **mixed**; onboarding = **console and in-game using one shared saved session**; Test Mode visibility = **safe**; initial operating model = **solo owner**, with collaborative founding disabled. Test Mode is planned as the initial default, subject to owner confirmation, and must use isolated test data so test balances, items, transactions, purchases, permissions, properties and progression never contaminate Normal Mode.
+
+**Bedrock-first requirement:** Bedrock mobile/touch and controller playability is a core design and acceptance requirement. Keep gameplay server-authoritative and favour vanilla-compatible interactions, concise tap/select UI, and chat/command fallbacks. Do not assume Java inventory menus are equivalent on Bedrock. Bedrock forms, custom packs/mappings, proxy integrations and other Geyser-dependent capabilities are conditional on what MineKeep actually exposes. The MineKeep-managed Geyser/Floodgate proxy must not be modified or duplicated by installing backend jars without separate evidence and approval. Verify the actual MineKeep Paper/Java runtime; the repository's configured Paper 26.1.2 / Java 25 target is not runtime proof.
+
+Extend existing V2-07 setup/spawn, V2-02 profile previews, V2-04 capability/configuration contracts, V2-03 persistence/recovery and existing UI/platform abstractions. Do not duplicate these systems. The detailed scope, source mapping, work packages and acceptance criteria are in [the Founding/Setup/Test Mode/Bedrock-first plan](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
+
+Suggested work order: shared durable console/in-game setup session → full questionnaire → safe Control Catalogue → proven isolated Test Mode → protected approval integration → shared voting service (disabled initially) → mixed vote policy → Kingdom Hub journey → MineKeep Bedrock acceptance. No source changes, live server changes or deployment are included in this planning approval.
