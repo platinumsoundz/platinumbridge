@@ -56,6 +56,12 @@ public record ServerSetupWizardSession(
         }
         answers = Collections.unmodifiableMap(new LinkedHashMap<>(
                 ServerSetupQuestionnaire.validateAnswers(answers == null ? Map.of() : answers)));
+        if (step.ordinal() < Step.QUESTIONNAIRE.ordinal() && !answers.isEmpty()) {
+            throw new IllegalArgumentException("Questionnaire answers cannot exist before the questionnaire step");
+        }
+        if (step == Step.QUESTIONNAIRE && ServerSetupQuestionnaire.isComplete(answers)) {
+            throw new IllegalArgumentException("A complete questionnaire must be marked ready for preview");
+        }
         if (step == Step.READY_FOR_PREVIEW && !ServerSetupQuestionnaire.isComplete(answers)) {
             throw new IllegalArgumentException("The setup questionnaire must be complete before preview");
         }
