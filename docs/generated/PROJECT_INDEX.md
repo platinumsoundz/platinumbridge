@@ -2398,11 +2398,7 @@
 | src/main/resources/plugin.yml | commands.tester.usage | "/tester reset" |
 
 ## Documentation
-- [automated-roadmap-build.yml](../../.github/workflows/automated-roadmap-build.yml)
-- [gradle-paper-build.yml](../../.github/workflows/gradle-paper-build.yml)
-- [maven-paper-build.yml](../../.github/workflows/maven-paper-build.yml)
-- [project-index.yml](../../.github/workflows/project-index.yml)
-- [runner-diagnostics.yml](../../.github/workflows/runner-diagnostics.yml)
+
 - [ACTIVE_WORK.md](../ACTIVE_WORK.md)
 - [ADAPTIVE_PERFORMANCE_OBSERVATION_ONLY_2026-11-16.md](../ADAPTIVE_PERFORMANCE_OBSERVATION_ONLY_2026-11-16.md)
 - [BATCH_10_COMPLETION.md](../BATCH_10_COMPLETION.md)
