@@ -49,13 +49,16 @@ public final class ModuleRegistry {
     public ModuleRegistry(JavaPlugin plugin, DiagnosticService diagnostics,
                           com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.diagnostics = diagnostics;
         this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
-        if (this.storageScope.isTest()) {
-            throw new IllegalStateException("Test Mode is unavailable: the complete isolation assessment and activation gate are not yet integrated.");
-        }
         if (diagnostics != null && !diagnostics.storageScope().equals(this.storageScope)) {
             throw new IllegalArgumentException("Module registry and diagnostic service must share the same immutable storage scope.");
+        }
+        // Keep registry lifecycle failures in the selected session report even
+        // when a caller omits the optional diagnostics dependency.
+        this.diagnostics = diagnostics != null ? diagnostics
+                : new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath(), this.storageScope);
+        if (this.storageScope.isTest()) {
+            throw new IllegalStateException("Test Mode is unavailable: the complete isolation assessment and activation gate are not yet integrated.");
         }
     }
 

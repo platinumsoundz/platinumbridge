@@ -2408,3 +2408,7 @@ Added `CONTENT_DEFINITIONS_AND_CUSTOM_PACKS` and `MODULE_REGISTRY_AND_FEATURE_RE
 ## FND-04BA — block unscoped JavaPlugin resource copies — 2026-11-16
 
 The inherited `JavaPlugin.saveResource(...)` API always writes beneath the shared plugin data folder. Blocking only `config.yml` was insufficient because a caller could target other LIVE stores. `Platinum.saveResource()` now rejects every call under TEST scope and fails closed if the storage scope has not yet been captured; LIVE behavior is unchanged. The resource-copy test now checks TEST rejection, LIVE compatibility and pre-bootstrap rejection. A future test resource must use a purpose-built scoped path helper. Test not run; direct filesystem/reflection access remains uncontained.
+
+## FND-04BB — scope-preserving core diagnostic fallbacks — 2026-11-16
+
+`ConfigurationEngine` and `ModuleRegistry` now create fallback `DiagnosticService` instances using their captured immutable scope and reject mismatched collectors. `ModuleContext` already had the same behavior from FND-04AZ. This prevents omitted optional diagnostics dependencies from silently creating LIVE reports or using shared logger fallback paths in future TEST-scoped execution. The ModuleRegistry TEST constructor barrier remains unconditional and is still enforced. No focused test added for these constructor paths; no tests/build/runtime run.

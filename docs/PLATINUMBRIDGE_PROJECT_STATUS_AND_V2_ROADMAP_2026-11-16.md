@@ -336,3 +336,7 @@ Added separate UNVERIFIED gates for content/custom packs and module lifecycle/fe
 ## FND-04BA — resource-copy guard widened
 
 All inherited JavaPlugin resource copies are now refused in TEST scope because their destination is the shared plugin data folder. The guard fails closed before scope capture and leaves LIVE behavior unchanged. Updated test authored, not run; direct filesystem/reflection writes remain outside scope.
+
+## FND-04BB — core diagnostic fallback hardening
+
+Configuration, module registry and module context now create scoped fallback diagnostic collectors and reject scope mismatches. The unconditional TEST activation barrier remains; no test/build/runtime verification was performed.

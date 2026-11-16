@@ -613,3 +613,7 @@ Scoped modules no longer fall back to a LIVE diagnostic collector when a collect
 ## FND-04BA — no unscoped JavaPlugin resource copies
 
 `Platinum.saveResource()` now blocks every resource copy under TEST, not just `config.yml`, because Bukkit's inherited API always targets the shared plugin data directory. The guard fails closed before scope capture and preserves LIVE behavior. A future TEST resource must use a dedicated session-scoped path-safe copy helper. Focused tests were added but not run.
+
+## FND-04BB — diagnostic scope is preserved across core constructors
+
+`ConfigurationEngine`, `ModuleRegistry` and `ModuleContext` now ensure fallback diagnostics inherit the same immutable storage scope as their owner and reject mismatched collectors. The global Test Mode activation barrier remains closed. This is defensive hardening only; constructor-specific tests were not added or run.

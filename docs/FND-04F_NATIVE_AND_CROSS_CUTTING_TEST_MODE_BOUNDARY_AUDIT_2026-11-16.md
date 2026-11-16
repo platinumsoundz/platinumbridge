@@ -342,3 +342,7 @@ A nullable diagnostic collector could previously cause `ModuleContext.registerLi
 ## FND-04BA — all JavaPlugin resource copies blocked in TEST
 
 The earlier `saveResource` guard blocked only root `config.yml`, leaving other shared LIVE files potentially targetable. `Platinum.saveResource()` now rejects all JavaPlugin resource copies in TEST because the inherited API always writes under the normal plugin data folder. The guard also rejects calls before scope capture; LIVE delegates unchanged. Updated focused test covers TEST, LIVE and missing-scope behavior, not run. Future test resources require an explicitly scoped and path-safe copy implementation.
+
+## FND-04BB — core diagnostic fallback consistency
+
+The optional diagnostic dependency in `ConfigurationEngine` and `ModuleRegistry` could have allowed fallback diagnostics to use LIVE storage or the shared logger. Both now create fallback collectors with their captured immutable scope and reject mismatched collectors. `ModuleContext` uses the same rule. The TEST activation barrier in `ModuleRegistry` remains in force. No dedicated test for these new constructor paths was added or run.

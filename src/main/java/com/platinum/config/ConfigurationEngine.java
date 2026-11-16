@@ -56,11 +56,14 @@ public final class ConfigurationEngine {
     public ConfigurationEngine(JavaPlugin plugin, DiagnosticService diagnostics,
                                com.platinum.core.setup.TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.diagnostics = diagnostics;
         this.storageScope = Objects.requireNonNull(storageScope, "storageScope");
-        if (diagnostics != null && !diagnostics.storageScope().equals(storageScope)) {
+        if (diagnostics != null && !diagnostics.storageScope().equals(this.storageScope)) {
             throw new IllegalArgumentException("Configuration engine and diagnostics must share one immutable storage scope.");
         }
+        // Keep even fallback validation/reload diagnostics inside this engine's
+        // captured namespace; never default a TEST engine to LIVE reporting.
+        this.diagnostics = diagnostics != null ? diagnostics
+                : new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath(), this.storageScope);
     }
 
     public static void requireLiveMutationScope(com.platinum.core.setup.TestModeStorageScope scope) {
