@@ -953,7 +953,6 @@
 | src/main/resources/config.yml | core.performance.notify-affected-players | true |
 | src/main/resources/config.yml | core.performance.notify-item-despawn-players | false |
 | src/main/resources/config.yml | core.performance.notify-item-despawn-admins | false |
-| src/main/resources/config.yml | core.performance.adaptive-background-work | true |
 | src/main/resources/config.yml | core.setup.owner-uuid | "" |
 | src/main/resources/config.yml | core.majority-sleep.enabled | true |
 | src/main/resources/config.yml | core.majority-sleep.percentage | 40 |
