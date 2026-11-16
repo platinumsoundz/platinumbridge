@@ -226,3 +226,7 @@ FND-04P added scope-aware player profile persistence through the store/service/m
 
 
 FND-04Q added scoped native economy balance/journal storage and a fail-closed EconomyModule guard. The economy module remains disabled under TEST because audit trails, profile-linked transfers, risk monitoring and external-provider state are not isolated. A focused test was added but not run.
+
+
+
+FND-04R added scoped append-only audit log storage and a separation test. Setup approvals, moderation, owner/security records and external audit integrations remain separate unverified boundaries; the audit adapter alone does not mark them isolated.
