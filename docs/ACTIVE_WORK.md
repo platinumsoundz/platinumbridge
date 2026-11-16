@@ -2325,3 +2325,12 @@ Added explicit scope-aware constructors for `DungeonRunStore`, `DungeonInstanceR
 Added `DungeonScopedStorageTest` covering separation of run history, instance return anchors and player-created challenge governance between LIVE and two independent TEST sessions.
 
 This does not isolate the actual Bukkit world, player inventories, entity/PDC state, profile/quest rewards, NPCs, scheduled callbacks or external instance/world providers. The dungeon wave activity uses loaded server terrain and shared player/profile state; no isolated disposable dungeon world is available from this work. The quest/dungeon module remains disabled in TEST and no isolation status is promoted. The global `ModuleRegistry` TEST barrier remains unconditional. Tests were authored but not run; no build or runtime verification was performed.
+
+
+## FND-04V — event director and boss stewardship scope; survival module guard — 2026-11-16
+
+Added scope-aware storage to `EventDirectorStore` for event schedules, participation and reward claims. `SurvivalModule` passes its captured context scope to the store and now blocks TEST startup before loading event history, initialising player survival state, registering recipes/listeners or scheduling world/event tasks. This is necessary because survival effects, medical stations, event mobs/drops, player state and event rewards are not isolated.
+
+Added scope-aware constructors through `BossStewardshipLedger`, the Dragon/Wither ledger facades and their endgame services; `QuestModule` passes the captured scope to those services. The wider QuestModule remains fail-closed in TEST as recorded in FND-04U, so this does not enable boss progression or world interaction in Test Mode.
+
+Added `EventDirectorScopedStorageTest` for separation of event schedule/reward-claim storage between LIVE and independent TEST sessions. No boss or event subsystem is marked ISOLATED: actual world state, player state, spawned entities, item drops, event reward/profile effects and scheduled work still require end-to-end isolation and acceptance. The global `ModuleRegistry` TEST barrier remains unconditional. Tests were authored but not run; no build/runtime verification was performed.
