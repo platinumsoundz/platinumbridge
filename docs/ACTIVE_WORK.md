@@ -6,9 +6,11 @@
 
 FND-01 and the initial FND-02 questionnaire slice are now source-implemented on `feature/standalone-core`. The owner can use one durable setup draft from server console or in-game; the same session and answers persist across restarts. The initial questionnaire captures audience, gameplay, feature direction, economy, world layout, Kingdom Hub, Test Mode, staff model, client priority, future collaboration and accessibility.
 
+The FND-03 Safe Control Catalogue has also been source-implemented. `/platinum setup catalogue` provides paginated, category-filtered, read-only entries from the existing capability, module and feature registries. It does not reveal permission-node values, private player data, exception details or executable actions. Bedrock-facing command suggestions were added for the catalogue and wizard. Focused tests were added but have not been run locally.
+
 The implementation remains proposal-only. Existing per-setting approval and the protected setup transaction remain separate. Console use requires the intended owner's UUID to be configured in `core.setup.owner-uuid`; first-join ownership is not used. Chat/commands are the dependable Bedrock/MineKeep interface baseline; forms and proxy capabilities remain unverified.
 
-Source changes and focused tests have been committed, but no local Gradle build/test, Paper runtime, Bedrock device acceptance or MineKeep verification has been performed for this work. Next planned package: FND-03 Safe Control Catalogue, extending the existing feature and capability registries.
+Source changes and focused tests have been committed, but no local Gradle build/test, Paper runtime, Bedrock device acceptance or MineKeep verification has been performed for this work. Next planned package: FND-04 Isolated Test Mode. The catalogue implementation is source-only and still requires local build/test and runtime acceptance.
 
 ---
 
