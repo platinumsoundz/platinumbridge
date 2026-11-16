@@ -53,4 +53,32 @@ class AuditLogStorageTest {
             assertEquals(0L, files.count());
         }
     }
+
+    @Test
+    void auditRecordsAreSeparatedAcrossLiveAndTestScopes() throws Exception {
+        java.util.UUID session = java.util.UUID.randomUUID();
+        Path testDirectory = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(session), "audit");
+        Path liveDirectory = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.live(), "audit");
+        Path otherDirectory = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                temporaryDirectory, com.platinum.core.setup.TestModeStorageScope.test(java.util.UUID.randomUUID()),
+                "audit");
+        AuditLogStorage test = new AuditLogStorage(testDirectory);
+        AuditLogStorage live = new AuditLogStorage(liveDirectory);
+        AuditLogStorage other = new AuditLogStorage(otherDirectory);
+        Instant timestamp = Instant.parse("2026-11-16T12:00:00Z");
+
+        test.recover();
+        live.recover();
+        other.recover();
+        test.append(timestamp, "{\"event\":\"test-only\"}");
+
+        Path testLog = testDirectory.resolve("audit-2026-11-16.jsonl");
+        Path liveLog = liveDirectory.resolve("audit-2026-11-16.jsonl");
+        Path otherLog = otherDirectory.resolve("audit-2026-11-16.jsonl");
+        assertTrue(Files.readString(testLog).contains("test-only"));
+        assertFalse(Files.exists(liveLog));
+        assertFalse(Files.exists(otherLog));
+    }
 }
