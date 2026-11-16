@@ -366,3 +366,7 @@ The TEST-scoped setup wizard now routes draft-store `IOException` evidence throu
 ## FND-04BG — diagnostic report failure logging
 
 A report-write failure could still leak TEST filesystem details through the shared server logger. `Platinum.writeDiagnosticReport()` now records a generic error in session-scoped diagnostics when in TEST; LIVE retains its existing detailed log behavior. No tests/runtime verification performed.
+
+## FND-04BH — owner-visible Test Mode readiness status
+
+Added a safe synthetic catalogue entry `testmode.isolation` in the diagnostics category. It reports BLOCKED/CRITICAL and the count of unverified source-defined boundaries, while explicitly disclosing that assessments are not yet durable or connected to an owner approval workflow. No action or private diagnostic details are exposed. Catalogue test updated, not run; the global activation barrier remains.

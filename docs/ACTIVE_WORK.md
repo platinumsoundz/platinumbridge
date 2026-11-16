@@ -2432,3 +2432,7 @@ The owner setup wizard's scoped draft store could still emit raw `IOException` p
 ## FND-04BG — diagnostic report failure containment — 2026-11-16
 
 `Platinum.writeDiagnosticReport()` now routes report-write `IOException` evidence through the session-scoped `DiagnosticService` in TEST scope instead of emitting the stack trace to the shared server logger. LIVE behavior is unchanged. No report write was triggered; no tests/build/runtime were run.
+
+## FND-04BH — safe Test Mode readiness catalogue entry — 2026-11-16
+
+The read-only control catalogue now includes a synthetic `testmode.isolation` entry in the `diagnostics` category. It clearly reports Test Mode as CRITICAL/BLOCKED and shows the number of source-defined isolation boundaries still unverified, without exposing private data, exception details, permission nodes or actions. It explicitly states that the inventory is not yet connected to a durable owner-reviewed assessment workflow and no mode switch is exposed. A focused catalogue test was extended; not run.

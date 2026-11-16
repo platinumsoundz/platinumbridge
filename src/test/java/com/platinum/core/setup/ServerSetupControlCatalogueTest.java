@@ -28,7 +28,7 @@ class ServerSetupControlCatalogueTest {
         List<ServerSetupControlCatalogue.Entry> entries = ServerSetupControlCatalogue.build(
                 capabilities.capabilities(), List.of(module), Map.of(feature.id(), feature));
 
-        assertEquals(4, entries.size());
+        assertEquals(5, entries.size());
         assertTrue(entries.stream().anyMatch(entry -> entry.id().equals("admin.economy.manage")
                 && entry.category().equals("admin") && entry.risk().equals("HIGH")));
         assertTrue(entries.stream().anyMatch(entry -> entry.id().equals("moderator.players.warn")
@@ -42,6 +42,14 @@ class ServerSetupControlCatalogueTest {
         assertFalse(featureEntry.description().contains("sensitive exception text"));
         assertFalse(featureEntry.safePreviewSupported());
         assertFalse(entries.stream().anyMatch(entry -> entry.description().contains("platinum.admin")));
+        ServerSetupControlCatalogue.Entry testMode = entries.stream()
+                .filter(entry -> entry.id().equals("testmode.isolation")).findFirst().orElseThrow();
+        assertEquals("diagnostics", testMode.category());
+        assertTrue(testMode.status().startsWith("BLOCKED"));
+        assertEquals("CRITICAL", testMode.risk());
+        assertFalse(testMode.safePreviewSupported());
+        assertTrue(testMode.description().contains("durable owner-reviewed assessment"));
+        assertFalse(testMode.description().contains("permission-node"));
     }
 
     @Test

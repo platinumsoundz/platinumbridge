@@ -70,6 +70,13 @@ public final class ServerSetupControlCatalogue {
                     riskFor(feature.id()), false));
         });
 
+        TestModeIsolationRegistry.Snapshot isolation =
+                new TestModeIsolationRegistry().snapshot();
+        entries.add(new Entry("testmode.isolation", "TEST_MODE", "diagnostics",
+                "Test Mode is unavailable. The source-defined isolation inventory is not yet connected to a durable owner-reviewed assessment workflow; no mode switch is exposed.",
+                "Owner", "BLOCKED — " + isolation.blockers().size() + " isolation boundaries unverified",
+                "CRITICAL", false));
+
         entries.sort(Comparator.comparing(Entry::category).thenComparing(Entry::id));
         return List.copyOf(entries);
     }

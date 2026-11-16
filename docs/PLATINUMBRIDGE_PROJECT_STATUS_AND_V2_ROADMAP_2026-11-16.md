@@ -360,3 +360,7 @@ Test-session draft storage failures now use scoped diagnostics and no longer wri
 ## FND-04BG — report failure containment
 
 Test Mode diagnostic report write failures now use scoped diagnostics and do not emit stack traces into the shared server log. Not runtime-tested.
+
+## FND-04BH — safe Test Mode readiness visibility
+
+Added a read-only catalogue entry showing Test Mode as BLOCKED/CRITICAL with the count of unverified boundaries and no activation action. Assessment persistence/owner approval is explicitly not yet integrated. Test updated, not run.

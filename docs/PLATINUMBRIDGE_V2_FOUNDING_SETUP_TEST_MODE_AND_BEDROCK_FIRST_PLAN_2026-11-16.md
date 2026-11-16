@@ -637,3 +637,7 @@ Setup wizard storage failures in TEST now go to the session-scoped diagnostic re
 ## FND-04BG — diagnostic report write errors
 
 Test-session diagnostic report write failures now remain in the session-scoped diagnostic collector rather than sending stack traces to the shared server log. LIVE logging remains unchanged.
+
+## FND-04BH — Test Mode status in the safe catalogue
+
+The read-only catalogue now tells administrators that Test Mode remains BLOCKED and shows the count of unverified isolation boundaries. It also makes clear that the source inventory is not yet a durable owner-reviewed workflow and that no mode switch is exposed. This is visibility only; no activation authority is added.
