@@ -1,0 +1,148 @@
+# PlatinumBridge — Project Status and V2 Roadmap
+
+**Reviewed:** 2026-11-16  
+**Repository:** `platinumsoundz/PlatinumBridge` (private)  
+**Active development branch:** `feature/standalone-core`  
+**Reference branch:** `master` (preserved; not the active work line)  
+**Project stage:** Platinum Core V1 closed; universal-platform V2 in progress  
+**Release status:** Not release-certified
+
+This is the current, plain-language status authority for the project. It supersedes older status statements in dated handovers, historical batch reports and older roadmap snapshots where they conflict. Those records remain available as development history.
+
+## 1. Executive status
+
+- **Platinum Core V1 is complete and closed.** V1 delivered the initial standalone Platinum Survival platform. Its feature scope is frozen; do not reopen V1 or add another V1 feature batch unless the Owner explicitly changes that decision.
+- **V2 is the active development programme.** It expands the V1 foundation into the approved universal, modular Minecraft Paper platform. V2 is not starting from zero: substantial architecture and feature slices are already present in source, but many complete player journeys remain unfinished.
+- **Latest locally verified source checkpoint:** `c7a3d6794e1be798d013b4ccafd7d865b48742a0`. The Owner ran `bash ./gradlew --no-daemon clean test build --console=plain` in Termux and reported **BUILD SUCCESSFUL** (57 seconds). Compilation, test compilation, test execution, JAR assembly, `check` and `build` passed at that checkpoint.
+- That local build result does **not** prove Paper runtime behaviour, Java/Bedrock feature acceptance, a verified release artifact/checksum, or production readiness. The Termux native-integration environment warning is not a project compile/test failure.
+- No live MineKeep changes, deployment, release, merge to `master`, or production data/configuration operation is authorised by this status update.
+
+Do not assign an overall V2 completion percentage. The feature register contains many partial foundations, and a single percentage would imply a level of completion that has not been measured.
+
+## 2. What V1 means — and why it is closed
+
+V1 is the first-generation PlatinumBridge product focused on Platinum Survival: a standalone Paper plugin with the initial shared profile/progression, survival, combat, economy, shop, community, world, menu and operational foundations.
+
+V1 is **closed as a product-development phase**. The later V2 roadmap is where further platform-wide features, expansions and deeper universal systems belong. The reliability work and verification performed around the V1 foundation do not create an open-ended V1 feature programme.
+
+V1 closure is not the same as public release certification. The latest local Gradle build passed, but Paper startup/shutdown, real player journeys, Java/Bedrock compatibility and release sign-off remain separate evidence gates.
+
+## 3. V2 product direction
+
+V2 is one universal, modular Minecraft Paper platform delivered as one primary plugin JAR. Shared services should own player identity, progression, economy, item identity, permissions, objectives, encounters, parties, travel, UI and world ownership. Server owners should be able to select server profiles and independently enable or disable modules/features without breaking unrelated systems.
+
+Target server profiles include Survival/SMP, RPG/MMO, towns/nations, factions, Hardcore/seasonal, Prison, Skyblock/OneBlock, Creative, minigames and custom hybrids.
+
+Scope decisions that remain in force:
+
+- The 5 Sleeves is on hold and excluded from the universal V2 roadmap. Preserve its prototype safely; do not add its mechanics, story or equipment to V2.
+- Companion, mount and advanced vehicle expansion remains deferred unless the Owner explicitly reactivates it.
+- Lite/Pro editions, licensing, payments and feature locking are undecided and not authorised.
+- Cross-server features require a real proxy/shared-state adapter; the current standalone identity foundation is not cross-server support.
+- Destructive world lifecycle operations and terrain-changing events must remain blocked until backup, protection, bounded execution and recovery are proven.
+- Incomplete or unverified player features must remain disabled, unavailable or clearly marked Coming Soon.
+
+## 4. V2 progress by phase
+
+| Phase | Scope | Current position |
+|---|---|---|
+| 0 — Scope and source reconciliation | V2 plan, feature catalogue, source-to-feature audit | V2-00 documentation baseline is complete. The 30-family V2-01B crosswalk is complete, with 35 registered modules and 90 stable feature IDs inventoried. Deeper action-level, lifecycle, permission, persistence and runtime evidence remains open. |
+| 1 — Universal core architecture | Module/feature registry, identity, transactions, permissions, API and configuration | V2-02 source foundations are substantially complete. V2-03 identity/transaction/recovery contracts and V2-04 capability/API/configuration slices are implemented in part. Operational fault-injection and full action-route acceptance remain open. |
+| 2 — Player journey and interface | Profiles, onboarding, menus, HUD, accessibility and server setup | Strong source foundations exist: onboarding/privacy, guided setup, spawn modes, UI/HUD ownership and access-item safety. The complete player journey, accessibility/localisation, remaining menu/inventory safety and Java/Bedrock acceptance remain unfinished. |
+| 3 — RPG, combat and items | Character progression, combat/abilities, equipment and crafting | Configurable skill/build foundations, stat provider, cooldown safety and canonical item definitions exist. Full gameplay integration, breadth, balance and player acceptance remain open. |
+| 4 — Survival, professions and creatures | Survival, gathering, jobs, mobs, ecology and loot | Existing survival/profession/mob foundations have received targeted safety improvements. Complete gathering/resource loops, creature/ecology breadth, content and balance remain open. |
+| 5 — Quests, exploration and repeatable content | NPCs, quests, travel, dungeons, challenges and endgame | Dialogue/travel safety, party travel, dungeon lobby/matchmaking/instance foundations, challenges and vanilla boss/landmark hooks exist. Full authored journeys, isolation, tournament systems and runtime acceptance remain open. |
+| 6 — Economy, ownership and community | Marketplace, parties, guilds, factions, towns, land and social | Durable marketplace/mailbox gates, party/guild controls, guild storage, factions, towns/nations, diplomacy and social blocking have source slices. Full commerce, settlement, social and cross-system recovery journeys remain open. |
+| 7 — World operations and networking | Dynamic events, world lifecycle and multi-server support | Event persistence and read-only world lifecycle preflight exist. World creation/reset/import/export execution and proxy/shared-state transport are not complete. |
+| 8 — Administration, developer ecosystem and release | Recovery tools, API/content packs, compatibility and release engineering | Read-only recovery inspection, API 1.1/content-pack foundations and a compatibility snapshot exist. Staff reconciliation, complete extension tooling, compatibility/performance acceptance and release certification remain open. |
+
+## 5. V2 batch register — completed source slices and remaining work
+
+The labels below describe source/documentation progress, not runtime certification.
+
+| V2 batch | What is already in source | What remains |
+|---|---|---|
+| **V2-01 — Source-to-feature audit** | Parts 1–9, 30-family source classification, feature crosswalk, package/config/route/capability/persistence evidence, and follow-up audits V2-01C onward through post-commit action areas. | Close remaining action-level permission and lifecycle/resource traces; reconcile any residual feature rows; attach executed test, Paper and Java/Bedrock evidence. |
+| **V2-02 — Module/feature architecture** | Feature registry, HUD/Atlas migration, read-only readiness/dependency diagnostics, read-only server-profile preset preview, module resource ownership review and feature-level adoption (90 IDs across 21 feature-owning modules; 35 module entry points reviewed). | Runtime lifecycle/fault-injection proof, any remaining bootstrap-owned feature gates and full integration acceptance. |
+| **V2-03 — Shared data and recovery contracts** | Typed identity/transaction foundations, schema migration framework, typed economy operations, store-specific recovery matrix, Forge compensation journal, Guild Bank request receipts and read-only recovery/receipt inspection. | Service-level Bukkit inventory/world fault injection, explicit staff reconciliation actions, provider failure acceptance and restart/recovery drills. No global transaction coordinator is planned. |
+| **V2-04 — Permissions, API, events and configuration** | Capability descriptor/command convergence slices, public API/event foundations, typed config definitions and service-owned prepare/apply/rollback/verify reload for the first setting. | Finish the complete command/menu/NPC/service action matrix, remaining reload participants, negative permission tests and API compatibility acceptance. |
+| **V2-05 — Identity, profiles and onboarding** | Profile lifecycle/onboarding progress, privacy preferences, first-join/recovery flow, transaction-safe onboarding rollback, guided owner setup wizard and player help directory. | Finish the full first-player journey and remaining setup content such as starter-kit receipts, information points, portal/server selection and reusable NPC hub templates where approved. |
+| **V2-06 — UI, HUD and accessibility** | Menu/UI ownership audits, persistent interface preferences, reduced-motion/title work, shared transient HUD coordination and menu access-item hand-swap protection. | Finish accessibility/localisation and Java/Bedrock fallbacks, complete route and inventory-safety coverage, third-party scoreboard coexistence and in-game acceptance. |
+| **V2-07 — Spawn and server setup** | Custom spawn and spawn-mode foundations, first-join/respawn routing, guided setup wizard and onboarding help. | Finish the complete server-mode selection/configuration journey, remaining setup integrations and recovery/rollback acceptance. |
+| **V2-08 — Character progression** | Character stat provider, configurable skill definitions/XP curves and configurable character-build nodes/specialisations. | Connect stats/builds to gameplay consumers; complete class/build progression, caps/overflow, repeatable prestige and balance/acceptance. |
+| **V2-09 — Combat and abilities** | Cooldown arithmetic safety and ordered combat-modifier pipeline groundwork. | Complete shared ability activation, defensive actions, combat states/PvP rules, status effects, training and full balance/permission/protection acceptance. |
+| **V2-10 — Equipment and crafting** | Canonical metadata/tags for selected built-in items while preserving legacy identities; Forge/equipment foundations. | Full item catalogue, rarity/affixes/enchantments/repair/crafting/loadouts and item-conservation acceptance across every transaction path. |
+| **V2-11 — Survival and environment** | Stamina value/eligibility safety and existing survival/medical/environment foundations. | Complete condition lifecycle, shelter/weather/food/water systems, seasons and safe reversible environmental events. Drought/Flood/Meteor terrain changes remain blocked pending world-change journalling and rollback. |
+| **V2-12 — Professions and resources** | Stable profession identity and migration from historical ordering; existing profession XP and bounded gathering foundations. | Complete job loops, resource regeneration, nodes, contracts/orders, quality/seasons and anti-farm/player acceptance. |
+| **V2-13 — Mobs, ecology and loot** | Mob-rank/weight safety, boss encounter foundations and existing bestiary/companion foundations. | Complete archetypes, population/ecology/factions, loot, taming and reusable encounter content. Companion expansion remains deferred unless reapproved. |
+| **V2-14 — Quests, dialogue and NPCs** | Dialogue-session expiry safety and existing quest/objective/NPC foundations. | Reusable NPC schedules/behaviours, authoring, full quest chains, branching dialogue, sharing and offline/restart-safe rewards. |
+| **V2-15 — Exploration and travel** | Atlas/waypoint safety, party-travel eligibility/consent and shared interruptible teleport countdown integration. | Complete Wayfinder unlock/return, homes/warps/TPA/RTP/back, dimensions, safe landing and full travel acceptance. |
+| **V2-16 — Dungeons and challenges** | Public/private lobbies, matchmaking, bounded instance leases, Paper provider/routing foundations, return points, first-party protections, staff-reviewed orphan recovery, weekly activities and configured parkour/puzzle/community challenges. | Third-party plugin/claim/command isolation, tournament persistence/scheduling, target-range/accuracy features, richer challenge editing and disposable Paper instance/restart/multiplayer acceptance. Instance gameplay stays off by default until accepted. |
+| **V2-17 — Vanilla loops and endgame** | Immutable boss-defeat event, Dragon/Wither stewardship, atomic ledger hardening, selected vanilla landmark discovery and weekly boss/landmark hooks. | Broader raids/monuments/trial chambers/ancient cities and other structure journeys, player-facing contracts, offline replay/recovery and reward acceptance. |
+| **V2-18 — Economy and marketplace** | Mailbox delivery ordering audit, durable payment-receipt gate for marketplace settlement and read-only settlement recovery evidence. | Physical stalls, auctions/buy-sell orders, full stock/pricing/parcel journeys and crash/concurrency/provider acceptance. Ambiguous settlements must remain reserved for manual review. |
+| **V2-19 — Parties, guilds, factions and towns** | Durable party/guild roles and leadership transfer, private chat, invite expiry options, guild storage/progression, factions/territory, towns/nations, diplomacy, tax/upkeep and siege foundations. | Richer siege/recapture and territory journeys, treasury governance/reconciliation, complete social/player GUI flows, cross-system recovery and multiplayer/Paper acceptance. |
+| **V2-20 — Land and settlements** | Property backup rotation hardening. | Full claims/subdivisions/trust/flags/rent/rollback, housing, functional buildings, residents and settlement simulation. |
+| **V2-21 — Social and community tools** | Persistent social blocks, bilateral contact enforcement and private block history. | Complete private messages/channels, profiles, noticeboards, reports/appeals, polls, suggestions, recruitment and community events. |
+| **V2-22 — Dynamic events** | Event Director persistence/backup-rotation hardening and existing bounded event foundations. | Broader event catalogue, participation/announcements/contribution/recovery, reversible regional changes and restart acceptance. |
+| **V2-23 — World lifecycle** | World lifecycle source audit, read-only create/import/export/reset/delete preflight and managed-world path resolver. | Actual safe world executor, verified backup provider, transaction index, rollback, bounded async execution and disposable-world acceptance. Destructive operations remain blocked. |
+| **V2-24 — Multi-server and proxy** | Server/network identity abstractions, standalone fallback and read-only readiness diagnostics. | Real proxy adapter, durable shared-state transport, globally serialized transaction authority, cross-server profiles/economy/groups/transfers and failure/reconnect acceptance. |
+| **V2-25 — Administration and operations** | Read-only staff recovery and Dragon stewardship inspection. | Staff-reviewed reconciliation/compensation actions, complete operations centre, monitoring, maintenance/emergency controls, backup/restore and anti-exploit coverage. |
+| **V2-26 — API, extensions and content packs** | Public API 1.1 boss event and bounded namespaced data-only content-pack loading. | Stable broader extension lifecycle/contracts, dependency resolution, validation tooling, sample packs, developer diagnostics and distribution. No script/class execution is part of the current data-only loader. |
+| **V2-27 — Compatibility and release engineering** | Declared Java 25 / Paper 26.1.2 compatibility snapshot and release gate inventory. | Actual Paper version matrix, Java/Bedrock device acceptance, optional adapter matrix, performance/security testing, migration/restore rehearsal, release documentation and Owner sign-off. Lite/Pro/payment work remains unapproved. |
+
+## 6. Recommended V2 order from here
+
+Continue on the existing active branch and keep changes small and dependency-aware. The sensible order is:
+
+1. **Close the remaining foundation audit gaps:** command/action permissions, module resource ownership, persistence failure injection, provider recovery, config reload coverage and setup rollback.
+2. **Finish the complete player journey:** V2-05/06/07 route coverage, accessibility, inventory safety, onboarding and spawn/setup acceptance.
+3. **Complete the core playable RPG loop:** V2-08/09/10 progression → combat → equipment → rewards, with stats connected to actual gameplay.
+4. **Complete repeatable world gameplay:** V2-11/12/13 survival, gathering, professions, mobs and rewards; then V2-14/15 quests, NPCs and exploration.
+5. **Finish social and multiplayer activities:** V2-16 through V2-21 dungeons, endgame, economy, groups, territory, land and community.
+6. **Finish operations and platform scale:** V2-22 through V2-27 events, world lifecycle, proxy support, administration, developer ecosystem and release engineering.
+7. **Run formal verification gates:** clean Gradle build/tests on the current source, JAR inspection/checksum, disposable Paper 26.1.2 lifecycle and recovery drills, real player acceptance, Java/Bedrock matrix, performance/security checks and Owner release decision.
+
+This is the recommended dependency order, not an instruction to enable unfinished systems or skip verification.
+
+## 7. Archive and legacy feature handling
+
+The 2026-11-13 archive review remains historical evidence. Its candidate ideas — including per-item Equipment Mastery and expanded tree-felling/vein-mining/gathering behaviour — must be reconciled against the current source and V2 Feature Register before any further implementation. Do not blindly copy old branches or count an archived proposal as delivered. Preserve the 5 Sleeves prototype without expanding it under V2.
+
+## 8. Verification and release gates
+
+| Evidence level | Current position |
+|---|---|
+| Source implementation | Many V2 slices are present; many catalogue journeys remain partial. |
+| Local Gradle build/tests | **Passed at the reported checkpoint** `c7a3d679` using the Owner's Termux run. |
+| JAR assembly | Gradle `jar` task passed in that build; separate artifact inspection/checksum is still outstanding. |
+| CI | Not used as proof for the latest local pass; previous runner failures must not be treated as a code result. |
+| Paper startup/enable/disable/restart | Not yet certified by this checkpoint. |
+| Feature/player acceptance | Open by feature; no broad end-to-end V2 acceptance is claimed. |
+| Java/Bedrock compatibility | Open; declarations and abstractions are not device acceptance. |
+| Production/live MineKeep | No change or deployment authorised/performed. |
+| Public release | **Not ready / not certified.** |
+
+A successful compile is not a successful runtime. Runtime startup is not full feature acceptance. A test JAR is not a release. Each gate needs its own evidence and explicit approval.
+
+## 9. Working rules
+
+- Continue source and documentation work on `feature/standalone-core`; preserve `master` as the legacy/reference line.
+- Do not create task branches, merge, release, deploy, install to MineKeep or change live settings/data without explicit Owner approval.
+- Do not run builds/tests/CI or produce/publish artifacts unless the Owner authorises that verification step. The 2026-11-16 local build result is historical evidence supplied by the Owner.
+- Do not enable trade, tombstones, dungeon instances, world lifecycle operations or other gated features merely because source exists.
+- Keep the append-only economy journal and its 64 MiB guard; journal compaction remains disabled unless a separately reviewed and approved recovery design proves it safe.
+- No unexpected paid services, licensing or commercial split.
+- Record source status, build evidence, runtime evidence and player acceptance separately.
+
+## 10. Source-of-truth document order
+
+1. **This document** — current project status and V2 roadmap.
+2. [README](../README.md) — project overview and navigation.
+3. [Active Work](ACTIVE_WORK.md) — chronological source-development log and immediate handover.
+4. [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) — detailed dependency order and batch specifications.
+5. [V2 Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) — family-by-family source status and evidence links.
+6. [Release Readiness](RELEASE_READINESS.md) — build/runtime/feature/release gates.
+7. [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) — historical V1 boundary and V2 transition.
+8. [Archive Review](PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md) — preserved candidate disposition.
+9. [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) — historical reliability/source evidence; not an open V1 roadmap.
+
