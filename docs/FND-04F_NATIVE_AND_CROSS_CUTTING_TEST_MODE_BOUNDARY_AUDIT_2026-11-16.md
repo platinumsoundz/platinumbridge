@@ -168,3 +168,10 @@ A focused property-store test checks separation of claim documents between LIVE 
 A critical safety correction: individual module guards are defence in depth, but they cannot guarantee safety while any other registered module may still write to LIVE player, economy, world or external state. `ModuleRegistry` now rejects construction with a TEST storage scope until the complete isolation assessment and activation gate are integrated. Existing constructors still use LIVE scope. A focused test asserts that a TEST-scoped registry cannot start.
 
 This means no module graph can currently be started under TEST scope through the standard registry, even if some individual stores already have TEST path support. Store-level separation tests remain useful in isolation, but they are not evidence that a running Test Mode server is safe. The activation barrier is intentionally unconditional for TEST scope until the registry can consume durable, evidence-backed assessments for every boundary.
+
+
+## FND-04O — shop order/sale ledger scope and module guard
+
+`ShopService` now accepts the captured storage scope and resolves its paid-order and sale ledgers under that scope. `ShopModule` passes the module scope and refuses to enable in TEST scope. The module guard is necessary because shop operations also debit the economy, mutate player inventories, deliver item snapshots, and run auto-sell chest transactions; isolating only the two ledgers would not be safe.
+
+Added `ShopScopedLedgerTest` covering purchase-order and sale-record separation across LIVE and independent TEST sessions. The Shop subsystem remains disabled/unverified in Test Mode until wallet, inventory, item delivery, auto-sell chest and recovery boundaries are all handled.
