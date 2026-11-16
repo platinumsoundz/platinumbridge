@@ -424,3 +424,10 @@ These are blockers, not proof of isolation. All entries remain unverified; no su
 Added `TestModeStorageScope`: a LIVE scope has no test-session identity; a TEST scope requires a unique session UUID and a separate namespace segment. Invalid combinations are rejected. The intended architecture is to capture this scope once at operation start and pass it through stores, caches, delayed tasks, journals, compensation and recovery.
 
 This is a contract-only foundation. No current store or service consumes it, no directory/router is created, and it does not prove isolation. All Test Mode boundaries remain unverified and activation remains blocked. Focused tests were added but have not been run.
+
+
+### FND-04I — first scope-aware store adapters (2026-11-16)
+
+Added `TestModeStoragePaths` and scope-aware constructor overloads to `DiscoveryStore`, `AtlasWaypointStore` and `AtlasRewardLedger`. Existing constructors preserve LIVE paths. Explicit TEST scopes resolve under a unique session directory; tests cover traversal rejection and isolation between live and multiple test sessions.
+
+The Explorer module still uses the LIVE-default constructors. No module-wide scope provider, mode switch or activation path exists. Atlas therefore has a tested-in-source adapter design slice, not a completed or active Test Mode subsystem. Its registry entry remains unverified. The tests have not been executed.
