@@ -23,7 +23,14 @@ public final class AtlasWaypointStore {
     private final Map<String, AtlasWaypoint> waypoints = new LinkedHashMap<>();
 
     public AtlasWaypointStore(Path dataFolder, Logger logger) {
-        this.file = dataFolder.resolve("atlas").resolve("waypoints.yml");
+        this(dataFolder, com.platinum.core.setup.TestModeStorageScope.live(), logger);
+    }
+
+    public AtlasWaypointStore(Path dataFolder,
+                              com.platinum.core.setup.TestModeStorageScope scope,
+                              Logger logger) {
+        this.file = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                dataFolder, scope, "atlas/waypoints.yml");
         this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "waypoint data", logger);
     }
 
