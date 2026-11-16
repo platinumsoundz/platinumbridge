@@ -45,6 +45,10 @@ class TestModeIsolationRegistryTest {
                 TestModeIsolationRegistry.Subsystem.EXTERNAL_API_AND_DIRECT_PLUGIN_CALLERS));
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.SERVER_LOGS_AND_EXTERNAL_DIAGNOSTICS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.CONTENT_DEFINITIONS_AND_CUSTOM_PACKS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.MODULE_REGISTRY_AND_FEATURE_READINESS));
     }
 
     @Test

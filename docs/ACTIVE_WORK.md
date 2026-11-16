@@ -2396,3 +2396,7 @@ Corrected existing Test Mode guards that previously logged and returned without 
 ## FND-04AX — diagnostic detail and shared-log containment — 2026-11-16
 
 Under TEST scope, `DiagnosticService` now keeps detailed events/recovery notes in the session-scoped report and does not emit them to the shared Bukkit logger. `Platinum.writeDiagnosticReport()` logs only a generic report-updated message. The plugin captures scope before data-directory preparation and skips LIVE legacy-directory migration in TEST. External plugin inventory/legacy adapter scanning is also skipped in TEST. Added a test asserting no test diagnostic detail reaches the shared logger; not run. Bukkit/Paper/Geyser/third-party/host logs and direct logger calls remain outside this boundary; server logs and external plugin state remain UNVERIFIED.
+
+## FND-04AY — isolation registry coverage and blocked-state regression — 2026-11-16
+
+Added `CONTENT_DEFINITIONS_AND_CUSTOM_PACKS` and `MODULE_REGISTRY_AND_FEATURE_READINESS` to the fail-closed isolation registry; both remain UNVERIFIED. Extended the registry test to assert they block activation. Added a ModuleRegistry lifecycle test proving `markBlocked()` reports BLOCKED and rolls back tracked resources exactly once. Tests not run; no assessment status promoted.

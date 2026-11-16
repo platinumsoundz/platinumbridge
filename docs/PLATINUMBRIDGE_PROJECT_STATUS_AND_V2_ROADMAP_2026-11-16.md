@@ -324,3 +324,7 @@ Added/normalized early TEST-scope module blocks across UI, HUD, item/equipment, 
 ## FND-04AX — shared-log containment
 
 Test-scoped DiagnosticService no longer writes detailed diagnostic/recovery messages to the shared server logger; reports remain in the session namespace. TEST startup skips LIVE legacy data migration and external plugin inventory scanning. Focused test added, not run. External server/host/third-party logging remains unverified.
+
+## FND-04AY — isolation registry expansion
+
+Added separate UNVERIFIED gates for content/custom packs and module lifecycle/feature readiness. Added tests for blocker registration and intentional module BLOCKED/rollback semantics; tests not run.

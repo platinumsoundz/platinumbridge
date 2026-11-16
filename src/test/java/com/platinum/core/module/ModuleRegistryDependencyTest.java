@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.nio.file.Path;
 import java.util.logging.Logger;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -155,6 +156,36 @@ class ModuleRegistryDependencyTest {
         )));
     }
 
+
+    @Test
+    void intentionallyBlockedModuleIsReportedBlockedAndItsResourcesAreRolledBack() {
+        org.mockbukkit.mockbukkit.MockBukkit.mock();
+        org.bukkit.plugin.java.JavaPlugin plugin =
+                org.mockbukkit.mockbukkit.MockBukkit.createMockPlugin();
+        try {
+            ModuleRegistry registry = new ModuleRegistry(plugin, null);
+            AtomicInteger closedResources = new AtomicInteger();
+            registry.register(new PlatinumModule() {
+                @Override public String id() { return "test-guarded"; }
+                @Override public String displayName() { return "Test Guarded Module"; }
+                @Override public void enable(ModuleContext context) {
+                    context.track(closedResources::incrementAndGet);
+                    context.markBlocked("Player and world state are not isolated.");
+                }
+            });
+
+            registry.enableAll();
+
+            assertEquals(ModuleState.BLOCKED, registry.stateOf("test-guarded"));
+            assertEquals("Player and world state are not isolated.",
+                    registry.snapshots().get(0).lastError());
+            assertEquals(1, closedResources.get());
+            registry.disableAll();
+            assertEquals(1, closedResources.get());
+        } finally {
+            org.mockbukkit.mockbukkit.MockBukkit.unmock();
+        }
+    }
 
     @Test
     void testScopeCannotStartModulesBeforeTheIsolationGateIsIntegrated() {

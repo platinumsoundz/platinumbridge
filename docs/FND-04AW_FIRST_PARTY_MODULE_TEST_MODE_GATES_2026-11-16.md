@@ -30,3 +30,7 @@ These modules remain unavailable in Test Mode until their player, inventory, ite
 This batch makes future TEST module readiness more truthful and fail-closed; it does not remove the global `ModuleRegistry` TEST rejection. It does not mark any isolation registry entry ISOLATED or DISABLED_IN_TEST automatically. All module guards remain source safeguards pending tests and runtime verification.
 
 Tests/build were not run. No module was started in TEST scope, and no live player, inventory, world, config or server data was changed.
+
+## Focused lifecycle regression test
+
+Added `ModuleRegistryDependencyTest.intentionallyBlockedModuleIsReportedBlockedAndItsResourcesAreRolledBack`. It exercises `ModuleContext.markBlocked()`, confirms the registry publishes `BLOCKED` rather than `ENABLED`, and verifies partial-startup resources are closed exactly once. Test is authored but not run.

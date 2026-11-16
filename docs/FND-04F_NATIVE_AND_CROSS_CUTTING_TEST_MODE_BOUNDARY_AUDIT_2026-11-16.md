@@ -330,3 +330,7 @@ Corrected module guards to use `ModuleContext.markBlocked()` instead of returnin
 ## FND-04AX — shared diagnostic log and bootstrap inventory containment
 
 Scoped diagnostic report files alone were insufficient because `DiagnosticService` also emitted detail/recovery messages to the global server logger. TEST scope now suppresses those detailed logger writes while retaining the session report. `Platinum` emits only a generic report-updated message. Scope capture now precedes data-directory preparation, and TEST skips LIVE legacy data-directory migration. Plugin inventory and legacy adapter scanning are skipped in TEST. A focused no-shared-logger test was added but not run. Host, Paper, Geyser, third-party and other direct logger/file access remain outside this guard; the relevant isolation entries stay UNVERIFIED.
+
+## FND-04AY — explicit registry boundaries
+
+The isolation registry now separately tracks external content/custom packs and module-registry/feature-readiness lifecycle. Both are UNVERIFIED by default and covered by the initial-blocker test. Added a ModuleRegistry lifecycle regression proving an intentionally blocked module is reported BLOCKED and its tracked resources are rolled back exactly once. Tests are authored but not run; the activation barrier remains.

@@ -601,3 +601,7 @@ Future TEST startup now has explicit module-level blocks for player/world-facing
 ## FND-04AX — diagnostics, logs and startup migration
 
 Test-session diagnostics remain in the session report and no longer emit detailed failure/recovery messages into the shared server logger. Startup captures scope before data-directory preparation and skips the LIVE legacy data migration in TEST. External plugin inventory/adapter scanning is also skipped. This reduces first-party cross-session leakage but does not sandbox Bukkit/Paper/Geyser/third-party/host logs or arbitrary direct logger/file calls. Those boundaries remain UNVERIFIED; Test Mode is not enabled.
+
+## FND-04AY — content and module-readiness assessment gates
+
+Added explicit fail-closed assessment entries for external content/custom packs and module-registry/feature-readiness state. Added regression coverage for blocked module state and resource rollback. Both assessment entries remain UNVERIFIED; no Test Mode activation or status promotion.
