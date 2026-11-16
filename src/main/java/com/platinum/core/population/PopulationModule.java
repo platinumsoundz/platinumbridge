@@ -94,6 +94,10 @@ public final class PopulationModule implements PlatinumModule {
         if (!(context.plugin() instanceof com.platinum.Platinum plugin)) {
             throw new IllegalStateException("Living Population requires the PlatinumBridge plugin host.");
         }
+        if (context.storageScope().isTest()) {
+            plugin.getLogger().warning("[Population] Disabled in Test Mode until NPC repositories, world mutations, inventories and recovery are fully isolated.");
+            return;
+        }
         pluginHost = plugin;
         PopulationNpcRepository repository = new PopulationNpcRepository(plugin);
         PopulationNpcDirectory loadedDirectory = new PopulationNpcDirectory(repository);
