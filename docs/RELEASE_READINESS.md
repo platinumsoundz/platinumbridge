@@ -41,7 +41,7 @@ Batch 0 through Batch 12 source/hardening scopes are complete for their document
 |---|---|
 | Implemented | Source code exists and is wired into the current branch. |
 | Partially implemented | Useful source exists, but the complete player workflow or safety path is missing. |
-| Build verified | CI has completed a clean compile/test/package successfully. |
+| Build verified | A clean compile/test/package passed at a recorded commit; record whether verification was owner-run locally or in CI. |
 | Runtime verified | Plugin has enabled and disabled cleanly on the target Paper runtime. |
 | Feature verified | Acceptance checks prove the actual player workflow and failure paths. |
 | Disabled / Coming soon | Intentionally not exposed as a usable player feature yet. |
