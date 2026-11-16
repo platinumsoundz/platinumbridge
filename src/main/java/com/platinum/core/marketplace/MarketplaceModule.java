@@ -27,7 +27,7 @@ public final class MarketplaceModule implements PlatinumModule {
         Platinum plugin = (Platinum) context.plugin();
         service = new MarketplaceService(context, plugin.getEconomyModule().service());
         guildBank = new GuildBankService(plugin, plugin.getEconomyModule().service(),
-                plugin.getCommunityModule().service());
+                plugin.getCommunityModule().service(), context.storageScope());
         if (!context.isFeatureEnabled("marketplace.core")) return;
         context.registerListener(service);
         context.runTaskTimer(service::tick, 1_200L, 1_200L);
