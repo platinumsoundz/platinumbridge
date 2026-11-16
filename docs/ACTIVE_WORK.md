@@ -2252,3 +2252,8 @@ Removed the now-unreferenced private `applyMaximumTesterProgress` and `topUpTest
 ### FND-04G — module lifecycle and cross-store mutation trace — 2026-11-16
 
 Traced representative module construction and task ownership across Adventure, Explorer, Population, Forge, Audit, Shop, Spawn Village and Dungeon. These modules combine persistent stores with shared profile writes, item/world mutations, delayed callbacks, repeating tasks, recovery queues and chunk/world lifecycle. The audit now records why a future immutable operation scope must be captured and propagated through the full transaction and every callback, rather than consulting a mutable global mode flag. The same audit records removal of the retired private owner max-progression and balance-top-up methods; the legacy offline restore path remains. See the FND-04F audit document for detail. No new Test Mode routing or activation was added; all boundaries remain unverified.
+
+
+## FND-04H — immutable operation-scope contract — 2026-11-16
+
+Added `TestModeStorageScope`, an immutable LIVE/TEST value. A TEST scope requires a unique test-session UUID; invalid LIVE/TEST combinations are rejected, and the namespace segment is distinct. Added focused unit tests. The contract is intentionally not connected to any existing store yet: it does not create directories, redirect persistence, or prove isolation. It is the token future adapters must capture once and propagate through the whole transaction and all delayed/recovery work. All activation blockers remain unverified. Tests and build remain unrun.
