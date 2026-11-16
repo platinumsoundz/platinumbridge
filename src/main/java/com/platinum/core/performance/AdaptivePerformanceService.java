@@ -118,10 +118,10 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
             latest = next;
             if (previous != pressure) {
                 String reason = pressureReason(next);
-                String message = "Adaptive performance mode changed from " + previous + " to "
-                        + pressure + ". Platinum background-work budget is now "
-                        + next.platinumWorkBudgetPercent() + "%; reason: " + reason
-                        + ". No player content or third-party settings were changed.";
+                String message = "Adaptive performance observation changed from " + previous + " to "
+                        + pressure + ". Recommended Platinum background-work allowance is "
+                        + next.platinumWorkBudgetPercent() + "% (observation only); reason: " + reason
+                        + ". No gameplay workload was changed.";
                 diagnostics.record(pressure == Pressure.CRITICAL ? DiagnosticSeverity.WARNING
                                 : DiagnosticSeverity.INFO,
                         "adaptive-performance", DiagnosticPhase.RUNTIME, message, null);
@@ -319,7 +319,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
                 "Players: " + snapshot.onlinePlayers() + " | Loaded chunks: " + snapshot.loadedChunks(),
                 "Loaded entities: " + snapshot.loadedEntities() + " | Dropped items: " + snapshot.droppedItems(),
                 "Natural item despawns observed since startup: " + observedNaturalItemDespawns,
-                "Platinum background-work budget: " + snapshot.platinumWorkBudgetPercent() + "%"
+                "Recommended Platinum background-work allowance (observation only): " + snapshot.platinumWorkBudgetPercent() + "%"
         );
     }
 
