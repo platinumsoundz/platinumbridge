@@ -1,3 +1,7 @@
+> **Historical snapshot notice — 2026-11-16:** Platinum Core V1 is closed and frozen. This file preserves the detailed 2026-11-15 reliability-development history and is not an instruction to resume V1 work. The Owner subsequently ran a successful local `clean test build` at `c7a3d679`. Remaining product expansion is tracked in [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md); runtime and release gates remain separate.
+
+---
+
 ## Owner-approved source-only continuation — 2026-11-15
 
 The Owner has authorised one consolidated V1 source-development pass without mini-reports. Builds, test execution, JAR production, disposable-server acceptance, MineKeep/live-server changes, deployment, merge and release remain deferred. Tests may be authored and reviewed but must be reported as unexecuted.
