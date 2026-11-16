@@ -72,3 +72,23 @@ Before a real Test Mode namespace is implemented:
 - No live data was copied, migrated, redirected or modified.
 - No Test Mode controller, mode switch or store router was added.
 - No CI, JAR publication, merge, release, deployment or live-server operation was performed.
+
+
+## FND-04G — module lifecycle and cross-store mutation trace
+
+A further pass inspected the module owners that construct several of the audited stores:
+
+- `AdventureModule` creates the companion purchase journal and runs repeating activity/recovery tasks; its gameplay handlers save through the shared `PlayerProfileService`, including delayed recovery callbacks.
+- `ExplorerModule` creates and loads the discovery store, Atlas reward ledger and waypoint store, and owns a chunk-scan scheduler.
+- `PopulationModule` constructs the NPC, behaviour, life-state and inventory repositories plus the extraction journal. It also schedules extraction recovery, roaming and respawn work.
+- `ForgeModule` creates the Forge transaction service. The service's transaction path writes the compensation journal and saves the player's profile during upgrade/compensation.
+- `AuditModule` creates `AuditLogService`, which owns a repeating flush task and append-only daily JSONL storage.
+- `ShopModule` creates the shop service and auto-sell chest service, which has a repeating transaction tick.
+- `SpawnVillageModule` owns an idle-session expiry task.
+- `DungeonChallengeService` persists run state, accesses the shared player-profile service and schedules delayed work around instance lifecycle.
+
+These are examples, not a complete caller inventory. They demonstrate why the scope must be captured by the operation and passed through module services, scheduled callbacks, journals, profile writes, item/world changes and recovery. A mode flag read only at the start of a command would not be enough if the callback executes after a mode transition.
+
+### Owner tester cleanup
+
+After FND-04E removed the automatic owner join-time live profile/economy mutation calls, this pass removed the now-unreferenced private `applyMaximumTesterProgress` and `topUpTesterBalance` implementations from `PlayerProfileModule`. The legacy offline restore/reconciliation path remains for older tester sessions. This prevents the old top-up/max-progression implementation from being casually reconnected, but the configured owner permission attachment remains a separate authority boundary and is not evidence of Test Mode isolation.
