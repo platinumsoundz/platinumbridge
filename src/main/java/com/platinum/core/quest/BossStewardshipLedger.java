@@ -4,6 +4,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.setup.TestModeStoragePaths;
+import com.platinum.core.setup.TestModeStorageScope;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -43,7 +45,12 @@ public class BossStewardshipLedger {
     private boolean available = true;
 
     public BossStewardshipLedger(JavaPlugin plugin, String bossId) {
-        this(plugin.getDataFolder().toPath().resolve(normalizeLabel(bossId)).resolve("stewardship.yml"),
+        this(plugin, bossId, TestModeStorageScope.live());
+    }
+
+    public BossStewardshipLedger(JavaPlugin plugin, String bossId, TestModeStorageScope storageScope) {
+        this(TestModeStoragePaths.resolve(plugin.getDataFolder().toPath(), storageScope,
+                        normalizeLabel(bossId) + "/stewardship.yml"),
                 plugin.getLogger(), bossId);
     }
 
