@@ -314,12 +314,26 @@ FND-01 and the initial FND-02 questionnaire slice have now been added to `featur
 
 This is source implementation only. No Gradle build, tests, Paper runtime, Bedrock device acceptance, MineKeep operation, deployment, merge or release has been performed for these commits.
 
+
+### 10.2 FND-04 — Test Mode isolation gate foundation
+
+A fail-closed source contract has now been added:
+
+- `TestModeIsolationRegistry` enumerates the persistence and authority boundaries that must be isolated or explicitly unavailable in Test Mode: player profiles, progression/unlocks, wallets/currencies, economy journals/receipts, inventory/item ownership, trades/escrow, marketplace/auctions/shops, mail/parcels, businesses/stock, property/claims/rent, world/spawn state, rewards/achievements, statistics/analytics, permissions/feature unlocks, and owner-tester profile/balance mutations.
+- Every subsystem starts as `UNVERIFIED`. A completed assessment requires a non-empty evidence/reason string. A subsystem can instead be explicitly marked `DISABLED_IN_TEST` when a safe isolated adapter does not exist.
+- The gate is ready only when every listed subsystem is either `ISOLATED` or `DISABLED_IN_TEST`. Resetting any subsystem to `UNVERIFIED` blocks readiness again. Snapshots are immutable.
+- This registry is a readiness contract only. It is not wired to a global mode switch, does not redirect any existing store, does not create isolated namespaces, and does not make current gameplay data safe. Test Mode remains unavailable.
+
+**Important existing live-data hazard found during the audit:** `PlayerProfileModule` currently has an owner-tester path that can attach elevated tester permissions and mutate the owner's real saved profile progression and native economy balance when the configured owner joins (guarded by `core.tester.enabled`, whose code fallback is enabled). This is not an isolated Test Mode. The path is recorded as its own mandatory isolation subsystem and is currently unverified. It must be safely separated or disabled before Test Mode can pass the gate; this batch does not alter that existing owner-tester behaviour.
+
+The initial gate tests cover default blocking, explicit isolation/disable assessments, reset-to-unverified behaviour, required evidence and immutable snapshots. They have been added but not executed. No build or runtime acceptance is claimed.
+
 ## 11. Recommended implementation order
 
 1. Finish and document existing V2-07 setup/spawn foundations; retain owner-only protected approval.
 2. Build the unified persistent questionnaire/session across console and in-game.
 3. Build the safe administrative catalogue from the existing capability and feature registries.
-4. Design and prove Test Mode isolation before enabling temporary gameplay unlocks.
+4. Complete FND-04 by auditing every live store and transaction path, implementing genuinely separate test namespaces/adapters or disabling each unsupported subsystem, and only then connect an owner-confirmed mode switch. The current readiness registry alone is not sufficient to activate Test Mode.
 5. Connect reviewed proposals to the existing protected setup transaction.
 6. Implement the shared voting service, initially disabled and advisory by default.
 7. Add owner-configured mixed binding categories and audit trails.
