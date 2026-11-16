@@ -1,0 +1,337 @@
+# PlatinumBridge V2 — Founding, Setup, Test Mode and Bedrock-First Plan
+
+**Date:** 2026-11-16  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Active branch:** `feature/standalone-core`  
+**Status:** Owner-approved planning direction; documentation only  
+**Implementation status:** Not implemented as a complete feature set  
+**Initial operating model:** Solo owner  
+**Primary gameplay client:** Minecraft Bedrock Edition  
+**Current hosting constraint:** MineKeep-managed Paper backend and Bedrock proxy
+
+## 1. Purpose and priority
+
+This workstream turns the existing server-profile preview, guided setup, capability, configuration-preview and protected-transaction foundations into a coherent PlatinumBridge founding experience.
+
+It must be designed for **Bedrock-first playability**, not merely Java feature parity with a Bedrock compatibility pass at the end. The first practical target is the user's MineKeep-hosted server and MineKeep-managed Bedrock connection. The primary user experience must be usable on Bedrock mobile/touch and controller clients, while preserving Java access.
+
+This is an extension of V2, not a greenfield setup system. Reuse existing source and contracts. Do not duplicate the feature registry, capability service, setup transaction journal, profile preview, configuration engine, onboarding or spawn/world ownership foundations.
+
+This document records a plan. It does not claim these features are implemented, tested on MineKeep, or Bedrock-certified.
+
+## 2. Owner decisions — fixed for this plan
+
+- **Future collaborative voting: MIXED.** Only categories explicitly designated by the owner as safe for binding votes may apply automatically. Sensitive, high-impact, destructive, security, staff and ownership changes require owner approval.
+- **Onboarding interface: BOTH.** The same setup session, questionnaire, saved progress, review and proposal model must be accessible through server console and in-game interfaces. Neither interface may create a separate configuration authority.
+- **Test Mode administrative visibility: SAFE.** Participants can inspect the administrative feature catalogue, explanations and safe previews. Credentials, secrets, private player data and sensitive security material remain hidden.
+- **Initial setup: SOLO OWNER.** Collaborative founding, shared ownership, co-owner powers and group-binding votes remain disabled until explicitly enabled by the owner.
+- **Initial Test Mode: enabled by the planned first-run default**, subject to explicit owner confirmation and clear mode indication.
+- **Kingdom Hub:** planned guided starting/founding location. It becomes the normal spawn after initial setup is accepted.
+- **Ender Chest:** basic player access, not a VIP-gated convenience feature. Preserve the future VIP framework without restricting this basic access.
+- **Approval model:** read-only/preview by default; the owner approves each individual effective configuration change through the existing protected setup flow. No bulk implicit approval.
+
+## 3. Unified first-start setup assistant
+
+### 3.1 Interfaces
+
+The same setup assistant must be available through:
+1. **Console onboarding**, allowing the owner to begin before joining.
+2. **In-game onboarding**, designed around Bedrock touch/controller usability and also usable by Java players.
+
+Both interfaces must use one authoritative session and questionnaire model. Progress must be saved and resumable across interface changes and server restarts. The first player to join must never automatically become permanent owner.
+
+The configured owner identity must be established through an explicit secure process. Console ownership bootstrap and in-game owner verification must not trust first-join order, player-provided names, or unverified Bedrock username prefixes.
+
+### 3.2 Questionnaire scope
+
+The questionnaire should cover:
+- server type/profile (Survival/SMP, RPG, towns/kingdoms, factions, Hardcore/seasonal, Prison, Skyblock/OneBlock, Creative, minigames or Custom);
+- intended audience and gameplay style;
+- enabled gameplay systems and feature availability;
+- economy, currencies, trading and market rules;
+- world profiles, world ownership, regions and spawn;
+- Kingdom Hub layout and starting journey;
+- Test Mode and normal-mode unlock/progression rules;
+- staff roles, capability boundaries and moderation;
+- accessibility and Bedrock/Java client presentation;
+- future collaboration preferences (recorded but disabled initially).
+
+Answers use a single canonical schema, with validation, review, defaults and an explicit owner confirmation step. Questionnaire answers produce a proposal; they are not themselves permission grants or approvals.
+
+### 3.3 Resume and recovery
+
+- Save questionnaire progress durably.
+- Allow console-to-game and game-to-console continuation.
+- Resume safely after interruption or restart.
+- Keep a clear distinction between draft, preview, approved, applying, applied, rolled back and recovery-required states.
+- Do not silently reset player data or server state when rerunning the wizard.
+- Re-running setup must be an explicit new proposal against the current configuration, not an automatic reset.
+
+## 4. Safe administrative Control Catalogue
+
+The catalogue is a **read-only discoverability and explanation layer**, not a permission bypass. It should expose useful descriptions of:
+
+- player settings and personalisation;
+- moderator tools and case workflows;
+- administrator controls and economy administration;
+- owner settings and server configuration;
+- roles, capabilities, VIP and unlock rules;
+- world, region, spawn and lifecycle management;
+- diagnostics, readiness, health and performance.
+
+Each entry should describe:
+- purpose and expected effect;
+- normal controlling role;
+- whether it is implemented, enabled, disabled, unavailable, conditional or planned;
+- dependencies and host/client limitations;
+- reversibility and risk classification;
+- whether a safe preview is supported;
+- the approval and permission required for execution.
+
+### 4.1 Separate access stages
+
+Keep these stages distinct in both the model and UI:
+
+1. **View** — inspect an explanation and safe status.
+2. **Preview** — inspect a non-mutating proposed effect.
+3. **Vote** — express a preference in a founding poll.
+4. **Approve** — an authorised owner accepts an individual proposal.
+5. **Execute** — the system performs a permitted, validated operation.
+
+Test Mode may expose View and safe Preview. It does not grant moderation, administration, developer or owner capabilities. Voting does not grant approval. Approval does not bypass execution-time permission checks.
+
+Do not display secrets, credentials, tokens, private player records, private reports/evidence or sensitive security details in the public catalogue. Use redacted descriptions and safe aggregate information where appropriate.
+
+## 5. Isolated Test Mode
+
+Test Mode must use a logically isolated test environment/data namespace. It must not temporarily overwrite or contaminate real player records.
+
+Isolate at least:
+- balances, currencies, bank/savings records and transaction journals;
+- inventories, item ownership, item provenance and mailbox parcels;
+- purchases, sales, auctions, trades, business stock and property/rent;
+- levels, XP, abilities, achievements, unlocks and progression;
+- claims, homes, world ownership and test-world changes;
+- test rewards, receipts, statistics and analytics.
+
+Test Mode can temporarily expose test gameplay and progression-locked/VIP-preview features to ordinary participants, but it must not grant admin or moderator powers. Administrative settings remain catalogue-only unless the viewer independently has the relevant permission.
+
+Requirements:
+- owner-only global mode switching;
+- clear, persistent Test Mode indicator in Bedrock-usable UI and chat;
+- confirmation before switching modes;
+- record who started/ended a test session, when, and what test data/actions occurred;
+- survive restart and recover safely from interrupted mode transitions;
+- retain test records separately for review;
+- never merge test balances, items, purchases, permissions or progression into Normal Mode;
+- Normal Mode restores the real saved state exactly as it was before testing;
+- define test-world boundaries and prevent destructive test actions from reaching production worlds.
+
+If full isolation cannot be proven for a subsystem, that subsystem must remain unavailable in Test Mode rather than falling back to real player data.
+
+## 6. Future collaborative founding and voting
+
+Collaborative founding is a future optional mode. It is disabled in the initial solo-owner setup.
+
+### 6.1 Kingdom Hub journey
+
+1. Invited participants arrive at the founding hall.
+2. A guide explains the process and role boundaries.
+3. The founder starts the questionnaire.
+4. All participants see the same question and options.
+5. Participants discuss and submit votes.
+6. Results and participation are displayed on the founding summary board.
+7. The owner reviews proposals and any binding-vote outcomes.
+8. Required owner approvals are collected.
+9. The protected setup transaction applies approved settings.
+10. The founding board records the server identity and accepted founding decisions.
+11. The hall transitions into the normal Kingdom Hub/spawn experience.
+
+### 6.2 Shared voting contract
+
+Questions use letter identifiers and options use numeric identifiers, for example `A 3`. Voting must be available through:
+- chat input;
+- commands;
+- interactive menus/forms when supported by the actual Bedrock route.
+
+All interfaces must use the same vote service and canonical ballot state.
+
+Recommended defaults:
+- configurable 30–60 second voting window;
+- 10-second remaining-time reminder;
+- vote changes allowed until close;
+- abstention supported;
+- no vote is not an implicit vote for the default;
+- show counts and participation;
+- ties trigger a revote or preserve the existing default;
+- record question, options, eligibility, ballot changes, close result and resulting proposal.
+
+### 6.3 Mixed authority model
+
+The owner explicitly classifies which setting categories may use binding votes. All others are advisory or require owner approval.
+
+- Low-risk presentation/preferences: may be binding if enabled by owner.
+- Server profile and gameplay selection: binding only within owner-approved limits.
+- Economy, progression, trading and player-impacting rules: owner approval unless specifically allowlisted for binding.
+- Staff appointments, permissions, ownership, security and credentials: owner-controlled; never changed by ordinary binding vote.
+- Destructive world operations, restore/delete/reset and production data operations: explicit owner approval plus safety checks; no ordinary player execution.
+
+A group vote may recommend or select a configuration value; it does not create a co-owner, administrator or moderator.
+
+### 6.4 Future roles
+
+- Founder/Owner — final authority and approvals.
+- Founding Participant — eligible to discuss and vote.
+- Player — ordinary gameplay.
+- Moderator — only explicitly granted moderation capabilities.
+- Administrator — only explicitly granted administrative capabilities.
+
+No role is granted merely because a player joined first, participated in founding, or won a vote.
+
+## 7. Bedrock-first product and interface requirements
+
+Bedrock usability is a first-order product constraint. The system must remain playable on supported Bedrock mobile and controller clients, not only Java desktop.
+
+### 7.1 Interaction principles
+
+- Prefer clear tap/click/select interactions, concise text and predictable navigation.
+- Support touch and controller focus/navigation; avoid requiring mouse precision or keyboard-only operation.
+- Keep chat and command alternatives for important actions, especially when an interactive Bedrock UI is unavailable.
+- Use short menus, clear back/close actions, confirmation for risky operations and readable status indicators.
+- Avoid making critical gameplay dependent on Java-only keybinds, off-hand assumptions, unsupported client-side mechanics or Java inventory behaviour that has not been tested on Bedrock.
+- Keep server-authoritative gameplay and transactions on Paper; clients must not be trusted to decide balances, damage, permissions, rewards or ownership.
+- Use vanilla-compatible items and interactions as the first choice. Custom Bedrock items, models, entities, sounds and resource packs are separate deliverables requiring matching assets, mappings and delivery support.
+- Declare per-feature Java and Bedrock capability, fallback and acceptance status. Never label a feature Bedrock-compatible solely because Geyser permits connection.
+
+### 7.2 UI renderer strategy
+
+Use a server-authoritative UI model with platform-aware presentation adapters:
+- common UI intent/state and action identifiers;
+- Java inventory/menu renderer;
+- Bedrock-friendly renderer/fallback;
+- chat/command fallback;
+- optional Bedrock forms only when the actual MineKeep-managed Geyser/Floodgate route exposes a supported way for the backend plugin to send them.
+
+Do not hard-depend on Geyser/Floodgate classes in core. The existing platform resolver safely reports UNKNOWN until a supported provider can identify the client. UNKNOWN must degrade to conservative vanilla-compatible UI.
+
+Do not assume that a Java chest GUI is equally usable on every Bedrock device. Prototype and test actual interactions on the primary Bedrock client before adopting a menu pattern as a required workflow.
+
+### 7.3 Bedrock acceptance target
+
+The existing Bedrock architecture document identifies Bedrock on the Samsung Galaxy S23+ as the primary test client. Retain that as the first mobile acceptance target unless the owner changes it.
+
+Test at minimum:
+- joining through the normal MineKeep Bedrock address/port;
+- identity/platform detection and reconnect;
+- touch and controller menu navigation;
+- chat, command and text-entry alternatives;
+- setup questionnaire and saved progress;
+- Test Mode indicators and safe catalogue navigation;
+- vote submission/change/abstain/result;
+- inventory, trade, shop, auction, mailbox and receipt workflows;
+- combat, movement, interaction, HUD and world transitions;
+- resource-pack prompts and custom item appearance only when that delivery path is available.
+
+Record device, Bedrock client version, server backend version, Geyser/Floodgate versions where obtainable, and pass/fail evidence. Java testing remains required but does not substitute for Bedrock acceptance.
+
+## 8. MineKeep hosting constraints and assumptions
+
+The current provider is MineKeep. The existing compatibility record says the MineKeep-managed Geyser/Floodgate proxy is global and should not be installed again as backend server plugin JARs. Do not assume backend SFTP/dashboard access grants proxy filesystem or configuration access.
+
+Known repository context:
+- MineKeep-managed Bedrock proxy with Geyser/Floodgate handled globally, according to the supplied startup-log evidence.
+- The repository's configured build target is Paper API 26.1.2 build 74 / Java 25. This is a compile target, not proof of the exact live MineKeep backend version/runtime.
+- MineKeep documents server/plugin management through its dashboard.
+- Bedrock resource-pack delivery and Geyser custom mappings require a verified route; do not assume the backend can write proxy pack/mapping folders or install proxy extensions.
+- MineKeep resource-pack URL whitelist and direct-download requirements must be checked before depending on custom packs.
+- No automatic proxy edits, plugin installation, port changes, live configuration changes or deployment are authorised by this plan.
+
+### 8.1 Practical implementation boundary
+
+Prioritise features that work using the Paper backend and ordinary server-side APIs:
+- vanilla items and blocks;
+- server-side inventories and authoritative services;
+- chat and commands;
+- conservative menu patterns validated on Bedrock;
+- standard Paper world/player APIs;
+- server-local persistence and transactions.
+
+Treat these as conditional until verified on MineKeep:
+- Bedrock forms sent from the backend;
+- Geyser API/platform identification from the backend;
+- custom item/block mappings;
+- custom Bedrock resource-pack delivery;
+- custom entity presentation;
+- proxy-level extensions, routing, shared state or configuration;
+- multi-server transfer and global transactions.
+
+If MineKeep does not expose a required proxy capability, choose a backend-compatible fallback or defer that feature. Do not design core gameplay around access the host may not provide.
+
+### 8.2 MineKeep runtime evidence gate
+
+Before a feature is declared supported, capture the actual MineKeep backend Paper version/build and Java runtime, Bedrock client version, and available proxy bridge versions/capabilities. Reconcile these with the Gradle compile target. Run on a disposable/test environment where possible. Do not infer runtime compatibility from the build file or old log alone.
+
+## 9. Existing V2 foundations to extend
+
+The source audit has confirmed these relevant foundations:
+- `ServerSetupTransactionExecutor`: protected owner-only setup transaction, validation, backup, journal, audit and rollback/recovery states.
+- `ServerSetupWizardSession` and `handleSetupWizard`: limited in-game owner-only draft for server profile, spawn and respawn.
+- `ServerPresetPreviewBuilder`: read-only profile/module/dependency/feature/world/menu impact preview.
+- `ConfigurationEngine`: configuration preview and narrow setup reload policy.
+- `CapabilityService`: named capability/permission registry, including admin, moderator and developer capabilities.
+- `PlayerProfileModule`: player onboarding/profile foundations.
+- Existing feature registry, module readiness diagnostics, spawn/world ownership and HUD/UI foundations.
+- `ClientPlatform` / `ClientPlatformService` abstractions and optional platform provider boundary.
+- Bedrock pack manifest/archive utilities; these do not generate final textures/models/mappings, upload assets or configure MineKeep.
+
+Extend these. Do not create duplicate setup transactions, permission authorities, profile registries, UI state systems or platform resolvers.
+
+## 10. Gaps and planned work packages
+
+| Work package | Scope | Status |
+|---|---|---|
+| FND-01 Unified setup session | Persistent questionnaire shared by console and in-game | Planned |
+| FND-02 Full setup questionnaire | Server type, features, economy, world, roles, Test Mode and review | Planned |
+| FND-03 Safe Control Catalogue | Read-only descriptions, roles, state, risk and safe previews | Planned; capability registry exists |
+| FND-04 Isolated Test Mode | Separate test data namespace and owner-only switching | Planned; no complete isolation verified |
+| FND-05 Shared voting engine | Common ballot state for chat, command and interactive UI | Planned |
+| FND-06 Mixed approval policy | Owner-configured binding categories and protected owner approvals | Planned |
+| FND-07 Kingdom Hub founding journey | Guide, board, results and transition to normal spawn | Planned; spawn/hub foundations exist |
+| FND-08 Bedrock-first UI acceptance | Touch/controller patterns, fallbacks and MineKeep test evidence | Ongoing cross-cutting requirement |
+
+## 11. Recommended implementation order
+
+1. Finish and document existing V2-07 setup/spawn foundations; retain owner-only protected approval.
+2. Build the unified persistent questionnaire/session across console and in-game.
+3. Build the safe administrative catalogue from the existing capability and feature registries.
+4. Design and prove Test Mode isolation before enabling temporary gameplay unlocks.
+5. Connect reviewed proposals to the existing protected setup transaction.
+6. Implement the shared voting service, initially disabled and advisory by default.
+7. Add owner-configured mixed binding categories and audit trails.
+8. Build the Kingdom Hub founding presentation and post-setup transition.
+9. Complete MineKeep Bedrock mobile/controller acceptance for each vertical before calling it playable.
+10. Only then consider enabling collaborative founding on a server where the owner explicitly chooses it.
+
+## 12. Acceptance and release gates
+
+- Console and in-game interfaces resume the same durable questionnaire.
+- First join cannot claim owner identity.
+- Catalogue visibility never grants action permissions.
+- Test data cannot leak into Normal Mode; interrupted transitions recover safely.
+- Normal player data remains byte-for-byte/logically unchanged by test activity, as appropriate to the store.
+- Votes are auditable; no-vote and abstain are distinct; changes close at the deadline.
+- Binding votes cannot exceed owner-approved categories.
+- Destructive and privileged actions retain explicit permission and owner-approval checks.
+- Critical flows are usable with Bedrock touch/controller and have chat/command fallbacks.
+- MineKeep's actual backend and proxy capabilities are recorded, not assumed.
+- Custom packs/mappings/forms are enabled only after their actual MineKeep delivery/API route is proven.
+- Paper runtime, Bedrock client, Java client, restart/recovery and player acceptance evidence are recorded separately.
+
+## 13. Non-authorisations and safeguards
+
+This plan does not authorise source changes, server deployment, MineKeep dashboard/SFTP changes, proxy changes, Geyser/Floodgate installation, resource-pack publication, world edits, data migrations, paid services, release, merge or production configuration changes.
+
+The owner retains individual approval over each effective configuration change. The initial deployment remains solo-owner with collaborative founding disabled.
+
+---
+**Decision record:** Mixed future voting; console + in-game onboarding; SAFE administrative visibility; solo-owner initial setup; Bedrock-first playability; MineKeep as the current hosting constraint.
