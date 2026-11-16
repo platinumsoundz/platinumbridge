@@ -617,3 +617,7 @@ Scoped modules no longer fall back to a LIVE diagnostic collector when a collect
 ## FND-04BB — diagnostic scope is preserved across core constructors
 
 `ConfigurationEngine`, `ModuleRegistry` and `ModuleContext` now ensure fallback diagnostics inherit the same immutable storage scope as their owner and reject mismatched collectors. The global Test Mode activation barrier remains closed. This is defensive hardening only; constructor-specific tests were not added or run.
+
+## FND-04BC — Test Mode shutdown does not attempt LIVE config save
+
+The shutdown path now skips the shared config save entirely under TEST and records an informational scoped diagnostic. The LIVE config remains unchanged; the lower-level mutation guards remain active.

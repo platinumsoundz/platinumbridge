@@ -760,7 +760,11 @@ public class Platinum extends JavaPlugin implements Listener {
                 }
             }
         }
-        if (configEngine != null) {
+        if (configEngine != null && storageScope != null && storageScope.isTest()) {
+            if (diagnosticService != null) diagnosticService.record(
+                    DiagnosticSeverity.INFO, "configuration", DiagnosticPhase.MODULE_SHUTDOWN,
+                    "Shared LIVE configuration was left unchanged during Test Mode shutdown.", null);
+        } else if (configEngine != null) {
             try {
                 configEngine.saveConfigurations();
             } catch (RuntimeException | LinkageError failure) {

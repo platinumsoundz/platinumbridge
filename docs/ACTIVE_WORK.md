@@ -2412,3 +2412,7 @@ The inherited `JavaPlugin.saveResource(...)` API always writes beneath the share
 ## FND-04BB — scope-preserving core diagnostic fallbacks — 2026-11-16
 
 `ConfigurationEngine` and `ModuleRegistry` now create fallback `DiagnosticService` instances using their captured immutable scope and reject mismatched collectors. `ModuleContext` already had the same behavior from FND-04AZ. This prevents omitted optional diagnostics dependencies from silently creating LIVE reports or using shared logger fallback paths in future TEST-scoped execution. The ModuleRegistry TEST constructor barrier remains unconditional and is still enforced. No focused test added for these constructor paths; no tests/build/runtime run.
+
+## FND-04BC — read-only Test Mode shutdown — 2026-11-16
+
+`Platinum.onDisable()` now skips `ConfigurationEngine.saveConfigurations()` entirely under TEST scope and records an informational scoped diagnostic that shared LIVE config was left unchanged. The prior engine guard already prevented the write; this removes a misleading shutdown error and makes the no-write path explicit. LIVE shutdown save behavior is unchanged.

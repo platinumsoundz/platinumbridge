@@ -340,3 +340,7 @@ All inherited JavaPlugin resource copies are now refused in TEST scope because t
 ## FND-04BB — core diagnostic fallback hardening
 
 Configuration, module registry and module context now create scoped fallback diagnostic collectors and reject scope mismatches. The unconditional TEST activation barrier remains; no test/build/runtime verification was performed.
+
+## FND-04BC — shutdown config save guard
+
+Test Mode shutdown now skips the LIVE configuration save and records a scoped informational diagnostic. No runtime verification performed.

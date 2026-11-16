@@ -346,3 +346,7 @@ The earlier `saveResource` guard blocked only root `config.yml`, leaving other s
 ## FND-04BB — core diagnostic fallback consistency
 
 The optional diagnostic dependency in `ConfigurationEngine` and `ModuleRegistry` could have allowed fallback diagnostics to use LIVE storage or the shared logger. Both now create fallback collectors with their captured immutable scope and reject mismatched collectors. `ModuleContext` uses the same rule. The TEST activation barrier in `ModuleRegistry` remains in force. No dedicated test for these new constructor paths was added or run.
+
+## FND-04BC — shutdown configuration boundary
+
+Shutdown no longer attempts a guarded server-wide config save under TEST scope. It records an informational session diagnostic and leaves the shared LIVE config untouched. LIVE save behavior is unchanged; the lower-level `ConfigurationEngine` and `JavaPlugin` mutation guards remain defense-in-depth. No test/build/runtime verification performed.
