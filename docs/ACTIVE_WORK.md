@@ -1,5 +1,7 @@
 > **Current project status — 2026-11-16:** Platinum Core V1 is closed and frozen; V2 is the active universal-platform programme. The Owner's local `clean test build` passed at source checkpoint `c7a3d679` (57 seconds). This confirms compilation, tests and JAR assembly at that checkpoint, not Paper runtime, Java/Bedrock acceptance or release readiness. The current V2 status, completed source slices and remaining roadmap are in the [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Older dated notes below are historical unless explicitly refreshed.
 
+> **Finalised V2 handover — 2026-11-16:** The agreed position and next-work sequence are now captured in [Finalised V2 Position and Next Work Checkpoint](PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md). V2 is already in progress; V1 stays closed. Continue existing systems without duplication. Immediate next priority is V2-01/V2-03/V2-04 action-level authority, lifecycle, recovery and configuration-reload gaps, followed by V2-06/V2-07 player journeys and the connected RPG vertical. This is planning documentation; no Java source, build, test, CI, runtime, release or deployment is implied.
+
 ## V2 source-to-roadmap reconciliation — 2026-11-16
 
 V2 is already in active source development; this is not a greenfield start. Reconciled the current status document and detailed V2 phase plan against the active branch's source-development records.
