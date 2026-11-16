@@ -438,3 +438,8 @@ The Explorer module still uses the LIVE-default constructors. No module-wide sco
 `ModuleRegistry` can now be constructed with one immutable `TestModeStorageScope`; it passes the same scope to every `ModuleContext`. Existing constructors preserve LIVE as the default. `ExplorerModule` uses the captured context scope for its three Atlas stores. The normal Platinum bootstrap still constructs the registry with the LIVE default, so the current server remains LIVE-only and has no Test Mode activation path. A focused MockBukkit test was added but not run.
 
 This is the first module-level propagation seam. It does not yet prove isolation for other modules, their player/world mutations, tasks, shared profiles, external providers or recovery.
+
+
+### FND-04K — companion and population journal scope adapters (2026-11-16)
+
+Added TEST-session path support to the companion purchase and population extraction journals and passed the captured module scope into their constructors. Added tests for separation across LIVE and TEST sessions. The Adventure and Population modules now refuse to enable when given a TEST scope because the journals alone do not isolate player profiles, entity/inventory state, NPC repositories, world mutations or recovery. Their gameplay is therefore fail-closed under TEST scope until those complete boundaries are addressed. No tests/build/runtime acceptance was performed.
