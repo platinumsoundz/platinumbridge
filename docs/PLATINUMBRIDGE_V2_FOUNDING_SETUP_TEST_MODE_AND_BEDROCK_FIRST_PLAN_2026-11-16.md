@@ -292,7 +292,7 @@ Extend these. Do not create duplicate setup transactions, permission authorities
 |---|---|---|
 | FND-01 Unified setup session | Persistent questionnaire shared by console and in-game | Source implemented on `feature/standalone-core`; local build/test and runtime acceptance pending |
 | FND-02 Full setup questionnaire | Server type, features, economy, world, roles, Test Mode and review | Initial canonical questionnaire source implemented; proposal-only; local build/test and runtime acceptance pending |
-| FND-03 Safe Control Catalogue | Read-only descriptions, roles, state, risk and safe previews | Planned; capability registry exists |
+| FND-03 Safe Control Catalogue | Read-only descriptions, roles, state, risk and safe previews | Initial read-only catalogue source implemented from existing registries; local build/test and runtime acceptance pending |
 | FND-04 Isolated Test Mode | Separate test data namespace and owner-only switching | Planned; no complete isolation verified |
 | FND-05 Shared voting engine | Common ballot state for chat, command and interactive UI | Planned |
 | FND-06 Mixed approval policy | Owner-configured binding categories and protected owner approvals | Planned |
@@ -310,6 +310,7 @@ FND-01 and the initial FND-02 questionnaire slice have now been added to `featur
 - The initial questionnaire records audience, gameplay style, feature direction, economy, world layout, Kingdom Hub, Test Mode, staff model, client priority, collaboration and accessibility preferences.
 - Answers are proposals only. The existing per-setting approval and protected transaction path remains separate; questionnaire answers do not enable features, grant roles, change worlds or alter player data.
 - Bedrock-facing interaction uses chat/commands as the dependable baseline. No Geyser/Floodgate forms or MineKeep proxy capability is assumed.
+- FND-03 adds a paginated `/platinum setup catalogue` view with category filters and command suggestions. It combines registered capabilities, module states and feature states; it omits permission-node values, private player data, exception details and execution actions. No per-entry safe preview is claimed.
 
 This is source implementation only. No Gradle build, tests, Paper runtime, Bedrock device acceptance, MineKeep operation, deployment, merge or release has been performed for these commits.
 
