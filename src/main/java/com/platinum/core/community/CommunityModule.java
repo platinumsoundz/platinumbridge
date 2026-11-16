@@ -36,6 +36,10 @@ public final class CommunityModule implements PlatinumModule {
     }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
+        if(context.storageScope().isTest()) {
+            plugin.getLogger().warning("[Community] Disabled in Test Mode until guilds, parties, mail, moderation, faction/town state, treasury, property links and all player/economy effects are isolated.");
+            return;
+        }
         service=new CommunityService(context);
         storage=new GuildStorageService(plugin.getDataFolder(),service);
         factions=new FactionService(plugin);
