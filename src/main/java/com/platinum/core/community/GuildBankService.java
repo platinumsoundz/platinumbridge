@@ -20,6 +20,10 @@ public final class GuildBankService {
     private final CommunityService community;
     private final GuildBankRequestJournal journal;
 
+    public GuildBankService(Platinum plugin, EconomyService economy, CommunityService community) {
+        this(plugin, economy, community, TestModeStorageScope.live());
+    }
+
     public GuildBankService(Platinum plugin, EconomyService economy, CommunityService community,
                            TestModeStorageScope storageScope) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
