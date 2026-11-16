@@ -1,6 +1,7 @@
 package com.platinum.core.quest;
 
 import com.platinum.api.event.PlatinumBossDefeatedEvent;
+import com.platinum.core.setup.TestModeStorageScope;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
