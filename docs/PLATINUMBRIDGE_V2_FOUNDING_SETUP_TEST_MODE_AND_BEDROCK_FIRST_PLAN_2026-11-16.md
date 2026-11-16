@@ -471,3 +471,7 @@ Native balances, transaction journal and recovery files now support per-session 
 ### FND-04R — audit log storage scope (2026-11-16)
 
 AuditLogService and AuditModule now route append-only audit files through the captured storage scope. A focused test covers separation between LIVE and independent TEST sessions. Setup approval, moderation, owner/security and external audit boundaries remain separately unverified.
+
+### FND-04S — community storage scope (2026-11-16)
+
+The main community and moderation documents now resolve using the captured scope, with a focused document-separation test. CommunityModule remains disabled in TEST because the wider guild, party, mail, moderation, settlement, banking, treasury and delayed-task graph is not isolated.
