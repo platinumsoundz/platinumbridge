@@ -119,3 +119,12 @@ Integrated explicit scope-aware constructor overloads into the three Atlas store
 Their existing constructors still select LIVE scope, preserving the current production path and behaviour. New overloads accept a captured `TestModeStorageScope`. Focused tests were added to prove that a test session's discoveries, waypoints and reward claims remain separate from LIVE and from another test session.
 
 **Important limitation:** `ExplorerModule` still constructs these stores through their existing LIVE-default constructors. No runtime Test Mode selection or module-wide scope propagation is wired. Therefore Atlas has explicit isolated-store construction support, but the live application does not currently enter it, and the broader exploration boundary remains `UNVERIFIED`. Tests have not been run.
+
+
+## FND-04J — module-wide immutable scope propagation
+
+The captured scope is now carried by `ModuleRegistry` into each `ModuleContext` and exposed as a read-only value for the module's full lifecycle. Existing `ModuleRegistry` constructors still default to LIVE. A new explicit constructor accepts a scope, and the registry passes that same immutable value to every module context. `ExplorerModule` now supplies its context scope to all three Atlas stores.
+
+The normal `Platinum` bootstrap still uses the existing default constructor, so the running application remains LIVE-only. No Test Mode switch or owner command can select a TEST scope. This creates a controlled future injection point without reading a mutable global flag. A focused MockBukkit test was added for registry-to-module identity propagation; it has not been run.
+
+Correction to FND-04I: ExplorerModule no longer calls the LIVE-default store constructors directly. It now passes `context.storageScope()`; because the production bootstrap supplies LIVE scope, existing runtime file paths remain unchanged.
