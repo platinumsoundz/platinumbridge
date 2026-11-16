@@ -2176,3 +2176,19 @@ Not yet resolved from the supplied failure details: ConfigSchema/ModuleConfigura
 Verification boundary: these changes are source-only. No Gradle/test execution, CI, JAR, Paper runtime, MineKeep/live-server operation, deployment, merge or release was performed. The branch must be rerun locally before any of these corrections can be described as passing.
 
 Report: `docs/PLATINUMBRIDGE_TEST_FAILURE_DIAGNOSIS_2026-11-15.md`.
+## Approved planning workstream — Founding, Test Mode and Bedrock-first (2026-11-16)
+
+Owner-approved direction, documentation only:
+- Future collaborative voting: **mixed**.
+- Onboarding: **console + in-game**, one shared persistent session.
+- Test Mode administrative visibility: **safe**.
+- Initial setup: **solo owner**; collaboration disabled.
+- Test Mode must isolate test balances, items, transactions, purchases, permissions, properties and progression from Normal Mode.
+- Bedrock mobile/touch/controller playability is a core requirement. MineKeep is the current host constraint; do not assume backend access to proxy Geyser/Floodgate forms, custom mappings, pack delivery or proxy extensions.
+- Extend existing setup transaction, profile preview, capability, config, persistence/recovery, UI and platform foundations.
+
+Next planning/implementation sequence: shared setup session → questionnaire → safe Control Catalogue → isolated Test Mode → approval integration → voting service/policy → Kingdom Hub → MineKeep Bedrock acceptance.
+
+Detailed scope: [PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md](PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md).
+
+No Java source, MineKeep server, proxy, production data, deployment or runtime configuration was changed by this documentation approval.
