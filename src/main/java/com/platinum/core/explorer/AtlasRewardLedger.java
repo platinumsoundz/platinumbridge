@@ -48,7 +48,14 @@ public final class AtlasRewardLedger {
     private final Map<String, Claim> claims = new LinkedHashMap<>();
 
     public AtlasRewardLedger(Path dataFolder, Logger logger) {
-        this.file = dataFolder.resolve("atlas").resolve("rewards.yml");
+        this(dataFolder, com.platinum.core.setup.TestModeStorageScope.live(), logger);
+    }
+
+    public AtlasRewardLedger(Path dataFolder,
+                             com.platinum.core.setup.TestModeStorageScope scope,
+                             Logger logger) {
+        this.file = com.platinum.core.setup.TestModeStoragePaths.resolve(
+                dataFolder, scope, "atlas/rewards.yml");
         this.logger = Objects.requireNonNull(logger, "logger");
         this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "reward ledger", logger);
     }
