@@ -45,6 +45,20 @@ class ConfigSchemaTest {
     }
 
     @Test
+    void validatesExplorerScopeSettingsWithinTheirServiceReloadBounds() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.explorer.scope.maximum-range", 100.0D);
+        config.set("core.explorer.scope.cooldown-ms", 100L);
+
+        var issues = ConfigSchema.validate(config);
+
+        assertTrue(issues.stream().anyMatch(issue -> issue.path().equals("core.explorer.scope.maximum-range")));
+        assertTrue(issues.stream().anyMatch(issue -> issue.path().equals("core.explorer.scope.cooldown-ms")));
+        assertEquals(24.0D, config.getDouble("core.explorer.scope.maximum-range"), 0.000001D);
+        assertEquals(1_200L, config.getLong("core.explorer.scope.cooldown-ms"));
+    }
+
+    @Test
     void normalizesQuotedNumericGatheringAndProfessionSettings() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.gathering.maximum-chain-blocks", "8");
