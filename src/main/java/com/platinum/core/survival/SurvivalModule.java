@@ -271,9 +271,13 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     @Override public void enable(ModuleContext context) {
+        if (context.storageScope().isTest()) {
+            context.markBlocked("Survival, medical stations and world events remain disabled in Test Mode until player state, item effects, world mutations, event rewards and scheduled recovery are isolated.");
+            return;
+        }
         this.moduleContext = context;
         this.identities = itemModule.identities();
-        this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath());
+        this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath(), context.storageScope());
         this.eventMobKey = com.platinum.core.persistence.PersistentDataKeys.key("event-mob-id");
         this.eventDropKey = com.platinum.core.persistence.PersistentDataKeys.key("event-drop-id");
         this.eventDropExpiryKey = com.platinum.core.persistence.PersistentDataKeys.key("event-drop-expiry");
