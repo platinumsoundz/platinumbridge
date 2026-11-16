@@ -609,3 +609,7 @@ Added explicit fail-closed assessment entries for external content/custom packs 
 ## FND-04AZ — diagnostics and content-log isolation
 
 Scoped modules no longer fall back to a LIVE diagnostic collector when a collector was omitted: `ModuleContext` creates one with its captured scope and rejects mismatches. `AuditLogService` applies the same scope consistency check and avoids direct shared-log fallback messages in TEST. Content loader messages and validation details are sent to the session diagnostic report rather than the shared server logger. Focused context tests were added but not run. External host and third-party logging remains unverified.
+
+## FND-04BA — no unscoped JavaPlugin resource copies
+
+`Platinum.saveResource()` now blocks every resource copy under TEST, not just `config.yml`, because Bukkit's inherited API always targets the shared plugin data directory. The guard fails closed before scope capture and preserves LIVE behavior. A future TEST resource must use a dedicated session-scoped path-safe copy helper. Focused tests were added but not run.

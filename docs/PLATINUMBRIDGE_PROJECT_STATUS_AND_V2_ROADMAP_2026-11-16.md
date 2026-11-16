@@ -332,3 +332,7 @@ Added separate UNVERIFIED gates for content/custom packs and module lifecycle/fe
 ## FND-04AZ — scoped diagnostic fallbacks
 
 `ModuleContext` now preserves its immutable scope when constructing fallback diagnostics and rejects mismatched collectors. Audit logging validates scope agreement and suppresses direct TEST logger fallbacks. Content loader output is routed to session-scoped diagnostics in TEST. Tests added, not run; external host/third-party logging remains unverified.
+
+## FND-04BA — resource-copy guard widened
+
+All inherited JavaPlugin resource copies are now refused in TEST scope because their destination is the shared plugin data folder. The guard fails closed before scope capture and leaves LIVE behavior unchanged. Updated test authored, not run; direct filesystem/reflection writes remain outside scope.

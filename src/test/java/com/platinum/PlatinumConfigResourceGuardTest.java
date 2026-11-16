@@ -1,28 +1,33 @@
 package com.platinum;
 
+import com.platinum.core.setup.TestModeStorageScope;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PlatinumConfigResourceGuardTest {
 
     @Test
-    void detectsRootConfigResourceReplacementIncludingNormalisedVariants() {
-        assertTrue(Platinum.targetsRootConfigResource("config.yml"));
-        assertTrue(Platinum.targetsRootConfigResource("./config.yml"));
-        assertTrue(Platinum.targetsRootConfigResource("folder/../config.yml"));
-        assertTrue(Platinum.targetsRootConfigResource("CONFIG.YML"));
-        assertTrue(Platinum.targetsRootConfigResource("folder\\..\\config.yml"));
+    void blocksEveryJavaPluginResourceCopyInTestScope() {
+        TestModeStorageScope testScope = TestModeStorageScope.test(
+                UUID.fromString("a3e0c22d-0f75-4f13-9a10-4a2d5c8f9e10"));
+
+        assertThrows(IllegalStateException.class,
+                () -> Platinum.requireLivePluginResourceCopyScope(testScope));
     }
 
     @Test
-    void allowsUnrelatedResourcesAndRejectsInvalidPaths() {
-        assertFalse(Platinum.targetsRootConfigResource("messages.yml"));
-        assertFalse(Platinum.targetsRootConfigResource("assets/config.yml"));
-        assertFalse(Platinum.targetsRootConfigResource("../config.yml"));
-        assertFalse(Platinum.targetsRootConfigResource(""));
-        assertFalse(Platinum.targetsRootConfigResource(null));
-        assertFalse(Platinum.targetsRootConfigResource(String.valueOf((char) 0)));
+    void retainsHistoricalResourceCopyPermissionInLiveScope() {
+        assertDoesNotThrow(() ->
+                Platinum.requireLivePluginResourceCopyScope(TestModeStorageScope.live()));
+    }
+
+    @Test
+    void rejectsMissingScopeBeforeBootstrapHasCapturedItsStorageScope() {
+        assertThrows(NullPointerException.class,
+                () -> Platinum.requireLivePluginResourceCopyScope(null));
     }
 }

@@ -338,3 +338,7 @@ The isolation registry now separately tracks external content/custom packs and m
 ## FND-04AZ — diagnostic scope consistency and shared-log containment
 
 A nullable diagnostic collector could previously cause `ModuleContext.registerListener()` to create a default LIVE collector even when the context held a TEST scope. The context now creates a scope-matched fallback collector and rejects a collector with a different scope. `AuditLogService` also validates scope agreement and suppresses direct logger fallbacks for TEST. Content-definition and content-pack loader details are routed through a non-parenting logger to session-scoped diagnostics instead of the shared server log. Tests cover fallback scope and mismatch rejection, but are not run. Third-party loggers, Bukkit/Paper/Geyser host logs and direct external file access remain outside these first-party safeguards.
+
+## FND-04BA — all JavaPlugin resource copies blocked in TEST
+
+The earlier `saveResource` guard blocked only root `config.yml`, leaving other shared LIVE files potentially targetable. `Platinum.saveResource()` now rejects all JavaPlugin resource copies in TEST because the inherited API always writes under the normal plugin data folder. The guard also rejects calls before scope capture; LIVE delegates unchanged. Updated focused test covers TEST, LIVE and missing-scope behavior, not run. Future test resources require an explicitly scoped and path-safe copy implementation.

@@ -289,24 +289,17 @@ public class Platinum extends JavaPlugin implements Listener {
         super.saveDefaultConfig();
     }
 
-    static boolean targetsRootConfigResource(String resourcePath) {
-        if (resourcePath == null || resourcePath.isBlank()) return false;
-        try {
-            java.nio.file.Path normalised = java.nio.file.Path.of(
-                    resourcePath.replace('\\', '/').trim()).normalize();
-            return !normalised.isAbsolute() && normalised.getNameCount() == 1
-                    && "config.yml".equalsIgnoreCase(normalised.getFileName().toString());
-        } catch (java.nio.file.InvalidPathException invalid) {
-            return false;
-        }
+    static void requireLivePluginResourceCopyScope(
+            com.platinum.core.setup.TestModeStorageScope scope) {
+        ConfigurationEngine.requireLiveMutationScope(
+                java.util.Objects.requireNonNull(scope, "storageScope"));
     }
 
     @Override
     public void saveResource(String resourcePath, boolean replace) {
-        if (isTestStorageScope() && targetsRootConfigResource(resourcePath)) {
-            throw new IllegalStateException(
-                    "The shared LIVE config.yml cannot be replaced from Test Mode.");
-        }
+        // JavaPlugin.saveResource always targets the shared plugin data folder.
+        // Test-session resources must use an explicitly scoped copy operation.
+        requireLivePluginResourceCopyScope(storageScope);
         super.saveResource(resourcePath, replace);
     }
 

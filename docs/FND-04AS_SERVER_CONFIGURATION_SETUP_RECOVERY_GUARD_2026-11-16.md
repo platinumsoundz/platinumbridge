@@ -31,4 +31,4 @@ The follow-up search found direct writers in AdminModule and SpawnVillageService
 
 ## Follow-up — FND-04AU inherited Bukkit config API
 
-`Platinum` now returns a detached config snapshot under TEST and blocks inherited save/reload/default config copy and root config resource replacement. This protects ordinary JavaPlugin entry points but does not sandbox filesystem/reflection access. The direct external plugin caller and server-configuration boundaries remain UNVERIFIED.
+`Platinum` now returns a detached config snapshot under TEST and blocks inherited save/reload/default config copy and all JavaPlugin resource copying. This protects ordinary JavaPlugin entry points but does not sandbox filesystem/reflection access. The direct external plugin caller and server-configuration boundaries remain UNVERIFIED.
