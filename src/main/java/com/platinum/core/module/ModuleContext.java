@@ -41,6 +41,7 @@ public final class ModuleContext implements AutoCloseable {
     private final com.platinum.core.setup.TestModeStorageScope storageScope;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
     private final Map<BukkitTask, AutoCloseable> taskResources = new IdentityHashMap<>();
+    private final Map<AutoCloseable, Boolean> trackedResources = new IdentityHashMap<>();
     private final java.util.concurrent.atomic.AtomicBoolean acceptingTasks =
             new java.util.concurrent.atomic.AtomicBoolean(true);
     private boolean closed;
@@ -225,14 +226,20 @@ public final class ModuleContext implements AutoCloseable {
 
     private synchronized void releaseCompletedTask(BukkitTask task, AutoCloseable cleanup) {
         if (task != null && taskResources.get(task) == cleanup) taskResources.remove(task);
-        if (cleanup != null) resources.remove(cleanup);
+        if (cleanup != null) {
+            ResourceCleanup.removeIdentity(resources, cleanup);
+            trackedResources.remove(cleanup);
+        }
     }
 
     /** Cancels a task and releases its module-owned cleanup handle immediately. */
     public synchronized void cancelTask(BukkitTask task) {
         if (task == null) return;
         AutoCloseable cleanup = taskResources.remove(task);
-        if (cleanup != null) resources.remove(cleanup);
+        if (cleanup != null) {
+            ResourceCleanup.removeIdentity(resources, cleanup);
+            trackedResources.remove(cleanup);
+        }
         try {
             task.cancel();
         } catch (RuntimeException | LinkageError failure) {
@@ -263,7 +270,12 @@ public final class ModuleContext implements AutoCloseable {
 
     public synchronized <T extends AutoCloseable> T track(T resource) {
         ensureOpen();
-        resources.push(Objects.requireNonNull(resource, "resource"));
+        Objects.requireNonNull(resource, "resource");
+        if (trackedResources.containsKey(resource)) {
+            throw new IllegalArgumentException("The same resource instance cannot be tracked more than once.");
+        }
+        resources.push(resource);
+        trackedResources.put(resource, Boolean.TRUE);
         return resource;
     }
 
@@ -272,8 +284,10 @@ public final class ModuleContext implements AutoCloseable {
      * cleanup. This does not close the resource; callers must close it first.
      */
     public synchronized boolean untrack(AutoCloseable resource) {
-        if (resource == null) return false;
-        return resources.remove(resource);
+        if (resource == null || !trackedResources.containsKey(resource)) return false;
+        boolean removed = ResourceCleanup.removeIdentity(resources, resource);
+        trackedResources.remove(resource);
+        return removed;
     }
 
     private static String safeFailureMessage(Throwable failure) {
@@ -306,6 +320,7 @@ public final class ModuleContext implements AutoCloseable {
         acceptingTasks.set(false);
         ResourceCleanup.closeAll(resources, this::recordCleanupFailure);
         taskResources.clear();
+        trackedResources.clear();
     }
 
     private void recordCleanupFailure(Throwable failure) {
