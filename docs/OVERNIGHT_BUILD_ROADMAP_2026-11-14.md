@@ -1,3 +1,7 @@
+> **Superseded — 2026-11-16:** This overnight roadmap was created for the V1 source-continuation period. Platinum Core V1 is now closed and frozen; do not use its V1 batch queue as the active project roadmap. Use [Current Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) for future work. Historical batch definitions remain for traceability.
+
+---
+
 > **Updated operating baseline — 2026-11-15:** Read [Platinum Core V1 Snapshot](PLATINUM_CORE_V1_SNAPSHOT_2026-11-15.md) before starting. All work stays directly on `feature/standalone-core`; no per-batch or temporary working branches. Current merge baseline is `807329afc82a640aad16f29045f2f2d519f61917`. Owner discovery remains first-player based and owner-configurable. Continue approved source/test-authoring/documentation batches in order with coherent commits and one consolidated report. Build/JAR verification is still deferred, and live MineKeep/server changes, deployment, release and data operations remain prohibited without separate approval. The snapshot's V1 reliability queue takes priority over stale next-batch pointers below; historical batch definitions remain preserved.
 
 # PlatinumBridge Overnight Source-Build Roadmap
