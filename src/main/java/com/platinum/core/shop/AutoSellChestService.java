@@ -125,7 +125,7 @@ public final class AutoSellChestService implements Listener {
                 || !chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
         UUID owner = ownerId(chest);
         if (owner == null || (!owner.equals(player.getUniqueId())
-                && !player.hasPermission("platinum.admin"))) {
+                && !plugin.getCapabilityService().allows(player, "admin.shop.manage"))) {
             event.setCancelled(true);
             player.sendMessage("§cOnly the owner or a Platinum administrator can access this Auto-Sell Chest.");
         }
@@ -200,7 +200,7 @@ public final class AutoSellChestService implements Listener {
 
         UUID owner = ownerId(chest);
         if (owner == null || (!owner.equals(event.getPlayer().getUniqueId())
-                && !event.getPlayer().hasPermission("platinum.admin"))) {
+                && !plugin.getCapabilityService().allows(event.getPlayer(), "admin.shop.manage"))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cOnly the owner or a Platinum administrator can reclaim this Auto-Sell Chest.");
             return;
