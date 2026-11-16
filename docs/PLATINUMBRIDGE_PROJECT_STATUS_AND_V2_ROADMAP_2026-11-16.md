@@ -202,3 +202,7 @@ No Test Mode controller, owner mode switch, global store router, player/world is
 
 
 FND-04K added scope-aware path constructors and module wiring for companion-purchase and population-extraction journals, with focused separation tests. Adventure and Population modules now explicitly disable themselves when a TEST scope is supplied because their remaining player/entity/inventory/NPC/world/recovery state is not isolated. This is deliberate fail-closed behaviour; neither gameplay subsystem is considered isolated or enabled in Test Mode. Tests/build/runtime checks remain unrun.
+
+
+
+FND-04L added a scoped Forge compensation-journal path and a Forge Test Mode fail-closed guard. Forge remains disabled/unverified in TEST scope because its player profile/XP, economy, inventory, item identity and recovery dependencies are not isolated. Focused tests were added but not run.
