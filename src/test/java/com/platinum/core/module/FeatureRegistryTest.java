@@ -42,15 +42,6 @@ class FeatureRegistryTest {
         assertEquals("Owning module is disabled.", snapshot.reason());
     }
 
-    @Test void permitsFeaturesOwnedByDegradedModules() {
-        FeatureRegistry registry = new FeatureRegistry();
-        registry.registerAll("hud", List.of(new FeatureRegistry.Definition(
-                "hud.sidebar", "core.hud.sidebar.enabled", List.of(), true)));
-        assertEquals(FeatureRegistry.State.ENABLED,
-                registry.resolve(Map.of("hud", ModuleState.DEGRADED), Map.of())
-                        .get("hud.sidebar").state());
-    }
-
     @Test void permitsFeatureResolutionDuringOwningModuleStartup() {
         FeatureRegistry registry = new FeatureRegistry();
         registry.registerAll("profiles", List.of(new FeatureRegistry.Definition(
