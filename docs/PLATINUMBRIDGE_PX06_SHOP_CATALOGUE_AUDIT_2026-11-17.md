@@ -64,6 +64,19 @@ The previous sale matcher compared a candidate against the unmodified product te
 
 Added `ShopProductItemIdentity` as the shared canonical item factory/matcher. Purchase delivery, sale quoting and sale inventory selection now use the same spawner-aware item identity. Distinct spawner entity types cannot be substituted for each other.
 
+## 2A. Price review signals — preserve and flag, do not auto-correct
+
+The source export's sell/buy ratio is centred around 25% for the 1,443 products with both directions enabled (median approximately 25.01%). That is a useful historical pattern, not a universal rule: 35 entries are below a 10% ratio and 39 are above 40%; one entry is exactly 100%.
+
+Specific review flags:
+- **77 spawn eggs** are configured at a buy price of 999,999,999 with selling disabled. This is a prohibitive-looking value, but it is not the export's explicit `buy: -1` disabled sentinel. Treat these as manual-review rows; do not silently import them as normal purchasable items or convert them to disabled.
+- End Crystal is configured at 240,000 buy / 24.73 sell (approximately 0.0103%); coloured shulker boxes are around 520 buy / 6.44–8.07 sell (roughly 1.2–1.5%). These may be deliberate storage/utility sinks, but need confirmation against progression and inflation.
+- Glass Bottle is 19.86 buy / 14.94 sell (about 75%), and Oxidized Cut Copper Slab is 0.01 / 0.01 (100%). Review these outliers for intended supply, demand and transaction behaviour.
+- The 60-entry armour section already varies price by armour slot and material tier: for example, an Iron Chestplate is 46.31 versus Iron Boots at 23.16; a Diamond Chestplate is 441 versus Diamond Boots at 220.50. Preserve this distinction instead of applying one flat armour price per tier.
+- The export contains 43 enchanted-book identities, 39 spawner types, potion variants and other metadata-specific products. Their price comparison must be made per exact variant, not per base material.
+
+No values above have been changed. A balance pass needs the server's intended progression/economy assumptions before any proposed price is promoted into the native config.
+
 ## 3. Variant migration boundary
 
 The native model already supports a serialized Bukkit `item-stack` template and a constrained `spawner-type` field. The export also contains potion effects/types, enchantment-book contents, goat-horn instruments and firework metadata. Those must be converted into validated, version-aware ItemStack templates; they must not be flattened to plain material identities. The generated vanilla fallback now checks for an existing generic product identity rather than any product with the same material, so a metadata-specific potion/enchantment/horn variant does not suppress a plain vanilla product of that material.
