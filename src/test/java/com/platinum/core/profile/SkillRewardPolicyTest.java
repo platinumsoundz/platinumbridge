@@ -38,6 +38,21 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void farmingCropClassifierRequiresSupportedTypeAndFullMaturity() {
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("WHEAT", 7, 7));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("CARROTS", 7, 7));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("POTATOES", 7, 7));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("BEETROOTS", 3, 3));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("NETHER_WART", 3, 3));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("COCOA", 2, 2));
+        assertTrue(SkillRewardPolicy.isMatureFarmingCrop("SWEET_BERRY_BUSH", 3, 3));
+        assertFalse(SkillRewardPolicy.isMatureFarmingCrop("WHEAT", 6, 7));
+        assertFalse(SkillRewardPolicy.isMatureFarmingCrop("SUGAR_CANE", 3, 3));
+        assertFalse(SkillRewardPolicy.isMatureFarmingCrop(null, 3, 3));
+        assertFalse(SkillRewardPolicy.isMatureFarmingCrop("WHEAT", -1, 3));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
