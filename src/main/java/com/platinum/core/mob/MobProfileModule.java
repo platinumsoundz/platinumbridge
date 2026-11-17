@@ -53,6 +53,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey abilityCooldownKey;
     private NamespacedKey abilityTelegraphKey;
     private NamespacedKey packKey;
+    private NamespacedKey equipmentAppliedKey;
+    private NamespacedKey mobEquipmentRankKey;
+    private NamespacedKey mobEquipmentArchetypeKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private final Set<UUID> pendingNameplateRefreshes = new HashSet<>();
     private long mobTrackerPulse;
@@ -77,7 +80,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 new com.platinum.core.module.FeatureRegistry.Definition("mobs.rank-scaling", "core.mobs.rank-scaling.enabled", java.util.List.of("mobs.core"), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("mobs.level-scaling", "core.mobs.level-scaling.enabled", java.util.List.of("mobs.core"), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("mobs.packs", "core.mobs.packs.enabled", java.util.List.of("mobs.core"), false),
-                new com.platinum.core.module.FeatureRegistry.Definition("mobs.elite-templates", "core.mobs.elite-templates.enabled", java.util.List.of("mobs.core"), false)
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.elite-templates", "core.mobs.elite-templates.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.equipment", "core.mobs.equipment.enabled", java.util.List.of("mobs.core"), false)
         );
     }
 
@@ -101,6 +105,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         abilityCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_ability_until");
         abilityTelegraphKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_telegraph_at");
         packKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_pack_id");
+        equipmentAppliedKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_applied");
+        mobEquipmentRankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_rank");
+        mobEquipmentArchetypeKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_archetype");
         if (context.isFeatureEnabled("mobs.core")) {
             context.registerListener(this);
             context.runTaskLater(this::refreshLoadedEntities, 1L);
@@ -155,11 +162,98 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                             monster.getUniqueId().getMostSignificantBits(),
                             monster.getUniqueId().getLeastSignificantBits()));
         }
+        if (featureEnabled("mobs.equipment")
+                && !data.has(equipmentAppliedKey, PersistentDataType.BYTE)) {
+            applyEquipmentLoadout(monster);
+            data.set(equipmentAppliedKey, PersistentDataType.BYTE, (byte) 1);
+        }
         if (!data.has(scaledKey, PersistentDataType.BYTE)
                 && featureEnabled("mobs.rank-scaling")) {
             applyRankScaling(monster, rank(monster), level(monster));
             data.set(scaledKey, PersistentDataType.BYTE, (byte) 1);
         }
+    }
+
+    private void applyEquipmentLoadout(Monster monster) {
+        MobEquipmentRules.Loadout loadout = MobEquipmentRules.loadout(
+                monster.getType(), rank(monster),
+                monster.getUniqueId().getMostSignificantBits(),
+                monster.getUniqueId().getLeastSignificantBits());
+        if (loadout == null) return;
+        var equipment = monster.getEquipment();
+        if (equipment == null) return;
+        double multiplier = plugin.getConfig().getDouble(
+                "core.mobs.equipment.drop-chance-multiplier", 1.0D);
+        if (!Double.isFinite(multiplier)) multiplier = 1.0D;
+        float dropChance = (float) Math.max(0.0D, Math.min(1.0D,
+                loadout.dropChance() * Math.max(0.0D, Math.min(1.0D, multiplier))));
+        String armourPrefix = loadout.armour().name().replace("_CHESTPLATE", "");
+        equipIfEmpty(equipment.getHelmet(), equipment::setHelmet,
+                equipment::setHelmetDropChance, armourPrefix + "_HELMET", rank(monster),
+                MobArchetypeRules.archetype(monster.getType()).name(), loadout.enchantmentLevel(), dropChance);
+        equipIfEmpty(equipment.getChestplate(), equipment::setChestplate,
+                equipment::setChestplateDropChance, armourPrefix + "_CHESTPLATE", rank(monster),
+                MobArchetypeRules.archetype(monster.getType()).name(), loadout.enchantmentLevel(), dropChance);
+        equipIfEmpty(equipment.getLeggings(), equipment::setLeggings,
+                equipment::setLeggingsDropChance, armourPrefix + "_LEGGINGS", rank(monster),
+                MobArchetypeRules.archetype(monster.getType()).name(), loadout.enchantmentLevel(), dropChance);
+        equipIfEmpty(equipment.getBoots(), equipment::setBoots,
+                equipment::setBootsDropChance, armourPrefix + "_BOOTS", rank(monster),
+                MobArchetypeRules.archetype(monster.getType()).name(), loadout.enchantmentLevel(), dropChance);
+        if (isEmpty(equipment.getItemInMainHand())) {
+            equipment.setItemInMainHand(createMobEquipment(loadout.weapon(), rank(monster),
+                    MobArchetypeRules.archetype(monster.getType()).name(),
+                    loadout.enchantmentLevel()));
+            equipment.setItemInMainHandDropChance(dropChance);
+        }
+        if (loadout.shield() && isEmpty(equipment.getItemInOffHand())) {
+            equipment.setItemInOffHand(createMobEquipment(org.bukkit.Material.SHIELD, rank(monster),
+                    MobArchetypeRules.archetype(monster.getType()).name(), loadout.enchantmentLevel()));
+            equipment.setItemInOffHandDropChance(dropChance);
+        }
+    }
+
+    private void equipIfEmpty(org.bukkit.inventory.ItemStack current,
+                              java.util.function.Consumer<org.bukkit.inventory.ItemStack> setter,
+                              java.util.function.Consumer<Float> dropSetter,
+                              String materialName, String rank, String archetype,
+                              int enchantmentLevel, float dropChance) {
+        if (!isEmpty(current)) return;
+        org.bukkit.Material material = org.bukkit.Material.matchMaterial(materialName);
+        if (material == null) return;
+        setter.accept(createMobEquipment(material, rank, archetype, enchantmentLevel));
+        dropSetter.accept(dropChance);
+    }
+
+    private boolean isEmpty(org.bukkit.inventory.ItemStack item) {
+        return item == null || item.getType().isAir();
+    }
+
+    private org.bukkit.inventory.ItemStack createMobEquipment(org.bukkit.Material material,
+                                                               String rank, String archetype,
+                                                               int enchantmentLevel) {
+        org.bukkit.inventory.ItemStack item = new org.bukkit.inventory.ItemStack(material);
+        var meta = item.getItemMeta();
+        if (meta == null) return item;
+        var data = meta.getPersistentDataContainer();
+        data.set(mobEquipmentRankKey, PersistentDataType.STRING, rank);
+        data.set(mobEquipmentArchetypeKey, PersistentDataType.STRING, archetype);
+        if (enchantmentLevel > 0) {
+            String enchantmentId = material == org.bukkit.Material.BOW ? "power"
+                    : material == org.bukkit.Material.CROSSBOW ? "quick_charge"
+                    : material == org.bukkit.Material.SHIELD ? "unbreaking"
+                    : material.name().endsWith("_HELMET") || material.name().endsWith("_CHESTPLATE")
+                    || material.name().endsWith("_LEGGINGS") || material.name().endsWith("_BOOTS")
+                    ? "protection" : "sharpness";
+            var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess()
+                    .getRegistry(io.papermc.paper.registry.RegistryKey.ENCHANTMENT)
+                    .get(org.bukkit.NamespacedKey.minecraft(enchantmentId));
+            if (enchantment != null && enchantment.canEnchantItem(item)) {
+                meta.addEnchant(enchantment, Math.min(enchantmentLevel, enchantment.getMaxLevel()), false);
+            }
+        }
+        item.setItemMeta(meta);
+        return item;
     }
 
     private int calculateLevel(Monster monster) {
