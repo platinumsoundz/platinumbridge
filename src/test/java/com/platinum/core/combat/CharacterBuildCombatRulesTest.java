@@ -5,6 +5,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CharacterBuildCombatRulesTest {
+    @Test void customBossRankIsRecognisedIndependentOfMobModuleLifecycle() {
+        assertTrue(CharacterBuildCombatRules.isBossRank("boss"));
+        assertTrue(CharacterBuildCombatRules.isBossRank(" BOSS "));
+        assertFalse(CharacterBuildCombatRules.isBossRank("elite"));
+        assertFalse(CharacterBuildCombatRules.isBossRank(null));
+    }
+
     @Test void outgoingBonusIsBoundedToFifteenPercent() {
         assertEquals(11.5D, CharacterBuildCombatRules.outgoingDamage(10.0D, 9.0D), 0.000001D);
         assertEquals(10.0D, CharacterBuildCombatRules.outgoingDamage(10.0D, 0.5D), 0.000001D);
