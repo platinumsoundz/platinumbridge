@@ -452,7 +452,6 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             }
         } else {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
-                lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
                 if (survival != null && profile != null) {
                     int conditions = 0;
                     if (survival.isFeatureEnabled("injuries")) {
