@@ -2514,3 +2514,7 @@ Boss bars now require actual line of sight, a 3-second spotted-memory window, or
 ## 2026-11-17 — Companion marketplace navigation integration
 
 Added a feature-gated Companions & Stable entry to Economy & Trading, routed to the existing owner-scoped catalogue and marketplace services. Category visibility and click-time availability use the actual Adventure companion feature readiness. Purchase history now distinguishes an unavailable marketplace journal from a valid empty history. Added CategoryMenuAvailability regression coverage. Marketplace prices remain unset/disabled until an approved balance is supplied; no prices or live settings were changed. Source-only; tests/build and Paper/Bedrock menu acceptance remain pending.
+
+## 2026-11-17 — Test Mode catalogue command hardening
+
+Tightened the fail-closed Test Mode command policy for the read-only setup catalogue. It now accepts only the documented category allow-list and, when supplied, a positive whole-number page. Unknown categories, zero/negative/non-numeric pages and excess arguments are rejected before dispatch. Added regression tests for all supported categories and malformed inputs. This does not change Test Mode activation readiness: all isolation-registry boundaries remain unverified and activation remains blocked. Source-only; build and runtime checks pending.
