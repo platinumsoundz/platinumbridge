@@ -58,6 +58,36 @@ class DiagnosticServiceTest {
     }
 
     @Test
+    void omitsRoutineInfoEntriesFromReportDetails() throws Exception {
+        DiagnosticService diagnostics = new DiagnosticService(
+                quietLogger("diagnostic-test-omit-info"), temporaryDirectory);
+        diagnostics.record(DiagnosticSeverity.INFO, "profiles",
+                DiagnosticPhase.MODULE_STARTUP, "Module enabled successfully.", null);
+        diagnostics.record(DiagnosticSeverity.WARNING, "vehicles",
+                DiagnosticPhase.VALIDATION, "Owning module is not available.", null);
+
+        String contents = Files.readString(diagnostics.writeReport());
+        assertTrue(contents.contains("Actionable conditions: 1"));
+        assertTrue(contents.contains("WARNING: 1 | ERROR: 0 | CRITICAL: 0"));
+        assertTrue(contents.contains("Routine informational entries omitted: 1"));
+        assertTrue(contents.contains("Owning module is not available."));
+        assertFalse(contents.contains("Module enabled successfully."));
+    }
+
+    @Test
+    void reportsCleanlyWhenOnlyRoutineInfoWasRecorded() throws Exception {
+        DiagnosticService diagnostics = new DiagnosticService(
+                quietLogger("diagnostic-test-info-only"), temporaryDirectory);
+        diagnostics.record(DiagnosticSeverity.INFO, "profiles",
+                DiagnosticPhase.MODULE_STARTUP, "Module enabled successfully.", null);
+
+        String contents = Files.readString(diagnostics.writeReport());
+        assertTrue(contents.contains("Actionable conditions: 0"));
+        assertTrue(contents.contains("No warnings, errors, or critical diagnostics were recorded."));
+        assertFalse(contents.contains("Module enabled successfully."));
+    }
+
+    @Test
     void searchesDiagnosticsCaseInsensitivelyAndPagesNewestFirst() {
         DiagnosticService diagnostics = new DiagnosticService(
                 quietLogger("diagnostic-test-search"), temporaryDirectory);
