@@ -277,5 +277,7 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Profession rewards for breaking tracked placed blocks are suppressed. The tracking set is bounded to 100,000 block locations; placed blocks and ore-like block formations are recorded, and the marker is consumed when the block is broken.
 - Removed the duplicate Foraging skill award from Woodcutter and Forager profession actions. The native skill progression listener remains the sole owner of the foraging skill XP for those same block-break actions; profession XP remains separate.
 - Added a pure reward policy and regression tests for hostile-kill eligibility, spawner exclusion and placed-block exclusion.
+
+- Profession XP listeners now evaluate cancellable gameplay events at Bukkit MONITOR priority with ignore-cancelled enabled, preventing rewards from being granted before protection or other plugins make their final cancellation decision.
 - Important limitation: the profession placed-block marker is in-memory and bounded, so it does not survive a server restart and very old entries can be evicted. It is an additional session-level anti-farm layer, not durable provenance. A persistent block-provenance design remains necessary before claiming restart-proof placed-block protection.
 - Source-only. Gradle tests/build and Paper runtime behaviour have not been run in this environment. No MineKeep, live configuration, deployment, merge or release changes.
