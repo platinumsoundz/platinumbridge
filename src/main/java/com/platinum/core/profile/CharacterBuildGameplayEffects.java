@@ -155,6 +155,10 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
         Material material = event.getBlockState().getType();
         if (!isYieldEligible(material, event.getBlockState().getBlockData())) return;
+        // Silk Touch turns the resource block itself into the drop. Do not multiply
+        // that block item, which would duplicate ore/log/leaf blocks instead of yield.
+        if (player.getInventory().getItemInMainHand().containsEnchantment(
+                org.bukkit.enchantments.Enchantment.SILK_TOUCH)) return;
         Block block = event.getBlockState().getBlock();
         if (plugin.getResourceBlockProvenanceService().isMarked(block)) return;
 
