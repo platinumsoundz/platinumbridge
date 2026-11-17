@@ -199,21 +199,27 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     private void updateTrailMark(Player player, TrailMarkSession session) {
         if (trailMarks.get(player.getUniqueId()) != session) return;
-        boolean compassOwned = sameBlock(player.getCompassTarget(), session.lastMarked);
-        boolean sameWorld = player.getWorld().getUID().equals(session.worldId)
-                && session.target.getWorld().getUID().equals(session.worldId);
-        boolean keepTracking = TrailMarkTrackingRules.shouldContinue(
-                player.isOnline(), !player.isDead(), session.target.isValid() && !session.target.isDead(),
-                sameWorld, compassOwned);
-        if (!keepTracking) {
+        try {
+            boolean targetValid = session.target.isValid() && !session.target.isDead();
+            boolean sameWorld = targetValid && player.getWorld().getUID().equals(session.worldId)
+                    && session.target.getWorld().getUID().equals(session.worldId);
+            boolean compassOwned = sameBlock(player.getCompassTarget(), session.lastMarked);
+            boolean keepTracking = TrailMarkTrackingRules.shouldContinue(
+                    player.isOnline(), !player.isDead(), targetValid, sameWorld, compassOwned);
+            if (!keepTracking) {
+                stopTrailMark(player, true);
+                return;
+            }
+            Location next = session.target.getLocation().clone();
+            player.setCompassTarget(next);
+            session.lastMarked = next;
+            session.remainingTicks = TrailMarkTrackingRules.remainingTicks(session.remainingTicks, 5);
+            if (session.remainingTicks == 0) stopTrailMark(player, true);
+        } catch (RuntimeException | LinkageError failure) {
             stopTrailMark(player, true);
-            return;
+            if (plugin != null) plugin.getLogger().warning(
+                    "[Movement] Trail Mark tracking ended safely: " + failure.getMessage());
         }
-        Location next = session.target.getLocation().clone();
-        player.setCompassTarget(next);
-        session.lastMarked = next;
-        session.remainingTicks = TrailMarkTrackingRules.remainingTicks(session.remainingTicks, 5);
-        if (session.remainingTicks == 0) stopTrailMark(player, true);
     }
 
     private void stopTrailMark(Player player, boolean restoreCompass) {
