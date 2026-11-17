@@ -5030,7 +5030,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 legacy(NamedTextColor.DARK_PURPLE, "") + definition.displayName(),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
-        details.add(legacy(NamedTextColor.GRAY, "") + "Category: " + definition.category().name());
+        String categoryName = switch (definition.category()) {
+            case COMBAT -> "Combat";
+            case GATHERING -> "Gathering";
+            case CRAFTING -> "Crafting";
+            case MOVEMENT -> "Movement";
+            case GENERAL -> "General";
+        };
+        details.add(legacy(NamedTextColor.GRAY, "") + "Category: " + categoryName);
         details.add(legacy(NamedTextColor.GRAY, "") + "XP curve: " + definition.baseXpPerLevel()
                 + " base + " + definition.incrementPerLevel() + " per level");
         details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + definition.maximumLevel());
