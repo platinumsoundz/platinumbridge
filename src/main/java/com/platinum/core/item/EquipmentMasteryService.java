@@ -52,6 +52,8 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey rewardTenKey;
     private final NamespacedKey mobRankKey;
     private final NamespacedKey mobLevelKey;
+    private final NamespacedKey contentIdentityKey;
+    private final NamespacedKey mobEquipmentRankKey;
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -67,6 +69,8 @@ public final class EquipmentMasteryService implements Listener {
         rewardTenKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_reward_10");
         mobRankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_rank");
         mobLevelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
+        contentIdentityKey = com.platinum.core.persistence.PersistentDataKeys.key("content_id");
+        mobEquipmentRankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_rank");
     }
 
     public boolean enabled() {
@@ -204,6 +208,67 @@ public final class EquipmentMasteryService implements Listener {
         return milestone == 5 ? rewardFiveKey : rewardTenKey;
     }
 
+    public double weaponDamageBonus(ItemStack item, Progress progress) {
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D));
+        return Math.min(maximum, weaponDamageBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.damage_multiplier"));
+    }
+
+    public double projectileDamageBonus(ItemStack item, Progress progress) {
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
+        return Math.min(maximum, projectileDamageBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.projectile_multiplier"));
+    }
+
+    public double armourDamageReduction(ItemStack item, Progress progress) {
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D));
+        return Math.min(maximum, armourDamageReduction(progress)
+                * itemUpgradeMultiplier(item, "mastery.defence_multiplier"));
+    }
+
+    public double miningExperienceBonus(ItemStack item, Progress progress) {
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-mining-experience-bonus", 0.20D));
+        return Math.min(maximum, miningExperienceBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.mining_multiplier"));
+    }
+
+    public double durabilitySaveChance(ItemStack item, Progress progress) {
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-durability-save-chance", 0.50D));
+        return Math.min(maximum, durabilitySaveChance(progress)
+                * itemUpgradeMultiplier(item, "mastery.durability_multiplier"));
+    }
+
+    private double itemUpgradeMultiplier(ItemStack item, String attributeKey) {
+        if (item == null || !item.hasItemMeta()) return 1.0D;
+        java.util.Set<String> tags = java.util.Set.of();
+        java.util.Map<String, Double> attributes = java.util.Map.of();
+        if (plugin instanceof com.platinum.Platinum platinum
+                && platinum.getContentModule() != null) {
+            String contentId = item.getItemMeta().getPersistentDataContainer()
+                    .get(contentIdentityKey, PersistentDataType.STRING);
+            if (contentId != null) {
+                try {
+                    var definition = platinum.getContentModule().registry()
+                            .find(com.platinum.core.content.ContentId.parse(contentId)).orElse(null);
+                    if (definition != null) {
+                        tags = definition.tags();
+                        attributes = definition.attributes();
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // Invalid external item metadata is treated as ordinary rarity/attributes.
+                }
+            }
+        }
+        String mobRank = item.getItemMeta().getPersistentDataContainer()
+                .get(mobEquipmentRankKey, PersistentDataType.STRING);
+        return ItemRarityRules.combinedMultiplier(tags, attributes, attributeKey, mobRank);
+    }
+
     public double weaponDamageBonus(Progress progress) {
         if (progress == null || progress.level() < 2
                 || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
@@ -292,7 +357,7 @@ public final class EquipmentMasteryService implements Listener {
                 && suitableForBlock(category, event.getBlock().getType())) {
             award(tool, 1L, event.getPlayer(), category, -1);
             if (category == Category.PICKAXE && event.getExpToDrop() > 0) {
-                double bonus = miningExperienceBonus(progress(tool));
+                double bonus = miningExperienceBonus(tool, progress(tool));
                 int extra = (int) Math.floor(event.getExpToDrop() * bonus);
                 if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
             }
@@ -331,7 +396,7 @@ public final class EquipmentMasteryService implements Listener {
         if (category != Category.SWORD && category != Category.AXE) return;
         Progress progress = progress(weapon);
         if (progress == null || progress.level() < 2) return;
-        event.setDamage(event.getDamage() * (1.0D + weaponDamageBonus(progress)));
+        event.setDamage(event.getDamage() * (1.0D + weaponDamageBonus(weapon, progress)));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -365,7 +430,7 @@ public final class EquipmentMasteryService implements Listener {
         }
         projectile.getPersistentDataContainer().set(projectileInstanceKey, PersistentDataType.STRING, instanceId);
         projectile.getPersistentDataContainer().set(projectileAwardedKey, PersistentDataType.BYTE, (byte) 0);
-        double bonus = projectileDamageBonus(progress(weapon));
+        double bonus = projectileDamageBonus(weapon, progress(weapon));
         if (bonus > 0.0D) {
             projectile.getPersistentDataContainer().set(projectileDamageBonusKey, PersistentDataType.DOUBLE, bonus);
         }
@@ -410,7 +475,7 @@ public final class EquipmentMasteryService implements Listener {
         for (ItemStack armour : player.getInventory().getArmorContents()) {
             Progress progress = progress(armour);
             if (progress != null && progress.category() == Category.ARMOUR) {
-                reduction += armourDamageReduction(progress);
+                reduction += armourDamageReduction(armour, progress);
             }
         }
         reduction = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
@@ -438,7 +503,7 @@ public final class EquipmentMasteryService implements Listener {
         if (!enabled() || event.getDamage() <= 0) return;
         Progress progress = progress(event.getItem());
         if (progress == null || progress.level() < 5) return;
-        double chance = durabilitySaveChance(progress);
+        double chance = durabilitySaveChance(event.getItem(), progress);
         if (ThreadLocalRandom.current().nextDouble() < chance) {
             event.setDamage(Math.max(0, event.getDamage() - 1));
         }
