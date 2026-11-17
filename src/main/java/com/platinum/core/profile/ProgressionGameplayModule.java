@@ -425,12 +425,20 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
 
         private boolean isEligibleDefenceAttacker(org.bukkit.entity.Entity damager) {
-            if (damager instanceof Player || damager instanceof Monster) return true;
+            if (damager instanceof Player) return true;
             if (damager instanceof Projectile projectile
                     && projectile.getShooter() instanceof org.bukkit.entity.Entity shooter) {
-                return shooter instanceof Player || shooter instanceof Monster;
+                return isEligibleDefenceAttacker(shooter);
             }
-            return false;
+            if (!(damager instanceof org.bukkit.entity.LivingEntity living)) return false;
+            if (living instanceof Monster) return true;
+            org.bukkit.entity.EntityType type = living.getType();
+            if (type == org.bukkit.entity.EntityType.ENDER_DRAGON
+                    || type == org.bukkit.entity.EntityType.WITHER
+                    || type == org.bukkit.entity.EntityType.WARDEN
+                    || type == org.bukkit.entity.EntityType.ELDER_GUARDIAN) return true;
+            String rank = living.getPersistentDataContainer().get(mobRankKey, PersistentDataType.STRING);
+            return "boss".equalsIgnoreCase(rank);
         }
 
         private String blockKey(Block block) {
