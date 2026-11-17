@@ -18,6 +18,11 @@ public final class CharacterBuildGameplayRules {
         return Math.max(0.0D, Math.min(MAX_HEALTH_BONUS, totalHealth - 20.0D));
     }
 
+    public static boolean shouldApplyGatheringYield(boolean naturalResource, boolean silkTouch,
+                                                   boolean ore, boolean deepSurvey) {
+        return naturalResource && !silkTouch && (!ore || deepSurvey);
+    }
+
     public static double gatheringYieldMultiplier(double configured, boolean ore, boolean deepSurvey) {
         double multiplier = Double.isFinite(configured) ? Math.max(1.0D, configured) : 1.0D;
         if (ore && deepSurvey) multiplier += DEEP_SURVEY_ORE_YIELD_BONUS;
