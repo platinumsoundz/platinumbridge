@@ -158,26 +158,41 @@ public final class CharacterBuildService {
         values.put("damage", 1.0D);
         values.put("defence", 0.0D);
 
-        addSkill(values, profile, "defense", "defence", 0.01D);
-        addSkill(values, profile, "agility", "stamina", 0.5D);
-        addSkill(values, profile, "mining", "mining_speed", 0.01D);
-        addSkill(values, profile, "farming", "gathering_yield", 0.01D);
-        addSkill(values, profile, "foraging", "gathering_yield", 0.005D);
+        Map<String, Map<String, Double>> sources = new LinkedHashMap<>();
+        addSkill(values, sources, profile, "defense", "defence", 0.01D);
+        addSkill(values, sources, profile, "agility", "stamina", 0.5D);
+        addSkill(values, sources, profile, "mining", "mining_speed", 0.01D);
+        addSkill(values, sources, profile, "farming", "gathering_yield", 0.01D);
+        addSkill(values, sources, profile, "foraging", "gathering_yield", 0.005D);
         for (Node node : nodes.values()) {
             if (isUnlocked(profile, node.id())) {
-                node.attributes().forEach((key, amount) -> values.merge(key, amount, Double::sum));
+                node.attributes().forEach((key, amount) -> addContribution(
+                        values, sources, key, "build:" + node.id(), amount));
             }
         }
-        Map<String, Double> specialisation = specialisationBonuses.get(specialisation(profile));
-        if (specialisation != null) specialisation.forEach((key, amount) -> values.merge(key, amount, Double::sum));
-        return new DerivedAttributes(Map.copyOf(values), (int) Math.min(Integer.MAX_VALUE,
+        String selectedSpecialisation = specialisation(profile);
+        Map<String, Double> specialisation = specialisationBonuses.get(selectedSpecialisation);
+        if (specialisation != null) {
+            specialisation.forEach((key, amount) -> addContribution(
+                    values, sources, key, "specialisation:" + selectedSpecialisation, amount));
+        }
+        return new DerivedAttributes(Map.copyOf(values), sources, (int) Math.min(Integer.MAX_VALUE,
                 profile.longStatistic("build.prestige")));
     }
 
-    private static void addSkill(Map<String, Double> values, PlayerProfile profile,
-                                 String skill, String attribute, double perLevel) {
+    private static void addSkill(Map<String, Double> values, Map<String, Map<String, Double>> sources,
+                                 PlayerProfile profile, String skill, String attribute, double perLevel) {
         long level = Math.max(1L, profile.longStatistic("skills." + skill + ".level"));
-        values.merge(attribute, (level - 1L) * perLevel, Double::sum);
+        double amount = (level - 1L) * perLevel;
+        if (amount > 0.0D) addContribution(values, sources, attribute, "skill:" + skill, amount);
+    }
+
+    private static void addContribution(Map<String, Double> values,
+                                         Map<String, Map<String, Double>> sources,
+                                         String attribute, String source, double amount) {
+        values.merge(attribute, amount, Double::sum);
+        sources.computeIfAbsent(attribute, ignored -> new LinkedHashMap<>())
+                .merge(source, amount, Double::sum);
     }
 
     private Node requireNode(String id) {
@@ -205,7 +220,19 @@ public final class CharacterBuildService {
     public record BuildSnapshot(Map<String, Long> nodes, long specialisation, long respecCount) {
         public BuildSnapshot { nodes = Map.copyOf(nodes); }
     }
-    public record DerivedAttributes(Map<String, Double> values, int prestige) {
+    public record DerivedAttributes(Map<String, Double> values,
+                                     Map<String, Map<String, Double>> sources,
+                                     int prestige) {
+        public DerivedAttributes {
+            values = Map.copyOf(values);
+            Map<String, Map<String, Double>> copiedSources = new LinkedHashMap<>();
+            sources.forEach((attribute, contributions) ->
+                    copiedSources.put(attribute, Map.copyOf(contributions)));
+            sources = Map.copyOf(copiedSources);
+        }
         public double value(String attribute) { return values.getOrDefault(attribute, 0.0D); }
+        public Map<String, Double> sourcesFor(String attribute) {
+            return sources.getOrDefault(attribute, Map.of());
+        }
     }
 }
