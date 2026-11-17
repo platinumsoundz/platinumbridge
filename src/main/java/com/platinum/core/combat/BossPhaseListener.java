@@ -35,6 +35,7 @@ public final class BossPhaseListener implements Listener {
     private final Platinum plugin;
     private final NamespacedKey phaseKey;
     private final NamespacedKey rankKey;
+    private final NamespacedKey suppressedSpawnRewardKey;
     private final EncounterDirector encounters;
 
     public BossPhaseListener(Platinum plugin, EncounterDirector encounters) {
@@ -42,6 +43,16 @@ public final class BossPhaseListener implements Listener {
         this.encounters = encounters;
         this.phaseKey = new NamespacedKey(plugin, "boss_phase");
         this.rankKey = new NamespacedKey(plugin, "mob_rank");
+        this.suppressedSpawnRewardKey = new NamespacedKey(plugin, "suppressed_spawn_rewards");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void markSpawnerOriginBoss(CreatureSpawnEvent event) {
+        if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(
+                event.getSpawnReason().name())) {
+            event.getEntity().getPersistentDataContainer()
+                    .set(suppressedSpawnRewardKey, PersistentDataType.BYTE, (byte) 1);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -71,6 +82,7 @@ public final class BossPhaseListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void trackContribution(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)
+                || boss.getPersistentDataContainer().has(suppressedSpawnRewardKey, PersistentDataType.BYTE)
                 || event.getFinalDamage() <= 0.0D) return;
         Player attacker = playerDamager(event.getDamager());
         if (attacker == null || !encounters.begin(boss, encounterType(boss))) return;
@@ -140,7 +152,8 @@ public final class BossPhaseListener implements Listener {
     }
 
     private void awardContributors(LivingEntity boss, Map<UUID, Double> contributions) {
-        if (contributions == null || contributions.isEmpty()
+        if (boss.getPersistentDataContainer().has(suppressedSpawnRewardKey, PersistentDataType.BYTE)
+                || contributions == null || contributions.isEmpty()
                 || plugin.getRewardsManager() == null || plugin.getModuleRegistry() == null
                 || plugin.getModuleRegistry().stateOf("skills")
                 != com.platinum.core.module.ModuleState.ENABLED
