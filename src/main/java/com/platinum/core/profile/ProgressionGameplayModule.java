@@ -455,10 +455,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         private String skillForBrokenBlock(Block block) {
             Material material = block.getType();
             String name = material.name();
-            if (block.getBlockData() instanceof Ageable crop && crop.getAge() >= crop.getMaximumAge()
-                    && (name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
-                    || name.contains("BEETROOT") || name.contains("NETHER_WART")
-                    || name.contains("COCOA") || name.contains("SWEET_BERRY"))) return "farming";
+            if (block.getBlockData() instanceof Ageable crop
+                    && SkillRewardPolicy.isMatureFarmingCrop(name, crop.getAge(), crop.getMaximumAge())) {
+                return "farming";
+            }
             if (name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
                     || name.endsWith("_HYPHAE") || name.endsWith("_LEAVES")
                     || name.equals("BAMBOO") || name.equals("BAMBOO_BLOCK")) return "foraging";
