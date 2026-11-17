@@ -7,6 +7,10 @@ public final class CharacterBuildCombatRules {
 
     private CharacterBuildCombatRules() { }
 
+    public static boolean isBossRank(String rank) {
+        return rank != null && "boss".equalsIgnoreCase(rank.trim());
+    }
+
     public static double outgoingDamage(double damage, double multiplier) {
         double base = CombatDamageRules.normalize(damage, 0.0D);
         double bounded = finiteClamp(multiplier, 1.0D, MAX_OUTGOING_MULTIPLIER, 1.0D);
