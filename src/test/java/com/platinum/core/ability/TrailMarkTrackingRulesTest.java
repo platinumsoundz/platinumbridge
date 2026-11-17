@@ -6,6 +6,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TrailMarkTrackingRulesTest {
     @Test
+    void abilityActivatesOnlyFromGroundedNonSprintingSneakWithUnlockAndTarget() {
+        assertTrue(TrailMarkTrackingRules.shouldActivate(true, true, true, false, true, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(false, true, true, false, true, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, false, true, false, true, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, true, false, false, true, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, true, true, true, true, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, true, true, false, false, true, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, true, true, false, true, false, true));
+        assertFalse(TrailMarkTrackingRules.shouldActivate(true, true, true, false, true, true, false));
+    }
+
+    @Test
     void trackingStopsWhenEitherParticipantOrCompassOwnershipIsLost() {
         assertTrue(TrailMarkTrackingRules.shouldContinue(true, true, true, true, true));
         assertFalse(TrailMarkTrackingRules.shouldContinue(false, true, true, true, true));
