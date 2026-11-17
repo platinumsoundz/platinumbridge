@@ -391,3 +391,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Shared provenance cleanup now checks that the original block position is still air before consuming its marker. If another plugin/player immediately replaces the block, the marker is retained rather than accidentally clearing provenance from the replacement. Added a focused policy test.
+
+
+### Equipment mastery resource provenance — 2026-11-17
+
+- Equipment mastery now marks resource blocks created by block-form events as non-natural, in addition to player-placed blocks. This closes the obvious cobblestone/stone/ore formation farming path for tool mastery XP.
+- The check is limited to block types that can award tool mastery, avoiding needless per-coordinate chunk metadata for unrelated block formations.
+- Existing marker storage and cleanup remain backward compatible. Added classification tests; runtime event ordering and chunk persistence still require Paper verification.
