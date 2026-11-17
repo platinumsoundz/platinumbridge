@@ -374,6 +374,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             Player nearest = null;
             double nearestDistance = 48.0D * 48.0D;
             for (Player candidate : monster.getWorld().getPlayers()) {
+                org.bukkit.GameMode mode = candidate.getGameMode();
+                if (!MobDifficultyRules.isEligibleDifficultyPlayer(!candidate.isDead(),
+                        mode == org.bukkit.GameMode.SPECTATOR, mode == org.bukkit.GameMode.CREATIVE)) continue;
                 double distance = candidate.getLocation().distanceSquared(monster.getLocation());
                 if (distance <= nearestDistance) {
                     nearestDistance = distance;
