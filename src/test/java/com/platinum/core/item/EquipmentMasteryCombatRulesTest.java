@@ -58,34 +58,42 @@ class EquipmentMasteryCombatRulesTest {
     }
 
     @Test
-    void allowsOneClaimForAnItemAgainstEachTarget() {
-        UUID player = UUID.randomUUID();
+    void eachItemCanClaimOncePerTargetEvenAfterPlayerTransfer() {
         String item = UUID.randomUUID().toString();
-        var first = EquipmentMasteryCombatRules.claim("", player, item, 24);
+        var first = EquipmentMasteryCombatRules.claim("", item, 24);
         assertTrue(first.accepted());
-        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player, item, 24).accepted());
-        assertTrue(EquipmentMasteryCombatRules.claim(first.encodedClaims(), UUID.randomUUID(), item, 24).accepted());
-        assertTrue(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player,
+        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(), item, 24).accepted());
+        assertTrue(EquipmentMasteryCombatRules.claim(first.encodedClaims(),
                 UUID.randomUUID().toString(), 24).accepted());
     }
 
     @Test
-    void capsClaimsAndRejectsMalformedIdentityValues() {
-        UUID player = UUID.randomUUID();
+    void capsClaimsAndRejectsMalformedItemIdentityValues() {
         String firstItem = UUID.randomUUID().toString();
-        var first = EquipmentMasteryCombatRules.claim("", player, firstItem, 1);
+        var first = EquipmentMasteryCombatRules.claim("", firstItem, 1);
         assertTrue(first.accepted());
-        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player,
+        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(),
                 UUID.randomUUID().toString(), 1).accepted());
-        assertFalse(EquipmentMasteryCombatRules.claim("", player, "not-a-uuid", 8).accepted());
+        assertFalse(EquipmentMasteryCombatRules.claim("", "not-a-uuid", 8).accepted());
+    }
+
+    @Test
+    void migratesLegacyPlayerItemClaimsWithoutResettingTransferredItems() {
+        String player = UUID.randomUUID().toString();
+        String claimedItem = UUID.randomUUID().toString();
+        String newItem = UUID.randomUUID().toString();
+        String legacy = player + ":" + claimedItem;
+        assertFalse(EquipmentMasteryCombatRules.claim(legacy, claimedItem, 4).accepted());
+        var result = EquipmentMasteryCombatRules.claim(legacy, newItem, 4);
+        assertTrue(result.accepted());
+        assertEquals(claimedItem + ";" + newItem, result.encodedClaims());
     }
 
     @Test
     void ignoresMalformedStoredEntriesAndBoundsTheParsedSet() {
-        UUID player = UUID.randomUUID();
         String item = UUID.randomUUID().toString();
-        var result = EquipmentMasteryCombatRules.claim("broken;also:broken", player, item, 4);
+        var result = EquipmentMasteryCombatRules.claim("broken;also:broken", item, 4);
         assertTrue(result.accepted());
-        assertEquals(player + ":" + item, result.encodedClaims());
+        assertEquals(item, result.encodedClaims());
     }
 }
