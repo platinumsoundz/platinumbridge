@@ -214,3 +214,11 @@ All PX batches are **APPROVED / PLANNED**, not implemented by this planning docu
 - Migrated category roots, Character/Profile/Survival/Progression/Skills/Professions/Equipment Mastery/skill details/Forge and shop/market back controls to the shared bottom-centre slot.
 - Category roots use a back arrow to close; Emergency Respawn now sits at the bottom-left of Player & Profile and its confirmation back control is bottom-centre.
 - Reset/destructive actions remain separate and explicitly confirmed. Local build/test and in-game acceptance are pending.
+
+
+### Compact community navigation — 2026-11-17
+
+Applied the shared bottom-centre back layout to compact community menus and confirmation screens.
+Community Groups: Diplomacy moved to slot 24, Back at 22. Party Travel: Decline moved to 21, Accept remains 20, Back at 22. Towns & Nations: nation-election action moved to 23, Back at 22.
+Faction and settlement confirmations now have explicit Back controls. Treasury History uses a 36-slot inventory to retain its 17 entries while placing Back at slot 31. The Handbook keeps its original footer because its bottom-centre slot is occupied by Village Services.
+Unit tests already cover 27- and 36-slot bottom-centre positions; local Gradle and in-game verification remain pending.
