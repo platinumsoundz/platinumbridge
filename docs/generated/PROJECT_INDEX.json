@@ -9188,11 +9188,11 @@
   "counts": {
     "configuration_entries": 1312,
     "github_workflows": 5,
-    "main_java_files": 506,
+    "main_java_files": 507,
     "main_resources": 4,
     "markdown_documents": 390,
     "reference_jars": 52,
-    "test_java_files": 335
+    "test_java_files": 336
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -10355,6 +10355,11 @@
       "file": "AbilityDefinition",
       "package": "com.platinum.core.ability",
       "path": "src/main/java/com/platinum/core/ability/AbilityDefinition.java"
+    },
+    {
+      "file": "AbilityEntitlementRules",
+      "package": "com.platinum.core.ability",
+      "path": "src/main/java/com/platinum/core/ability/AbilityEntitlementRules.java"
     },
     {
       "file": "AbilityModule",
@@ -12852,6 +12857,11 @@
       "file": "AbilityDefinitionTest",
       "package": "com.platinum.core.ability",
       "path": "src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java"
+    },
+    {
+      "file": "AbilityEntitlementRulesTest",
+      "package": "com.platinum.core.ability",
+      "path": "src/test/java/com/platinum/core/ability/AbilityEntitlementRulesTest.java"
     },
     {
       "file": "TrailMarkTrackingRulesTest",
