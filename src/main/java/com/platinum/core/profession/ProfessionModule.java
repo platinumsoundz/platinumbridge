@@ -33,6 +33,8 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -387,16 +389,28 @@ public final class ProfessionModule implements PlatinumModule {
             award(event.getEnchanter(), "enchanting", reward("enchanting", 3L), null);
         }
 
+        private boolean isAlchemyPotion(ItemStack item) {
+            if (item == null || !(item.getType() == Material.POTION
+                    || item.getType() == Material.SPLASH_POTION
+                    || item.getType() == Material.LINGERING_POTION)
+                    || !(item.getItemMeta() instanceof PotionMeta meta)) return false;
+            PotionType baseType = meta.getBasePotionType();
+            boolean baseEffect = baseType != null && baseType != PotionType.WATER;
+            return ProfessionRewardPolicy.shouldAwardAlchemyPotion(
+                    true, true, baseEffect, !meta.getCustomEffects().isEmpty());
+        }
+
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionConsume(PlayerItemConsumeEvent event) {
-            if (event.getItem().getType() == Material.POTION) {
+            if (isAlchemyPotion(event.getItem())) {
                 award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy", "potion.consume");
             }
         }
 
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionSplash(PotionSplashEvent event) {
-            if (event.getEntity().getShooter() instanceof org.bukkit.entity.Player player) {
+            if (isAlchemyPotion(event.getPotion().getItem())
+                    && event.getEntity().getShooter() instanceof org.bukkit.entity.Player player) {
                 award(player, "alchemist", reward("alchemist", 2L), "alchemy", "potion.throw");
             }
         }
