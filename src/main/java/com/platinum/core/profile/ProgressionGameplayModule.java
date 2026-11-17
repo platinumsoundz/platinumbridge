@@ -493,8 +493,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 if (fightingSkillXp > 0L && plugin.getModuleRegistry() != null
                         && plugin.getModuleRegistry().stateOf("skills")
                         == com.platinum.core.module.ModuleState.ENABLED) {
-                    fightingChange = plugin.getSkillProgressionModule().service()
-                            .addExperience(profile, "fighting", fightingSkillXp);
+                    SkillProgressionService skillService = plugin.getSkillProgressionModule().service();
+                    if (skillService.contains("fighting")
+                            && skillService.definition("fighting").acceptsRewardSource("mob-kill.hostile")) {
+                        fightingChange = skillService.addExperience(profile, "fighting", fightingSkillXp);
+                    }
                 }
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, mobKillXp);
