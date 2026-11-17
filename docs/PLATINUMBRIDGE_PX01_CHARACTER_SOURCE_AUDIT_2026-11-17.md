@@ -187,3 +187,16 @@ Sidebar rotation now cycles Player, Character and Survival panels. Character dis
 Mana is not displayed: the source audit has not established an authoritative mana resource owner or any gameplay costs/regen. A real profile-backed resource and at least one legitimate consumer are prerequisites; no decorative value is introduced.
 
 Verification remains source-only; no Gradle build/test or Paper runtime check has been performed.
+
+## 12. PX-06 — Mob tracker visibility and encounter priority
+
+## 12. PX-06 — Mob tracker visibility and encounter priority
+
+The per-viewer mob tracker now respects actual visibility and combat context instead of selecting the nearest hostile solely by proximity.
+
+- Current line of sight reveals a mob; once seen, it remains eligible for a 3-second spotted-memory window.
+- Target acquisition or damage exchanged between a player and mob records engagement for 6 seconds. Projectile shooters are resolved to their owning entity.
+- Boss, Champion and Elite ranks receive higher tracker priority than lower ranks; engagement breaks ties within a rank, followed by distance.
+- Existing per-player tracker opt-in, 24-block scan radius, per-viewer scan budget and one-bar presentation remain.
+
+Added `MobTrackerRules` and unit tests for visibility/expiry and rank/engagement priority. Source-only; no Gradle build/test or Paper runtime check has been run.
