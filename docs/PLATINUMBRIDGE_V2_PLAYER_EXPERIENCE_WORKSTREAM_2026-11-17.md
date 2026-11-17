@@ -411,3 +411,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Equipment mastery block-break rewards also consult the shared resource provenance service, in addition to their legacy per-coordinate marker. This keeps its XP path aligned with the same placed/formed resource exclusions used by Skills, Professions and Quests.
+
+
+- Equipment mastery marker cleanup is now deferred until the next server tick and removes a marker only if the block position is still air. If a replacement block appears, its non-natural marker is retained; scheduler failure also keeps the marker fail-closed and logs once.
