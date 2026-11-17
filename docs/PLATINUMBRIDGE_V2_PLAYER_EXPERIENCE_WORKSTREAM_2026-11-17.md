@@ -303,3 +303,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Character stat values now validate that `base + bonus = total` and that the sum of named source contributions equals the bonus. The Character overview can therefore rely on a consistent source breakdown instead of presenting a mismatched explanation.
 - Added/expanded regression coverage for source allow-lists, potion-use Alchemy, persisted cooldown policy, XP-derived Character bonuses, and stat-source reconciliation.
 - Source-only. Gradle tests/build and Paper runtime verification have not been run in this environment. No MineKeep, deployment, merge or release changes.
+
+- Follow-up validation tightened the stat snapshot contract further: enabled snapshots must contain all six canonical attributes, source IDs are normalized to lowercase and must remain unique after normalization, and each source list must reconcile exactly (within floating-point tolerance) to the declared bonus and total. Tests cover incomplete snapshots and duplicate normalized source IDs.
+- Character build/stat tests now seed cumulative skill XP rather than cached level fields, matching the corrected production source-of-truth rule.
