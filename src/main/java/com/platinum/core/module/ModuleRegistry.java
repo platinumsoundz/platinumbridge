@@ -250,7 +250,9 @@ public final class ModuleRegistry {
             }
         }
         closed = true;
-        resolveFeatureStates(true);
+        // Recompute the final closed-state snapshot without reporting normal shutdown
+        // as a feature-validation failure.
+        resolveFeatureStates(false);
         publishReadinessChanges(previousStates);
     }
 
