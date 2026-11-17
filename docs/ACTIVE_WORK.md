@@ -2482,3 +2482,8 @@ Owner approved source-only continuation of the V2-01/V2-03/V2-04 foundation queu
 Latest source-only batch on feature/standalone-core: Character parent navigation is preserved across Skills, skill details, Equipment Mastery, Professions and active-job confirmation; skill details expose configured stat bonuses/reward sources; Community category destinations are flattened and click-time availability tests updated.
 See PLATINUMBRIDGE_PX01_CHARACTER_SOURCE_AUDIT_2026-11-17.md and PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md.
 Build/test execution remains pending owner Termux verification.
+
+
+## 2026-11-17 — Shared menu navigation foundation
+
+Added MenuNavigationLayout with tested bottom-centre slot rules and migrated the main Character/Profile/Survival/Progression/Skills/Professions/Equipment Mastery/Forge, category-root and shop/market back controls. Emergency Respawn is now at the bottom-left of Player & Profile; confirmation back is bottom-centre. Source-only; Termux build/test and in-game acceptance pending.
