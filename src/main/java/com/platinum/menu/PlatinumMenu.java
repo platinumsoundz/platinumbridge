@@ -4466,8 +4466,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             }
             node.attributes().forEach((key, value) ->
                     lore.add(legacy(NamedTextColor.GRAY, "") + key.replace('_', ' ') + ": +" + value));
-            node.unlocks().stream().sorted().forEach(id ->
-                    lore.add(legacy(NamedTextColor.AQUA, "") + "Unlock entitlement: " + id));
+            node.unlocks().stream().sorted().forEach(id -> {
+                lore.add(legacy(NamedTextColor.AQUA, "") + "Unlock entitlement: " + id);
+                lore.add(legacy(NamedTextColor.GRAY, "") + characterBuildEntitlementDescription(id));
+            });
             lore.add(unlocked ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
                     : canUnlock ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
                     : service.availablePoints(profile) < node.cost()
@@ -4518,6 +4520,20 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "View your profile details and privacy settings."));
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
+    }
+
+    private String characterBuildEntitlementDescription(String entitlementId) {
+        return switch (entitlementId) {
+            case "passive:unyielding" ->
+                    "Effect: reduces non-boss PvE mob damage, within the 10% defence cap.";
+            case "passive:measured-strike" ->
+                    "Effect: increases non-boss PvE damage, within the 15% damage cap.";
+            case "passive:deep-survey" ->
+                    "Effect: adds 5% ore-drop yield chance on natural ore; placed and formed blocks are excluded.";
+            case "ability:trail-mark" ->
+                    "Effect: unlocks the Wayfinder Trail Mark ability.";
+            default -> "No active gameplay effect is registered for this entitlement yet.";
+        };
     }
 
     private String characterAttributeLine(com.platinum.core.profile.CharacterStatProvider.Snapshot snapshot,

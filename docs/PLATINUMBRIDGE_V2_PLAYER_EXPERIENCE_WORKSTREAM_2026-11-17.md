@@ -348,3 +348,7 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Connected the Health stat to the native maximum-health attribute with a 20-HP bonus cap. Current health is never increased when the maximum rises; it is only clamped if a reduction would leave current health above the new maximum. The transient modifier is removed on quit/shutdown and when the gameplay feature is disabled.
 - Implemented the Prospector's Deep Survey passive as a bounded additional 5% ore-drop yield chance. It only applies to natural ore, requires the actual build entitlement, and uses shared persistent block provenance to exclude placed/formed resource blocks.
 - Added pure tests for health caps/current-health preservation and Deep Survey gating/caps. The Character stat set now has native consumers for health, stamina, mining speed, gathering yield, outgoing damage and defence. Paper runtime and balance acceptance remain outstanding.
+
+
+- Player-facing Character build node lore now explains the actual effect and limits of each shipped entitlement. Unregistered/custom entitlement IDs are explicitly shown as having no registered gameplay effect rather than being presented as functional.
+- Character health is labelled in health points (20 HP = 10 hearts), matching Paper's native maximum-health attribute and preventing the previous unit ambiguity.
