@@ -39,11 +39,19 @@ class MobEquipmentRulesTest {
 
     @Test
     void equipmentDropChanceIsBoundedByBothLoadoutAndConfiguration() {
-        assertEquals(0.05F, MobEquipmentRules.dropChance(0.10F, 0.5D, false), 0.000001F);
-        assertEquals(0.10F, MobEquipmentRules.dropChance(0.10F, 5.0D, false), 0.000001F);
+        assertEquals(0.10F / 12.0F, MobEquipmentRules.dropChance(0.10F, 0.5D, false), 0.000001F);
+        assertEquals(0.10F / 6.0F, MobEquipmentRules.dropChance(0.10F, 5.0D, false), 0.000001F);
         assertEquals(0.0F, MobEquipmentRules.dropChance(-0.10F, 1.0D, false));
         assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, -1.0D, false));
         assertEquals(0.0F, MobEquipmentRules.dropChance(Float.NaN, 1.0D, false));
+    }
+
+    @Test
+    void distributesThePerMobLootBudgetAcrossAllEquipmentSlots() {
+        float perSlot = MobEquipmentRules.dropChance(0.10F, 1.0D, false);
+        assertEquals(0.10F / 6.0F, perSlot, 0.000001F);
+        double chanceOfAnyDrop = 1.0D - Math.pow(1.0D - perSlot, 6.0D);
+        assertTrue(chanceOfAnyDrop <= 0.10D);
     }
 
     @Test
