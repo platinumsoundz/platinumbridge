@@ -28,6 +28,7 @@ public final class ResourceBlockProvenanceService {
     private final NamespacedKey markersKey;
     private final NamespacedKey overflowKey;
     private final Set<String> pendingConsumptions = new java.util.HashSet<>();
+    private boolean schedulingFailureLogged;
 
     public ResourceBlockProvenanceService(Platinum plugin) {
         this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
@@ -87,24 +88,33 @@ public final class ResourceBlockProvenanceService {
         if (packed < 0) return;
         String pendingKey = chunk.getWorld().getUID() + ":" + chunk.getX() + ":" + chunk.getZ() + ":" + packed;
         if (!pendingConsumptions.add(pendingKey)) return;
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            try {
-                PersistentDataContainer data = chunk.getPersistentDataContainer();
-                if (isOverflowed(data)) return;
-                String raw = data.get(markersKey, PersistentDataType.STRING);
-                Set<Integer> markers = decode(raw);
-                if (markers == null) {
-                    setOverflow(data);
-                    return;
+        try {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                try {
+                    PersistentDataContainer data = chunk.getPersistentDataContainer();
+                    if (isOverflowed(data)) return;
+                    String raw = data.get(markersKey, PersistentDataType.STRING);
+                    Set<Integer> markers = decode(raw);
+                    if (markers == null) {
+                        setOverflow(data);
+                        return;
+                    }
+                    if (markers.remove(packed)) {
+                        if (markers.isEmpty()) data.remove(markersKey);
+                        else data.set(markersKey, PersistentDataType.STRING, encode(markers));
+                    }
+                } finally {
+                    pendingConsumptions.remove(pendingKey);
                 }
-                if (markers.remove(packed)) {
-                    if (markers.isEmpty()) data.remove(markersKey);
-                    else data.set(markersKey, PersistentDataType.STRING, encode(markers));
-                }
-            } finally {
-                pendingConsumptions.remove(pendingKey);
+            });
+        } catch (RuntimeException | LinkageError failure) {
+            pendingConsumptions.remove(pendingKey);
+            if (!schedulingFailureLogged) {
+                schedulingFailureLogged = true;
+                plugin.getLogger().warning("[Resource Provenance] Could not schedule marker cleanup; the marker is retained to keep rewards fail-closed: "
+                        + failure.getMessage());
             }
-        });
+        }
     }
 
     private boolean isOverflowed(PersistentDataContainer data) {

@@ -297,7 +297,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPlayerBlockPlace(BlockPlaceEvent event) {
-            if (skillForBrokenBlock(event.getBlockPlaced()) != null) {
+            if (isSkillResourceBlock(event.getBlockPlaced())) {
                 plugin.getResourceBlockProvenanceService().mark(event.getBlockPlaced());
             }
         }
@@ -399,6 +399,15 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         private String blockKey(Block block) {
             return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+        }
+
+        private boolean isSkillResourceBlock(Block block) {
+            if (skillForBrokenBlock(block) != null) return true;
+            if (!(block.getBlockData() instanceof Ageable)) return false;
+            String name = block.getType().name();
+            return name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
+                    || name.contains("BEETROOT") || name.contains("NETHER_WART")
+                    || name.contains("COCOA") || name.contains("SWEET_BERRY");
         }
 
         private String skillForBrokenBlock(Block block) {

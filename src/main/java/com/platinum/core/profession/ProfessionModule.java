@@ -264,7 +264,7 @@ public final class ProfessionModule implements PlatinumModule {
         return isOre(type) || Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)
                 || type.name().endsWith("_LOG") || type.name().endsWith("_WOOD")
                 || type.name().endsWith("_STEM") || type.name().endsWith("_HYPHAE")
-                || matureCrop(block);
+                || block.getBlockData() instanceof Ageable;
     }
 
     private static boolean isFood(Material material) {

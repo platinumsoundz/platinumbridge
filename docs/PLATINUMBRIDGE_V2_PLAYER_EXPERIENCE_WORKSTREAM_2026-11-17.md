@@ -323,3 +323,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Markers are stored in the owning Paper chunk's persistent data, so they survive ordinary server restarts and chunk unload/reload. Every listener reads the marker before a next-tick cleanup, ensuring all reward systems see the same provenance for the same break event.
 - Per-chunk marker storage is bounded. A full or malformed marker catalogue switches that chunk to a persistent fail-closed state instead of evicting old markers and allowing farmed blocks to pay out. Unsupported world heights also fail closed for the affected chunk.
 - Added pure codec/coordinate tests for negative and positive heights, round-trip encoding, malformed data and capacity bounds. These tests are authored but not run; local Gradle compilation, Paper startup, chunk persistence and event-order verification remain outstanding.
+
+
+- Follow-up hardening: immature ageable crops are now marked when planted, not only after they mature. This closes the placed-crop farming gap that remained when placement checks required a mature crop. Marker cleanup scheduling failure retains the marker and logs once, preserving fail-closed reward handling.

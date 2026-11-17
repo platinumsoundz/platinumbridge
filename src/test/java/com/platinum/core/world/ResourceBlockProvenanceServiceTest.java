@@ -47,6 +47,17 @@ class ResourceBlockProvenanceServiceTest {
     }
 
     @Test
+    void markerLimitIsExplicitlyBoundedPerChunk() {
+        assertEquals(2_048, ResourceBlockProvenanceService.MAX_MARKERS_PER_CHUNK);
+        Set<Integer> maximum = new LinkedHashSet<>();
+        for (int i = 0; i < ResourceBlockProvenanceService.MAX_MARKERS_PER_CHUNK; i++) {
+            maximum.add(i);
+        }
+        assertEquals(maximum, ResourceBlockProvenanceService.decode(
+                ResourceBlockProvenanceService.encode(maximum)));
+    }
+
+    @Test
     void emptyMarkerDataDecodesAsAnEmptySet() {
         assertTrue(ResourceBlockProvenanceService.decode(null).isEmpty());
         assertTrue(ResourceBlockProvenanceService.decode("").isEmpty());
