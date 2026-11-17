@@ -11,6 +11,13 @@ class MobArchetypeRulesTest {
         assertEquals(MobArchetypeRules.Archetype.BOSS, MobArchetypeRules.archetype(EntityType.WARDEN));
     }
 
+    @Test void classifiesArmouredHumanoidHostilesForEquipmentTemplates() {
+        assertEquals(MobArchetypeRules.Archetype.BRUISER,
+                MobArchetypeRules.archetype(EntityType.WITHER_SKELETON));
+        assertEquals(MobArchetypeRules.Archetype.BRUISER,
+                MobArchetypeRules.archetype(EntityType.ZOMBIE_VILLAGER));
+    }
+
     @Test void eliteTemplateSelectionIsStableAndBounded() {
         String first = MobArchetypeRules.eliteTemplate(EntityType.ZOMBIE, "elite", 1L, 2L);
         assertEquals(first, MobArchetypeRules.eliteTemplate(EntityType.ZOMBIE, "elite", 1L, 2L));
