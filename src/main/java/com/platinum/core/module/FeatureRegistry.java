@@ -102,8 +102,7 @@ public final class FeatureRegistry {
                 state = State.DISABLED;
                 reason = "Owning module is disabled.";
             } else if (ownerState != ModuleState.ENABLED
-                    && ownerState != ModuleState.ENABLING
-                    && ownerState != ModuleState.DEGRADED) {
+                    && ownerState != ModuleState.ENABLING) {
                 state = State.BLOCKED;
                 reason = ownerState == null ? "Owning module is not registered."
                         : "Owning module is not available (" + ownerState + ").";
