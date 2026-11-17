@@ -41,6 +41,13 @@ class MobEquipmentRulesTest {
     }
 
     @Test
+    void existingEquipmentDropsAreSuppressedWithoutChangingNaturalMobChances() {
+        assertEquals(0.0F, MobEquipmentRules.existingEquipmentDropChance(0.15F, true));
+        assertEquals(0.15F, MobEquipmentRules.existingEquipmentDropChance(0.15F, false));
+        assertEquals(0.0F, MobEquipmentRules.existingEquipmentDropChance(0.0F, true));
+    }
+
+    @Test
     void equipmentDropsAreSuppressedForPlayerControlledSpawnSources() {
         assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, 1.0D, true));
         assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, Double.NaN, false));
