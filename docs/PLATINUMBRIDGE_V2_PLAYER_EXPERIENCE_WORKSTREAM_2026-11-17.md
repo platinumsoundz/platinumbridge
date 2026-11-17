@@ -352,3 +352,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 - Player-facing Character build node lore now explains the actual effect and limits of each shipped entitlement. Unregistered/custom entitlement IDs are explicitly shown as having no registered gameplay effect rather than being presented as functional.
 - Character health is labelled in health points (20 HP = 10 hearts), matching Paper's native maximum-health attribute and preventing the previous unit ambiguity.
+
+
+### Gathering-yield anti-duplication hardening — 2026-11-17
+
+- Character gathering-yield effects reject Silk Touch tools before modifying resource drops. This prevents duplicating the ore/log/leaf block item itself.
+- Added a pure eligibility rule and regression cases for placed resources, Silk Touch and the Deep Survey ore gate.
+- Natural-resource provenance remains a required independent check; this is an additional guard, not a replacement.
+- Verification is source-only; the local Gradle test/build and Paper runtime remain outstanding.
