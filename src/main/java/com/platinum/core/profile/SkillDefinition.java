@@ -19,7 +19,7 @@ public record SkillDefinition(
         Map<String, Double> attributeBonusesPerLevel,
         Set<String> rewardSourceIds) {
 
-    /** Attribute links are metadata only; consumers must be explicitly integrated before effects apply. */
+    /** Declares supported stat links and their explicit per-level contribution values. */
     public enum Category { COMBAT, GATHERING, CRAFTING, MOVEMENT, GENERAL }
 
     private static final Set<String> SUPPORTED_ATTRIBUTES = Set.of(
