@@ -483,3 +483,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - The entry is shown only when the Adventure module and companion feature are actually available; click-time routing rechecks live feature readiness. The existing catalogue still shows marketplace purchasing as unavailable when the marketplace feature or a valid configured price is absent. No prices were invented or enabled.
 - Purchase history now distinguishes an unavailable marketplace/journal from a genuinely empty purchase history, avoiding a misleading “No purchases recorded” message when the service is disabled or failed to open.
 - Added pure category-routing tests for the companion feature gate. Tests/build and Java/Bedrock menu acceptance remain pending.
+
+
+### PX-02 continuation — player-readable skill XP sources — 2026-11-17
+
+- Skill detail screens now show a concise “How to earn this skill XP” section using player-facing actions (for example, eligible natural mining, successful projectile hits, boss contribution, brewing, potion use and fishing catches) instead of internal event/source identifiers.
+- Added one shared label catalogue for all supported reward-source IDs. Unknown values remain explicit rather than being misrepresented as a supported action.
+- Regression tests derive the supported-source set from the default skill catalogue, ensuring future default reward-source additions must also have readable labels.
+- Source-only. Tests/build and Java/Bedrock Paper menu acceptance remain outstanding.
