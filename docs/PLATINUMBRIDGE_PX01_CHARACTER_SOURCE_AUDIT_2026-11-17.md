@@ -155,3 +155,23 @@ Source commits:
 - 5498b3acd14c5a5fa19b1507bbb8dd6e972a6702 — expand Treasury History to preserve entries with the shared footer.
 - 30859d392fec3dc234eb5cde70e849d1e86e9602 — align Party Travel footer.
 - 0d5940596ac233a0c2a3c1cd410952b42b4103ff — preserve Handbook Village Services content.
+
+## 10. PX-04 — Character gameplay integration, first pass
+
+## 10. PX-04 — Character gameplay integration, first pass
+
+### Trail Mark ability
+`MovementAbilityModule` now registers `trail_mark` with the shared Ability Engine. The existing AbilityService entitlement check protects it using `ability:trail_mark`, including the post-event recheck. The ability also requires the Character Build gameplay feature to be enabled, a nearby valid hostile Monster, and 8 stamina; cooldown is 30 seconds. It temporarily points the player's compass at the nearest valid hostile within 24 horizontal / 12 vertical blocks. After 8 seconds it restores the previous compass target only if the player has not changed the target meanwhile. No mob metadata, glowing state, damage, or world blocks are modified.
+
+### Live combat passives
+- `passive:unyielding`: +0.02 derived defence, source-labelled in the canonical Character stat breakdown.
+- `passive:measured-strike`: +0.02 derived outgoing damage, source-labelled in the canonical Character stat breakdown.
+- Both use the existing bounded PvE-only CharacterBuildDamageModifier. PvP and named vanilla boss protections are retained.
+- Added CharacterBuildService tests for both effects and their exact source contributions.
+
+### Remaining integration gaps
+- `passive:deep-survey` is still a declared entitlement without a live consumer. Mining speed and gathering yield are not yet applied to block breaking/drops. Do not count this as implemented.
+- The CharacterStatProvider remains a read-only projection for consumers not yet connected. Mana is not currently a verified resource service; do not add a decorative meter or fabricate a value.
+- No additional menu migration was made in this sub-batch; the prior navigation audit's Handbook exception remains intentional.
+
+Verification: source review only. Local Gradle tests/build and Paper runtime checks have not been run. No live server changes.
