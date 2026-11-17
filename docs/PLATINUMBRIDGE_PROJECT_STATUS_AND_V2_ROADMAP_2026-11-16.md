@@ -1,3 +1,13 @@
+## Owner-approved next workstream — 2026-11-17
+
+The Owner has approved the **V2 Player Experience Upgrade Workstream** as the next major development series. It prioritises a joined-up Character/Skills/Professions journey, shallow shared menu navigation, accurate HUD and combat-aware boss bars, per-item weapon mastery and stronger mob archetypes, shop rebalance and purchases for already-supported companions, curated world announcements, and a separately gated Test Mode isolation completion.
+
+The detailed batches, acceptance criteria, historical plugin-parity checklist, and estimate of **8 substantial working sessions (allowing a ninth for Test Mode)** are in [V2 Player Experience Upgrade Workstream](PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md). The Owner explicitly prefers sustained sessions that work through large coherent batches without mini-reports, followed by one consolidated session report.
+
+This work extends existing V2 services; it does not reopen frozen V1 or authorise live MineKeep changes, production data/configuration changes, merge, release or deployment. The narrow purchase flow for companions already supported by the existing system is re-approved; broad taming, mount and advanced vehicle expansion remains deferred. Test Mode remains blocked until isolation is proven.
+
+---
+
 # PlatinumBridge — Project Status and V2 Roadmap
 
 **Reviewed:** 2026-11-16  
