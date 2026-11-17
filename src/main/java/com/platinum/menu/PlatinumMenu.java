@@ -1560,7 +1560,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "The Stable Keeper opens your saved Companion Roster.",
                 "Sneak-interact with a companion while holding a lead to store it safely.",
                 "The Vehicle Garage is in Adventure & Bestiary and currently supports the starter minecart."));
-        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     public void openQuestBoard(Player player) {
