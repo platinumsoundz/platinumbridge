@@ -2,6 +2,7 @@ package com.platinum.core.item;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ class EquipmentMasteryWeaponLookupRulesTest {
     void findsTheOriginalWeaponInItsCurrentStorageSlot() {
         String weapon = UUID.randomUUID().toString();
         assertEquals(2, EquipmentMasteryWeaponLookupRules.storageSlotForInstance(
-                List.of(null, "not-an-id", weapon, UUID.randomUUID().toString()), weapon));
+                Arrays.asList(null, "not-an-id", weapon, UUID.randomUUID().toString()), weapon));
     }
 
     @Test
@@ -29,6 +30,6 @@ class EquipmentMasteryWeaponLookupRulesTest {
     void doesNotMatchMalformedStoredIdentityValues() {
         String weapon = UUID.randomUUID().toString();
         assertEquals(-1, EquipmentMasteryWeaponLookupRules.storageSlotForInstance(
-                List.of("not-a-uuid", null, "00000000-0000-0000-0000-000000000000"), weapon));
+                Arrays.asList("not-a-uuid", null, "00000000-0000-0000-0000-000000000000"), weapon));
     }
 }
