@@ -18,6 +18,17 @@ class TrailMarkTrackingRulesTest {
     }
 
     @Test
+    void targetRangeUsesAnInclusiveThreeDimensionalRadius() {
+        assertTrue(TrailMarkTrackingRules.withinRange(24.0D * 24.0D, 24.0D));
+        assertTrue(TrailMarkTrackingRules.withinRange(23.99D * 23.99D, 24.0D));
+        assertFalse(TrailMarkTrackingRules.withinRange(24.01D * 24.01D, 24.0D));
+        assertFalse(TrailMarkTrackingRules.withinRange(Double.NaN, 24.0D));
+        assertFalse(TrailMarkTrackingRules.withinRange(-1.0D, 24.0D));
+        assertFalse(TrailMarkTrackingRules.withinRange(1.0D, Double.POSITIVE_INFINITY));
+        assertFalse(TrailMarkTrackingRules.withinRange(1.0D, -1.0D));
+    }
+
+    @Test
     void trackingStopsWhenEitherParticipantOrCompassOwnershipIsLost() {
         assertTrue(TrailMarkTrackingRules.shouldContinue(true, true, true, true, true));
         assertFalse(TrailMarkTrackingRules.shouldContinue(false, true, true, true, true));
