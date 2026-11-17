@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **505**
-- Test Java files: **334**
+- Main Java files: **506**
+- Test Java files: **335**
 - Markdown documents: **390**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -363,6 +363,7 @@
 | com.platinum.core.quest | PlayerChallengeGovernance | [src/main/java/com/platinum/core/quest/PlayerChallengeGovernance.java](../../src/main/java/com/platinum/core/quest/PlayerChallengeGovernance.java) |
 | com.platinum.core.quest | ProfileRewardTransaction | [src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java](../../src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java) |
 | com.platinum.core.quest | PuzzleCourseService | [src/main/java/com/platinum/core/quest/PuzzleCourseService.java](../../src/main/java/com/platinum/core/quest/PuzzleCourseService.java) |
+| com.platinum.core.quest | QuestChallengeAvailabilityRules | [src/main/java/com/platinum/core/quest/QuestChallengeAvailabilityRules.java](../../src/main/java/com/platinum/core/quest/QuestChallengeAvailabilityRules.java) |
 | com.platinum.core.quest | QuestModule | [src/main/java/com/platinum/core/quest/QuestModule.java](../../src/main/java/com/platinum/core/quest/QuestModule.java) |
 | com.platinum.core.quest | QuestObjectiveRules | [src/main/java/com/platinum/core/quest/QuestObjectiveRules.java](../../src/main/java/com/platinum/core/quest/QuestObjectiveRules.java) |
 | com.platinum.core.quest | QuestPrerequisiteRules | [src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java](../../src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java) |
@@ -746,6 +747,7 @@
 | com.platinum.core.quest | DialogueGraphTest | [src/test/java/com/platinum/core/quest/DialogueGraphTest.java](../../src/test/java/com/platinum/core/quest/DialogueGraphTest.java) |
 | com.platinum.core.quest | DragonStewardshipLedgerTest | [src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java](../../src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java) |
 | com.platinum.core.quest | ProfileRewardTransactionTest | [src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java](../../src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java) |
+| com.platinum.core.quest | QuestChallengeAvailabilityRulesTest | [src/test/java/com/platinum/core/quest/QuestChallengeAvailabilityRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestChallengeAvailabilityRulesTest.java) |
 | com.platinum.core.quest | QuestObjectiveRulesTest | [src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java) |
 | com.platinum.core.quest | QuestPrerequisiteRulesTest | [src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java) |
 | com.platinum.core.quest | QuestRewardPolicyTest | [src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java](../../src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java) |
