@@ -41,7 +41,7 @@ public final class ShopCatalogueDefaults {
                 materials.add(product.material());
             }
         }
-        return Set.copyOf(materials);
+        return materials;
     }
 
     public static String category(Material material) {
