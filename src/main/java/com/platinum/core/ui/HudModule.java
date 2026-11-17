@@ -406,12 +406,22 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 lines.add(renderResourceBar("✦", "STAMINA",
                         survival.staminaPercent(profile), NamedTextColor.GREEN));
             }
+            if (survivalResourceVisible(survival != null,
+                    survival != null && survival.isFeatureEnabled("temperature"))) {
+                double temperature = statValue(profile, "survival.temperature", 37.0D);
+                double coldThreshold = plugin.getConfig().getDouble(
+                        "core.survival.temperature.hypothermia-threshold", 35.0D);
+                double hotThreshold = plugin.getConfig().getDouble(
+                        "core.survival.temperature.heatstroke-threshold", 39.0D);
+                lines.add(renderTemperatureBar(temperature, coldThreshold, hotThreshold));
+            }
         }
         lines.add(legacy(NamedTextColor.DARK_GRAY, "----------------"));
         int rotateSeconds = Math.max(5, Math.min(300,
                 plugin.getConfig().getInt("core.hud.sidebar.rotate-seconds", 10)));
-        int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 2L);
-        lines.add(legacy(NamedTextColor.DARK_AQUA, panel == 0 ? "PLAYER" : "SURVIVAL"));
+        int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 3L);
+        lines.add(legacy(NamedTextColor.DARK_AQUA,
+                panel == 0 ? "PLAYER" : panel == 1 ? "CHARACTER" : "SURVIVAL"));
         if (panel == 0) {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Level: ") + legacy(NamedTextColor.WHITE, Integer.toString(level)));
@@ -420,14 +430,29 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Cash: ") + legacy(NamedTextColor.GREEN, balance.toPlainString()));
             }
+        } else if (panel == 1) {
+            if (profile != null) {
+                String activeJob = "";
+                int jobLevel = 1;
+                try {
+                    var professions = plugin.getProfessionModule();
+                    if (professions != null && professions.enabled()) {
+                        activeJob = professions.service().activeJob(profile);
+                        if (!activeJob.isBlank()) jobLevel = professions.service().snapshot(profile, activeJob).level();
+                    }
+                } catch (RuntimeException ignored) { }
+                String jobLabel = activeJob.isBlank() ? "None"
+                        : activeJob.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + activeJob.substring(1)
+                        + " Lv" + jobLevel;
+                lines.add(legacy(NamedTextColor.GRAY, "Profession: ") + legacy(NamedTextColor.WHITE, jobLabel));
+                lines.add(legacy(NamedTextColor.GRAY, "Mining: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "mining"))));
+                lines.add(legacy(NamedTextColor.GRAY, "Fighting: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "fighting"))));
+                lines.add(legacy(NamedTextColor.GRAY, "Defence: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "defense"))));
+                lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
+            }
         } else {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
-                if (survival != null && survival.isFeatureEnabled("temperature")) {
-                    lines.add(legacy(NamedTextColor.GRAY, "Temperature: ") + legacy(NamedTextColor.WHITE, "")
-                            + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
-                            : profile.statistic("survival.temperature")));
-                }
                 if (survival != null && profile != null) {
                     int conditions = 0;
                     if (survival.isFeatureEnabled("injuries")) {
@@ -540,6 +565,36 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 + legacy(statusColor, active.toString())
                 + legacy(NamedTextColor.DARK_GRAY, empty.toString())
                 + warning;
+    }
+
+    static double temperatureBarPercent(double rawTemperature) {
+        double temperature = Double.isFinite(rawTemperature)
+                ? Math.max(20.0D, Math.min(50.0D, rawTemperature)) : 37.0D;
+        return (temperature - 20.0D) / 30.0D * 100.0D;
+    }
+
+    static NamedTextColor temperatureBarColor(double temperature, double coldThreshold, double hotThreshold) {
+        if (!Double.isFinite(temperature)) return NamedTextColor.YELLOW;
+        if (temperature <= coldThreshold || temperature >= hotThreshold) return NamedTextColor.RED;
+        if (temperature <= coldThreshold + 1.0D || temperature >= hotThreshold - 1.0D) {
+            return NamedTextColor.YELLOW;
+        }
+        return NamedTextColor.GREEN;
+    }
+
+    static String renderTemperatureBar(double temperature, double coldThreshold, double hotThreshold) {
+        double safeTemperature = Double.isFinite(temperature) ? temperature : 37.0D;
+        int filled = resourceBarSegments(temperatureBarPercent(safeTemperature));
+        StringBuilder active = new StringBuilder();
+        StringBuilder empty = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            if (i < filled) active.append('■');
+            else empty.append('□');
+        }
+        NamedTextColor color = temperatureBarColor(safeTemperature, coldThreshold, hotThreshold);
+        String warning = color == NamedTextColor.RED ? legacy(NamedTextColor.RED, " !") : "";
+        return legacy(color, "♨ TEMP " + String.format(java.util.Locale.ROOT, "%.1f°C ", safeTemperature))
+                + legacy(color, active.toString()) + legacy(NamedTextColor.DARK_GRAY, empty.toString()) + warning;
     }
 
     private double statValue(PlayerProfile profile, String key, double fallback) {
