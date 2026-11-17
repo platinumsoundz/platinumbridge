@@ -33,6 +33,8 @@ class QuestChallengeAvailabilityRulesTest {
         assertTrue(QuestChallengeAvailabilityRules.isAvailable(
                 "monster_hunter", false, false, false, false, false, false));
         assertFalse(QuestChallengeAvailabilityRules.isAvailable(
+                "unimplemented_objective", false, false, false, false, false, false));
+        assertFalse(QuestChallengeAvailabilityRules.isAvailable(
                 null, true, true, true, true, true, true));
         assertFalse(QuestChallengeAvailabilityRules.isAvailable(
                 " ", true, true, true, true, true, true));
