@@ -775,6 +775,7 @@ public final class ShopService implements Listener {
 
         public ShopProduct {
             itemTemplate = itemTemplate == null ? null : itemTemplate.clone();
+            spawnerType = spawnerType == null ? "" : spawnerType.trim().toUpperCase(Locale.ROOT);
             permission = permission == null ? "" : permission.trim();
         }
 
