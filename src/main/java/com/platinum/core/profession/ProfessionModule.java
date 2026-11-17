@@ -310,7 +310,7 @@ public final class ProfessionModule implements PlatinumModule {
             if (isOre(event.getNewState().getType())) rememberNonNaturalBlock(event.getBlock());
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
             boolean wasMarkedNonNatural = nonNaturalBlocks.remove(blockKey(event.getBlock()));
             if (!ProfessionRewardPolicy.shouldAwardBlockBreak(wasMarkedNonNatural)) return;
@@ -327,14 +327,14 @@ public final class ProfessionModule implements PlatinumModule {
             }
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onFish(PlayerFishEvent event) {
             if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
                 award(event.getPlayer(), "fisher", reward("fisher", 3L), null);
             }
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onMobDeath(EntityDeathEvent event) {
             boolean monster = event.getEntity() instanceof Monster;
             boolean playerKill = event.getEntity().getKiller() != null;
@@ -344,14 +344,14 @@ public final class ProfessionModule implements PlatinumModule {
             award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), null);
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onCraft(CraftItemEvent event) {
             if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player player)) return;
             String profession = craftProfession(event.getRecipe().getResult());
             if (profession != null) award(player, profession, reward(profession, 2L), null);
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onRefinedItemCollected(FurnaceExtractEvent event) {
             Material result = event.getItemType();
             if (isFood(result)) {
@@ -377,26 +377,26 @@ public final class ProfessionModule implements PlatinumModule {
             }
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onEnchant(EnchantItemEvent event) {
             award(event.getEnchanter(), "enchanting", reward("enchanting", 3L), null);
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionConsume(PlayerItemConsumeEvent event) {
             if (event.getItem().getType() == Material.POTION) {
                 award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy");
             }
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionSplash(PotionSplashEvent event) {
             if (event.getEntity().getShooter() instanceof org.bukkit.entity.Player player) {
                 award(player, "alchemist", reward("alchemist", 2L), "alchemy");
             }
         }
 
-        @EventHandler(ignoreCancelled = true)
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onExplore(PlayerMoveEvent event) {
             if (event.getTo() == null || event.getFrom().getWorld() == null
                     || !event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
