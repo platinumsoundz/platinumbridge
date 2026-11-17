@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **506**
-- Test Java files: **335**
+- Main Java files: **507**
+- Test Java files: **336**
 - Markdown documents: **390**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -36,6 +36,7 @@
 | com.platinum.config | FeatureTogglePolicy | [src/main/java/com/platinum/config/FeatureTogglePolicy.java](../../src/main/java/com/platinum/config/FeatureTogglePolicy.java) |
 | com.platinum.core.ability | AbilityCooldownMath | [src/main/java/com/platinum/core/ability/AbilityCooldownMath.java](../../src/main/java/com/platinum/core/ability/AbilityCooldownMath.java) |
 | com.platinum.core.ability | AbilityDefinition | [src/main/java/com/platinum/core/ability/AbilityDefinition.java](../../src/main/java/com/platinum/core/ability/AbilityDefinition.java) |
+| com.platinum.core.ability | AbilityEntitlementRules | [src/main/java/com/platinum/core/ability/AbilityEntitlementRules.java](../../src/main/java/com/platinum/core/ability/AbilityEntitlementRules.java) |
 | com.platinum.core.ability | AbilityModule | [src/main/java/com/platinum/core/ability/AbilityModule.java](../../src/main/java/com/platinum/core/ability/AbilityModule.java) |
 | com.platinum.core.ability | AbilityResult | [src/main/java/com/platinum/core/ability/AbilityResult.java](../../src/main/java/com/platinum/core/ability/AbilityResult.java) |
 | com.platinum.core.ability | AbilityService | [src/main/java/com/platinum/core/ability/AbilityService.java](../../src/main/java/com/platinum/core/ability/AbilityService.java) |
@@ -540,6 +541,7 @@
 | com.platinum.config | ModuleConfigurationTest | [src/test/java/com/platinum/config/ModuleConfigurationTest.java](../../src/test/java/com/platinum/config/ModuleConfigurationTest.java) |
 | com.platinum.core.ability | AbilityCooldownMathTest | [src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java](../../src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java) |
 | com.platinum.core.ability | AbilityDefinitionTest | [src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java](../../src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java) |
+| com.platinum.core.ability | AbilityEntitlementRulesTest | [src/test/java/com/platinum/core/ability/AbilityEntitlementRulesTest.java](../../src/test/java/com/platinum/core/ability/AbilityEntitlementRulesTest.java) |
 | com.platinum.core.ability | TrailMarkTrackingRulesTest | [src/test/java/com/platinum/core/ability/TrailMarkTrackingRulesTest.java](../../src/test/java/com/platinum/core/ability/TrailMarkTrackingRulesTest.java) |
 | com.platinum.core.admin | SettingDefinitionTest | [src/test/java/com/platinum/core/admin/SettingDefinitionTest.java](../../src/test/java/com/platinum/core/admin/SettingDefinitionTest.java) |
 | com.platinum.core.adventure | CompanionAcquisitionEvidenceAuthorityTest | [src/test/java/com/platinum/core/adventure/CompanionAcquisitionEvidenceAuthorityTest.java](../../src/test/java/com/platinum/core/adventure/CompanionAcquisitionEvidenceAuthorityTest.java) |
