@@ -978,11 +978,24 @@ public final class SurvivalModule implements PlatinumModule {
         for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
             regionPlayers.add(player.getUniqueId());
         }
+        String announcementCategory = switch (snapshot.plan().kind()) {
+            case SUPPLY_DROP -> "supply-drops";
+            case BLIZZARD, HEATWAVE, TOXIC_FOG -> "weather";
+            default -> "world-events";
+        };
+        var importance = snapshot.status() == EventDirectorService.Status.WARNING
+                || snapshot.status() == EventDirectorService.Status.ACTIVE
+                ? com.platinum.core.announcement.WorldAnnouncementService.Importance.HIGH
+                : com.platinum.core.announcement.WorldAnnouncementService.Importance.NORMAL;
+        String announcementKey = snapshot.plan().kind().name().toLowerCase(java.util.Locale.ROOT)
+                + ":" + snapshot.status().name().toLowerCase(java.util.Locale.ROOT);
+        boolean sentWorldAnnouncement = ((com.platinum.Platinum) context.plugin()).getAnnouncementService()
+                .announceWorld(announcementCategory, announcementKey, importance, message, world);
         for (Player player : world.getPlayers()) {
             if (!participants.contains(player.getUniqueId())
                     && !regionPlayers.contains(player.getUniqueId())) continue;
             showTitle(player, "survival-event-status", title, subtitle, 60, 80L);
-            player.sendMessage(message);
+            if (!sentWorldAnnouncement) player.sendMessage(message);
         }
     }
 
@@ -1352,8 +1365,12 @@ public final class SurvivalModule implements PlatinumModule {
             if (acidEnd != null && now >= acidEnd) {
                 acidStorms.remove(world.getUID());
                 acidStormStarts.remove(world.getUID());
+                boolean announced = ((com.platinum.Platinum) context.plugin()).getAnnouncementService()
+                        .announceWorld("weather", "acid-rain-ended",
+                                com.platinum.core.announcement.WorldAnnouncementService.Importance.NORMAL,
+                                "The acid rain has passed.", world);
                 world.getPlayers().forEach(p -> {
-                    p.sendMessage("§7The acid rain has passed.");
+                    if (!announced) p.sendMessage("§7The acid rain has passed.");
                     clearEventBar(p, "event:acid-rain");
                 });
             }
@@ -1361,8 +1378,12 @@ public final class SurvivalModule implements PlatinumModule {
             if (end != null && now >= end) {
                 bloodMoons.remove(world.getUID());
                 bloodMoonStarts.remove(world.getUID());
+                boolean announced = ((com.platinum.Platinum) context.plugin()).getAnnouncementService()
+                        .announceWorld("world-events", "blood-moon-ended",
+                                com.platinum.core.announcement.WorldAnnouncementService.Importance.NORMAL,
+                                "The Blood Moon has ended.", world);
                 world.getPlayers().forEach(p -> {
-                    p.sendMessage("§7The blood moon fades.");
+                    if (!announced) p.sendMessage("§7The blood moon fades.");
                     clearEventBar(p, "event:blood-moon");
                 });
             }
@@ -1373,6 +1394,10 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 bloodMoonStarts.put(world.getUID(), now);
+                ((com.platinum.Platinum) context.plugin()).getAnnouncementService().announceWorld(
+                        "world-events", "blood-moon-started",
+                        com.platinum.core.announcement.WorldAnnouncementService.Importance.HIGH,
+                        "A Blood Moon has begun. Hostiles are empowered; prepare for a dangerous night.", world);
                 world.getPlayers().forEach(p -> showTitle(p, "world-event", "§4§lBLOOD MOON", "§cThe night grows dangerous...", 70, 100L));
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
@@ -1382,6 +1407,10 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
+                ((com.platinum.Platinum) context.plugin()).getAnnouncementService().announceWorld(
+                        "weather", "acid-rain-started",
+                        com.platinum.core.announcement.WorldAnnouncementService.Importance.HIGH,
+                        "Acid rain has begun. Seek shelter immediately.", world);
                 world.getPlayers().forEach(p -> showTitle(p, "world-event", "§2§lACID RAIN", "§aSeek shelter immediately!", 70, 100L));
             }
             } catch (RuntimeException failure) {
