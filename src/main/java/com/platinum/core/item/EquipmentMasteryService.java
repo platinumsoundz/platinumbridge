@@ -376,10 +376,13 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     private boolean eligibleMasteryBlockBreak(BlockBreakEvent event) {
-        if (event == null || !enabled()) return false;
+        if (event == null) return false;
         org.bukkit.GameMode mode = event.getPlayer().getGameMode();
-        if (mode == org.bukkit.GameMode.CREATIVE || mode == org.bukkit.GameMode.SPECTATOR) return false;
-        return !isMarkedNonNatural(event.getBlock()) && !isSharedProvenanceMarked(event.getBlock());
+        boolean naturalResource = !isMarkedNonNatural(event.getBlock())
+                && !isSharedProvenanceMarked(event.getBlock());
+        return EquipmentMasteryBlockRules.canAward(enabled(),
+                mode == org.bukkit.GameMode.CREATIVE,
+                mode == org.bukkit.GameMode.SPECTATOR, naturalResource);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
