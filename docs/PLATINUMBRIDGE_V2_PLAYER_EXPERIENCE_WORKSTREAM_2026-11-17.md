@@ -464,3 +464,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Extended combat-only Defence XP eligibility to vanilla bosses and custom entities marked `mob_rank=boss`, including boss-fired projectiles. Player attacks and hostile mob attacks remain eligible; environmental damage and non-hostile entity damage remain excluded.
 - Projectile shooter eligibility is resolved against the originating entity, so a dispenser or other non-entity projectile source cannot manufacture Defence XP.
 - The existing persisted per-player cooldown remains the rate limit. Event-level Paper acceptance is still required.
+
+### Skills-to-Equipment Mastery navigation closure — 2026-11-17
+
+- Restored the visible Equipment Mastery entry in the Skills menu at slot 25. It now reflects whether the feature is available and explains the item-specific XP and level/reward loop.
+- The existing click route opens the equipped-item mastery view, where supported items lead to their level-5 and level-10 permanent reward choices. Back navigation returns to the same Skills context.
+- Updated the menu action matrix so the documented interaction matches the actual menu. UI interaction still needs Java and Bedrock Paper acceptance.
