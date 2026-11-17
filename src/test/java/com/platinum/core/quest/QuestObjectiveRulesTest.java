@@ -23,6 +23,12 @@ class QuestObjectiveRulesTest {
         assertFalse(QuestObjectiveRules.isSupported(null));
     }
 
+    @Test void structureDiscoveryMapsToTheBuriedTreasureQuest() {
+        assertEquals("treasure_hunter", QuestObjectiveRules.questIdForObjective("discover_structure"));
+        assertEquals("treasure_hunter", QuestObjectiveRules.questIdForObjective(" DISCOVER_STRUCTURE "));
+        assertEquals("monster_hunter", QuestObjectiveRules.questIdForObjective("monster_hunter"));
+    }
+
     @Test void progressIsBoundedAndCannotOverflow() {
         assertEquals(10L, QuestObjectiveRules.nextProgress(Long.MAX_VALUE, 10L, 5L));
         assertEquals(7L, QuestObjectiveRules.nextProgress(5L, 7L, Long.MAX_VALUE > 10_000L ? 10_000L : 1L));
