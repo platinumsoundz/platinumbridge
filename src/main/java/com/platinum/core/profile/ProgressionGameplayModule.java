@@ -63,6 +63,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private final Platinum plugin;
     private final ProgressionService progression;
     private NamespacedKey spawnerMobKey;
+    private NamespacedKey mobRankKey;
     private long mobKillXp;
     private long mobKillCooldownMillis;
     private long movementXp;
@@ -108,6 +109,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         spawnerMobKey = new NamespacedKey(plugin, "progression_spawner_mob");
+        mobRankKey = new NamespacedKey(plugin, "mob_rank");
         mobKillXp = Math.max(0L, plugin.getConfig().getLong(
                 "core.progression.rewards.mob-kill-xp", 5L));
         long cooldownSeconds = Math.max(0L, plugin.getConfig().getLong(
@@ -434,7 +436,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR)
         public void onHostileMobDeath(EntityDeathEvent event) {
-            if (!(event.getEntity() instanceof Monster monster)) {
+            if (!(event.getEntity() instanceof Monster monster) || isBossMonster(monster)) {
                 return;
             }
             Player killer = monster.getKiller();
@@ -557,6 +559,16 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
         }
+    }
+
+    private boolean isBossMonster(Monster monster) {
+        org.bukkit.entity.EntityType type = monster.getType();
+        if (type == org.bukkit.entity.EntityType.ENDER_DRAGON
+                || type == org.bukkit.entity.EntityType.WITHER
+                || type == org.bukkit.entity.EntityType.WARDEN
+                || type == org.bukkit.entity.EntityType.ELDER_GUARDIAN) return true;
+        String rank = monster.getPersistentDataContainer().get(mobRankKey, PersistentDataType.STRING);
+        return "boss".equalsIgnoreCase(rank);
     }
 
     /** Returns the optional bootstrap reward ledger without letting its startup failure break gameplay events. */
