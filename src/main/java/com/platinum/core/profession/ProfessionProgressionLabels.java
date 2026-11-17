@@ -8,7 +8,7 @@ public final class ProfessionProgressionLabels {
 
     private static final Map<String, Label> LABELS = Map.ofEntries(
             Map.entry("alchemist", new Label("Alchemist", "Craft eligible potions, drink them or throw splash/lingering potions")),
-            Map.entry("blacksmith", new Label("Blacksmith", "Craft metal gear, smelt ingots, and complete anvil or smithing upgrades")),
+            Map.entry("blacksmith", new Label("Blacksmith", "Craft eligible weapons, tools and armour, smelt ingots, and complete anvil or smithing upgrades")),
             Map.entry("chef", new Label("Chef", "Craft food and collect cooked food from furnaces")),
             Map.entry("enchanting", new Label("Enchanter", "Apply eligible enchantments to items")),
             Map.entry("engineer", new Label("Engineer", "Craft redstone machinery and collect eligible refined materials")),
