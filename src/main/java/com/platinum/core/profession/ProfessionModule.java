@@ -119,6 +119,11 @@ public final class ProfessionModule implements PlatinumModule {
 
     /** Profession actions may add linked skill XP only when no native skill event owns that same action. */
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
+        award(player, profession, amount, linkedSkill, null);
+    }
+
+    private void award(org.bukkit.entity.Player player, String profession, long amount,
+                       String linkedSkill, String linkedSkillSource) {
         if (!enabled()
                 || player == null || !player.isOnline() || amount <= 0L) return;
         PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
@@ -146,7 +151,8 @@ public final class ProfessionModule implements PlatinumModule {
         boolean experienceAwarded = false;
         try {
             ProfessionProgressionService.Change change = service.award(profile, profession, amount);
-            if (linkedSkill != null && skills.service().contains(linkedSkill)) {
+            if (linkedSkill != null && skills.service().contains(linkedSkill)
+                    && skills.service().definition(linkedSkill).acceptsRewardSource(linkedSkillSource)) {
                 skills.service().addExperience(profile, linkedSkill, amount);
             }
             profile.setLongStatistic("professions." + profession + ".last-award-at", now);
@@ -388,14 +394,14 @@ public final class ProfessionModule implements PlatinumModule {
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionConsume(PlayerItemConsumeEvent event) {
             if (event.getItem().getType() == Material.POTION) {
-                award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy");
+                award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy", "potion.throw");
             }
         }
 
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionSplash(PotionSplashEvent event) {
             if (event.getEntity().getShooter() instanceof org.bukkit.entity.Player player) {
-                award(player, "alchemist", reward("alchemist", 2L), "alchemy");
+                award(player, "alchemist", reward("alchemist", 2L), "alchemy", "potion.throw");
             }
         }
 
