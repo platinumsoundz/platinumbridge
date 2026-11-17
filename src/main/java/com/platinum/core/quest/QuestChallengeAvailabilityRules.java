@@ -16,7 +16,7 @@ public final class QuestChallengeAvailabilityRules {
             case "complete_parkour" -> parkourEnabled && hasParkourCourses;
             case "complete_puzzle" -> puzzleEnabled && hasPuzzleCourses;
             case "complete_race" -> racingEnabled;
-            default -> true;
+            default -> QuestObjectiveRules.isSupported(objective);
         };
     }
 }
