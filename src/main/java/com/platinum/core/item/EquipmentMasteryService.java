@@ -41,7 +41,8 @@ public final class EquipmentMasteryService implements Listener {
 
     public record Progress(Category category, int level, long experience, long nextLevelAt) { }
     public record RewardChoice(String enchantmentId, String displayName) { }
-    private record HeldWeapon(ItemStack item, int inventorySlot) { }
+    private enum ItemLocation { MAIN_HAND, OFF_HAND, STORAGE, ARMOUR }
+    private record HeldWeapon(ItemStack item, ItemLocation location, int slot) { }
 
     private final JavaPlugin plugin;
     private final NamespacedKey instanceKey;
@@ -362,7 +363,7 @@ public final class EquipmentMasteryService implements Listener {
         if (category != null && category != Category.SWORD && category != Category.BOW
                 && category != Category.CROSSBOW && category != Category.ARMOUR
                 && suitableForBlock(category, event.getBlock().getType())) {
-            award(tool, 1L, event.getPlayer(), category, -1);
+            award(tool, 1L, event.getPlayer(), category, ItemLocation.MAIN_HAND, -1);
             if (category == Category.PICKAXE && event.getExpToDrop() > 0) {
                 double bonus = miningExperienceBonus(tool, progress(tool));
                 int extra = (int) Math.floor(event.getExpToDrop() * bonus);
@@ -451,7 +452,7 @@ public final class EquipmentMasteryService implements Listener {
         Category category = category(weapon);
         if ((category == Category.SWORD || category == Category.AXE)
                 && claimCombatExperience(target, player, weapon)) {
-            award(weapon, combatExperience(target), player, category, -1);
+            award(weapon, combatExperience(target), player, category, ItemLocation.MAIN_HAND, -1);
         }
     }
 
@@ -507,7 +508,7 @@ public final class EquipmentMasteryService implements Listener {
         Category category = category(held.item());
         if ((category != Category.BOW && category != Category.CROSSBOW)
                 || !claimCombatExperience(target, player, held.item())) return;
-        award(held.item(), combatExperience(target), player, category, held.inventorySlot());
+        award(held.item(), combatExperience(target), player, category, held.location(), held.slot());
         projectile.getPersistentDataContainer().set(projectileAwardedKey, PersistentDataType.BYTE, (byte) 1);
     }
 
@@ -537,7 +538,7 @@ public final class EquipmentMasteryService implements Listener {
         for (int slot = 0; slot < armour.length; slot++) {
             if (category(armour[slot]) == Category.ARMOUR
                     && claimCombatExperience(attacker, player, armour[slot])) {
-                award(armour[slot], 1L, player, Category.ARMOUR, slot);
+                award(armour[slot], 1L, player, Category.ARMOUR, ItemLocation.ARMOUR, slot);
             }
         }
     }
@@ -618,9 +619,18 @@ public final class EquipmentMasteryService implements Listener {
     private HeldWeapon findHeldWeapon(Player player, String instanceId) {
         if (player == null || !isUuid(instanceId)) return null;
         ItemStack main = player.getInventory().getItemInMainHand();
-        if (instanceId.equals(storedInstanceId(main))) return new HeldWeapon(main, -1);
+        if (instanceId.equals(storedInstanceId(main))) return new HeldWeapon(main, ItemLocation.MAIN_HAND, -1);
         ItemStack offhand = player.getInventory().getItemInOffHand();
-        if (instanceId.equals(storedInstanceId(offhand))) return new HeldWeapon(offhand, -2);
+        if (instanceId.equals(storedInstanceId(offhand))) return new HeldWeapon(offhand, ItemLocation.OFF_HAND, -1);
+        ItemStack[] storage = player.getInventory().getStorageContents();
+        List<String> instanceIds = new ArrayList<>(storage.length);
+        for (int slot = 0; slot < storage.length; slot++) {
+            instanceIds.add(storedInstanceId(player.getInventory().getItem(slot)));
+        }
+        int storageSlot = EquipmentMasteryWeaponLookupRules.storageSlotForInstance(instanceIds, instanceId);
+        if (storageSlot >= 0) {
+            return new HeldWeapon(player.getInventory().getItem(storageSlot), ItemLocation.STORAGE, storageSlot);
+        }
         return null;
     }
 
@@ -641,7 +651,7 @@ public final class EquipmentMasteryService implements Listener {
         return EquipmentMasteryCombatRules.isEligibleTarget(target instanceof Monster, vanillaBoss, rank);
     }
 
-    private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
+    private void award(ItemStack item, long amount, Player player, Category expected, ItemLocation location, int slot) {
         if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
@@ -669,20 +679,25 @@ public final class EquipmentMasteryService implements Listener {
                     + " §7reached level §a" + afterLevel + "§7."
                     + (rewardUnlocked ? " §dChoose your unlocked enchantment in Equipment Mastery." : ""));
         }
-        persistItem(player, item, armourSlot);
+        persistItem(player, item, location, slot);
     }
 
-    private static void persistItem(Player player, ItemStack updated, int armourSlot) {
-        if (armourSlot >= 0) {
-            ItemStack[] armour = player.getInventory().getArmorContents();
-            if (armourSlot < armour.length) {
-                armour[armourSlot] = updated;
-                player.getInventory().setArmorContents(armour);
+    private static void persistItem(Player player, ItemStack updated, ItemLocation location, int slot) {
+        switch (location) {
+            case ARMOUR -> {
+                ItemStack[] armour = player.getInventory().getArmorContents();
+                if (slot >= 0 && slot < armour.length) {
+                    armour[slot] = updated;
+                    player.getInventory().setArmorContents(armour);
+                }
             }
-        } else if (armourSlot == -2) {
-            player.getInventory().setItemInOffHand(updated);
-        } else {
-            player.getInventory().setItemInMainHand(updated);
+            case OFF_HAND -> player.getInventory().setItemInOffHand(updated);
+            case STORAGE -> {
+                if (slot >= 0 && slot < player.getInventory().getStorageContents().length) {
+                    player.getInventory().setItem(slot, updated);
+                }
+            }
+            case MAIN_HAND -> player.getInventory().setItemInMainHand(updated);
         }
     }
 
