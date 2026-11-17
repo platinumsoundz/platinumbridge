@@ -552,3 +552,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Centralised per-slot equipment drop chance validation in MobEquipmentRules: configured multipliers and base chances are bounded, while non-finite or invalid values fail closed to zero.
 - Added regression tests for suppressed spawn origins, malformed/negative configuration and bounded loadout drop chances.
 - Existing natural-spawn rank tiers, deterministic archetypes and ordinary/hardened no-gear rules are preserved. Source-only; Gradle tests/build and Paper loot/runtime acceptance remain outstanding.
+
+
+### PX-05 loot-balance follow-through — 2026-11-17
+
+- A further loot review found that Bukkit rolls each equipment slot independently. Applying the full rank drop chance to four armour slots plus weapon and shield made the total chance of receiving at least one item substantially higher than the documented per-rank figure.
+- The rank loot budget is now distributed across the maximum six generated equipment slots. At the default boss 10% budget, each slot receives approximately 1.67%, keeping the combined chance of any equipment drop below 10% when all six slots are generated.
+- Updated the configuration comment to explain the per-mob budget and the existing no-drop rule for player-controlled spawn sources. Added a regression test for the combined six-slot probability.
+- This is a source-level balance correction; actual vanilla/Paper drop behaviour still requires runtime acceptance.
