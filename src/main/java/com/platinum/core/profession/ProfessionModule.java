@@ -405,7 +405,6 @@ public final class ProfessionModule implements PlatinumModule {
                     || !event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
             if (event.getFrom().getChunk().getX() == event.getTo().getChunk().getX()
                     && event.getFrom().getChunk().getZ() == event.getTo().getChunk().getZ()) return;
-            long now = System.currentTimeMillis();
             // award() uses the profile-backed last-award timestamp, so relogging
             // or restarting cannot reset the exploration cooldown.
             award(event.getPlayer(), "explorer", reward("explorer", 2L), null);
