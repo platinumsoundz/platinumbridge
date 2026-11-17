@@ -47,7 +47,8 @@ public final class CharacterBuildService {
         this.levelsPerPoint = levelsPerPoint;
         Map<String, Node> configuredNodes = new LinkedHashMap<>();
         catalog.nodes().forEach((id, definition) -> configuredNodes.put(id,
-                new Node(definition.id(), definition.cost(), definition.prerequisite(), definition.attributes())));
+                new Node(definition.id(), definition.cost(), definition.prerequisite(),
+                        definition.additionalPrerequisites(), definition.attributes(), definition.unlocks())));
         this.nodes = Map.copyOf(configuredNodes);
         Map<String, Integer> configuredSpecialisations = new LinkedHashMap<>();
         Map<String, Map<String, Double>> configuredBonuses = new LinkedHashMap<>();
@@ -93,19 +94,36 @@ public final class CharacterBuildService {
     public boolean canUnlock(PlayerProfile profile, String nodeId) {
         Node node = requireNode(nodeId);
         if (isUnlocked(profile, node.id()) || availablePoints(profile) < node.cost()) return false;
-        return node.prerequisite() == null || isUnlocked(profile, node.prerequisite());
+        return prerequisitesMet(profile, node);
     }
 
     public PurchaseResult unlock(PlayerProfile profile, String nodeId) {
         Objects.requireNonNull(profile, "profile");
         Node node = requireNode(nodeId);
         if (isUnlocked(profile, node.id())) return PurchaseResult.ALREADY_UNLOCKED;
-        if (node.prerequisite() != null && !isUnlocked(profile, node.prerequisite())) {
-            return PurchaseResult.PREREQUISITE_REQUIRED;
-        }
+        if (!prerequisitesMet(profile, node)) return PurchaseResult.PREREQUISITE_REQUIRED;
         if (availablePoints(profile) < node.cost()) return PurchaseResult.INSUFFICIENT_POINTS;
         profile.setLongStatistic(NODE_PREFIX + node.id(), 1L);
         return PurchaseResult.UNLOCKED;
+    }
+
+    private boolean prerequisitesMet(PlayerProfile profile, Node node) {
+        return node.prerequisites().stream().allMatch(id -> isUnlocked(profile, id));
+    }
+
+    /** Returns build-tree unlock entitlements; consumers must still implement their gameplay effect. */
+    public Set<String> unlockedEntitlements(PlayerProfile profile) {
+        Objects.requireNonNull(profile, "profile");
+        Set<String> result = new java.util.LinkedHashSet<>();
+        for (Node node : nodes.values()) {
+            if (isUnlocked(profile, node.id())) result.addAll(node.unlocks());
+        }
+        return Set.copyOf(result);
+    }
+
+    public boolean hasEntitlement(PlayerProfile profile, String entitlementId) {
+        Objects.requireNonNull(entitlementId, "entitlementId");
+        return unlockedEntitlements(profile).contains(entitlementId.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     public String specialisation(PlayerProfile profile) {
@@ -233,11 +251,23 @@ public final class CharacterBuildService {
 
     public enum PurchaseResult { UNLOCKED, ALREADY_UNLOCKED, PREREQUISITE_REQUIRED, INSUFFICIENT_POINTS }
     public enum RespecResult { RESET, CONFIRMATION_REQUIRED }
-    public record Node(String id, int cost, String prerequisite, Map<String, Double> attributes) {
+    public record Node(String id, int cost, String prerequisite, Set<String> additionalPrerequisites,
+                       Map<String, Double> attributes, Set<String> unlocks) {
+        public Node(String id, int cost, String prerequisite, Map<String, Double> attributes) {
+            this(id, cost, prerequisite, Set.of(), attributes, Set.of());
+        }
         public Node {
             Objects.requireNonNull(id, "id");
             if (cost < 1) throw new IllegalArgumentException("Node cost must be positive.");
+            additionalPrerequisites = Set.copyOf(additionalPrerequisites);
             attributes = Map.copyOf(attributes);
+            unlocks = Set.copyOf(unlocks);
+        }
+        public Set<String> prerequisites() {
+            Set<String> result = new java.util.LinkedHashSet<>();
+            if (prerequisite != null) result.add(prerequisite);
+            result.addAll(additionalPrerequisites);
+            return Set.copyOf(result);
         }
     }
     public record BuildSnapshot(Map<String, Long> nodes, long specialisation, long respecCount) {
