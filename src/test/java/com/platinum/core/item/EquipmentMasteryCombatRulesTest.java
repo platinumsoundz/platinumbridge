@@ -8,6 +8,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentMasteryCombatRulesTest {
     @Test
+    void acceptsHostileMobsAndExplicitBossTargetsButNotOrdinaryPassiveEntities() {
+        assertTrue(EquipmentMasteryCombatRules.isEligibleTarget(true, false, null));
+        assertTrue(EquipmentMasteryCombatRules.isEligibleTarget(false, true, null));
+        assertTrue(EquipmentMasteryCombatRules.isEligibleTarget(false, false, " BOSS "));
+        assertFalse(EquipmentMasteryCombatRules.isEligibleTarget(false, false, "elite"));
+        assertFalse(EquipmentMasteryCombatRules.isEligibleTarget(false, false, null));
+    }
+
+    @Test
     void rewardsMoreMasteryForStrongerAndHigherLevelHostiles() {
         assertEquals(2L, EquipmentMasteryCombatRules.experienceForTarget("common", 1));
         assertEquals(4L, EquipmentMasteryCombatRules.experienceForTarget("veteran", 1));
