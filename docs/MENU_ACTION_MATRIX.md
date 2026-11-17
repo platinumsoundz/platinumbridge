@@ -102,7 +102,7 @@ The crowded mixed-purpose main page has been replaced with a spaced 54-slot cate
 | Jobs & Professions | Directly opens the dedicated profession page |
 | World & Adventure | Adventure, quests, Atlas, property, spawn and movement |
 | Community | Community hub and player requests |
-| Economy & Trading | Server shop, player marketplace and Forge |
+| Economy & Trading | Server shop, player marketplace, Forge, selling and feature-gated Companions & Stable |
 | Settings & Help | HUD, handbook and VIP convenience |
 | Player Handbook | Direct handbook route |
 | Developer & Admin | Restricted category, only visible to authorised users |
@@ -195,7 +195,7 @@ The following page IDs were added after the earlier 64-page matrix. They are now
 | PROGRESSION_HUB | handleCategoryClick — Skills & Progression category |
 | WORLD_HUB | handleCategoryClick — World & Adventure category |
 | COMMUNITY_HUB | handleCategoryClick — Community category |
-| ECONOMY_HUB | handleCategoryClick — Economy & Trading category |
+| ECONOMY_HUB | handleCategoryClick — Server Shop, Player Marketplace, Platinum Forge, Sell Items and feature-gated Companions & Stable; the companion entry opens the existing owner-scoped catalogue. |
 | UTILITIES_HUB | handleCategoryClick — Settings & Help category |
 | DEVELOPER_HUB | handleCategoryClick — capability-gated Developer & Admin category |
 | BLOCK_HISTORY | handleBlockHistoryClick — paginated block-history review |
