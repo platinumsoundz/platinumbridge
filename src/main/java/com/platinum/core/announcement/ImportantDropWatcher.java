@@ -25,18 +25,25 @@ public final class ImportantDropWatcher implements Listener {
     private final ModuleContext context;
     private final NamespacedKey watchKey;
     private final NamespacedKey announcedKey;
+    private final NamespacedKey rankKey;
 
     public ImportantDropWatcher(Platinum plugin, ModuleContext context) {
         this.plugin = plugin;
         this.context = context;
         watchKey = PersistentDataKeys.key("important_drop_watch");
         announcedKey = PersistentDataKeys.key("important_drop_announced");
+        rankKey = PersistentDataKeys.key("mob_rank");
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMobDeath(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Monster)
-                && !isVanillaBoss(event.getEntity().getType())) return;
+        var entity = event.getEntity();
+        String rank = entity.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
+        if (!plugin.getConfig().getBoolean("core.announcements.enabled", false)
+                || !plugin.getConfig().getBoolean(
+                        "core.announcements.categories.important-drops.enabled", true)
+                || (!(entity instanceof Monster) && !isVanillaBoss(entity.getType())
+                        && !"boss".equalsIgnoreCase(rank))) return;
         List<String> configured = plugin.getConfig().getStringList(
                 "core.announcements.categories.important-drops.materials");
         List<ItemStack> expected = event.getDrops().stream()
