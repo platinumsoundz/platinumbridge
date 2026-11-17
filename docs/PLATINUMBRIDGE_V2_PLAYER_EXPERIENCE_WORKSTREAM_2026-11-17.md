@@ -388,3 +388,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 - Character-build PvE damage modifiers now read the shared persistent `mob_rank=boss` marker directly rather than relying on the Mob Profile module's runtime state. Custom bosses therefore keep their boss damage exclusions even if that optional module is unavailable.
 - Added normalized boss-rank policy tests. Vanilla boss exclusions, PvP exclusions and the existing damage caps remain unchanged.
+
+
+- Shared provenance cleanup now checks that the original block position is still air before consuming its marker. If another plugin/player immediately replaces the block, the marker is retained rather than accidentally clearing provenance from the replacement. Added a focused policy test.
