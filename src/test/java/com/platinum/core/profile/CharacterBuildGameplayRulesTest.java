@@ -13,6 +13,24 @@ class CharacterBuildGameplayRulesTest {
     }
 
     @Test
+    void healthBonusIsBoundedAndNeverForcesHealing() {
+        assertEquals(0.0D, CharacterBuildGameplayRules.maximumHealthBonus(20.0D));
+        assertEquals(5.0D, CharacterBuildGameplayRules.maximumHealthBonus(25.0D));
+        assertEquals(20.0D, CharacterBuildGameplayRules.maximumHealthBonus(100.0D));
+        assertEquals(0.0D, CharacterBuildGameplayRules.maximumHealthBonus(Double.NaN));
+        assertEquals(14.0D, CharacterBuildGameplayRules.currentHealthAfterMaximumChange(18.0D, 14.0D));
+        assertEquals(18.0D, CharacterBuildGameplayRules.currentHealthAfterMaximumChange(18.0D, 24.0D));
+    }
+
+    @Test
+    void deepSurveyOnlyAddsBoundedYieldToNaturalOre() {
+        assertEquals(1.0D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.0D, true, false));
+        assertEquals(1.05D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.0D, true, true));
+        assertEquals(1.10D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.10D, false, true));
+        assertEquals(1.25D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.24D, true, true));
+    }
+
+    @Test
     void gatheringYieldUsesWholeItemsAndFractionalChance() {
         assertEquals(11, CharacterBuildGameplayRules.increasedDropAmount(10, 1.15D, 0.99D, 64));
         assertEquals(12, CharacterBuildGameplayRules.increasedDropAmount(10, 1.15D, 0.10D, 64));

@@ -4,11 +4,30 @@ package com.platinum.core.profile;
 public final class CharacterBuildGameplayRules {
     public static final double MAX_MINING_SPEED_MULTIPLIER = 1.25D;
     public static final double MAX_GATHERING_YIELD_MULTIPLIER = 1.25D;
+    public static final double MAX_HEALTH_BONUS = 20.0D;
+    public static final double DEEP_SURVEY_ORE_YIELD_BONUS = 0.05D;
     private CharacterBuildGameplayRules() { }
 
     public static double miningSpeedMultiplier(double configured) {
         if (!Double.isFinite(configured)) return 1.0D;
         return Math.max(1.0D, Math.min(MAX_MINING_SPEED_MULTIPLIER, configured));
+    }
+
+    public static double maximumHealthBonus(double totalHealth) {
+        if (!Double.isFinite(totalHealth)) return 0.0D;
+        return Math.max(0.0D, Math.min(MAX_HEALTH_BONUS, totalHealth - 20.0D));
+    }
+
+    public static double gatheringYieldMultiplier(double configured, boolean ore, boolean deepSurvey) {
+        double multiplier = Double.isFinite(configured) ? Math.max(1.0D, configured) : 1.0D;
+        if (ore && deepSurvey) multiplier += DEEP_SURVEY_ORE_YIELD_BONUS;
+        return Math.min(MAX_GATHERING_YIELD_MULTIPLIER, multiplier);
+    }
+
+    public static double currentHealthAfterMaximumChange(double currentHealth, double maximumHealth) {
+        if (!Double.isFinite(currentHealth) || currentHealth < 0.0D) return 0.0D;
+        if (!Double.isFinite(maximumHealth) || maximumHealth < 0.0D) return currentHealth;
+        return Math.min(currentHealth, maximumHealth);
     }
 
     /** Applies fractional yield as whole items plus a probability for one extra item. */

@@ -341,3 +341,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Hardened boss-contribution reward setup and per-player ledger start handling so unavailable reward services or malformed contribution entries are skipped safely rather than escaping the death listener.
 - Documented the /platinum skills give command as an administrative override; it is permission-gated and intentionally bypasses gameplay reward-source allow-lists.
 - Mining Speed's transient attribute modifier is now only replaced when its value actually changes, avoiding unnecessary per-second attribute churn. Gathering Yield is limited to crop and wood/leaf drops by default; mining progression affects mining speed, not unrelated resource-yield bonuses.
+
+
+### Character stat coverage and Deep Survey — 2026-11-17
+
+- Connected the Health stat to the native maximum-health attribute with a 20-HP bonus cap. Current health is never increased when the maximum rises; it is only clamped if a reduction would leave current health above the new maximum. The transient modifier is removed on quit/shutdown and when the gameplay feature is disabled.
+- Implemented the Prospector's Deep Survey passive as a bounded additional 5% ore-drop yield chance. It only applies to natural ore, requires the actual build entitlement, and uses shared persistent block provenance to exclude placed/formed resource blocks.
+- Added pure tests for health caps/current-health preservation and Deep Survey gating/caps. The Character stat set now has native consumers for health, stamina, mining speed, gathering yield, outgoing damage and defence. Paper runtime and balance acceptance remain outstanding.
