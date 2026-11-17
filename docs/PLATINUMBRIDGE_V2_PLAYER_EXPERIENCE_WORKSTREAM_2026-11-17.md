@@ -260,3 +260,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - The tracker prefers higher encounter ranks (Boss, Champion, Elite, Veteran, Hardened, Common) and then prefers an engaged mob within the same rank before distance.
 - Added pure policy tests for unseen/spotted/engaged expiry and rank priority. Existing per-viewer opt-in, scan limits and single tracked bar are preserved.
 - Source-only; Gradle and live Paper behaviour remain unverified.
+
+
+### PX-02 continuation — canonical Character stat snapshot hardening — 2026-11-17
+
+- Hardened the read-only Character stat projection so snapshot entries must use valid, known stat IDs and each map key must match the contained stat definition.
+- Source-contribution IDs are now validated as nonblank, bounded identifiers before they enter immutable snapshots. Non-finite contribution values remain rejected.
+- Added regression coverage for mismatched keys, unknown stat IDs, blank source IDs and overlong source IDs, while preserving defensive-copy/immutability coverage.
+- This is a data-integrity boundary only: it does not apply any additional gameplay effects or change balance.
+- Source-only. Automated tests/build have not been run in this environment; local Termux verification and Paper runtime acceptance remain outstanding.
