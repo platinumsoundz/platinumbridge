@@ -470,3 +470,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Restored the visible Equipment Mastery entry in the Skills menu at slot 25. It now reflects whether the feature is available and explains the item-specific XP and level/reward loop.
 - The existing click route opens the equipped-item mastery view, where supported items lead to their level-5 and level-10 permanent reward choices. Back navigation returns to the same Skills context.
 - Updated the menu action matrix so the documented interaction matches the actual menu. UI interaction still needs Java and Bedrock Paper acceptance.
+
+### Defence attacker classification test seam — 2026-11-17
+
+- Extracted the final Defence attacker classifier into a pure rules class while keeping projectile-shooter resolution in the gameplay listener.
+- Added deterministic tests for players, ordinary hostile mobs, all four supported vanilla bosses, explicitly ranked custom bosses, and passive/non-boss entities.
+- This makes the previously embedded boss eligibility rules independently regression-testable. The new tests have not yet been executed locally.
