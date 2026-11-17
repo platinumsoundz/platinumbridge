@@ -4864,14 +4864,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void handleProfessionsClick(Player player, int returnTarget, int slot) {
-        if (slot == BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
         if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM, returnTarget,
                     legacy(NamedTextColor.DARK_RED, "") + "Clear Active Job?");
             confirm.setItem(11, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Clear",
                     "Remove active job selection; keep all profession XP."));
             confirm.setItem(15, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
-            confirm.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+            confirm.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
             player.openInventory(confirm);
             return;
         }
@@ -4961,13 +4961,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             inventory.setItem(13, button(Material.BARRIER, legacy(NamedTextColor.GRAY, "") + "No upgrade paths configured",
                     "Forge blueprints will appear here."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to Economy & Trading."));
         player.openInventory(inventory);
     }
 
     private void handleForgeClick(Player player, int slot) {
-        if (slot == BACK_SLOT) {
+        if (slot == BOTTOM_BACK_SLOT) {
             openEconomyCategory(player);
             return;
         }
@@ -5091,7 +5091,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
                         : acidRain ? legacy(NamedTextColor.RED, "") + "ACTIVE • Take shelter immediately"
                         : legacy(NamedTextColor.GRAY, "") + "Inactive • Shelter protects you during storms."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
