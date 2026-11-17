@@ -18,6 +18,7 @@ class SkillDefinitionCatalogTest {
         assertEquals("Mining", catalogue.require("mining").displayName());
         assertEquals(SkillDefinition.Category.GATHERING, catalogue.require("mining").category());
         assertEquals(Set.of("mining_speed"), catalogue.require("mining").linkedAttributes());
+        assertEquals(0.01D, catalogue.require("mining").attributeBonusesPerLevel().get("mining_speed"));
         assertEquals(Set.of("block-break.mining"), catalogue.require("mining").rewardSourceIds());
     }
 
@@ -47,6 +48,39 @@ class SkillDefinitionCatalogTest {
         assertEquals(25L, service.xpRequiredForLevel("mining", 3));
         assertEquals(50L, service.xpRequiredForLevel("alchemy", 2));
         assertEquals(1, service.snapshot(profile, "alchemy").level());
+    }
+
+    @Test
+    void configuredSkillBonusesFeedTheSharedCharacterStatCalculation() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.skills.catalogue", List.of("alchemy"));
+        config.set("core.skills.definitions.alchemy.linked-attributes", List.of("damage"));
+        config.set("core.skills.definitions.alchemy.attribute-bonuses-per-level.damage", 0.02D);
+
+        var catalogue = SkillDefinitionCatalog.fromConfig(config);
+        var builds = new CharacterBuildService(100, 5,
+                CharacterBuildCatalog.defaults(), catalogue.ordered());
+        var profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("skills.alchemy.level", 6L);
+
+        var derived = builds.derivedAttributes(profile);
+        assertEquals(1.10D, derived.value("damage"), 0.0001D);
+        assertEquals(0.10D, derived.sourcesFor("damage").get("skill:alchemy"), 0.0001D);
+    }
+
+    @Test
+    void invalidSkillAttributeBonusDefinitionsAreRejected() {
+        YamlConfiguration unlinked = new YamlConfiguration();
+        unlinked.set("core.skills.catalogue", List.of("alchemy"));
+        unlinked.set("core.skills.definitions.alchemy.linked-attributes", List.of("damage"));
+        unlinked.set("core.skills.definitions.alchemy.attribute-bonuses-per-level.health", 0.1D);
+        assertThrows(IllegalArgumentException.class, () -> SkillDefinitionCatalog.fromConfig(unlinked));
+
+        YamlConfiguration negative = new YamlConfiguration();
+        negative.set("core.skills.catalogue", List.of("alchemy"));
+        negative.set("core.skills.definitions.alchemy.linked-attributes", List.of("damage"));
+        negative.set("core.skills.definitions.alchemy.attribute-bonuses-per-level.damage", -0.1D);
+        assertThrows(IllegalArgumentException.class, () -> SkillDefinitionCatalog.fromConfig(negative));
     }
 
     @Test
