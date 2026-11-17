@@ -408,3 +408,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Follow-up: named vanilla bosses without a custom rank PDC value now receive the Boss mastery reward tier, not the common-mob baseline. Added rank-normalisation coverage.
+
+
+- Equipment mastery block-break rewards also consult the shared resource provenance service, in addition to their legacy per-coordinate marker. This keeps its XP path aligned with the same placed/formed resource exclusions used by Skills, Professions and Quests.
