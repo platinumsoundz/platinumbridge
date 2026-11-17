@@ -2,7 +2,7 @@ package com.platinum.core.combat;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CharacterBuildCombatRulesTest {
     @Test void customBossRankIsRecognisedIndependentOfMobModuleLifecycle() {
