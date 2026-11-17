@@ -675,7 +675,7 @@ public final class QuestService implements Listener {
             advance(event.getPlayer(), "survive_night");
         }
     }
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTargetRangeHit(org.bukkit.event.entity.ProjectileHitEvent event) {
         if (!(event.getEntity() instanceof org.bukkit.entity.Arrow arrow)
                 || !(arrow.getShooter() instanceof Player player)) return;
