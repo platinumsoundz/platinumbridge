@@ -2,6 +2,7 @@ package com.platinum.core.profile;
 
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
+import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CharacterBuildServiceTest {
@@ -86,6 +87,61 @@ class CharacterBuildServiceTest {
         assertTrue(configured.selectSpecialisation(profile, "guardian"));
         assertEquals(26.0D, configured.derivedAttributes(profile).value("health"), 0.0001D);
         assertEquals("guardian", configured.specialisation(profile));
+    }
+
+    @Test void branchingNodesRequireEveryParentAndExposeUnlockEntitlements() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(21);
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "endurance"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "fortitude"));
+
+        assertEquals(Set.of("precision", "trailblazer"), builds.missingPrerequisites(profile, "duelist"));
+        assertFalse(builds.canUnlock(profile, "duelist"));
+        assertEquals(CharacterBuildService.PurchaseResult.PREREQUISITE_REQUIRED,
+                builds.unlock(profile, "duelist"));
+
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "precision"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "trailblazer"));
+        assertTrue(builds.canUnlock(profile, "duelist"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "duelist"));
+        assertTrue(builds.hasEntitlement(profile, "passive:measured-strike"));
+        assertFalse(builds.hasEntitlement(profile, "ability:trail-mark"));
+    }
+
+    @Test void configuredTreeCanDeclareMultiplePrerequisitesAndEntitlements() {
+        org.bukkit.configuration.file.YamlConfiguration yaml =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        yaml.set("core.progression.build.nodes.pathfinder.prerequisites", java.util.List.of("endurance", "precision"));
+        yaml.set("core.progression.build.nodes.pathfinder.cost", 1);
+        yaml.set("core.progression.build.nodes.pathfinder.attributes.stamina", 2.0D);
+        yaml.set("core.progression.build.nodes.pathfinder.unlocks", java.util.List.of("ability:pathfinder-mark"));
+        var catalog = CharacterBuildCatalog.fromConfig(
+                yaml.getConfigurationSection("core.progression.build"));
+        var configured = new CharacterBuildService(100, 5, catalog);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(16);
+        assertEquals(Set.of("endurance", "precision"), configured.missingPrerequisites(profile, "pathfinder"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, configured.unlock(profile, "endurance"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, configured.unlock(profile, "precision"));
+        assertTrue(configured.canUnlock(profile, "pathfinder"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, configured.unlock(profile, "pathfinder"));
+        assertTrue(configured.hasEntitlement(profile, "ability:pathfinder-mark"));
+    }
+
+    @Test void respecRemovesOnlyTreeEntitlementsAndPreservesUnrelatedProgression() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(21);
+        profile.setLongStatistic("skills.mining.experience", 500L);
+        profile.setLongStatistic("manual.ability.unlock", 1L);
+        builds.unlock(profile, "endurance");
+        builds.unlock(profile, "fortitude");
+        builds.unlock(profile, "bulwark");
+        assertTrue(builds.hasEntitlement(profile, "passive:unyielding"));
+
+        assertEquals(CharacterBuildService.RespecResult.RESET, builds.respec(profile, true));
+        assertFalse(builds.hasEntitlement(profile, "passive:unyielding"));
+        assertEquals(500L, profile.longStatistic("skills.mining.experience"));
+        assertEquals(1L, profile.longStatistic("manual.ability.unlock"));
     }
 
     @Test void prestigeRequiresMaximumLevelAndDoesNotResetExperience() {
