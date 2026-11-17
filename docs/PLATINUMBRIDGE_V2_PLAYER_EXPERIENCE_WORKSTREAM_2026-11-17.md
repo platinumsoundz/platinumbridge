@@ -368,3 +368,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added its own persisted per-player cooldown statistic and configuration key, `core.skills.rewards.fighting-kill-cooldown-seconds` (default 3 seconds).
 - Both reward channels remain under one per-mob transaction and share the spawner/boss exclusions. Each channel is only applied when its own configured amount, source allow-list and cooldown permit it.
 - Added pure policy coverage for Fighting eligibility. Local Gradle verification and Paper runtime validation remain outstanding.
+
+
+### Skill-source and profession rollback audit — 2026-11-17
+
+- Alchemy now distinguishes drinking a potion (`potion.consume`) from throwing a splash potion (`potion.throw`); brewing remains `potion.brew`. The profession bridge now labels potion consumption correctly, and the default Alchemy allow-list/tests cover both action types.
+- Profession reward rollback now restores the in-memory cooldown entry as well as profile XP/level/timestamp state. Runtime failures during the linked-skill award path also trigger rollback instead of leaving profession XP half-applied.
+- These changes are source-implemented; test/build execution and live Paper behaviour remain unverified.
