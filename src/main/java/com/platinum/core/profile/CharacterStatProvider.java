@@ -41,14 +41,15 @@ public final class CharacterStatProvider {
             }
             Map<String, Double> copiedSources = new LinkedHashMap<>();
             double sourceTotal = 0.0D;
-            Objects.requireNonNull(sources, "sources").forEach((source, amount) -> {
-                String sourceId = requireSourceId(source);
+            for (Map.Entry<String, Double> entry : Objects.requireNonNull(sources, "sources").entrySet()) {
+                String sourceId = requireSourceId(entry.getKey());
+                Double amount = entry.getValue();
                 if (amount == null || !Double.isFinite(amount)) {
                     throw new IllegalArgumentException("Character stat source values must be finite.");
                 }
                 copiedSources.put(sourceId, amount);
                 sourceTotal += amount;
-            });
+            }
             if (!Double.isFinite(sourceTotal) || !approximatelyEqual(sourceTotal, bonus)
                     || !approximatelyEqual(definition.baseValue() + bonus, value)) {
                 throw new IllegalArgumentException("Character stat value, bonus and source breakdown must reconcile.");
