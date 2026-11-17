@@ -196,7 +196,10 @@ public final class CompanionCatalogueMenu implements Listener {
         CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
         Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Companion Purchase History"));
         holder.inventory = inventory;
-        if (history.isEmpty()) {
+        if (!plugin.getAdventureModule().companionMarketplaceHistoryAvailable()) {
+            inventory.setItem(13, infoItem(Material.GRAY_STAINED_GLASS_PANE, "Purchase history unavailable",
+                    "The companion marketplace is disabled or its purchase journal could not be opened."));
+        } else if (history.isEmpty()) {
             inventory.setItem(13, infoItem(Material.PAPER, "No purchases recorded",
                     "Completed, refunded and pending purchases will appear here."));
         } else {
