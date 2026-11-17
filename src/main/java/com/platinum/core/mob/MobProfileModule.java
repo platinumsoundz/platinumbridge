@@ -180,17 +180,26 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     }
 
     private void applyEquipmentLoadout(Monster monster) {
+        var equipment = monster.getEquipment();
+        if (equipment == null) return;
+        boolean suppressDrops = monster.getPersistentDataContainer()
+                .has(noMobEquipmentDropsKey, PersistentDataType.BYTE);
+        if (suppressDrops) {
+            float noDropChance = MobEquipmentRules.existingEquipmentDropChance(0.0F, true);
+            equipment.setHelmetDropChance(noDropChance);
+            equipment.setChestplateDropChance(noDropChance);
+            equipment.setLeggingsDropChance(noDropChance);
+            equipment.setBootsDropChance(noDropChance);
+            equipment.setItemInMainHandDropChance(noDropChance);
+            equipment.setItemInOffHandDropChance(noDropChance);
+        }
         MobEquipmentRules.Loadout loadout = MobEquipmentRules.loadout(
                 monster.getType(), rank(monster),
                 monster.getUniqueId().getMostSignificantBits(),
                 monster.getUniqueId().getLeastSignificantBits());
         if (loadout == null) return;
-        var equipment = monster.getEquipment();
-        if (equipment == null) return;
         double multiplier = plugin.getConfig().getDouble(
                 "core.mobs.equipment.drop-chance-multiplier", 1.0D);
-        boolean suppressDrops = monster.getPersistentDataContainer()
-                .has(noMobEquipmentDropsKey, PersistentDataType.BYTE);
         float dropChance = MobEquipmentRules.dropChance(loadout.dropChance(), multiplier, suppressDrops);
         String armourPrefix = loadout.armour().name().replace("_CHESTPLATE", "");
         equipIfEmpty(equipment.getHelmet(), equipment::setHelmet,
