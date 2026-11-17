@@ -248,7 +248,7 @@ public final class ProfessionModule implements PlatinumModule {
     }
 
     private static String title(String id) {
-        return id.substring(0, 1).toUpperCase(Locale.ROOT) + id.substring(1);
+        return ProfessionProgressionLabels.displayName(id);
     }
 
     private static boolean matureCrop(Block block) {
