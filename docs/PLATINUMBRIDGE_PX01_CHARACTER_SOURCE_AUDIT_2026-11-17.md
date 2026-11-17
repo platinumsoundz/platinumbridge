@@ -64,7 +64,7 @@ The follow-on source batch extends the existing build tree rather than creating 
 - Nodes can declare stable `passive:<id>` and `ability:<id>` unlock entitlement IDs. The service exposes immutable entitlement queries and removes tree-derived entitlements on respec. `AbilityService` now checks a declared `ability:<registered-id>` entitlement both before and immediately before execution; abilities not declared by the tree keep their existing access rules. The built-in `ability:trail-mark` is only a contract at this stage because no `trail_mark` action has been registered. Passive entitlement IDs remain contracts until a real passive consumer is registered.
 - Character menu lore shows all required parents, missing parents, point costs, stat bonuses and declared unlock entitlements.
 - Existing node IDs, profile storage keys, single-prerequisite configuration and the current confirmation-only respec path remain compatible.
-- Respec continues to clear only build-owned choices; it does not charge money, erase skill/profession XP, alter inventory or remove manual unlocks. No economic cost was invented.
+- Respec continues to clear only build-owned choices; it does not charge money, erase skill/profession XP, alter inventory or remove manual unlocks. A confirmed respec with no existing choices now returns `NO_CHANGES` and does not inflate the respec counter. No economic cost was invented.
 
 Focused regression tests cover all-parent requirements, custom multi-parent configuration, entitlement visibility/removal, unknown parents, cycles and invalid unlock IDs. Tests are authored but have not been executed locally.
 
@@ -72,6 +72,7 @@ Source commits:
 - `f5e95bd31bf127d81c90ad4cf4485ad050e9dcf8` — add branching prerequisite and unlock definitions.
 - `da70ac375b7a927b421821101327b1d510932a47`, `9cb54789ce565f4527bbed6769c7a28f09174161`, `1036790e57f99f67e371c2971f52fb5f51822e2f` — connect declared active ability entitlements to the central ability activation gate, rechecking after pre-activation events.
 - `102f12258bd2ab87ce3dbbde8a4862e726578627`, `96864b2a97bab63e20931f82774e02bf13c0fe2c` — test the distinction between declared and earned entitlements and correct the point-budget fixture.
+- `d3031bc8bb24be2012138b7f6824a31545913b54`, `3ff4c605993e6861cb0b3f410c55f341245ce7cf`, `d80bbb90f27076803738f6ef2145a105e2255c58` — make empty respecs a no-op and cover the safeguard.
 - `8fa86e79265b86cd85e0d4e43aaf352a8d5ca551`, `a677b8c77b07d372441a3a7fb9baddcec94ce4ee`, `b7fcf5154ea69d44c7d9b65b546673a8e7a4af56` — evaluate all prerequisites and expose missing requirements/entitlements.
 - `ec1641770f0d9e13724ac56d0b897a566a61cae6` — show branch requirements and rewards in Character.
 - `de7d0b957d3dee59dbc81bc08600e3f95626cbf9`, `9d2158a43ae35d82606a1b73a70a417bb560536c`, `c7c56a5347534386b6c4c0eaae4c0a652c8a1ec4` — add and harden branching-tree regression tests/config validation.
