@@ -81,6 +81,11 @@ public final class MobDifficultyRules {
                 clamp(base.damage() * damage, 0.1D, 5.0D, 1.0D));
     }
 
+    /** Only living survival/adventure players should influence nearby mob difficulty. */
+    public static boolean isEligibleDifficultyPlayer(boolean alive, boolean spectator, boolean creative) {
+        return alive && !spectator && !creative;
+    }
+
     public static double contextMultiplier(ContextFactors factors) {
         if (factors == null) return 1.0D;
         double world = clamp(factors.world(), 0.75D, 1.50D, 1.0D);
