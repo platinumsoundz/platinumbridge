@@ -4555,7 +4555,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case "passive:unyielding" -> "Unyielding passive";
             case "passive:measured-strike" -> "Measured Strike passive";
             case "passive:deep-survey" -> "Deep Survey passive";
-            case "ability:trail_mark" -> "Wayfinder Trail Mark ability";
+            case "ability:trail-mark" -> "Wayfinder Trail Mark ability";
             default -> "Special ability";
         };
     }
@@ -4568,7 +4568,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     "Effect: increases non-boss PvE damage, within the 15% damage cap.";
             case "passive:deep-survey" ->
                     "Effect: adds 5% ore-drop yield chance on natural ore; placed and formed blocks are excluded.";
-            case "ability:trail_mark" ->
+            case "ability:trail-mark" ->
                     "Effect: tracks the nearest hostile within 24 blocks for 8 seconds."
                             + " Sneak while grounded and not sprinting to activate; costs 8 stamina."
                             + " Cooldown: 30 seconds. Your previous compass target is restored afterward.";
