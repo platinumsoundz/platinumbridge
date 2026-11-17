@@ -179,7 +179,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
         public void onCreatureSpawn(CreatureSpawnEvent event) {
-            if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+            if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(event.getSpawnReason().name())) {
                 event.getEntity().getPersistentDataContainer()
                         .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
             }
