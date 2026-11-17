@@ -148,6 +148,8 @@ public final class EquipmentMasteryService implements Listener {
 
     public String selectedReward(ItemStack item, int milestone) {
         if (item == null || !item.hasItemMeta() || (milestone != 5 && milestone != 10)) return null;
+        Progress currentProgress = progress(item);
+        if (currentProgress == null || currentProgress.level() < milestone) return null;
         String stored = item.getItemMeta().getPersistentDataContainer()
                 .get(rewardKey(milestone), PersistentDataType.STRING);
         if (stored != null) return stored;
