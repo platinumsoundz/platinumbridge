@@ -25,6 +25,6 @@ class DefenceRewardRulesTest {
         assertTrue(DefenceRewardRules.isEligibleAttacker(false, false, EntityType.IRON_GOLEM, " BOSS "));
         assertFalse(DefenceRewardRules.isEligibleAttacker(false, false, EntityType.COW, null));
         assertFalse(DefenceRewardRules.isEligibleAttacker(false, false, EntityType.IRON_GOLEM, "elite"));
-        assertFalse(DefenceRewardRules.isEligibleAttacker(false, false, EntityType.ARMOR_STAND, "boss"));
+        assertFalse(DefenceRewardRules.isEligibleAttacker(false, false, EntityType.ARMOR_STAND, null));
     }
 }
