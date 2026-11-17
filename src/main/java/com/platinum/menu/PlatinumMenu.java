@@ -5024,8 +5024,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                             + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
         }
         if (!definition.rewardSourceIds().isEmpty()) {
-            details.add(legacy(NamedTextColor.GRAY, "") + "Supported XP sources: "
-                    + definition.rewardSourceIds().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
+            details.add(legacy(NamedTextColor.AQUA, "") + "How to earn this skill XP:");
+            definition.rewardSourceIds().stream().sorted().forEach(source ->
+                    details.add(legacy(NamedTextColor.GRAY, "") + "• "
+                            + com.platinum.core.profile.SkillRewardSourceLabels.describe(source)));
         }
         details.add(legacy(NamedTextColor.GRAY, "") + "Current level: " + snapshot.level());
         details.add(legacy(NamedTextColor.GRAY, "") + "Total skill XP: " + snapshot.totalExperience());
