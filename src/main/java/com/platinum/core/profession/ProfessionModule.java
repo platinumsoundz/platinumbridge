@@ -161,10 +161,12 @@ public final class ProfessionModule implements PlatinumModule {
                 player.sendMessage("§6Profession level up! §e" + title(profession)
                         + " §7is now level §a" + change.after().level() + "§7.");
             }
-        } catch (ArithmeticException | IllegalArgumentException failure) {
+        } catch (RuntimeException failure) {
             profile.setLongStatistic("professions." + profession + ".experience", previousProfessionXp);
             profile.setLongStatistic("professions." + profession + ".level", previousProfessionLevel);
             profile.setLongStatistic("professions." + profession + ".last-award-at", profileLastAward);
+            if (memoryLastAward == null) lastAward.remove(key);
+            else lastAward.put(key, memoryLastAward);
             if (linkedSkill != null) {
                 profile.setLongStatistic("skills." + linkedSkill + ".experience", previousSkillXp);
                 profile.setLongStatistic("skills." + linkedSkill + ".level", previousSkillLevel);
