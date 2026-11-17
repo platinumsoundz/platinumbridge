@@ -259,8 +259,8 @@ public final class EquipmentMasteryService implements Listener {
                         tags = definition.tags();
                         attributes = definition.attributes();
                     }
-                } catch (IllegalArgumentException ignored) {
-                    // Invalid external item metadata is treated as ordinary rarity/attributes.
+                } catch (IllegalArgumentException | IllegalStateException ignored) {
+                    // Invalid metadata or an unavailable content registry uses neutral modifiers.
                 }
             }
         }
