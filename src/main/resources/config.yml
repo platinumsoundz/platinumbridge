@@ -614,7 +614,8 @@ core:
       ability-cooldown-ms: 14000
     equipment:
       enabled: true
-      # Multiplies conservative rank-based item drop chances; clamped between 0 and 1.
+      # Scales the per-mob rank loot budget, distributed across up to six equipment slots.
+      # The multiplier is clamped between 0 and 1; spawner/egg/trial-spawner gear never drops.
       drop-chance-multiplier: 1.0
     packs:
       enabled: true
