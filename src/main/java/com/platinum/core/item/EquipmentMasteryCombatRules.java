@@ -13,6 +13,11 @@ public final class EquipmentMasteryCombatRules {
 
     private EquipmentMasteryCombatRules() { }
 
+    public static String rankForTarget(String rank, boolean vanillaBoss) {
+        if (vanillaBoss) return "boss";
+        return rank == null || rank.isBlank() ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public static boolean isEligibleTarget(boolean hostileMonster, boolean vanillaBoss, String rank) {
         return hostileMonster || vanillaBoss || (rank != null && "boss".equalsIgnoreCase(rank.trim()));
     }
