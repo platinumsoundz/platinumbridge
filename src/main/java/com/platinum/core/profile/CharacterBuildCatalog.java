@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.List;
 
 /**
  * Validated, additive character-build definitions.
@@ -20,13 +21,48 @@ public final class CharacterBuildCatalog {
             "health", "stamina", "mining_speed", "gathering_yield", "damage", "defence");
 
     public record NodeDefinition(String id, int cost, String prerequisite,
-                                 Map<String, Double> attributes) {
+                                 Set<String> additionalPrerequisites, Map<String, Double> attributes,
+                                 Set<String> unlocks) {
+        public NodeDefinition(String id, int cost, String prerequisite, Map<String, Double> attributes) {
+            this(id, cost, prerequisite, Set.of(), attributes, Set.of());
+        }
+        public NodeDefinition(String id, int cost, Set<String> prerequisites,
+                              Map<String, Double> attributes, Set<String> unlocks) {
+            this(id, cost, first(prerequisites), rest(prerequisites), attributes, unlocks);
+        }
         public NodeDefinition {
             id = normalizeId(id);
             if (cost < 1 || cost > 100) throw new IllegalArgumentException("Build node cost must be 1..100.");
             if (prerequisite != null && !prerequisite.isBlank()) prerequisite = normalizeId(prerequisite);
             else prerequisite = null;
+            Set<String> normalized = new LinkedHashSet<>();
+            for (String value : Objects.requireNonNull(additionalPrerequisites, "additionalPrerequisites")) {
+                String required = normalizeId(value);
+                if (required.equals(prerequisite) || required.equals(id)) {
+                    throw new IllegalArgumentException("Duplicate or self prerequisite for " + id);
+                }
+                normalized.add(required);
+            }
+            additionalPrerequisites = Set.copyOf(normalized);
             attributes = immutableAttributes(attributes);
+            unlocks = immutableUnlocks(unlocks);
+        }
+        public Set<String> prerequisites() {
+            Set<String> result = new LinkedHashSet<>();
+            if (prerequisite != null) result.add(prerequisite);
+            result.addAll(additionalPrerequisites);
+            return Set.copyOf(result);
+        }
+        private static String first(Set<String> values) {
+            if (values == null || values.isEmpty()) return null;
+            return values.stream().sorted().findFirst().orElse(null);
+        }
+        private static Set<String> rest(Set<String> values) {
+            if (values == null || values.size() <= 1) return Set.of();
+            String first = first(values);
+            Set<String> rest = new LinkedHashSet<>(values);
+            rest.remove(first);
+            return Set.copyOf(rest);
         }
     }
 
@@ -64,7 +100,7 @@ public final class CharacterBuildCatalog {
                     ConfigurationSection definition = nodeSection.getConfigurationSection(rawId);
                     if (definition == null) throw new IllegalArgumentException("Build node must be a section: " + id);
                     NodeDefinition previous = nodes.get(id);
-                    rejectUnknownKeys(definition, Set.of("cost", "prerequisite", "attributes"),
+                    rejectUnknownKeys(definition, Set.of("cost", "prerequisite", "prerequisites", "attributes", "unlocks"),
                             "build node " + id);
                     Object rawCost = definition.get("cost");
                     if (rawCost != null && (!(rawCost instanceof Number number)
@@ -79,6 +115,25 @@ public final class CharacterBuildCatalog {
                     }
                     String prerequisite = definition.getString("prerequisite",
                             previous == null || previous.prerequisite() == null ? "" : previous.prerequisite());
+                    Set<String> additionalPrerequisites = previous == null
+                            ? new LinkedHashSet<>() : new LinkedHashSet<>(previous.additionalPrerequisites());
+                    if (definition.contains("prerequisites")) {
+                        List<String> configured = definition.getStringList("prerequisites");
+                        if (configured.isEmpty()) {
+                            throw new IllegalArgumentException("Build node prerequisites must be a non-empty string list: " + id);
+                        }
+                        Set<String> all = new LinkedHashSet<>(configured);
+                        if (!prerequisite.isBlank()) all.add(prerequisite);
+                        String first = all.stream().sorted().findFirst().orElse(null);
+                        prerequisite = first == null ? "" : first;
+                        additionalPrerequisites = new LinkedHashSet<>(all);
+                        additionalPrerequisites.remove(prerequisite);
+                    }
+                    Set<String> unlocks = previous == null
+                            ? new LinkedHashSet<>() : new LinkedHashSet<>(previous.unlocks());
+                    if (definition.contains("unlocks")) {
+                        unlocks = new LinkedHashSet<>(definition.getStringList("unlocks"));
+                    }
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
                     ConfigurationSection configuredAttributes = definition.getConfigurationSection("attributes");
@@ -95,7 +150,7 @@ public final class CharacterBuildCatalog {
                             attributes.put(key, number.doubleValue());
                         }
                     }
-                    nodes.put(id, new NodeDefinition(id, cost, prerequisite, attributes));
+                    nodes.put(id, new NodeDefinition(id, cost, prerequisite, additionalPrerequisites, attributes, unlocks));
                 }
             }
 
@@ -134,8 +189,10 @@ public final class CharacterBuildCatalog {
             throw new IllegalArgumentException("The current character-build menu requires 1..6 specialisations.");
         }
         for (NodeDefinition node : nodes.values()) {
-            if (node.prerequisite() != null && !nodes.containsKey(node.prerequisite())) {
-                throw new IllegalArgumentException("Unknown prerequisite for build node " + node.id());
+            for (String prerequisite : node.prerequisites()) {
+                if (!nodes.containsKey(prerequisite)) {
+                    throw new IllegalArgumentException("Unknown prerequisite '" + prerequisite + "' for build node " + node.id());
+                }
             }
         }
         ensureAcyclic(nodes);
@@ -159,6 +216,14 @@ public final class CharacterBuildCatalog {
         add(result, new NodeDefinition("efficient_miner", 1, null, Map.of("mining_speed", 0.05D)));
         add(result, new NodeDefinition("resourcefulness", 1, null, Map.of("gathering_yield", 0.03D)));
         add(result, new NodeDefinition("trailblazer", 1, "precision", Map.of("stamina", 10.0D, "damage", 0.02D)));
+        add(result, new NodeDefinition("bulwark", 2, Set.of("endurance", "fortitude"),
+                Map.of("health", 3.0D, "defence", 0.04D), Set.of("passive:unyielding")));
+        add(result, new NodeDefinition("duelist", 2, Set.of("precision", "trailblazer"),
+                Map.of("damage", 0.04D), Set.of("passive:measured-strike")));
+        add(result, new NodeDefinition("prospector", 2, Set.of("efficient_miner", "resourcefulness"),
+                Map.of("mining_speed", 0.04D, "gathering_yield", 0.03D), Set.of("passive:deep-survey")));
+        add(result, new NodeDefinition("wayfinder", 2, Set.of("resourcefulness", "trailblazer"),
+                Map.of("stamina", 8.0D, "gathering_yield", 0.02D), Set.of("ability:trail-mark")));
         return result;
     }
 
@@ -180,8 +245,9 @@ public final class CharacterBuildCatalog {
                               Set<String> visiting, Set<String> visited) {
         if (visited.contains(id)) return;
         if (!visiting.add(id)) throw new IllegalArgumentException("Character build prerequisite cycle at " + id);
-        String prerequisite = nodes.get(id).prerequisite();
-        if (prerequisite != null) visit(prerequisite, nodes, visiting, visited);
+        for (String prerequisite : nodes.get(id).prerequisites()) {
+            visit(prerequisite, nodes, visiting, visited);
+        }
         visiting.remove(id);
         visited.add(id);
     }
@@ -192,6 +258,20 @@ public final class CharacterBuildCatalog {
                 throw new IllegalArgumentException("Unknown setting '" + key + "' in " + owner + ".");
             }
         }
+    }
+
+    private static Set<String> immutableUnlocks(Set<String> unlocks) {
+        Objects.requireNonNull(unlocks, "unlocks");
+        Set<String> copy = new LinkedHashSet<>();
+        for (String raw : unlocks) {
+            Objects.requireNonNull(raw, "unlock");
+            String value = raw.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!value.matches("(ability|passive):[a-z0-9][a-z0-9_-]{0,31}")) {
+                throw new IllegalArgumentException("Invalid character build unlock: " + raw);
+            }
+            copy.add(value);
+        }
+        return Set.copyOf(copy);
     }
 
     private static Map<String, Double> immutableAttributes(Map<String, Double> attributes) {
