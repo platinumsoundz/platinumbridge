@@ -82,20 +82,17 @@ class TestModeStoragePathsTest {
 
     @Test
     void rejectsTestScopeRootSymlinkThatEscapesPluginDataFolder() throws IOException {
-        Path outside = Files.createDirectory(temporaryDirectory.resolveSibling(
-                temporaryDirectory.getFileName() + "-outside"));
-        Path sessionLink = temporaryDirectory.resolve("test-" + UUID.randomUUID());
+        UUID sessionId = UUID.randomUUID();
+        Path sessionLink = temporaryDirectory.resolve("test-" + sessionId);
         try {
-            Files.createSymbolicLink(sessionLink, outside);
+            Files.createSymbolicLink(sessionLink, temporaryDirectory.getParent());
         } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
             assumeTrue(false, "Symbolic links are not supported in this test environment.");
         }
 
         assertThrows(IllegalArgumentException.class, () ->
                 TestModeStoragePaths.resolve(temporaryDirectory,
-                        TestModeStorageScope.test(UUID.fromString(
-                                sessionLink.getFileName().toString().substring("test-".length()))),
-                        "atlas/data.yml"));
+                        TestModeStorageScope.test(sessionId), "atlas/data.yml"));
     }
 
     @Test
