@@ -1141,6 +1141,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         "Community Tools", "Blocks, teleport requests and community settings."));
     }
 
+    private boolean companionCatalogueAvailable() {
+        var adventure = plugin.getAdventureModule();
+        return moduleEnabled("adventure") && adventure != null && adventure.companionCatalogueAvailable();
+    }
+
     private void openEconomyCategory(Player player) {
         openCategoryMenu(player, MenuPage.ECONOMY_HUB, "Economy & Trading",
                 new CategoryEntry(10, moduleEnabled("shop") && moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
@@ -1150,7 +1155,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 new CategoryEntry(14, moduleEnabled("forge") ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
                         "Platinum Forge", "Equipment upgrade paths and requirements."),
                 new CategoryEntry(16, moduleEnabled("shop") && moduleEnabled("economy") ? Material.GOLD_INGOT : Material.GRAY_STAINED_GLASS_PANE,
-                        "Sell Items", "Place items in the sell inventory, review the value and confirm."));
+                        "Sell Items", "Place items in the sell inventory, review the value and confirm."),
+                new CategoryEntry(18, companionCatalogueAvailable() ? Material.WOLF_SPAWN_EGG : Material.GRAY_STAINED_GLASS_PANE,
+                        "Companions & Stable", "Browse supported companions, acquisition routes and purchase history."));
     }
 
     private void openUtilitiesCategory(Player player) {
@@ -1192,7 +1199,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
         var capabilities = plugin.getCapabilityService();
         CategoryMenuAvailability.State state = new CategoryMenuAvailability.State(
-                this::moduleEnabled,
+                id -> "adventure.pets".equals(id) ? companionCatalogueAvailable() : moduleEnabled(id),
                 plugin.getConfig().getBoolean("core.spawn-village.enabled", true),
                 tradingUnavailableReason(),
                 plugin.getCapabilityService().allows(player, "vip.ender-chest"),
@@ -1266,6 +1273,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 else if (slot == 12) { if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0); else unavailable(player, "The marketplace is unavailable."); }
                 else if (slot == 14) { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
                 else if (slot == 16) { if (moduleEnabled("shop") && moduleEnabled("economy")) openSellInventory(player); else unavailable(player, "The sell service is unavailable."); }
+                else if (slot == 18) openCompanions(player);
             }
             case UTILITIES_HUB -> {
                 if (slot == 10) { if (moduleEnabled("hud")) openHudSettings(player); else unavailable(player, "HUD settings are unavailable."); }
