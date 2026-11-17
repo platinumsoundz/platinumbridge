@@ -524,7 +524,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case SKILLS -> handleSkillsClick(player, holder.pageIndex, slot);
             case PROFESSIONS -> handleProfessionsClick(player, holder.pageIndex, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, holder.pageIndex, slot);
-            case EQUIPMENT_MASTERY -> { if (slot == BOTTOM_BACK_SLOT) openSkills(player, holder.pageIndex); }
+            case EQUIPMENT_MASTERY -> handleEquipmentMasteryClick(player, holder.pageIndex, slot);
+            case EQUIPMENT_MASTERY_REWARDS -> handleEquipmentMasteryRewardClick(
+                    player, holder.pageIndex, holder.payload, slot);
             case SKILL_DETAIL -> {
                 if (slot == BOTTOM_BACK_SLOT) openSkills(player, holder.pageIndex);
             }
@@ -4644,19 +4646,20 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Each individual tool or armour piece has its own XP and level.",
                 "Level 5: first mastery enchantment. Level 10: second enchantment.",
                 "Bonuses travel with the item when it is traded."));
-        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery);
-        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery);
-        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery);
-        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
-        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
-        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
+        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery, "main-hand");
+        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery, "helmet");
+        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery, "chestplate");
+        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery, "leggings");
+        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery, "boots");
+        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery, "off-hand");
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your previous Character section."));
         player.openInventory(inventory);
     }
 
     private void putMasteryItem(Inventory inventory, int slot, String label, ItemStack item,
-                                com.platinum.core.item.EquipmentMasteryService mastery) {
+                                com.platinum.core.item.EquipmentMasteryService mastery,
+                                String itemKey) {
         var progress = mastery.progress(item);
         if (progress == null) {
             inventory.setItem(slot, button(Material.GRAY_STAINED_GLASS_PANE,
@@ -4706,9 +4709,155 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     legacy(NamedTextColor.AQUA, "") + "Enchantment: "
                             + enchantment.getKey().getKey().replace('_', ' ') + " " + level));
         }
-        details.add(legacy(NamedTextColor.AQUA, "") + "Use this exact item to keep progressing it.");
+        if (mastery.hasRewardChoiceAvailable(item, 5)) {
+            details.add(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Level 5 enchantment choice available.");
+        }
+        if (mastery.hasRewardChoiceAvailable(item, 10)) {
+            details.add(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Level 10 enchantment choice available.");
+        }
+        details.add(legacy(NamedTextColor.AQUA, "") + "Click to view milestone enchantment choices.");
+        details.add(legacy(NamedTextColor.GRAY, "") + "Use this exact item to keep progressing it.");
         inventory.setItem(slot, button(item.getType(), legacy(NamedTextColor.GOLD, "") + label,
                 details.toArray(String[]::new)));
+    }
+
+    private void handleEquipmentMasteryClick(Player player, int returnTarget, int slot) {
+        if (slot == BOTTOM_BACK_SLOT) {
+            openSkills(player, returnTarget);
+            return;
+        }
+        String itemKey = switch (slot) {
+            case 10 -> "main-hand";
+            case 12 -> "helmet";
+            case 13 -> "chestplate";
+            case 14 -> "leggings";
+            case 15 -> "boots";
+            case 16 -> "off-hand";
+            default -> null;
+        };
+        if (itemKey == null) return;
+        ItemStack item = equipmentMasteryItem(player, itemKey);
+        var service = plugin.getEquipmentMasteryModule() == null
+                ? null : plugin.getEquipmentMasteryModule().service();
+        if (service == null || service.progress(item) == null) return;
+        openEquipmentMasteryRewards(player, returnTarget, itemKey);
+    }
+
+    private void openEquipmentMasteryRewards(Player player, int returnTarget, String itemKey) {
+        var module = plugin.getEquipmentMasteryModule();
+        if (!moduleEnabled("equipment-mastery") || module == null || !module.service().enabled()) {
+            unavailable(player, "Equipment mastery is currently disabled.");
+            return;
+        }
+        ItemStack item = equipmentMasteryItem(player, itemKey);
+        var mastery = module.service();
+        var progress = mastery.progress(item);
+        if (progress == null) {
+            openEquipmentMastery(player, returnTarget);
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY_REWARDS, returnTarget,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Mastery Enchantment Choices", MENU_SIZE, itemKey);
+        inventory.setItem(4, button(Material.ENCHANTED_BOOK,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + item.getType().name().replace('_', ' '),
+                "Mastery level: " + progress.level(),
+                "Choose one compatible enchantment at each unlocked milestone.",
+                "A choice is permanent for this individual item."));
+        putMasteryRewardChoices(inventory, 11, 12, item, mastery, 5);
+        putMasteryRewardChoices(inventory, 14, 15, item, mastery, 10);
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Equipment Mastery."));
+        player.openInventory(inventory);
+    }
+
+    private void putMasteryRewardChoices(Inventory inventory, int firstSlot, int secondSlot,
+                                         ItemStack item,
+                                         com.platinum.core.item.EquipmentMasteryService mastery,
+                                         int milestone) {
+        String selected = mastery.selectedReward(item, milestone);
+        if (selected != null) {
+            inventory.setItem(firstSlot, button(Material.ENCHANTED_BOOK,
+                    legacy(NamedTextColor.GREEN, "") + "Level " + milestone + " reward selected",
+                    selected.replace('_', ' '), "This item's milestone choice is already claimed."));
+            return;
+        }
+        if (!mastery.hasRewardChoiceAvailable(item, milestone)) {
+            inventory.setItem(firstSlot, button(Material.BOOK,
+                    legacy(NamedTextColor.GRAY, "") + "Level " + milestone + " milestone",
+                    "Reach mastery level " + milestone + " to unlock this choice."));
+            return;
+        }
+        List<com.platinum.core.item.EquipmentMasteryService.RewardChoice> choices =
+                mastery.rewardChoices(item, milestone);
+        if (choices.isEmpty()) {
+            inventory.setItem(firstSlot, button(Material.BOOK,
+                    legacy(NamedTextColor.GRAY, "") + "No compatible choices",
+                    "Existing enchantments prevent the available milestone options."));
+            return;
+        }
+        int[] slots = {firstSlot, secondSlot};
+        for (int i = 0; i < choices.size() && i < slots.length; i++) {
+            var choice = choices.get(i);
+            inventory.setItem(slots[i], button(Material.ENCHANTED_BOOK,
+                    legacy(NamedTextColor.GOLD, "") + choice.displayName(),
+                    "Level " + milestone + " reward",
+                    "Click to apply " + choice.displayName() + " I to this item."));
+        }
+    }
+
+    private void handleEquipmentMasteryRewardClick(Player player, int returnTarget,
+                                                    String itemKey, int slot) {
+        if (slot == BOTTOM_BACK_SLOT) {
+            openEquipmentMastery(player, returnTarget);
+            return;
+        }
+        int milestone = slot == 11 || slot == 12 ? 5 : slot == 14 || slot == 15 ? 10 : 0;
+        if (milestone == 0 || itemKey == null) return;
+        int choiceIndex = slot == 11 || slot == 14 ? 0 : 1;
+        ItemStack item = equipmentMasteryItem(player, itemKey);
+        var module = plugin.getEquipmentMasteryModule();
+        if (module == null || !module.service().enabled()) {
+            unavailable(player, "Equipment mastery is currently disabled.");
+            return;
+        }
+        var mastery = module.service();
+        List<com.platinum.core.item.EquipmentMasteryService.RewardChoice> choices =
+                mastery.rewardChoices(item, milestone);
+        if (choiceIndex >= choices.size()) return;
+        var choice = choices.get(choiceIndex);
+        if (!mastery.chooseReward(item, milestone, choice.enchantmentId())) {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That enchantment choice is no longer available.");
+            openEquipmentMasteryRewards(player, returnTarget, itemKey);
+            return;
+        }
+        setEquipmentMasteryItem(player, itemKey, item);
+        player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Mastery reward applied: "
+                + choice.displayName() + " I.");
+        openEquipmentMastery(player, returnTarget);
+    }
+
+    private ItemStack equipmentMasteryItem(Player player, String itemKey) {
+        return switch (itemKey) {
+            case "main-hand" -> player.getInventory().getItemInMainHand();
+            case "off-hand" -> player.getInventory().getItemInOffHand();
+            case "helmet" -> player.getInventory().getHelmet();
+            case "chestplate" -> player.getInventory().getChestplate();
+            case "leggings" -> player.getInventory().getLeggings();
+            case "boots" -> player.getInventory().getBoots();
+            default -> null;
+        };
+    }
+
+    private void setEquipmentMasteryItem(Player player, String itemKey, ItemStack item) {
+        switch (itemKey) {
+            case "main-hand" -> player.getInventory().setItemInMainHand(item);
+            case "off-hand" -> player.getInventory().setItemInOffHand(item);
+            case "helmet" -> player.getInventory().setHelmet(item);
+            case "chestplate" -> player.getInventory().setChestplate(item);
+            case "leggings" -> player.getInventory().setLeggings(item);
+            case "boots" -> player.getInventory().setBoots(item);
+            default -> { }
+        }
     }
 
     private void openSkills(Player player) {
@@ -6199,7 +6348,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
