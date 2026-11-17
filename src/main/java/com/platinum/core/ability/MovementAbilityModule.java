@@ -11,6 +11,8 @@ import org.bukkit.GameMode;
 import org.bukkit.Sound;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Monster;
+import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -105,6 +107,13 @@ public final class MovementAbilityModule implements PlatinumModule {
                 player -> isAirborne(player) && findWallNormal(player) != null,
                 this::wallJump);
 
+        // Wayfinder's Trail Mark is profile-entitlement gated by AbilityService
+        // and only becomes usable when Character Build gameplay is enabled.
+        abilities.register(new AbilityDefinition("trail_mark", 30_000L, null,
+                player -> characterBuildGameplayEnabled() && findTrailMarkTarget(player) != null
+                        && survival.hasStamina(player, 8.0D),
+                this::trailMark));
+
         if (java.util.List.of("movement.double-jump", "movement.air-dash", "movement.combat-roll",
                 "movement.sliding", "movement.wall-jumping", "movement.wall-running")
                 .stream().anyMatch(context::isFeatureEnabled)) {
@@ -129,6 +138,43 @@ public final class MovementAbilityModule implements PlatinumModule {
                 player -> {
                     if (survival.consumeStamina(player, id.replace('_', ' '), cost)) action.accept(player);
                 }));
+    }
+
+    private boolean characterBuildGameplayEnabled() {
+        return plugin != null && plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
+    }
+
+    private Monster findTrailMarkTarget(Player player) {
+        if (player == null || !player.isOnline() || player.isDead()) return null;
+        return player.getNearbyEntities(24.0D, 12.0D, 24.0D).stream()
+                .filter(Monster.class::isInstance).map(Monster.class::cast)
+                .filter(entity -> entity.isValid() && !entity.isDead())
+                .min(java.util.Comparator.comparingDouble(entity ->
+                        entity.getLocation().distanceSquared(player.getLocation())))
+                .orElse(null);
+    }
+
+    private void trailMark(Player player) {
+        Monster target = findTrailMarkTarget(player);
+        if (target == null || !survival.consumeStamina(player, "trail mark", 8.0D)) return;
+        Location previous = player.getCompassTarget().clone();
+        Location marked = target.getLocation().clone();
+        player.setCompassTarget(marked);
+        movementCue(player, "✦ TRAIL MARK", "Compass tracking " + target.getType().name().toLowerCase(java.util.Locale.ROOT));
+        moduleContext.runTaskLater(() -> {
+            if (!player.isOnline()) return;
+            Location current = player.getCompassTarget();
+            if (sameBlock(current, marked)) player.setCompassTarget(previous);
+        }, 160L);
+    }
+
+    private static boolean sameBlock(Location first, Location second) {
+        return first != null && second != null && first.getWorld() != null && second.getWorld() != null
+                && first.getWorld().getUID().equals(second.getWorld().getUID())
+                && first.getBlockX() == second.getBlockX()
+                && first.getBlockY() == second.getBlockY()
+                && first.getBlockZ() == second.getBlockZ();
     }
 
     private boolean isAbilityEnabled(String id) {
