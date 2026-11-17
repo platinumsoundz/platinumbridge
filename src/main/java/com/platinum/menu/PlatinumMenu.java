@@ -4958,6 +4958,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
+        boolean masteryAvailable = moduleEnabled("equipment-mastery")
+                && plugin.getEquipmentMasteryModule() != null
+                && plugin.getEquipmentMasteryModule().service().enabled();
+        inventory.setItem(25, button(masteryAvailable ? Material.NETHERITE_SWORD : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(masteryAvailable ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GRAY, "")
+                        + "Equipment Mastery",
+                "Track the individual XP and levels of your tools, weapons and armour.",
+                "Choose permanent enchantment rewards at mastery levels 5 and 10.",
+                masteryAvailable ? "Click to inspect your equipped gear."
+                        : "Equipment Mastery is currently unavailable."));
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnTarget == 2 ? "Return to Character." : returnTarget == 1 ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
