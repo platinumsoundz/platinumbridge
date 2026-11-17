@@ -2548,3 +2548,7 @@ The Test Mode isolation register now names `SCOPED_PLUGIN_STORAGE_PATHS_AND_SYML
 
 
 > **Equipment mastery mitigation follow-through (2026-11-17):** Centralised the four-piece equipment mastery damage-reduction aggregation in `EquipmentMasteryCombatRules.totalArmourReduction` and wired `EquipmentMasteryService.onArmourMitigation` through it. The policy caps aggregate reduction to the configured finite non-negative maximum and fails closed to zero for non-finite inputs. Added regression coverage for cap, under-cap, negative and non-finite cases. Commits: `3cc6d593b8cdd75b0c9054f6fcf5842b05cc405b`, `92df7dac7b5da4b549ff275fa04d98890e2a1d63`, `33a2e89a5fbdb9607d9c627c39f3e1eb828d7658`. Source-only; tests/build still require the local Gradle run.
+
+
+
+> **Ranged equipment mastery inventory persistence (2026-11-17):** Fixed a progression gap where a bow/crossbow projectile could hit an eligible target after the player switched weapons, but mastery XP was lost because the original item was only searched for in the main/off hand. The original per-item identity is now resolved across the player's storage inventory as well as both hands, and XP updates are written back to the exact slot found. Added a small pure lookup policy and regression tests for moved items, missing/invalid IDs and empty/malformed slots. No new mastery track or reward system was introduced. Source-only; Gradle tests/build and Paper runtime verification remain pending.
