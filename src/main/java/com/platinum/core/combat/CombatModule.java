@@ -52,6 +52,7 @@ public final class CombatModule implements PlatinumModule {
             service.register(new CharacterBuildDamageModifier(platinum));
             context.registerListener(new CombatRulesListener(platinum));
             context.registerListener(new BossPhaseListener(platinum, encounters));
+            context.registerListener(new com.platinum.core.announcement.ImportantDropWatcher(platinum, context));
         }
         context.registerListener(new DamageListener());
     }
