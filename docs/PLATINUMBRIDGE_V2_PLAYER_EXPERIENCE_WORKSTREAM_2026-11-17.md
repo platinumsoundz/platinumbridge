@@ -534,3 +534,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Archery reward guidance now matches the implemented successful-arrow-hit listener instead of implying every projectile type qualifies.
 - Activity Board challenge visibility is fail-closed for unsupported objective IDs and respects the checkpoint-racing feature toggle. The quest prerequisite and active profession labels use player-facing names.
 - Source-only; focused tests are authored but not run, and Paper gameplay verification remains outstanding.
+
+
+### PX-02 Wayfinder entitlement enforcement correction — 2026-11-17
+
+- Fixed an identifier mismatch between the registered `trail_mark` ability and its Character-tree entitlement `ability:trail-mark`. The central AbilityService previously derived an underscore-based entitlement and therefore did not recognise the declared kebab-case unlock.
+- Added a validated shared mapping that converts registered snake_case ability IDs to stable kebab-case Character entitlement IDs. AbilityService now uses the mapping for its normal pre-activation gate and its recheck after pre-activation events.
+- Kept the Character catalogue and player-facing menu on the existing kebab-case entitlement ID; the movement input gate checks the same ID. Added mapping tests and a cross-component assertion against the Character build catalogue.
+- Trail Mark target selection is now a true inclusive 24-block three-dimensional radius, matching the player-facing description. Added range-boundary and invalid-number tests.
+- Source-only; tests/build and Paper gameplay verification remain outstanding.
