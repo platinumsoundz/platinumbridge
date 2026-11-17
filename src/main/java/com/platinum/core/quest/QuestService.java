@@ -17,6 +17,8 @@ import com.platinum.api.event.PlatinumQuestCompletedEvent;
 import com.platinum.api.event.PlatinumChallengeCompletedEvent;
 import com.platinum.api.event.PlatinumBossDefeatedEvent;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Projectile;
@@ -26,6 +28,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockFormEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -38,6 +43,7 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
 import java.util.Map;
@@ -148,12 +154,15 @@ public final class QuestService implements Listener {
     private final ModuleContext moduleContext;
     private final PlayerProfileModule profiles;
     private final PlayerChallengeGovernance playerChallenges;
+    private final Set<String> nonNaturalObjectiveBlocks = ConcurrentHashMap.newKeySet();
+    private NamespacedKey spawnerMobKey;
     public QuestService(ModuleContext moduleContext, PlayerProfileModule profiles,
                         PlayerChallengeGovernance playerChallenges) {
         this.moduleContext = java.util.Objects.requireNonNull(moduleContext, "moduleContext");
         this.plugin = (Platinum) moduleContext.plugin();
         this.profiles = java.util.Objects.requireNonNull(profiles, "profiles");
         this.playerChallenges = playerChallenges;
+        this.spawnerMobKey = new NamespacedKey(plugin, "quest_spawner_mob");
     }
     private List<Challenge> challengeDefinitions() {
         List<Challenge> values = new java.util.ArrayList<>(CHALLENGES);
@@ -478,10 +487,58 @@ public final class QuestService implements Listener {
         return true;
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onBreak(BlockBreakEvent event){
-        Material type=event.getBlock().getType();
-        if(type.name().endsWith("_LOG")||type.name().endsWith("_WOOD")||type.name().endsWith("_STEM"))
-            advance(event.getPlayer(),"gather_wood");
+    public void onSpawnerSpawn(CreatureSpawnEvent event) {
+        if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+            event.getEntity().getPersistentDataContainer()
+                    .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onObjectiveBlockPlace(BlockPlaceEvent event) {
+        if (isQuestResourceBlock(event.getBlockPlaced())) rememberNonNaturalObjectiveBlock(event.getBlockPlaced());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onObjectiveBlockForm(BlockFormEvent event) {
+        if (isOre(event.getNewState().getType())) rememberNonNaturalObjectiveBlock(event.getBlock());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        Block block = event.getBlock();
+        boolean markedNonNatural = nonNaturalObjectiveBlocks.remove(blockKey(block));
+        if (!QuestRewardPolicy.shouldAdvanceBlockObjective(markedNonNatural)) return;
+        Material type = block.getType();
+        String name = type.name();
+        if (name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
+                || name.endsWith("_HYPHAE")) {
+            advance(event.getPlayer(), "gather_wood");
+        }
+        if (isOre(type)) advance(event.getPlayer(), "mine_ore");
+    }
+
+    private static boolean isOre(Material material) {
+        return material.name().endsWith("_ORE") || material == Material.ANCIENT_DEBRIS;
+    }
+
+    private static boolean isQuestResourceBlock(Block block) {
+        Material type = block.getType();
+        String name = type.name();
+        return isOre(type) || name.endsWith("_LOG") || name.endsWith("_WOOD")
+                || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
+    }
+
+    private void rememberNonNaturalObjectiveBlock(Block block) {
+        nonNaturalObjectiveBlocks.add(blockKey(block));
+        while (nonNaturalObjectiveBlocks.size() > 100_000) {
+            String oldest = nonNaturalObjectiveBlocks.iterator().next();
+            nonNaturalObjectiveBlocks.remove(oldest);
+        }
+    }
+
+    private static String blockKey(Block block) {
+        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
@@ -795,13 +852,6 @@ public final class QuestService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onMineOre(BlockBreakEvent event) {
-        Material material = event.getBlock().getType();
-        if (material.name().endsWith("_ORE") || material == Material.ANCIENT_DEBRIS) {
-            advance(event.getPlayer(), "mine_ore");
-        }
-    }
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBiomeDiscover(PlayerMoveEvent event) {
         if (event.getTo() == null || event.getFrom().getWorld() != event.getTo().getWorld()
                 || (event.getFrom().getBlockX() == event.getTo().getBlockX()
@@ -827,10 +877,15 @@ public final class QuestService implements Listener {
             plugin.getLogger().warning("Quest exploration progress could not be saved: " + failure.getMessage());
         }
     }
-    @EventHandler(ignoreCancelled=true)
-    public void onMonsterKill(EntityDeathEvent event){
-        if(event.getEntity().getKiller()!=null&&event.getEntity() instanceof Monster)
-            advance(event.getEntity().getKiller(),"monster_hunter");
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onMonsterKill(EntityDeathEvent event) {
+        boolean hostileMonster = event.getEntity() instanceof Monster;
+        boolean playerKiller = event.getEntity().getKiller() != null;
+        boolean spawnerSpawned = event.getEntity().getPersistentDataContainer()
+                .has(spawnerMobKey, PersistentDataType.BYTE);
+        if (QuestRewardPolicy.shouldAdvanceMonsterObjective(hostileMonster, playerKiller, spawnerSpawned)) {
+            advance(event.getEntity().getKiller(), "monster_hunter");
+        }
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event){
