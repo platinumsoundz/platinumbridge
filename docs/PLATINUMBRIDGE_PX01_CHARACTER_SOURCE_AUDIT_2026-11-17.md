@@ -94,3 +94,24 @@ Source commits:
 - Test Character overview, skill details, profession details, build-node unlock, specialisation selection and respec on a disposable Paper server.
 - Check Java and Bedrock/MineKeep inventory rendering and click behaviour.
 - No live MineKeep changes, production profile/economy changes, deployment, merge, release or Test Mode activation are included.
+
+
+## 7. PX-02.2 — Character navigation and community entry-point flattening
+
+The next connected menu batch keeps the Character journey intact while reducing unnecessary detours:
+
+- Skills and skill-detail pages now carry an explicit parent destination instead of a profile-only boolean. Opening Skills from Character returns to Character after browsing details or Equipment Mastery; the existing progression and profile entry routes retain their own parents.
+- Professions opened from Character now retain that parent through the profession list and the clear-active-job confirmation. Existing main-menu and progression-category entry routes still return to Skills & Progression.
+- Skill list rendering and click selection now use the same sorted catalogue order, preventing a click from opening a different skill than the displayed icon when config order differs.
+- Skill details now explain configured per-level Character stat bonuses and supported XP reward-source IDs, so players can see what a skill contributes instead of only its linked attribute names.
+- The Community category no longer presents a nested generic Community Hub as its primary destination. Friends, Groups & Guilds, Mailbox, Player Trading, Trade Requests and Community Tools are direct entries. Click-time availability rules and focused tests were updated for the new slot map.
+- Community Tools retains the existing full community screen for block, teleport, party and guild controls; existing service owners and permissions remain unchanged.
+
+Source commits:
+- 55d5f71c71b7a92218f11cb8c79a110864b52d70 — preserve Character parent navigation across skills and professions.
+- 6f239cd95c18f85b9fc81ea8dd611adb6d660f86 — explain skill bonuses and align skill click ordering.
+- e6580b086f57282e9638cca8d0e5e2ca528c0a56 — flatten Community category destinations.
+- 077fdba6f3b102c260ca52ad56dcc27cf1aecaa6 — guard flattened Community destinations at click time.
+- 4171541d3abb75321b9e36ef73ee5fab1dbdfd00 — update Community availability regression coverage.
+
+These changes are source-only and have not been compiled or tested locally in this session. Paper/Bedrock visual acceptance remains outstanding.
