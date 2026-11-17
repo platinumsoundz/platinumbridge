@@ -2494,3 +2494,7 @@ Compact community navigation also migrated to shared bottom-centre back controls
 ## 2026-11-17 — Character gameplay integration, first pass
 
 Wayfinder's Trail Mark is now registered as a real profile-entitlement-gated ability: nearest hostile compass mark, 8 stamina, 30-second cooldown, 8-second temporary target with safe conditional restoration. Bulwark's Unyielding and Duelist's Measured Strike now contribute source-labelled +0.02 defence and +0.02 damage through the canonical stat projection and bounded PvE combat adapter. Added CharacterBuildService regression coverage. Deep Survey remains a declared but unimplemented passive; mining speed and gathering yield are still projection-only. Source-only; no tests/build/runtime verification. See the PX-01 audit and V2 player-experience workstream documents.
+
+## 2026-11-17 — HUD progression and temperature pass
+
+The sidebar now keeps Thirst/Stamina and adds a fixed temperature meter using the configured cold/heat danger thresholds. Its rotating panels now cover Player, Character (profession and skill levels), and Survival. Temperature helper tests added. Mana remains deliberately absent pending a real resource owner, regeneration rules and gameplay costs. Source-only; local tests/build and Paper runtime verification remain pending. See the 2026-11-17 PX-01 audit and V2 player-experience workstream.
