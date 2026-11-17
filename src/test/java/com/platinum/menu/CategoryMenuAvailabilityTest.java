@@ -48,6 +48,9 @@ class CategoryMenuAvailabilityTest {
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 14, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 16, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 28, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 30, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 14, state)),
@@ -89,13 +92,17 @@ class CategoryMenuAvailabilityTest {
     }
 
     @Test
-    void communityTradingPreservesTheSpecificTradingBlocker() {
+    void flattenedCommunityDestinationsUseTheirOwnAvailabilityRules() {
         var state = state(ALL_MODULES, true,
                 "Trading is awaiting escrow verification.", true, true, true, true);
+        assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 10, state));
+        assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 12, state));
+        assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 14, state));
+        assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 30, state));
         assertEquals("Trading is awaiting escrow verification.",
-                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 12, state));
+                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 16, state));
         assertEquals("Trading is awaiting escrow verification.",
-                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 14, state));
+                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.COMMUNITY, 28, state));
     }
 
     @Test
