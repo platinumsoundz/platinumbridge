@@ -5254,7 +5254,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     };
     private static final int SHOP_PREVIOUS_SLOT = 45;
     private static final int SHOP_NEXT_SLOT = 53;
-    private static final int SHOP_BACK_SLOT = 49;
+    private static final int SHOP_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
 
     private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20};
@@ -5262,7 +5262,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
     };
-    private static final int MARKET_BACK_SLOT = 49;
+    private static final int MARKET_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int MARKET_PREVIOUS_SLOT = 45;
     private static final int MARKET_NEXT_SLOT = 53;
 
