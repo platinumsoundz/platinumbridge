@@ -25,7 +25,7 @@ public record SkillDefinition(
     private static final Set<String> SUPPORTED_ATTRIBUTES = Set.of(
             "health", "stamina", "mining_speed", "gathering_yield", "damage", "defence");
     private static final Set<String> SUPPORTED_REWARD_SOURCES = Set.of(
-            "projectile.hit", "mob-kill.hostile", "damage.defended", "block-break.farming",
+            "projectile.hit", "mob-kill.hostile", "boss.contribution", "damage.defended", "block-break.farming",
             "block-break.foraging", "block-break.mining", "fishing.catch",
             "block-break.excavation", "movement.milestone", "potion.brew", "potion.throw", "item.enchant");
 
@@ -77,7 +77,7 @@ public record SkillDefinition(
         };
         Set<String> rewards = switch (id) {
             case "archery" -> Set.of("projectile.hit");
-            case "fighting" -> Set.of("mob-kill.hostile");
+            case "fighting" -> Set.of("mob-kill.hostile", "boss.contribution");
             case "defense" -> Set.of("damage.defended");
             case "farming" -> Set.of("block-break.farming");
             case "foraging" -> Set.of("block-break.foraging");
