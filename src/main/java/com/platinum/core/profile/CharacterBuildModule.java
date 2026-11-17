@@ -32,8 +32,10 @@ public final class CharacterBuildModule implements PlatinumModule {
         int maximumLevel = Math.max(1, plugin.getProgressionService().maximumLevel());
         int levelsPerPoint = Math.max(1, Math.min(25,
                 plugin.getConfig().getInt("core.progression.build.levels-per-point", 5)));
+        var skillDefinitions = plugin.getSkillProgressionModule().service().definitions().values();
         service = new CharacterBuildService(maximumLevel, levelsPerPoint,
-                CharacterBuildCatalog.fromConfig(plugin.getConfig().getConfigurationSection("core.progression.build")));
+                CharacterBuildCatalog.fromConfig(plugin.getConfig().getConfigurationSection("core.progression.build")),
+                skillDefinitions);
         statProvider = new CharacterStatProvider(service);
     }
 
