@@ -13,6 +13,8 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -54,6 +56,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private final Set<UUID> pendingNameplateRefreshes = new HashSet<>();
     private long mobTrackerPulse;
+    private static final long SPOTTED_MEMORY_MILLIS = 3_000L;
+    private static final long ENGAGED_MEMORY_MILLIS = 6_000L;
+    private record MobTrackerKey(UUID viewerId, UUID mobId) { }
+    private final java.util.Map<MobTrackerKey, Long> spottedMobMemory = new java.util.HashMap<>();
+    private final java.util.Map<MobTrackerKey, Long> engagedMobMemory = new java.util.HashMap<>();
     private boolean nameplateConfigInitialized;
     private boolean lastNameplatesVisible;
     private boolean lastMobHealthVisible;
@@ -81,6 +88,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             return;
         }
         pendingNameplateRefreshes.clear();
+        spottedMobMemory.clear();
+        engagedMobMemory.clear();
         moduleContext = context;
         plugin = context.plugin();
         levelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
@@ -306,6 +315,33 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void rememberMobTarget(EntityTargetLivingEntityEvent event) {
+        if (event.getEntity() instanceof Monster monster && event.getTarget() instanceof Player player) {
+            rememberEngagement(player, monster);
+        }
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void rememberMobDamage(EntityDamageByEntityEvent event) {
+        Entity damager = event.getDamager();
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            damager = shooter;
+        }
+        if (damager instanceof Player player && event.getEntity() instanceof Monster monster) {
+            rememberEngagement(player, monster);
+        } else if (damager instanceof Monster monster && event.getEntity() instanceof Player player) {
+            rememberEngagement(player, monster);
+        }
+    }
+
+    private void rememberEngagement(Player player, Monster monster) {
+        if (player == null || monster == null || !player.isOnline() || !monster.isValid() || monster.isDead()) return;
+        if (engagedMobMemory.size() > 20_000) engagedMobMemory.clear();
+        engagedMobMemory.put(new MobTrackerKey(player.getUniqueId(), monster.getUniqueId()),
+                System.currentTimeMillis() + ENGAGED_MEMORY_MILLIS);
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void sharePackTarget(EntityTargetLivingEntityEvent event) {
         if (!featureEnabled("mobs.packs")
                 || !(event.getEntity() instanceof Monster leader)
@@ -434,20 +470,35 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             if (hud != null) hud.removeOwnedBossBars("mob-tracker");
             return;
         }
+        long now = System.currentTimeMillis();
+        spottedMobMemory.entrySet().removeIf(entry -> entry.getValue() <= now);
+        engagedMobMemory.entrySet().removeIf(entry -> entry.getValue() <= now);
         for (var viewer : plugin.getServer().getOnlinePlayers()) {
             if (!hud.mobTrackerEnabled(viewer)) {
                 hud.removeOwnedBossBar(viewer, "mob-tracker");
                 continue;
             }
             Monster nearest = null;
-            double nearestDistance = 24.0D * 24.0D;
+            int bestPriority = Integer.MIN_VALUE;
+            double bestDistance = Double.MAX_VALUE;
             int scanned = 0;
             for (var entity : viewer.getNearbyEntities(24.0D, 16.0D, 24.0D)) {
                 if (++scanned > 96) break;
                 if (!(entity instanceof Monster monster) || !monster.isValid() || monster.isDead()) continue;
+                MobTrackerKey key = new MobTrackerKey(viewer.getUniqueId(), monster.getUniqueId());
+                boolean visible = viewer.hasLineOfSight(monster);
+                if (visible) spottedMobMemory.put(key, now + SPOTTED_MEMORY_MILLIS);
+                boolean engaged = monster.getTarget() == viewer
+                        || engagedMobMemory.getOrDefault(key, 0L) > now;
+                boolean remembered = spottedMobMemory.getOrDefault(key, 0L) > now;
+                if (engaged) engagedMobMemory.put(key, now + ENGAGED_MEMORY_MILLIS);
+                if (!visible && !engaged && !remembered) continue;
                 double distance = viewer.getLocation().distanceSquared(monster.getLocation());
-                if (distance < nearestDistance) {
-                    nearestDistance = distance;
+                int priority = MobTrackerRules.rankPriority(rank(monster)) * 10
+                        + (engaged ? 1 : 0);
+                if (priority > bestPriority || (priority == bestPriority && distance < bestDistance)) {
+                    bestPriority = priority;
+                    bestDistance = distance;
                     nearest = monster;
                 }
             }
