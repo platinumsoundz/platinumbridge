@@ -58,12 +58,18 @@ class CharacterStatProviderTest {
                 new CharacterStatProvider.Definition("health", "Health",
                         CharacterStatProvider.Unit.HEARTS, 20.0D, "base"),
                 Double.NaN, 0.0D));
+        var health = new CharacterStatProvider.Definition("health", "Health",
+                CharacterStatProvider.Unit.HEARTS, 20.0D, "base");
+        assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
+                health, 22.0D, 2.0D, java.util.Map.of("skill:agility", 1.0D)));
+        assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
+                health, 23.0D, 2.0D, java.util.Map.of("build:endurance", 2.0D)));
     }
     @Test
     void snapshotRejectsMismatchedStatKeysAndInvalidSourceIds() {
         var health = new CharacterStatProvider.Definition("health", "Health",
                 CharacterStatProvider.Unit.HEARTS, 20.0D, "base");
-        var value = new CharacterStatProvider.Value(health, 22.0D, 2.0D);
+        var value = new CharacterStatProvider.Value(health, 22.0D, 2.0D, java.util.Map.of("build:endurance", 2.0D));
         assertThrows(IllegalArgumentException.class,
                 () -> new CharacterStatProvider.Snapshot(true, java.util.Map.of("damage", value), 0));
         assertThrows(IllegalArgumentException.class,
