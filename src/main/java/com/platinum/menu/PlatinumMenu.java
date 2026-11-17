@@ -919,7 +919,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         openCategoryMenu(player, MenuPage.PLAYER_HUB, "Player & Profile",
                 new CategoryEntry(10, Material.PLAYER_HEAD, "My Profile", "Your profile, loadout and personal rankings."),
                 new CategoryEntry(12, moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
-                        "Character Build", "Your build tree, specialisation and derived attributes."),
+                        "Character", "Your level, skills, professions, attributes and build choices."),
                 new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                         "Survival & Health", "Hydration, stamina, injuries and conditions."),
                 new CategoryEntry(20, Material.WRITABLE_BOOK, "Feedback Centre", "Send a positive review or report a problem to the Platinum team."),
@@ -4398,6 +4398,31 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 ? plugin.getProfessionModule().service().activeJob(profile) : "";
         int skillCount = moduleEnabled("skills") && plugin.getSkillProgressionModule() != null
                 ? plugin.getSkillProgressionModule().service().skills().size() : 0;
+        List<String> skillSummary = new ArrayList<>();
+        if (skillCount > 0) {
+            var skillService = plugin.getSkillProgressionModule().service();
+            skillSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual skill progression:");
+            for (String skillId : skillService.skills().stream().sorted().toList()) {
+                var skill = skillService.snapshot(profile, skillId);
+                skillSummary.add(legacy(NamedTextColor.GRAY, "") + skillService.definition(skillId).displayName()
+                        + ": " + skill.level() + " (" + skill.totalExperience() + " XP)");
+            }
+        } else {
+            skillSummary.add(legacy(NamedTextColor.GRAY, "") + "Native skills are currently unavailable.");
+        }
+        List<String> professionSummary = new ArrayList<>();
+        if (moduleEnabled("professions") && plugin.getProfessionModule() != null
+                && plugin.getProfessionModule().enabled()) {
+            var professionService = plugin.getProfessionModule().service();
+            professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual profession progression:");
+            for (String professionId : professionService.professions().stream().sorted().toList()) {
+                var profession = professionService.snapshot(profile, professionId);
+                professionSummary.add(legacy(NamedTextColor.GRAY, "") + professionId + ": "
+                        + profession.level() + " (" + profession.totalExperience() + " XP)");
+            }
+        } else {
+            professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Professions are currently unavailable.");
+        }
         inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.LIGHT_PURPLE, "") + player.getName(),
                 legacy(NamedTextColor.GRAY, "") + "Character level: " + profile.level(),
                 legacy(NamedTextColor.GRAY, "") + "Total Platinum XP: " + profile.experience(),
@@ -4456,11 +4481,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
         inventory.setItem(35, button(Material.ENCHANTED_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Skills",
-                "Open all " + skillCount + " individual skill tracks."));
+                legacy(NamedTextColor.AQUA, "") + "Skills • " + skillCount,
+                skillSummary.toArray(String[]::new)));
         inventory.setItem(37, button(Material.ANVIL,
                 legacy(NamedTextColor.GREEN, "") + "Professions",
-                "View profession levels, XP and active job."));
+                professionSummary.toArray(String[]::new)));
         inventory.setItem(39, button(Material.PLAYER_HEAD,
                 legacy(NamedTextColor.YELLOW, "") + "Profile & Privacy",
                 "View your profile details and privacy settings."));
