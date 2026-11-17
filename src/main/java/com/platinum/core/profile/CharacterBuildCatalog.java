@@ -232,7 +232,7 @@ public final class CharacterBuildCatalog {
         add(result, new NodeDefinition("prospector", 2, Set.of("efficient_miner", "resourcefulness"),
                 Map.of("mining_speed", 0.04D, "gathering_yield", 0.03D), Set.of("passive:deep-survey")));
         add(result, new NodeDefinition("wayfinder", 2, Set.of("resourcefulness", "trailblazer"),
-                Map.of("stamina", 8.0D, "gathering_yield", 0.02D), Set.of("ability:trail-mark")));
+                Map.of("stamina", 8.0D, "gathering_yield", 0.02D), Set.of("ability:trail_mark")));
         return result;
     }
 
