@@ -124,7 +124,8 @@ class DiagnosticServiceTest {
             assertTrue(records.isEmpty());
             String reportText = Files.readString(report);
             assertTrue(reportText.contains("Test-only player/session diagnostic detail"));
-            assertTrue(reportText.contains("test-only exception detail"));
+            assertTrue(reportText.contains(IllegalStateException.class.getName()));
+            assertFalse(reportText.contains("test-only exception detail"));
             assertTrue(reportText.contains("test-only recovery detail"));
         } finally {
             logger.removeHandler(handler);
