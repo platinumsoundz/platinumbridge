@@ -93,6 +93,12 @@ public record SkillDefinition(
                 attributes, defaultBonuses(id, attributes), rewards);
     }
 
+    /** True only when this definition explicitly permits the supplied gameplay reward source. */
+    public boolean acceptsRewardSource(String sourceId) {
+        if (sourceId == null || sourceId.isBlank()) return false;
+        return rewardSourceIds.contains(sourceId.trim().toLowerCase(Locale.ROOT));
+    }
+
     private static Map<String, Double> defaultBonuses(String rawId, Set<String> linkedAttributes) {
         String id = normalizeId(rawId);
         Map<String, Double> defaults = switch (id) {
