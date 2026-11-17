@@ -101,6 +101,21 @@ class SkillDefinitionCatalogTest {
     }
 
     @Test
+    void skillRewardSourcesAreAnExplicitAllowList() {
+        SkillDefinition mining = SkillDefinition.defaults("mining", 50L, 25L, 100);
+        assertTrue(mining.acceptsRewardSource("block-break.mining"));
+        assertFalse(mining.acceptsRewardSource("block-break.farming"));
+        assertFalse(mining.acceptsRewardSource("unknown.source"));
+        assertFalse(mining.acceptsRewardSource(null));
+
+        YamlConfiguration disabled = new YamlConfiguration();
+        disabled.set("core.skills.catalogue", List.of("mining"));
+        disabled.set("core.skills.definitions.mining.reward-sources", List.of());
+        SkillDefinition configured = SkillDefinitionCatalog.fromConfig(disabled).require("mining");
+        assertFalse(configured.acceptsRewardSource("block-break.mining"));
+    }
+
+    @Test
     void invalidAttributeAndRewardSourceReferencesAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new SkillDefinition(
                 "mining", "Mining", SkillDefinition.Category.GATHERING, 10, 0, 10,
