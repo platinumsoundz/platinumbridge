@@ -2475,3 +2475,10 @@ Owner approved source-only continuation of the V2-01/V2-03/V2-04 foundation queu
 - Focused tests were added for capability mapping, permission declaration, config reload policy and bounds, immutable Scope settings, and identity-safe resource removal. Existing Forge/Guild Bank journal tests cover durable manual-review state and restart persistence; new symlink-based write-failure tests verify fail-closed behaviour, target-file preservation and in-memory rollback for both journals.
 - Tests are authored but **not run**. No Gradle build, CI, JAR, Paper runtime, provider operation, MineKeep/live-server, deployment, merge or release was performed.
 - Batch reports: `PLATINUMBRIDGE_V2_01P_RESOURCE_OWNERSHIP_AND_EXPLORER_AUTHORIZATION_2026-11-16.md`, `PLATINUMBRIDGE_V2_03I_STAFF_MANUAL_REVIEW_ESCALATION_2026-11-16.md`, and `PLATINUMBRIDGE_V2_04C_EXPLORER_SCOPE_SERVICE_RELOAD_2026-11-16.md`.
+
+
+## 2026-11-17 — Player Experience continuation
+
+Latest source-only batch on feature/standalone-core: Character parent navigation is preserved across Skills, skill details, Equipment Mastery, Professions and active-job confirmation; skill details expose configured stat bonuses/reward sources; Community category destinations are flattened and click-time availability tests updated.
+See PLATINUMBRIDGE_PX01_CHARACTER_SOURCE_AUDIT_2026-11-17.md and PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md.
+Build/test execution remains pending owner Termux verification.
