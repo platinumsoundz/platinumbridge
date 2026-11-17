@@ -45,6 +45,25 @@ class HudModuleTest {
     }
 
     @Test
+    void temperatureMeterUsesBodyTemperatureRangeAndDangerThresholds() {
+        assertEquals(0.0D, HudModule.temperatureBarPercent(20.0D), 0.0001D);
+        assertEquals(50.0D, HudModule.temperatureBarPercent(35.0D), 0.0001D);
+        assertEquals(100.0D, HudModule.temperatureBarPercent(50.0D), 0.0001D);
+        assertEquals(0.0D, HudModule.temperatureBarPercent(-100.0D), 0.0001D);
+        assertEquals(100.0D, HudModule.temperatureBarPercent(100.0D), 0.0001D);
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.RED,
+                HudModule.temperatureBarColor(34.0D, 35.0D, 39.0D));
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.YELLOW,
+                HudModule.temperatureBarColor(35.5D, 35.0D, 39.0D));
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.GREEN,
+                HudModule.temperatureBarColor(37.0D, 35.0D, 39.0D));
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.RED,
+                HudModule.temperatureBarColor(40.0D, 35.0D, 39.0D));
+        assertTrue(HudModule.renderTemperatureBar(37.0D, 35.0D, 39.0D).contains("37.0°C"));
+        assertTrue(HudModule.renderTemperatureBar(34.0D, 35.0D, 39.0D).contains(" !"));
+    }
+
+    @Test
     void survivalBarChangesColourAtWarningAndCriticalThresholds() {
         assertEquals(net.kyori.adventure.text.format.NamedTextColor.AQUA,
                 HudModule.resourceBarColor(75, net.kyori.adventure.text.format.NamedTextColor.AQUA));
