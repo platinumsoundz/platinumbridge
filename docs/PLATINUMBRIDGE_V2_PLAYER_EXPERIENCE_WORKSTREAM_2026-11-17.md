@@ -563,3 +563,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Follow-through: equipment drop eligibility now delegates directly to the shared MobSpawnRewardPolicy used by the other gameplay reward systems. Added tests for all four excluded spawn origins and for natural/chunk-generated mobs remaining eligible.
+
+ 
+> **Complete spawn-origin equipment drop suppression (2026-11-17):** Followed the anti-farm path through mobs that do not receive a ranked loadout. Previously, the no-drop marker was only applied to newly generated ranked items; existing vanilla equipment on a spawner/egg/trial-spawner mob could retain its own drop chance, and common/hardened mobs returned before any drop chance was changed. The equipment pass now zeros all six equipment-slot drop chances for excluded spawn origins before checking whether a ranked loadout exists. Natural/chunk-generated equipment retains its existing vanilla drop chance. Added pure-rule regression tests for both behaviours. Source-only; Paper runtime validation remains pending.
