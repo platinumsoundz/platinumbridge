@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class SkillRewardSourceLabelsTest {
     @Test
     void everySupportedRewardSourceHasAPlayerReadableDescription() {
-        Set<String> supported = Set.of(
-                "projectile.hit", "mob-kill.hostile", "boss.contribution", "damage.defended",
-                "block-break.farming", "block-break.foraging", "block-break.mining",
-                "fishing.catch", "block-break.excavation", "movement.milestone",
-                "potion.brew", "potion.throw", "potion.consume", "item.enchant");
+        Set<String> supported = SkillProgressionService.DEFAULT_SKILLS.stream()
+                .map(skill -> SkillDefinition.defaults(skill, 50L, 25L, 10_000))
+                .flatMap(definition -> definition.rewardSourceIds().stream())
+                .collect(java.util.stream.Collectors.toSet());
 
+        assertFalse(supported.isEmpty());
         for (String source : supported) {
             assertTrue(SkillRewardSourceLabels.isKnown(source), source);
             String description = SkillRewardSourceLabels.describe(source);
