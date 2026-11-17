@@ -428,3 +428,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Claiming prestige is non-destructive: XP, level, inventory, build nodes and specialisation are not reset.
 - The prestige count and claimed-level marker are saved together through the player profile store. If the save fails, both values are restored in memory and the player is told the claim did not complete.
 - Existing service tests already cover reaching maximum level and rejecting a duplicate claim. Menu interaction and persistence still require Paper acceptance.
+
+### Shared spawner-origin anti-farm policy — 2026-11-17
+
+- Added one shared spawn-origin policy used by Platinum XP/Fighting XP, Professions, Quests and Equipment Mastery.
+- Ordinary gameplay rewards are now suppressed for standard spawners, spawn eggs, dispenser-spawned eggs and trial spawners. Previously, some systems only excluded the standard SPAWNER reason.
+- Natural, chunk-generation and reinforcement spawn reasons remain eligible under their other existing rules.
+- Added pure regression tests for the excluded and retained spawn reasons. These tests are authored but not run; Paper spawn-event coverage remains part of runtime acceptance.
