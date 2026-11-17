@@ -25,6 +25,10 @@ class ServerSetupWizardSessionTest {
         session = session.chooseSpawnMode(SpawnMode.CUSTOM, NOW + 2);
         assertEquals(ServerSetupWizardSession.Step.RESPAWN_MODE, session.step());
         session = session.chooseRespawnMode(SpawnRespawnMode.WORLD_DEFAULT, NOW + 3);
+        assertEquals(ServerSetupWizardSession.Step.QUESTIONNAIRE, session.step());
+        for (ServerSetupQuestionnaire.Question question : ServerSetupQuestionnaire.questions()) {
+            session = session.answer(question.id(), question.options().keySet().iterator().next(), NOW + 4);
+        }
         assertEquals(ServerSetupWizardSession.Step.READY_FOR_PREVIEW, session.step());
         assertTrue(session.isReadyForPreview());
         assertEquals(ServerSetupProfile.SURVIVAL, session.profile());
