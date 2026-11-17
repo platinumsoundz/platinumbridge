@@ -441,3 +441,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Brewing-stand owner attribution is now consumed by the first completed brew batch. A player who merely opened a stand can no longer receive repeated Alchemy XP from unattended hopper-fed batches.
 - Potion consumption and splash/lingering throws now require a potion item with a base effect or custom effects; plain water bottles no longer count as Alchemy actions.
 - Added deterministic tests for effect-potion eligibility. Brewing owner consumption and actual Paper potion metadata/event behaviour still require runtime acceptance.
+
+### Skill reward failure isolation — 2026-11-17
+
+- A player-specific skill award failure (for example, malformed or overflowing profile XP) no longer disables that skill's reward hook for every player on the server.
+- Missing skills in the active catalogue remain disabled fail-closed; individual award errors are logged once per skill and skipped only for the affected event/profile.
+- This prevents one bad profile from taking progression away from the entire player population. Source-only; failure-injection and Paper acceptance remain pending.
