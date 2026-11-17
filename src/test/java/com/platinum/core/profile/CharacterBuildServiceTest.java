@@ -167,6 +167,14 @@ class CharacterBuildServiceTest {
         assertEquals(1L, profile.longStatistic("manual.ability.unlock"));
     }
 
+    @Test void emptyRespecDoesNotIncrementRespecHistory() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertEquals(CharacterBuildService.RespecResult.CONFIRMATION_REQUIRED,
+                builds.respec(profile, false));
+        assertEquals(CharacterBuildService.RespecResult.NO_CHANGES, builds.respec(profile, true));
+        assertEquals(0L, profile.longStatistic("build.respec-count"));
+    }
+
     @Test void prestigeRequiresMaximumLevelAndDoesNotResetExperience() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(99);
