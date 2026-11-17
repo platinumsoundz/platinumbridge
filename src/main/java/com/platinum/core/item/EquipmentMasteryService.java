@@ -355,21 +355,31 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
-                || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
-        if (isMarkedNonNatural(event.getBlock()) || isSharedProvenanceMarked(event.getBlock())) return;
+        if (!eligibleMasteryBlockBreak(event)) return;
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         Category category = category(tool);
-        if (category != null && category != Category.SWORD && category != Category.BOW
-                && category != Category.CROSSBOW && category != Category.ARMOUR
-                && suitableForBlock(category, event.getBlock().getType())) {
-            award(tool, 1L, event.getPlayer(), category, ItemLocation.MAIN_HAND, -1);
-            if (category == Category.PICKAXE && event.getExpToDrop() > 0) {
-                double bonus = miningExperienceBonus(tool, progress(tool));
-                int extra = (int) Math.floor(event.getExpToDrop() * bonus);
-                if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
-            }
+        if (category == Category.PICKAXE && event.getExpToDrop() > 0) {
+            double bonus = miningExperienceBonus(tool, progress(tool));
+            int extra = (int) Math.floor(event.getExpToDrop() * bonus);
+            if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void awardBlockBreakMastery(BlockBreakEvent event) {
+        if (!eligibleMasteryBlockBreak(event)) return;
+        ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
+        Category category = category(tool);
+        if (category != null && suitableForBlock(category, event.getBlock().getType())) {
+            award(tool, 1L, event.getPlayer(), category, ItemLocation.MAIN_HAND, -1);
+        }
+    }
+
+    private boolean eligibleMasteryBlockBreak(BlockBreakEvent event) {
+        if (event == null || !enabled()) return false;
+        org.bukkit.GameMode mode = event.getPlayer().getGameMode();
+        if (mode == org.bukkit.GameMode.CREATIVE || mode == org.bukkit.GameMode.SPECTATOR) return false;
+        return !isMarkedNonNatural(event.getBlock()) && !isSharedProvenanceMarked(event.getBlock());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
