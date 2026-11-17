@@ -66,7 +66,7 @@ Added `ShopProductItemIdentity` as the shared canonical item factory/matcher. Pu
 
 ## 3. Variant migration boundary
 
-The native model already supports a serialized Bukkit `item-stack` template and a constrained `spawner-type` field. The export also contains potion effects/types, enchantment-book contents, goat-horn instruments and firework metadata. Those must be converted into validated, version-aware ItemStack templates; they must not be flattened to plain material identities.
+The native model already supports a serialized Bukkit `item-stack` template and a constrained `spawner-type` field. The export also contains potion effects/types, enchantment-book contents, goat-horn instruments and firework metadata. Those must be converted into validated, version-aware ItemStack templates; they must not be flattened to plain material identities. The generated vanilla fallback now checks for an existing generic product identity rather than any product with the same material, so a metadata-specific potion/enchantment/horn variant does not suppress a plain vanilla product of that material.
 
 No legacy rows have been imported. No source prices have been changed. The uploaded export remains the immutable migration input.
 
