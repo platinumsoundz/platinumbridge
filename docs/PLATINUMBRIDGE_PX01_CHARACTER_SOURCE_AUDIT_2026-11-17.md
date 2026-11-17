@@ -115,3 +115,25 @@ Source commits:
 - 4171541d3abb75321b9e36ef73ee5fab1dbdfd00 — update Community availability regression coverage.
 
 These changes are source-only and have not been compiled or tested locally in this session. Paper/Bedrock visual acceptance remains outstanding.
+
+## 8. PX-03.1 — Shared bottom-centre navigation foundation
+
+A reusable `MenuNavigationLayout.bottomCenterSlot(inventorySize)` rule now returns the centre slot of the bottom row for valid 9–54 slot inventories and rejects invalid inventory sizes. Unit tests cover every supported inventory size and invalid boundaries.
+
+The shared rule is now used by category menus, Character/Profile/Survival/Progression/Skills/Professions/Equipment Mastery/skill details/Forge and shop/market navigation. Their back arrow is placed at the bottom-centre slot, and the corresponding click handlers were migrated with it.
+
+Additional navigation adjustments:
+- Category root screens now use a yellow back arrow in the bottom-centre slot to close the menu, replacing the old grey barrier close control.
+- Emergency Respawn moved to the bottom-left corner of the Player & Profile category. Its separate confirmation screen now has a bottom-centre back arrow; both Cancel and Back return without triggering death.
+- Existing destructive/reset controls remain separate and are not repurposed as navigation. The respec action remains a separately confirmed red control.
+
+Source commits:
+- 58f18403d68bbfd59e306d6ac35f1bb594a6b905 — standardise bottom navigation on player and Character menus.
+- 48749cdb1d09ddbb9dd1825b959900e2d7f8dae4 — align Profile and Survival return controls.
+- 6bc70e0e116912938190e4a62a3eb64b5d31232a — complete Profession and Survival bottom navigation migration.
+- f02140eaf42a47c6621387795769c6a8711671aa — standardise Emergency Respawn confirmation back control.
+- 5b0c02a8dbe36388ba2867918f46f59b8f449e25 — add reusable navigation layout.
+- 1c6979ee18fba96a4c27aaa1212a5694cc2b5c30 — test bottom-centre slot calculation.
+- 4e32216db14e65a1e808f4e1c89dd5538c7ddf04 and c77a5aa295a5d889d6ffbc30f4a1caef5c0f7597 — use shared layout across main, shop and market navigation.
+
+Verification status: source review only; local Gradle compilation/tests and Paper menu interaction testing remain outstanding. No live server changes.
