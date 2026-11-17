@@ -91,6 +91,10 @@ public final class ResourceBlockProvenanceService {
         try {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 try {
+                    // A replacement block may have been placed at this coordinate
+                    // before cleanup runs. Retain provenance rather than clearing the
+                    // new block's marker and opening a farming bypass.
+                    if (!block.getType().isAir()) return;
                     PersistentDataContainer data = chunk.getPersistentDataContainer();
                     if (isOverflowed(data)) return;
                     String raw = data.get(markersKey, PersistentDataType.STRING);
