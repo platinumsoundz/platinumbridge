@@ -34,7 +34,8 @@ import java.util.UUID;
  *
  * Input remains vanilla-compatible: double jump uses the normal jump toggle;
  * sneak while airborne activates wall-jump, combat-roll or air-dash; sneak
- * while sprinting on the ground activates a short slide.
+ * while sprinting on the ground activates a short slide. Wayfinder players
+ * can sneak while grounded near a hostile to activate temporary Trail Mark tracking.
  */
 public final class MovementAbilityModule implements PlatinumModule {
 
@@ -189,7 +190,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         trailMarks.put(player.getUniqueId(), session);
         movementCue(player, "✦ TRAIL MARK", "Tracking " + target.getType().name().toLowerCase(java.util.Locale.ROOT));
         try {
-            session.task = moduleContext.runTaskTimer(() -> updateTrailMark(player, session), 1L, 5L);
+            session.task = moduleContext.runTaskTimer(() -> updateTrailMark(player, session), 5L, 5L);
         } catch (RuntimeException schedulingFailure) {
             stopTrailMark(player, true);
             plugin.getLogger().warning("[Movement] Trail Mark tracking could not start: "
