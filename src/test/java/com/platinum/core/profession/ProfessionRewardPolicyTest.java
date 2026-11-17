@@ -32,8 +32,14 @@ class ProfessionRewardPolicyTest {
     }
 
     @Test
-    void placedOrOtherwiseMarkedBlocksDoNotGrantProfessionRewards() {
+    void placedOrOtherwiseMarkedResourcesStayExcludedExceptMatureCropHarvests() {
         assertTrue(ProfessionRewardPolicy.shouldAwardBlockBreak(false));
         assertFalse(ProfessionRewardPolicy.shouldAwardBlockBreak(true));
+        assertTrue(ProfessionRewardPolicy.shouldAwardBlockBreak(true, true),
+                "A mature planted crop is a legitimate farming harvest.");
+        assertFalse(ProfessionRewardPolicy.shouldAwardBlockBreak(true, false),
+                "An immature planted crop must not grant XP.");
+        assertTrue(ProfessionRewardPolicy.shouldAwardBlockBreak(false, false),
+                "Unmarked natural resources retain their existing eligibility.");
     }
 }
