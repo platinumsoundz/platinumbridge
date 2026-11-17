@@ -560,3 +560,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - The rank loot budget is now distributed across the maximum six generated equipment slots. At the default boss 10% budget, each slot receives approximately 1.67%, keeping the combined chance of any equipment drop below 10% when all six slots are generated.
 - Updated the configuration comment to explain the per-mob budget and the existing no-drop rule for player-controlled spawn sources. Added a regression test for the combined six-slot probability.
 - This is a source-level balance correction; actual vanilla/Paper drop behaviour still requires runtime acceptance.
+
+
+- Follow-through: equipment drop eligibility now delegates directly to the shared MobSpawnRewardPolicy used by the other gameplay reward systems. Added tests for all four excluded spawn origins and for natural/chunk-generated mobs remaining eligible.
