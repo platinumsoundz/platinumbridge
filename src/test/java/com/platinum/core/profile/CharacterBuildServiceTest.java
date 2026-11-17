@@ -46,6 +46,24 @@ class CharacterBuildServiceTest {
         assertEquals(105.0D, derived.value("stamina"), 0.0001D);
     }
 
+    @Test void derivedAttributesRetainExactSkillNodeAndSpecialisationSources() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(6);
+        profile.setLongStatistic("skills.defense.level", 11L);
+        builds.unlock(profile, "endurance");
+        builds.selectSpecialisation(profile, "vanguard");
+
+        var derived = builds.derivedAttributes(profile);
+
+        assertEquals(0.10D, derived.sourcesFor("defence").get("skill:defense"), 0.0001D);
+        assertEquals(0.02D, derived.sourcesFor("defence").get("build:fortitude") == null
+                ? 0.0D : derived.sourcesFor("defence").get("build:fortitude"), 0.0001D);
+        assertEquals(2.0D, derived.sourcesFor("health").get("build:endurance"), 0.0001D);
+        assertEquals(4.0D, derived.sourcesFor("health").get("specialisation:vanguard"), 0.0001D);
+        assertThrows(UnsupportedOperationException.class,
+                () -> derived.sourcesFor("health").put("manual", 1.0D));
+    }
+
     @Test void customCatalogNodesAndSpecialisationsFlowThroughTheSharedBuildService() {
         org.bukkit.configuration.file.YamlConfiguration yaml =
                 new org.bukkit.configuration.file.YamlConfiguration();
