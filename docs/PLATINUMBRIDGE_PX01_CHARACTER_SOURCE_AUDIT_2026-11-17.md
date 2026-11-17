@@ -175,3 +175,15 @@ Source commits:
 - No additional menu migration was made in this sub-batch; the prior navigation audit's Handbook exception remains intentional.
 
 Verification: source review only. Local Gradle tests/build and Paper runtime checks have not been run. No live server changes.
+
+## 11. PX-05 — HUD progression and temperature pass
+
+## 11. PX-05 — HUD progression and temperature pass
+
+The fixed sidebar resource area now includes Temperature alongside existing Thirst and Stamina when the matching Survival feature is enabled. Temperature is mapped from the Survival body's 20–50°C simulation range, displays the current value, and uses configured hypothermia/heatstroke thresholds for warning and critical colours. This avoids treating temperature as a simple one-direction low-is-bad bar.
+
+Sidebar rotation now cycles Player, Character and Survival panels. Character displays the active profession and level plus Mining, Fighting, Defence and Agility skill levels. Survival retains condition counts; temperature is no longer duplicated there. Tests cover temperature range mapping, threshold colours and warning output.
+
+Mana is not displayed: the source audit has not established an authoritative mana resource owner or any gameplay costs/regen. A real profile-backed resource and at least one legitimate consumer are prerequisites; no decorative value is introduced.
+
+Verification remains source-only; no Gradle build/test or Paper runtime check has been performed.
