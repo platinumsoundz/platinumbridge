@@ -3,7 +3,7 @@
 **Date:** 2026-11-17  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Active branch:** `feature/standalone-core`  
-**Status:** PX-01 source audit complete; connected Character overview and stat-source attribution source-implemented; configurable skill-to-stat foundations source-implemented; PX-02 branching tree foundations source-implemented; build/runtime verification pending  
+**Status:** PX-01 source audit complete; connected Character overview and stat-source attribution source-implemented; configurable skill-to-stat foundations source-implemented; PX-02 branching tree foundations and central active-ability entitlement gate source-implemented; passive gameplay consumers and build/runtime verification pending  
 **Authority:** This is the active player-experience workstream addendum to [Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). It does not reopen V1 or replace the V2 feature register.
 
 ## 1. Owner decision and working method
