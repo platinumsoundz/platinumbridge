@@ -182,7 +182,9 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void trailMark(Player player) {
         Monster target = findTrailMarkTarget(player);
         if (target == null || !survival.consumeStamina(player, "trail mark", 8.0D)) return;
-        stopTrailMark(player, false);
+        // Restore the compass state owned by any previous session before
+        // capturing the baseline for this new tracking window.
+        stopTrailMark(player, true);
         Location previous = player.getCompassTarget();
         Location marked = target.getLocation().clone();
         TrailMarkSession session = new TrailMarkSession(target, previous, marked, 160);
