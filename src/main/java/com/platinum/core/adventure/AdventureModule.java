@@ -212,6 +212,11 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
     }
 
+    /** True when the durable marketplace history journal is available for this server profile. */
+    public boolean companionMarketplaceHistoryAvailable() {
+        return companionMarketplaceService != null && enabled("pets.marketplace.enabled");
+    }
+
     /** Returns only the requesting player's bounded purchase history. */
     public java.util.List<CompanionPurchaseRecord> companionPurchaseHistory(Player player) {
         if (player == null || companionMarketplaceService == null || !enabled("pets.enabled")) {
