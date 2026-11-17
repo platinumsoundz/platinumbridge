@@ -13,6 +13,12 @@ public final class ProfessionRewardPolicy {
         return !markedNonNatural;
     }
 
+    /** Water bottles are not an alchemy action; custom-effect potions remain eligible. */
+    public static boolean shouldAwardAlchemyPotion(boolean potionItem, boolean hasPotionMeta,
+                                                    boolean hasBaseEffect, boolean hasCustomEffects) {
+        return potionItem && hasPotionMeta && (hasBaseEffect || hasCustomEffects);
+    }
+
     /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
