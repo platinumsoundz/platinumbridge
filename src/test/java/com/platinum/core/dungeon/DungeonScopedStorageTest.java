@@ -40,7 +40,7 @@ class DungeonScopedStorageTest {
         liveReturns.load();
         firstReturns.load();
         secondReturns.load();
-        firstReturns.put(new DungeonInstanceReturnStore.ReturnPoint(owner, run.id(), "lease-one",
+        firstReturns.put(new DungeonInstanceReturnStore.ReturnPoint(owner, run.id(), "lease-one-123",
                 UUID.randomUUID(), "world", 1.0D, 64.0D, 2.0D, 0.0F, 0.0F));
         assertTrue(liveReturns.snapshots().isEmpty());
         assertEquals(1, firstReturns.snapshots().size());
