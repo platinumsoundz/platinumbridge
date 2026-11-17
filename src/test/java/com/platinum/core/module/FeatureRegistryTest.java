@@ -23,13 +23,13 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, result.get("hud.native-xp").state());
     }
 
-    @Test void blocksFeatureWhenOwningModuleIsUnavailable() {
+    @Test void blocksFeatureWhenOwningModuleHasFailed() {
         FeatureRegistry registry = new FeatureRegistry();
         registry.registerAll("profiles", List.of(new FeatureRegistry.Definition(
                 "profiles.journal", "core.profiles.journal.enabled", List.of(), true)));
-        var result = registry.resolve(Map.of("profiles", ModuleState.DISABLED), Map.of());
+        var result = registry.resolve(Map.of("profiles", ModuleState.FAILED), Map.of());
         assertEquals(FeatureRegistry.State.BLOCKED, result.get("profiles.journal").state());
-        assertTrue(result.get("profiles.journal").reason().contains("DISABLED"));
+        assertTrue(result.get("profiles.journal").reason().contains("FAILED"));
     }
 
     @Test void treatsIntentionallyDisabledOwningModuleAsDisabledNotBlocked() {
