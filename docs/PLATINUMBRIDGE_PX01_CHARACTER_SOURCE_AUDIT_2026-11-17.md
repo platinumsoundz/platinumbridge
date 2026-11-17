@@ -11,12 +11,12 @@
 | Area | Existing owner/source | Confirmed position |
 |---|---|---|
 | Player identity/profile | `PlayerProfile`, `PlayerProfileService`, `PlayerProfileStore`, `PlayerProfileModule` | Profile schema v10; cumulative Platinum XP/level, onboarding, privacy/interface preferences, owned content and exact long-stat counters. File-backed persistence has backup recovery and storage-scope support. |
-| Character builds | `CharacterBuildCatalog`, `CharacterBuildService`, `CharacterBuildModule` | Configurable additive tree, prerequisite validation/cycle rejection, build-point costs, one-time specialisation selection, confirmed respec and prestige. Default catalogue has 6 nodes and 3 specialisations. |
+| Character builds | `CharacterBuildCatalog`, `CharacterBuildService`, `CharacterBuildModule` | Configurable additive tree, prerequisite validation/cycle rejection, build-point costs, one-time specialisation selection, confirmed respec and prestige. The current source catalogue has 10 nodes across four routes and 3 specialisations. |
 | Derived stats | `CharacterStatProvider` | Canonical read-only projection of six values: health, stamina, mining speed, gathering yield, damage and defence. It deliberately does not mutate Bukkit attributes or gameplay by itself. |
 | Native skills | `SkillDefinition`, `SkillDefinitionCatalog`, `SkillProgressionService`, `SkillProgressionModule` | 11 default skill tracks; configurable XP curves and up to 12 catalogue entries in the current menu. Skill XP and level are profile-backed exact long counters. |
 | Skill reward sources | `ProgressionGameplayModule` | Existing event hooks award supported skill XP for combat, defence, farming, foraging, mining, fishing, excavation, archery, movement, brewing and enchanting. Spawner mobs are marked; reward-ledger and cooldown safeguards exist on key reward paths. |
 | Professions | `ProfessionProgressionService`, `ProfessionModule` | 13 default professions; independent XP/levels; stable profession identity; one active job with 25% profession XP bonus; event cooldowns and bounded profession money payouts. |
-| Main menu/player journeys | `PlatinumMenu` | A 6,098-line menu owner with 54-slot screens, category tabs and existing safety/session handling. Profile, Character Build, Skills, Progression and Professions were separate destinations. |
+| Main menu/player journeys | `PlatinumMenu` | A 6,178-line menu owner with 54-slot screens, category tabs and existing safety/session handling. Profile, Character Build, Skills, Progression and Professions were separate destinations. |
 | HUD | `HudModule`, `UIService`, `UIModule` | HUD uses shared UI ownership for boss/action bars and owns sidebar/nameplate rendering. Sidebar keeps fixed thirst/stamina bars and rotates between PLAYER and SURVIVAL panels. Temperature is shown in the survival panel when enabled. |
 
 ## 2. Confirmed gaps and risks
