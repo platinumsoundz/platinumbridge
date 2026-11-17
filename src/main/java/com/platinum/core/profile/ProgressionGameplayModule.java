@@ -84,6 +84,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private boolean rewardLedgerUnavailableLogged;
     private final Set<String> disabledSkillHooks = new HashSet<>();
+    private final Set<String> ignoredSkillSources = new HashSet<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -241,8 +242,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 if (agilityMovementXp > 0L && plugin.getModuleRegistry() != null
                         && plugin.getModuleRegistry().stateOf("skills")
                         == com.platinum.core.module.ModuleState.ENABLED) {
-                    agilityChange = plugin.getSkillProgressionModule().service()
-                            .addExperience(profile, "agility", agilityMovementXp);
+                    SkillProgressionService skillService = plugin.getSkillProgressionModule().service();
+                    if (skillService.contains("agility")
+                            && skillService.definition("agility").acceptsRewardSource("movement.milestone")) {
+                        agilityChange = skillService.addExperience(profile, "agility", agilityMovementXp);
+                    }
                 }
                 profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, milestone);
                 newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
@@ -325,13 +329,20 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 case "excavation" -> excavationSkillXp;
                 default -> 0L;
             };
-            awardSkill(event.getPlayer(), skill, amount);
+            String sourceId = switch (skill) {
+                case "mining" -> "block-break.mining";
+                case "farming" -> "block-break.farming";
+                case "foraging" -> "block-break.foraging";
+                case "excavation" -> "block-break.excavation";
+                default -> "";
+            };
+            awardSkill(event.getPlayer(), skill, sourceId, amount);
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onFishCatch(PlayerFishEvent event) {
             if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() != null) {
-                awardSkill(event.getPlayer(), "fishing", fishingSkillXp);
+                awardSkill(event.getPlayer(), "fishing", "fishing.catch", fishingSkillXp);
             }
         }
 
@@ -340,7 +351,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             if (!(event.getDamager() instanceof Arrow arrow)
                     || !(arrow.getShooter() instanceof Player archer)
                     || event.getFinalDamage() <= 0.0D) return;
-            awardSkill(archer, "archery", archerySkillXp);
+            awardSkill(archer, "archery", "projectile.hit", archerySkillXp);
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -351,7 +362,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previous = lastDefenseAward.getOrDefault(player.getUniqueId(), 0L);
             if (defenseCooldownMillis > 0L && now - previous < defenseCooldownMillis) return;
             lastDefenseAward.put(player.getUniqueId(), now);
-            awardSkill(player, "defense", defenseSkillXp);
+            awardSkill(player, "defense", "damage.defended", defenseSkillXp);
         }
 
         @EventHandler(ignoreCancelled = true)
@@ -369,7 +380,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onEnchantItem(EnchantItemEvent event) {
             if (!event.getEnchantsToAdd().isEmpty()) {
-                awardSkill(event.getEnchanter(), "enchanting", enchantingSkillXp);
+                awardSkill(event.getEnchanter(), "enchanting", "item.enchant", enchantingSkillXp);
             }
         }
 
@@ -378,7 +389,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             UUID brewerId = brewingOwners.get(blockKey(event.getBlock()));
             if (brewerId == null) return;
             Player brewer = plugin.getServer().getPlayer(brewerId);
-            if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", alchemySkillXp);
+            if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", "potion.brew", alchemySkillXp);
         }
 
         private String blockKey(Block block) {
@@ -554,7 +565,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
      * profile autosave/session-save path. Do not synchronously write a YAML
      * file for every mined block, arrow hit or defensive action.
      */
-    private void awardSkill(Player player, String skillId, long amount) {
+    private void awardSkill(Player player, String skillId, String sourceId, long amount) {
         if (amount <= 0L || plugin.getModuleRegistry() == null
                 || plugin.getModuleRegistry().stateOf("skills") != com.platinum.core.module.ModuleState.ENABLED
                 || plugin.getPlayerProfileModule() == null) return;
@@ -574,6 +585,14 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 if (disabledSkillHooks.add(skillId)) {
                     plugin.getLogger().warning("[Skills] Disabled the " + skillId
                             + " reward hook because that skill is not in the active catalogue.");
+                }
+                return;
+            }
+            if (!service.definition(skillId).acceptsRewardSource(sourceId)) {
+                String key = skillId + ":" + sourceId;
+                if (ignoredSkillSources.add(key)) {
+                    plugin.getLogger().info("[Skills] " + skillId + " XP source " + sourceId
+                            + " is not enabled by the active skill definition; this reward path is skipped.");
                 }
                 return;
             }
