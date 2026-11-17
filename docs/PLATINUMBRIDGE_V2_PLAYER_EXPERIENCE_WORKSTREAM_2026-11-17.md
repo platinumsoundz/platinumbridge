@@ -453,3 +453,8 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Extended the shared spawner-origin exclusions to the boss contribution Fighting XP path. Custom bosses spawned from standard spawners, spawn eggs, dispensers or trial spawners are now marked and cannot grant contribution XP.
 - Boss phases, encounter announcements and configured loot remain separate from this XP exclusion; the change only closes the progression reward route.
 - Uses the same spawn-origin policy already covered by the new pure tests. Boss spawn/death acceptance remains a Paper runtime check.
+
+### Activity-to-quest objective mapping — 2026-11-17
+
+- Fixed a buried-treasure quest progression gap: the discovery event advanced the shared `discover_structure` activity objective, but the one-time quest is identified as `treasure_hunter`. The shared objective policy now maps that activity to the correct quest ID while retaining the same objective for rotating challenges.
+- Added regression coverage for the mapping and normal same-ID quest objectives. This closes the missing quest progress path in source; end-to-end treasure chest interaction and reward persistence still need Paper acceptance.
