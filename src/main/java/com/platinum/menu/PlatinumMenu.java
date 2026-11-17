@@ -72,6 +72,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int SWORD_SLOT = 7;
     private static final int CATEGORY_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
+    private static final int SMALL_BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(27);
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
     private static final int SELL_FIRST_SLOT = 9;
     private static final int SELL_LAST_SLOT = 44;
@@ -483,7 +484,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
-            case TREASURY_HISTORY -> { if (slot == 26) openTownNationHub(player); }
+            case TREASURY_HISTORY -> { if (slot == SMALL_BOTTOM_BACK_SLOT) openTownNationHub(player); }
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
             case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.pageIndex, holder.payload, slot);
             case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
@@ -1558,7 +1559,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "The Stable Keeper opens your saved Companion Roster.",
                 "Sneak-interact with a companion while holding a lead to store it safely.",
                 "The Vehicle Garage is in Adventure & Bestiary and currently supports the starter minecart."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     public void openQuestBoard(Player player) {
@@ -2004,10 +2005,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         inventory.setItem(20, button(Material.OAK_SIGN,
                 legacy(NamedTextColor.GREEN, "") + "Towns & Nations",
                 "Create and join towns, form nations and take part in elections."));
-        inventory.setItem(22, button(Material.WHITE_BANNER,
+        inventory.setItem(24, button(Material.WHITE_BANNER,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy",
                 "Propose alliances, declare wars and make peace for groups you lead."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -2033,7 +2034,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     "From: "+(name==null?requester:name),
                     "Pending invitations: "+requests.size(),
                     "Starts the shared five-second teleport countdown."));
-            inventory.setItem(22,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Invitation",
+            inventory.setItem(21,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Invitation",
                     "From: "+(name==null?requester:name),
                     "Declines the oldest valid invitation."));
         }
@@ -2044,13 +2045,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void handlePartyTravelClick(Player player,int slot) {
         var service=plugin.getCommunityModule().service();
-        if(slot==26){openCommunityGroups(player);return;}
+        if(slot==SMALL_BOTTOM_BACK_SLOT){openCommunityGroups(player);return;}
         if(slot==11){
             int sent=service.requestPartyTravel(player);
             if(sent==0)player.sendMessage(legacy(NamedTextColor.RED, "")+"No invitations were sent. Check party leadership, feature settings, combat status and online members.");
             openPartyTravel(player);return;
         }
-        if(slot==20||slot==22){
+        if(slot==20||slot==21){
             List<UUID> requests=service.pendingPartyTravelRequests(player.getUniqueId());
             if(requests.isEmpty()){player.sendMessage(legacy(NamedTextColor.GRAY, "")+"No party travel invitations are waiting.");}
             else {
@@ -2066,9 +2067,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void handleCommunityGroupsClick(Player player, int slot) {
-        if (slot == 26) { openCommunity(player); return; }
+        if (slot == SMALL_BOTTOM_BACK_SLOT) { openCommunity(player); return; }
         if (slot == 20) { openTownNationHub(player); return; }
-        if (slot == 22) { openDiplomacyHub(player); return; }
+        if (slot == 24) { openDiplomacyHub(player); return; }
         if (slot == 10) {
             if (plugin.getCommunityModule().service().guildInfo(player.getUniqueId()) != null) openGuildStorage(player);
             else player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You must join a guild first.");
@@ -2250,7 +2251,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     legacy(NamedTextColor.GREEN, "") + "Accept Nation Invite",
                     "Pending invitations: " + nationInvites.size()));
         if (nation != null) {
-            inventory.setItem(22, button(Material.WRITABLE_BOOK,
+            inventory.setItem(23, button(Material.WRITABLE_BOOK,
                     legacy(NamedTextColor.GOLD, "") + (nationElection == 0L ? "Start Nation Election"
                             : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election"),
                     "Nation leadership is elected by member-town mayors."));
@@ -2259,7 +2260,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         legacy(NamedTextColor.AQUA, "") + "Vote for Nation Leader",
                         "Choose an online mayor of a member town."));
         }
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -2302,7 +2303,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (entries.isEmpty()) inventory.setItem(13, button(Material.PAPER,
                 legacy(NamedTextColor.GRAY, "") + "No treasury activity yet",
                 "Deposits and withdrawals will appear here."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -2310,7 +2311,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var service = plugin.getCommunityModule().settlements();
         var town = service.townInfo(player.getUniqueId());
         var nation = service.nationInfo(player.getUniqueId());
-        if (slot == 26) { openCommunityGroups(player); return; }
+        if (slot == SMALL_BOTTOM_BACK_SLOT) { openCommunityGroups(player); return; }
         if (slot == 17 && (town != null || nation != null)) { openSettlementTreasuryHistory(player); return; }
         var diplomacy = plugin.getCommunityModule().diplomacy();
         if(slot==3&&town!=null){
@@ -2446,7 +2447,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             }
             return;
         }
-        if (slot == 22 && nation != null) {
+        if (slot == 23 && nation != null) {
             long ends = service.nationElectionEndsAt(player.getUniqueId());
             boolean changed = ends == 0L ? service.startNationElection(player)
                     : ends <= System.currentTimeMillis() && service.finalizeNationElection(player);
