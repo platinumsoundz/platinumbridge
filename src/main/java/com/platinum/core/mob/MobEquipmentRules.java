@@ -14,9 +14,8 @@ public final class MobEquipmentRules {
             EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED,
             EntityType.ZOMBIE_VILLAGER, EntityType.ZOMBIFIED_PIGLIN,
             EntityType.PIGLIN, EntityType.PIGLIN_BRUTE, EntityType.VINDICATOR,
-            EntityType.EVOKER, EntityType.ILLUSIONER, EntityType.PILLAGER,
-            EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED,
-            EntityType.WITHER_SKELETON
+            EntityType.PILLAGER, EntityType.SKELETON, EntityType.STRAY,
+            EntityType.BOGGED, EntityType.WITHER_SKELETON
     );
 
     private MobEquipmentRules() { }
