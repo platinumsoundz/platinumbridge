@@ -2498,3 +2498,7 @@ Wayfinder's Trail Mark is now registered as a real profile-entitlement-gated abi
 ## 2026-11-17 — HUD progression and temperature pass
 
 The sidebar now keeps Thirst/Stamina and adds a fixed temperature meter using the configured cold/heat danger thresholds. Its rotating panels now cover Player, Character (profession and skill levels), and Survival. Temperature helper tests added. Mana remains deliberately absent pending a real resource owner, regeneration rules and gameplay costs. Source-only; local tests/build and Paper runtime verification remain pending. See the 2026-11-17 PX-01 audit and V2 player-experience workstream.
+
+## 2026-11-17 — Visibility-aware mob tracker
+
+Boss bars now require actual line of sight, a 3-second spotted-memory window, or a 6-second combat-engagement window. Engagement is recorded from targeting and damage events, including projectile shooters. Higher encounter ranks take priority, then engaged mobs within a rank, then distance. Per-viewer opt-in and scan budgets remain. Pure policy tests added; source-only and runtime verification pending. See the PX-01 audit and V2 player-experience workstream.
