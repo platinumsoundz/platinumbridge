@@ -315,3 +315,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added a pure policy test for ordinary-hostile versus boss reward ownership and expanded the default Fighting source tests.
 - Hunter profession progression remains its own profession track; it no longer grants linked Fighting XP. Boss contribution is the separate Fighting reward path for boss encounters.
 - Source-only. Gradle tests/build and Paper runtime verification remain outstanding. No MineKeep, deployment, merge or release changes.
+
+
+### Shared resource-block provenance — 2026-11-17
+
+- Replaced three separate in-memory placed/formed-block trackers in Progression Gameplay, Professions and Quests with one shared service.
+- Markers are stored in the owning Paper chunk's persistent data, so they survive ordinary server restarts and chunk unload/reload. Every listener reads the marker before a next-tick cleanup, ensuring all reward systems see the same provenance for the same break event.
+- Per-chunk marker storage is bounded. A full or malformed marker catalogue switches that chunk to a persistent fail-closed state instead of evicting old markers and allowing farmed blocks to pay out. Unsupported world heights also fail closed for the affected chunk.
+- Added pure codec/coordinate tests for negative and positive heights, round-trip encoding, malformed data and capacity bounds. These tests are authored but not run; local Gradle compilation, Paper startup, chunk persistence and event-order verification remain outstanding.

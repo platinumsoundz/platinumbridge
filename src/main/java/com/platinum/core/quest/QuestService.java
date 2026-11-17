@@ -154,7 +154,6 @@ public final class QuestService implements Listener {
     private final ModuleContext moduleContext;
     private final PlayerProfileModule profiles;
     private final PlayerChallengeGovernance playerChallenges;
-    private final Set<String> nonNaturalObjectiveBlocks = ConcurrentHashMap.newKeySet();
     private NamespacedKey spawnerMobKey;
     public QuestService(ModuleContext moduleContext, PlayerProfileModule profiles,
                         PlayerChallengeGovernance playerChallenges) {
@@ -496,18 +495,24 @@ public final class QuestService implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onObjectiveBlockPlace(BlockPlaceEvent event) {
-        if (isQuestResourceBlock(event.getBlockPlaced())) rememberNonNaturalObjectiveBlock(event.getBlockPlaced());
+        if (isQuestResourceBlock(event.getBlockPlaced())) {
+            plugin.getResourceBlockProvenanceService().mark(event.getBlockPlaced());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onObjectiveBlockForm(BlockFormEvent event) {
-        if (isOre(event.getNewState().getType())) rememberNonNaturalObjectiveBlock(event.getBlock());
+        if (isOre(event.getNewState().getType())) {
+            plugin.getResourceBlockProvenanceService().mark(event.getBlock());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        boolean markedNonNatural = nonNaturalObjectiveBlocks.remove(blockKey(block));
+        var provenance = plugin.getResourceBlockProvenanceService();
+        boolean markedNonNatural = provenance.isMarked(block);
+        if (markedNonNatural) provenance.consumeNextTick(block);
         if (!QuestRewardPolicy.shouldAdvanceBlockObjective(markedNonNatural)) return;
         Material type = block.getType();
         String name = type.name();
@@ -529,17 +534,6 @@ public final class QuestService implements Listener {
                 || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
     }
 
-    private void rememberNonNaturalObjectiveBlock(Block block) {
-        nonNaturalObjectiveBlocks.add(blockKey(block));
-        while (nonNaturalObjectiveBlocks.size() > 100_000) {
-            String oldest = nonNaturalObjectiveBlocks.iterator().next();
-            nonNaturalObjectiveBlocks.remove(oldest);
-        }
-    }
-
-    private static String blockKey(Block block) {
-        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
-    }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
         if (!(event.getRightClicked() instanceof Villager) || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;

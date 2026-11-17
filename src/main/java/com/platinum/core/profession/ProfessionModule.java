@@ -54,7 +54,6 @@ public final class ProfessionModule implements PlatinumModule {
     private ProfessionProgressionService service;
     private ModuleContext moduleContext;
     private final Map<String, Long> lastAward = new HashMap<>();
-    private final java.util.Set<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private NamespacedKey spawnerMobKey;
     private long cooldownMillis = 2_000L;
     private long explorationCooldownMillis = 300_000L;
@@ -268,17 +267,6 @@ public final class ProfessionModule implements PlatinumModule {
                 || matureCrop(block);
     }
 
-    private void rememberNonNaturalBlock(Block block) {
-        nonNaturalBlocks.add(blockKey(block));
-        while (nonNaturalBlocks.size() > 100_000) {
-            nonNaturalBlocks.remove(nonNaturalBlocks.iterator().next());
-        }
-    }
-
-    private static String blockKey(Block block) {
-        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
-    }
-
     private static boolean isFood(Material material) {
         return material.isEdible();
     }
@@ -311,17 +299,23 @@ public final class ProfessionModule implements PlatinumModule {
 
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockPlace(BlockPlaceEvent event) {
-            if (isProfessionBlock(event.getBlockPlaced())) rememberNonNaturalBlock(event.getBlockPlaced());
+            if (isProfessionBlock(event.getBlockPlaced())) {
+                plugin.getResourceBlockProvenanceService().mark(event.getBlockPlaced());
+            }
         }
 
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockForm(BlockFormEvent event) {
-            if (isOre(event.getNewState().getType())) rememberNonNaturalBlock(event.getBlock());
+            if (isOre(event.getNewState().getType())) {
+                plugin.getResourceBlockProvenanceService().mark(event.getBlock());
+            }
         }
 
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
-            boolean wasMarkedNonNatural = nonNaturalBlocks.remove(blockKey(event.getBlock()));
+            var provenance = plugin.getResourceBlockProvenanceService();
+            boolean wasMarkedNonNatural = provenance.isMarked(event.getBlock());
+            if (wasMarkedNonNatural) provenance.consumeNextTick(event.getBlock());
             if (!ProfessionRewardPolicy.shouldAwardBlockBreak(wasMarkedNonNatural)) return;
             Material type = event.getBlock().getType();
             if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);

@@ -81,7 +81,6 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long agilityMovementXp;
     private long defenseCooldownMillis;
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
-    private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private boolean rewardLedgerUnavailableLogged;
     private final Set<String> disabledSkillHooks = new HashSet<>();
     private final Set<String> ignoredSkillSources = new HashSet<>();
@@ -299,27 +298,24 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPlayerBlockPlace(BlockPlaceEvent event) {
             if (skillForBrokenBlock(event.getBlockPlaced()) != null) {
-                rememberNonNaturalBlock(event.getBlockPlaced());
+                plugin.getResourceBlockProvenanceService().mark(event.getBlockPlaced());
             }
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockForm(BlockFormEvent event) {
             if (isMiningMaterial(event.getNewState().getType().name())) {
-                rememberNonNaturalBlock(event.getBlock());
-            }
-        }
-
-        private void rememberNonNaturalBlock(Block block) {
-            nonNaturalBlocks.add(blockKey(block));
-            while (nonNaturalBlocks.size() > 100_000) {
-                nonNaturalBlocks.remove(nonNaturalBlocks.iterator().next());
+                plugin.getResourceBlockProvenanceService().mark(event.getBlock());
             }
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
-            if (nonNaturalBlocks.remove(blockKey(event.getBlock()))) return;
+            var provenance = plugin.getResourceBlockProvenanceService();
+            if (provenance.isMarked(event.getBlock())) {
+                provenance.consumeNextTick(event.getBlock());
+                return;
+            }
             String skill = skillForBrokenBlock(event.getBlock());
             if (skill == null) return;
             long amount = switch (skill) {

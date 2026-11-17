@@ -113,6 +113,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private WorldProfileConfiguration worldProfileConfiguration;
     private WorldProfileContextResolver worldProfileContextResolver;
     private FeatureOwnershipService featureOwnershipService;
+    private com.platinum.core.world.ResourceBlockProvenanceService resourceBlockProvenanceService;
     private NetworkIdentityService networkIdentityService;
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
@@ -922,6 +923,13 @@ public class Platinum extends JavaPlugin implements Listener {
             throw new IllegalStateException("World profile context is not initialized.");
         }
         return worldProfileContextResolver.resolve(player.getUniqueId(), player.getWorld().getKey().toString());
+    }
+
+    public synchronized com.platinum.core.world.ResourceBlockProvenanceService getResourceBlockProvenanceService() {
+        if (resourceBlockProvenanceService == null) {
+            resourceBlockProvenanceService = new com.platinum.core.world.ResourceBlockProvenanceService(this);
+        }
+        return resourceBlockProvenanceService;
     }
 
     public FeatureOwnershipService getFeatureOwnershipService() {
