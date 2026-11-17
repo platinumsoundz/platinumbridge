@@ -70,8 +70,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int FORGE_SLOT = 5;
     private static final int TRADE_SLOT = 6;
     private static final int SWORD_SLOT = 7;
-    private static final int CATEGORY_BACK_SLOT = 49;
-    private static final int BOTTOM_BACK_SLOT = 49;
+    private static final int CATEGORY_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
+    private static final int BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
     private static final int SELL_FIRST_SLOT = 9;
     private static final int SELL_LAST_SLOT = 44;
