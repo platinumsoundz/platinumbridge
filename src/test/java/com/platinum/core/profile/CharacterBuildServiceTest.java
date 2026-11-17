@@ -38,7 +38,7 @@ class CharacterBuildServiceTest {
     @Test void derivedAttributesCombineSkillTreeAndSpecialisationWithoutChangingBaseProfileStats() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(6);
-        profile.setLongStatistic("skills.defense.level", 11L);
+        profile.setLongStatistic("skills.defense.experience", 1625L);
         builds.unlock(profile, "endurance");
         builds.selectSpecialisation(profile, "vanguard");
         var derived = builds.derivedAttributes(profile);
@@ -50,7 +50,7 @@ class CharacterBuildServiceTest {
     @Test void derivedAttributesRetainExactSkillNodeAndSpecialisationSources() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(11);
-        profile.setLongStatistic("skills.defense.level", 11L);
+        profile.setLongStatistic("skills.defense.experience", 1625L);
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "endurance"));
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "fortitude"));
         builds.selectSpecialisation(profile, "vanguard");
