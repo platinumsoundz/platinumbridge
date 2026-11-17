@@ -490,12 +490,15 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 if (visible) spottedMobMemory.put(key, now + SPOTTED_MEMORY_MILLIS);
                 boolean engaged = monster.getTarget() == viewer
                         || engagedMobMemory.getOrDefault(key, 0L) > now;
-                boolean remembered = spottedMobMemory.getOrDefault(key, 0L) > now;
-                if (engaged) engagedMobMemory.put(key, now + ENGAGED_MEMORY_MILLIS);
-                if (!visible && !engaged && !remembered) continue;
+                long spottedUntil = spottedMobMemory.getOrDefault(key, 0L);
+                long engagedUntil = engagedMobMemory.getOrDefault(key, 0L);
+                if (engaged) {
+                    engagedUntil = now + ENGAGED_MEMORY_MILLIS;
+                    engagedMobMemory.put(key, engagedUntil);
+                }
+                if (!MobTrackerRules.shouldTrack(visible, spottedUntil, engagedUntil, now)) continue;
                 double distance = viewer.getLocation().distanceSquared(monster.getLocation());
-                int priority = MobTrackerRules.rankPriority(rank(monster)) * 10
-                        + (engaged ? 1 : 0);
+                int priority = MobTrackerRules.priority(rank(monster), engaged);
                 if (priority > bestPriority || (priority == bestPriority && distance < bestDistance)) {
                     bestPriority = priority;
                     bestDistance = distance;
