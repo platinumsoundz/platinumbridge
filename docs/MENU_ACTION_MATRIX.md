@@ -59,7 +59,7 @@ The current menu enum contains **83 pages**. All 83 enum pages are covered by th
 | PROFESSION_JOB_CONFIRM | `handleProfessionJobConfirmClick` |
 | EQUIPMENT_MASTERY | Back navigation to Skills |
 | SKILL_DETAIL | Back navigation only |
-| CHARACTER_BUILD | `handleCharacterBuildClick` |
+| CHARACTER_BUILD | `handleCharacterBuildClick` (slot 26 claims the non-destructive maximum-level prestige milestone; save failure rolls back) |
 | CHARACTER_BUILD_RESPEC_CONFIRM | `handleCharacterBuildRespecClick` |
 | FORGE | `handleForgeClick` |
 | FORGE_CONFIRM | `handleForgeConfirmationClick` |
