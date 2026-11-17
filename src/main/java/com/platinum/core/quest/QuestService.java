@@ -296,10 +296,18 @@ public final class QuestService implements Listener {
     }
     private long currentPeriod(String period){return ChallengePeriods.key(LocalDate.now(ZoneOffset.UTC),period);}
     private void advanceChallenges(Player player,String objective){
+        advanceChallenges(player, objective, null);
+    }
+    /**
+     * Advances all matching challenges except one already included in an
+     * atomic unique-activity transaction.
+     */
+    private void advanceChallenges(Player player,String objective,String excludedChallengeId){
         PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){return;}
         for(Challenge challenge:challengeDefinitions()){
-            if(!challenge.objective().equals(objective))continue;
+            if(!challenge.objective().equals(objective)
+                    || challenge.id().equals(excludedChallengeId))continue;
             String path="challenges."+challenge.id()+".";long period=currentPeriod(challenge.period());
             long oldPeriod=p.longStatistic(path+"period"),oldProgress=p.longStatistic(path+"progress"),oldCompleted=p.longStatistic(path+"completed");
             long progress=oldPeriod==period?oldProgress:0L,completed=oldPeriod==period?oldCompleted:0L;
@@ -829,6 +837,10 @@ public final class QuestService implements Listener {
             try { plugin.getCommunityModule().service().awardGuildXp(player, 5L); }
             catch (RuntimeException ignored) { }
         }
+        // The built-in weekly challenge was committed with the unique marker
+        // above. Approved player challenges sharing this objective still need
+        // their own progress transaction, without double-counting that entry.
+        advanceChallenges(player, objective, challengeId);
         try { plugin.getCommunityModule().service().advanceGuildChallenge(player, objective); }
         catch (RuntimeException ignored) { }
         return true;
