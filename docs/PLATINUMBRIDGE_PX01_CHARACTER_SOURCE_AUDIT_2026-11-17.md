@@ -55,7 +55,27 @@ Source commits:
 
 These commits are on `feature/standalone-core`. They are not build-verified in this session.
 
-## 4. Next implementation dependencies
+## 4. PX-02 — Branching skill-tree foundation
+
+The follow-on source batch extends the existing build tree rather than creating a second progression system.
+
+- Node prerequisites now support multiple required parents. Every parent must be unlocked before purchase; unknown parents, self-dependencies and cycles are rejected.
+- The built-in catalogue now has ten nodes across four routes: endurance/fortitude/bulwark, precision/trailblazer/duelist, efficient-miner/resourcefulness/prospector, and a cross-route wayfinder.
+- Nodes can declare stable `passive:<id>` and `ability:<id>` unlock entitlement IDs. The service exposes immutable entitlement queries and removes tree-derived entitlements on respec. These IDs are deliberately entitlement contracts only: no new active ability or passive gameplay effect is claimed until a real consumer is registered.
+- Character menu lore shows all required parents, missing parents, point costs, stat bonuses and declared unlock entitlements.
+- Existing node IDs, profile storage keys, single-prerequisite configuration and the current confirmation-only respec path remain compatible.
+- Respec continues to clear only build-owned choices; it does not charge money, erase skill/profession XP, alter inventory or remove manual unlocks. No economic cost was invented.
+
+Focused regression tests cover all-parent requirements, custom multi-parent configuration, entitlement visibility/removal, unknown parents, cycles and invalid unlock IDs. Tests are authored but have not been executed locally.
+
+Source commits:
+- `f5e95bd31bf127d81c90ad4cf4485ad050e9dcf8` — add branching prerequisite and unlock definitions.
+- `8fa86e79265b86cd85e0d4e43aaf352a8d5ca551`, `a677b8c77b07d372441a3a7fb9baddcec94ce4ee`, `b7fcf5154ea69d44c7d9b65b546673a8e7a4af56` — evaluate all prerequisites and expose missing requirements/entitlements.
+- `ec1641770f0d9e13724ac56d0b897a566a61cae6` — show branch requirements and rewards in Character.
+- `de7d0b957d3dee59dbc81bc08600e3f95626cbf9`, `9d2158a43ae35d82606a1b73a70a417bb560536c`, `c7c56a5347534386b6c4c0eaae4c0a652c8a1ec4` — add and harden branching-tree regression tests/config validation.
+- `cc74818b650f3d0965662c5ec59601f1e0fbeb25` — document the config contract.
+
+## 5. Next implementation dependencies
 
 1. Create a stable Character overview/read model so menu rendering does not duplicate progression calculations or silently show unavailable services as real values. The current menu reads the existing services directly; this is a first connected slice, not yet a dedicated read model.
 2. Validate the configurable per-level skill-to-attribute contract with Termux tests. Existing damage/defence and stamina consumers are present; design bounded consumers for health, mining speed and gathering yield before treating those values as gameplay effects. Default balance and legacy skill IDs are preserved.
@@ -64,7 +84,7 @@ These commits are on `feature/standalone-core`. They are not build-verified in t
 5. Flatten menu journeys incrementally, preserving permissions, click safety, session identity and existing command entry points.
 6. Continue the HUD ownership audit separately; do not add mana or temperature meters as decorative UI.
 
-## 5. Verification required
+## 6. Verification required
 
 - Owner runs `bash ./gradlew --no-daemon clean test build --console=plain` in Termux against the latest branch.
 - Review all test failures and generated JAR output before copying it.
