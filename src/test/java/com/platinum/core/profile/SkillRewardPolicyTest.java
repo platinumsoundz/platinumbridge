@@ -6,6 +6,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SkillRewardPolicyTest {
     @Test
+    void ordinaryHostileKillRewardExcludesBossEncounterTargets() {
+        assertTrue(SkillRewardPolicy.shouldAwardOrdinaryHostileKill(true, false));
+        assertFalse(SkillRewardPolicy.shouldAwardOrdinaryHostileKill(true, true));
+        assertFalse(SkillRewardPolicy.shouldAwardOrdinaryHostileKill(false, false));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
