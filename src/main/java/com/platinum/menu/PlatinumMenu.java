@@ -6147,12 +6147,18 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
                     legacy(NamedTextColor.GREEN, "") + product.name(),
                     legacy(NamedTextColor.GRAY, "") + "Category: " + marketCategoryName(product.category()),
-                    legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString(),
-                    product.sellPrice().signum() > 0
+                    product.buyEnabled()
+                            ? legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString()
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Buying disabled",
+                    product.sellEnabled()
                             ? legacy(NamedTextColor.GRAY, "") + "Sell bundle: " + product.sellPrice().toPlainString()
                             : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
-                    legacy(NamedTextColor.YELLOW, "") + "Left-click: buy",
-                    legacy(NamedTextColor.YELLOW, "") + "Right-click: sell one bundle"));
+                    product.buyEnabled()
+                            ? legacy(NamedTextColor.YELLOW, "") + "Left-click: buy"
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Left-click unavailable",
+                    product.sellEnabled()
+                            ? legacy(NamedTextColor.YELLOW, "") + "Right-click: sell one bundle"
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Right-click unavailable"));
         }
         if (matches.isEmpty()) {
             inventory.setItem(22, button(Material.BARRIER,
@@ -6198,7 +6204,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             int productIndex = start + index;
             if (MARKET_PRODUCT_SLOTS[index] != slot || productIndex >= matches.size()) continue;
             var product = matches.get(productIndex);
-            if (sell) {
+            if (sell && !product.sellEnabled()) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "This item cannot be sold here.");
+            } else if (!sell && !product.buyEnabled()) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "This item is not available for purchase.");
+            } else if (sell) {
                 var result = shop.sell(player, product.id());
                 player.sendMessage(result.successful()
                         ? legacy(NamedTextColor.GREEN, "") + result.message()
@@ -6238,12 +6248,18 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             var product = products.get(start + index);
             inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
                     legacy(NamedTextColor.GREEN, "") + product.name(),
-                    legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString(),
-                    product.sellPrice().signum() > 0
+                    product.buyEnabled()
+                            ? legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString()
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Buying disabled",
+                    product.sellEnabled()
                             ? legacy(NamedTextColor.GRAY, "") + "Sell: " + product.sellPrice().toPlainString()
                             : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
-                    legacy(NamedTextColor.YELLOW, "") + "Left-click: buy",
-                    legacy(NamedTextColor.YELLOW, "") + "Right-click: sell",
+                    product.buyEnabled()
+                            ? legacy(NamedTextColor.YELLOW, "") + "Left-click: buy"
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Left-click unavailable",
+                    product.sellEnabled()
+                            ? legacy(NamedTextColor.YELLOW, "") + "Right-click: sell"
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Right-click unavailable",
                     legacy(NamedTextColor.DARK_GRAY, "") + "Bundle: " + product.amount()));
         }
         if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
@@ -6285,7 +6301,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             int productIndex = currentPage * MARKET_PRODUCT_SLOTS.length + index;
             if (MARKET_PRODUCT_SLOTS[index] != slot || productIndex >= products.size()) continue;
             var product = products.get(productIndex);
-            if (sell) {
+            if (sell && !product.sellEnabled()) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "This item cannot be sold here.");
+            } else if (!sell && !product.buyEnabled()) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "This item is not available for purchase.");
+            } else if (sell) {
                 var result = shop.sell(player, product.id());
                 player.sendMessage(result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
                         : legacy(NamedTextColor.RED, "") + result.message());
