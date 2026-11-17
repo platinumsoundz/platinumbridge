@@ -36,6 +36,27 @@ class TestModeCommandPolicyTest {
     }
 
     @Test
+    void catalogueAcceptsOnlyKnownCategoriesAndPositivePageNumbers() {
+        for (String category : new String[]{"all", "player", "moderator", "admin",
+                "owner", "roles", "world", "diagnostics"}) {
+            assertTrue(TestModeCommandPolicy.isAllowed("setup",
+                    new String[]{"catalogue", category}), category);
+            assertTrue(TestModeCommandPolicy.isAllowed("platinum",
+                    new String[]{"setup", "catalogue", category, "2"}), category);
+        }
+        assertFalse(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"catalogue", "secrets"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"catalogue", "all", "0"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"catalogue", "all", "-1"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"catalogue", "all", "next"}));
+        assertFalse(TestModeCommandPolicy.isAllowed("setup",
+                new String[]{"catalogue", "all", "1", "extra"}));
+    }
+
+    @Test
     void rejectsWizardHelpMutationAndMalformedArgumentCounts() {
         assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard"}));
         assertFalse(TestModeCommandPolicy.isAllowed("setup", new String[]{"wizard", "help"}));
