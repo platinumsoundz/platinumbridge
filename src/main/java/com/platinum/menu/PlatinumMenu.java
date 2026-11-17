@@ -4553,7 +4553,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case "passive:deep-survey" ->
                     "Effect: adds 5% ore-drop yield chance on natural ore; placed and formed blocks are excluded.";
             case "ability:trail-mark" ->
-                    "Effect: unlocks the Wayfinder Trail Mark ability.";
+                    "Effect: tracks the nearest hostile within 24 blocks for 8 seconds."
+                            + " Sneak while grounded and not sprinting to activate; costs 8 stamina."
+                            + " Cooldown: 30 seconds. Your previous compass target is restored afterward.";
             default -> "No active gameplay effect is registered for this entitlement yet.";
         };
     }
