@@ -323,6 +323,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void rememberMobDamage(EntityDamageByEntityEvent event) {
+        if (event.getFinalDamage() <= 0.0D) return;
         Entity damager = event.getDamager();
         if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
             damager = shooter;
