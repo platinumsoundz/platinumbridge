@@ -507,7 +507,7 @@ public final class EquipmentMasteryService implements Listener {
     public void onArmourUse(EntityDamageEvent event) {
         if (!enabled() || !(event instanceof EntityDamageByEntityEvent byEntity)
                 || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
-        Monster attacker = hostileMobDamager(byEntity.getDamager());
+        LivingEntity attacker = hostileMobDamager(byEntity.getDamager());
         if (attacker == null) return;
         ItemStack[] armour = player.getInventory().getArmorContents();
         for (int slot = 0; slot < armour.length; slot++) {
