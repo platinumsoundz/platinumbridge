@@ -21,6 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.util.Vector;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,6 +50,26 @@ public final class MovementAbilityModule implements PlatinumModule {
     private final Map<UUID, String> traversalStates = new HashMap<>();
     private final Map<UUID, Long> wallRunUpkeep = new HashMap<>();
     private final Set<UUID> wallRunningPlayers = new HashSet<>();
+    private final Map<UUID, TrailMarkSession> trailMarks = new HashMap<>();
+
+    private static final class TrailMarkSession {
+        private final Monster target;
+        private final Location originalCompassTarget;
+        private final UUID worldId;
+        private Location lastMarked;
+        private int remainingTicks;
+        private BukkitTask task;
+
+        private TrailMarkSession(Monster target, Location originalCompassTarget,
+                                 Location initialMark, int durationTicks) {
+            this.target = target;
+            this.originalCompassTarget = originalCompassTarget == null
+                    ? null : originalCompassTarget.clone();
+            this.worldId = initialMark.getWorld().getUID();
+            this.lastMarked = initialMark.clone();
+            this.remainingTicks = durationTicks;
+        }
+    }
 
     @Override
     public String id() { return "movement-abilities"; }
@@ -82,6 +103,8 @@ public final class MovementAbilityModule implements PlatinumModule {
             return;
         }
         moduleContext = context;
+        context.track(this::clearTrailMarks);
+        context.registerListener(new TrailMarkLifecycleListener());
         plugin = (Platinum) context.plugin();
         abilities = plugin.getAbilityModule().service();
         survival = plugin.getSurvivalModule();
@@ -158,17 +181,69 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void trailMark(Player player) {
         Monster target = findTrailMarkTarget(player);
         if (target == null || !survival.consumeStamina(player, "trail mark", 8.0D)) return;
+        stopTrailMark(player, false);
         Location previous = player.getCompassTarget();
-        if (previous != null) previous = previous.clone();
         Location marked = target.getLocation().clone();
+        TrailMarkSession session = new TrailMarkSession(target, previous, marked, 160);
         player.setCompassTarget(marked);
-        Location restoreTarget = previous;
-        movementCue(player, "✦ TRAIL MARK", "Compass tracking " + target.getType().name().toLowerCase(java.util.Locale.ROOT));
-        moduleContext.runTaskLater(() -> {
-            if (!player.isOnline() || restoreTarget == null) return;
-            Location current = player.getCompassTarget();
-            if (sameBlock(current, marked)) player.setCompassTarget(restoreTarget);
-        }, 160L);
+        trailMarks.put(player.getUniqueId(), session);
+        movementCue(player, "✦ TRAIL MARK", "Tracking " + target.getType().name().toLowerCase(java.util.Locale.ROOT));
+        try {
+            session.task = moduleContext.runTaskTimer(() -> updateTrailMark(player, session), 1L, 5L);
+        } catch (RuntimeException schedulingFailure) {
+            stopTrailMark(player, true);
+            plugin.getLogger().warning("[Movement] Trail Mark tracking could not start: "
+                    + schedulingFailure.getMessage());
+        }
+    }
+
+    private void updateTrailMark(Player player, TrailMarkSession session) {
+        if (trailMarks.get(player.getUniqueId()) != session) return;
+        boolean compassOwned = sameBlock(player.getCompassTarget(), session.lastMarked);
+        boolean sameWorld = player.getWorld().getUID().equals(session.worldId)
+                && session.target.getWorld().getUID().equals(session.worldId);
+        boolean keepTracking = TrailMarkTrackingRules.shouldContinue(
+                player.isOnline(), !player.isDead(), session.target.isValid() && !session.target.isDead(),
+                sameWorld, compassOwned);
+        if (!keepTracking) {
+            stopTrailMark(player, true);
+            return;
+        }
+        Location next = session.target.getLocation().clone();
+        player.setCompassTarget(next);
+        session.lastMarked = next;
+        session.remainingTicks = TrailMarkTrackingRules.remainingTicks(session.remainingTicks, 5);
+        if (session.remainingTicks == 0) stopTrailMark(player, true);
+    }
+
+    private void stopTrailMark(Player player, boolean restoreCompass) {
+        if (player == null) return;
+        TrailMarkSession session = trailMarks.remove(player.getUniqueId());
+        if (session == null) return;
+        if (session.task != null && moduleContext != null) moduleContext.cancelTask(session.task);
+        boolean compassOwned = sameBlock(player.getCompassTarget(), session.lastMarked);
+        if (restoreCompass && player.isOnline()
+                && TrailMarkTrackingRules.shouldRestoreCompass(compassOwned)) {
+            Location restore = session.originalCompassTarget;
+            if (restore == null) restore = player.getWorld().getSpawnLocation();
+            player.setCompassTarget(restore.clone());
+        }
+    }
+
+    private void clearTrailMarks() {
+        for (UUID playerId : Set.copyOf(trailMarks.keySet())) {
+            Player player = plugin == null ? null : plugin.getServer().getPlayer(playerId);
+            TrailMarkSession session = trailMarks.remove(playerId);
+            if (session != null && session.task != null && moduleContext != null) {
+                moduleContext.cancelTask(session.task);
+            }
+            if (player != null && player.isOnline() && session != null
+                    && sameBlock(player.getCompassTarget(), session.lastMarked)) {
+                Location restore = session.originalCompassTarget;
+                player.setCompassTarget(restore == null
+                        ? player.getWorld().getSpawnLocation() : restore.clone());
+            }
+        }
     }
 
     private static boolean sameBlock(Location first, Location second) {
@@ -177,6 +252,13 @@ public final class MovementAbilityModule implements PlatinumModule {
                 && first.getBlockX() == second.getBlockX()
                 && first.getBlockY() == second.getBlockY()
                 && first.getBlockZ() == second.getBlockZ();
+    }
+
+    private final class TrailMarkLifecycleListener implements Listener {
+        @EventHandler
+        public void onTrailMarkQuit(PlayerQuitEvent event) {
+            stopTrailMark(event.getPlayer(), false);
+        }
     }
 
     private boolean isAbilityEnabled(String id) {
