@@ -149,13 +149,14 @@ public final class EquipmentMasteryService implements Listener {
         if (stored != null) return stored;
         // Preserve items that earned the former automatic milestone enchantments
         // before the choice-based reward system was introduced.
-        String legacy = milestone == 10 ? "unbreaking" : switch (category(item)) {
+        Category itemCategory = category(item);
+        if (itemCategory == null) return null;
+        String legacy = milestone == 10 ? "unbreaking" : switch (itemCategory) {
             case PICKAXE, AXE, SHOVEL, HOE -> "efficiency";
             case SWORD -> "sharpness";
             case BOW -> "power";
             case CROSSBOW -> "quick_charge";
             case ARMOUR -> "protection";
-            default -> null;
         };
         if (legacy == null) return null;
         return item.getEnchantments().keySet().stream()
