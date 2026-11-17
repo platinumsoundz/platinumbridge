@@ -153,6 +153,7 @@ public record SkillDefinition(
     }
 
     private static String titleCase(String id) {
+        if ("defense".equals(id)) return "Defence";
         String[] parts = id.split("[-_]");
         StringBuilder result = new StringBuilder();
         for (String part : parts) {
