@@ -109,7 +109,19 @@ public final class TestModeCommandPolicy {
         if (args.length == 0) return false;
         String route = normalise(args[0]);
         if ("catalogue".equals(route)) {
-            return args.length >= 1 && args.length <= 3;
+            if (args.length < 1 || args.length > 3) return false;
+            if (args.length >= 2 && !Set.of("all", "player", "moderator", "admin",
+                    "owner", "roles", "world", "diagnostics").contains(normalise(args[1]))) {
+                return false;
+            }
+            if (args.length == 3) {
+                try {
+                    if (Integer.parseInt(args[2]) < 1) return false;
+                } catch (NumberFormatException invalidPage) {
+                    return false;
+                }
+            }
+            return true;
         }
         if (!"wizard".equals(route) || args.length < 2) return false;
 
