@@ -8,7 +8,6 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,7 +16,6 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -69,7 +67,9 @@ public final class ImportantDropWatcher implements Listener {
                 .toList();
         for (ItemStack expectedDrop : expected) {
             Item candidate = candidates.stream()
-                    .filter(item -> item.isValid() && item.getItemStack().isSimilar(expectedDrop))
+                    .filter(item -> item.isValid() && !item.isDead()
+                            && !item.getPersistentDataContainer().has(watchKey, PersistentDataType.STRING)
+                            && item.getItemStack().isSimilar(expectedDrop))
                     .min(java.util.Comparator.comparingDouble(
                             item -> item.getLocation().distanceSquared(deathLocation)))
                     .orElse(null);
