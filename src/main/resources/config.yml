@@ -612,6 +612,10 @@ core:
     elite-templates:
       enabled: true
       ability-cooldown-ms: 14000
+    equipment:
+      enabled: true
+      # Multiplies conservative rank-based item drop chances; clamped between 0 and 1.
+      drop-chance-multiplier: 1.0
     packs:
       enabled: true
       radius: 12
