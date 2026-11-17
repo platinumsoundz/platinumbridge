@@ -31,6 +31,15 @@ public final class SkillRewardPolicy {
         return !markedNonNatural || farmingCrop;
     }
 
+    /** Shared, bounded crop classifier used by skill and profession progression. */
+    public static boolean isMatureFarmingCrop(String materialName, int age, int maximumAge) {
+        if (materialName == null || age < 0 || maximumAge < 0 || age < maximumAge) return false;
+        String name = materialName.trim().toUpperCase(java.util.Locale.ROOT);
+        return name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
+                || name.contains("BEETROOT") || name.contains("NETHER_WART")
+                || name.contains("COCOA") || name.contains("SWEET_BERRY");
+    }
+
     /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
