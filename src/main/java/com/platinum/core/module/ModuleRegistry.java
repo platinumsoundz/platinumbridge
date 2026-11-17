@@ -220,9 +220,9 @@ public final class ModuleRegistry {
             }
         }
         closed = true;
-        // Preserve the last operational feature snapshot. Resolving after shutdown
-        // would reinterpret every successfully stopped module as a blocked feature
-        // owner and emit a page of misleading validation warnings.
+        // Refresh the final closed-state snapshot silently. Normal shutdown is not
+        // a feature-validation failure and must not create warning entries.
+        resolveFeatureStates(false);
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
