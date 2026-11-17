@@ -519,12 +519,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             }
             case EMERGENCY_RESPAWN_CONFIRM -> handleEmergencyRespawnConfirmClick(player, slot);
             case TOMBSTONES -> handleTombstonesClick(player, holder.pageIndex, holder.payload, slot);
-            case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
-            case PROFESSIONS -> handleProfessionsClick(player, slot);
-            case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
-            case EQUIPMENT_MASTERY -> { if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1); }
+            case SKILLS -> handleSkillsClick(player, holder.pageIndex, slot);
+            case PROFESSIONS -> handleProfessionsClick(player, holder.pageIndex, slot);
+            case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, holder.pageIndex, slot);
+            case EQUIPMENT_MASTERY -> { if (slot == BACK_SLOT) openSkills(player, holder.pageIndex); }
             case SKILL_DETAIL -> {
-                if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
+                if (slot == BACK_SLOT) openSkills(player, holder.pageIndex);
             }
             case CHARACTER_BUILD -> handleCharacterBuildClick(player, slot);
             case CHARACTER_BUILD_RESPEC_CONFIRM -> handleCharacterBuildRespecClick(player, slot);
@@ -4539,8 +4539,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void handleCharacterBuildClick(Player player, int slot) {
         if (slot == BACK_SLOT) { openPlayerCategory(player); return; }
-        if (slot == 35) { openSkills(player, true); return; }
-        if (slot == 37) { openProfessions(player); return; }
+        if (slot == 35) { openSkills(player, 2); return; }
+        if (slot == 37) { openProfessions(player, 2); return; }
         if (slot == 39) { openProfile(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("character-build")) {
@@ -4618,14 +4618,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
-    private void openEquipmentMastery(Player player, boolean returnToProfile) {
+    private void openEquipmentMastery(Player player, int returnTarget) {
         if (!moduleEnabled("equipment-mastery") || plugin.getEquipmentMasteryModule() == null
                 || !plugin.getEquipmentMasteryModule().service().enabled()) {
             unavailable(player, "Equipment mastery is currently disabled.");
             return;
         }
         var mastery = plugin.getEquipmentMasteryModule().service();
-        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY, returnToProfile ? 1 : 0,
+        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY, returnTarget,
                 legacy(NamedTextColor.DARK_PURPLE, "") + "Equipment Mastery");
         inventory.setItem(4, button(Material.ANVIL,
                 legacy(NamedTextColor.GOLD, "") + "Master the gear you use",
@@ -4638,8 +4638,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
         putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
         putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
-        inventory.setItem(26, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your previous Character section."));
         player.openInventory(inventory);
     }
 
@@ -4700,10 +4700,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void openSkills(Player player) {
-        openSkills(player, false);
+        openSkills(player, 0);
     }
 
-    private void openSkills(Player player, boolean returnToProfile) {
+    /** Parent route: 0 = progression hub, 1 = profile, 2 = Character overview. */
+    private void openSkills(Player player, int returnTarget) {
         if (!moduleEnabled("skills") || !moduleEnabled("profiles")) {
             unavailable(player, "Skills are currently unavailable.");
             return;
@@ -4713,7 +4714,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SKILLS, returnToProfile ? 1 : 0, legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
+        Inventory inventory = createInventory(MenuPage.SKILLS, returnTarget, legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
         inventory.setItem(4, button(Material.ENCHANTED_BOOK,
                 legacy(NamedTextColor.AQUA, "") + "Skill Progress",
                 "Each skill has its own level and XP track.",
@@ -4736,23 +4737,23 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnTarget == 2 ? "Return to Character." : returnTarget == 1 ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
-    private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
-        if (slot == 25) { openEquipmentMastery(player, returnToProfile); return; }
-        if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openProgressionCategory(player); return; }
+    private void handleSkillsClick(Player player, int returnTarget, int slot) {
+        if (slot == 25) { openEquipmentMastery(player, returnTarget); return; }
+        if (slot == BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
         var skills = plugin.getSkillProgressionModule().service().skills().stream().toList();
         if (index >= skills.size()) return;
-        openSkillDetail(player, skills.get(index), returnToProfile);
+        openSkillDetail(player, skills.get(index), returnTarget);
     }
 
-    private void openSkillDetail(Player player, String skillId, boolean returnToProfile) {
+    private void openSkillDetail(Player player, String skillId, int returnTarget) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("skills")) {
             unavailable(player, "Your skill profile is not ready.");
@@ -4765,7 +4766,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         var snapshot = service.snapshot(profile, skillId);
         var definition = service.definition(skillId);
-        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnToProfile ? 1 : 0,
+        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnTarget,
                 legacy(NamedTextColor.DARK_PURPLE, "") + definition.displayName(),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
@@ -4790,6 +4791,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void openProfessions(Player player) {
+        openProfessions(player, 0);
+    }
+
+    private void openProfessions(Player player, int returnTarget) {
         if (!moduleEnabled("professions") || !plugin.getProfessionModule().enabled() || !moduleEnabled("profiles")) {
             unavailable(player, "Professions are currently unavailable.");
             return;
@@ -4800,7 +4805,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, returnTarget, legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
         boolean requireActiveJob = plugin.getConfig().getBoolean("core.professions.require-active-job", false);
         inventory.setItem(4, button(Material.ANVIL,
                 legacy(NamedTextColor.GREEN, "") + "Your Active Job: " + (service.activeJob(profile).isEmpty()
@@ -4835,14 +4840,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         : "Current: " + service.activeJob(profile),
                 "Requires confirmation; profession XP is kept."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to Skills & Progression."));
+                returnTarget == 2 ? "Return to Character." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
-    private void handleProfessionsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openProgressionCategory(player); return; }
+    private void handleProfessionsClick(Player player, int returnTarget, int slot) {
+        if (slot == BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
         if (slot == 25) {
-            Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
+            Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM, returnTarget,
                     legacy(NamedTextColor.DARK_RED, "") + "Clear Active Job?");
             confirm.setItem(11, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Clear",
                     "Remove active job selection; keep all profession XP."));
@@ -4876,18 +4881,18 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         } else {
             player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Your active job is already set. Use a confirmed respec to change your build.");
         }
-        openProfessions(player);
+        openProfessions(player, returnTarget);
     }
 
-    private void handleProfessionJobConfirmClick(Player player, int slot) {
-        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player); return; }
+    private void handleProfessionJobConfirmClick(Player player, int returnTarget, int slot) {
+        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player, returnTarget); return; }
         if (slot != 11 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
         var service = plugin.getProfessionModule().service();
         String previous = service.activeJob(profile);
-        if (previous.isEmpty()) { openProfessions(player); return; }
-        if (!service.clearActiveJob(profile, true)) { openProfessions(player); return; }
+        if (previous.isEmpty()) { openProfessions(player, returnTarget); return; }
+        if (!service.clearActiveJob(profile, true)) { openProfessions(player, returnTarget); return; }
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
             player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Active job cleared. Your profession XP is unchanged.");
@@ -4897,7 +4902,15 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             plugin.getLogger().warning("[Professions] Could not save active job reset for "
                     + player.getUniqueId() + ": " + failure.getMessage());
         }
-        openProfessions(player);
+        openProfessions(player, returnTarget);
+    }
+
+    private void openCharacterParent(Player player, int returnTarget) {
+        switch (returnTarget) {
+            case 2 -> openCharacterBuild(player);
+            case 1 -> openProfile(player);
+            default -> openProgressionCategory(player);
+        }
     }
 
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
