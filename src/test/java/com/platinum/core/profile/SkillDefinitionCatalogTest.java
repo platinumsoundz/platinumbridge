@@ -61,7 +61,7 @@ class SkillDefinitionCatalogTest {
         var builds = new CharacterBuildService(100, 5,
                 CharacterBuildCatalog.defaults(), catalogue.ordered());
         var profile = new PlayerProfile(UUID.randomUUID());
-        profile.setLongStatistic("skills.alchemy.level", 6L);
+        profile.setLongStatistic("skills.alchemy.experience", 500L);
 
         var derived = builds.derivedAttributes(profile);
         assertEquals(1.10D, derived.value("damage"), 0.0001D);
