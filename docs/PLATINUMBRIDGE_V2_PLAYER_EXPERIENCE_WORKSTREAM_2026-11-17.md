@@ -326,3 +326,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Follow-up hardening: immature ageable crops are now marked when planted, not only after they mature. This closes the placed-crop farming gap that remained when placement checks required a mature crop. Marker cleanup scheduling failure retains the marker and logs once, preserving fail-closed reward handling.
+
+
+### Character stat gameplay consumers — 2026-11-17
+
+- Added a gated Character Build gameplay-effects listener for the previously projection-only Mining Speed and Gathering Yield stats.
+- Mining Speed is applied through Paper's native player block-break-speed attribute using one stable, transient Platinum modifier. The modifier is refreshed on join and every second, removed when the feature is disabled, and cleaned up on module shutdown.
+- Gathering Yield applies a bounded bonus chance to eligible natural ore, mature crop and wood/leaf drops. It checks the shared persistent provenance service first, so player-placed or formed resources do not receive the bonus. Per-item stack sizes remain within their normal maximum.
+- Added pure bounded-rule tests for mining multiplier caps, yield probability boundaries and invalid inputs. Source-only; local Gradle and live Paper behaviour still need verification.

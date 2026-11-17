@@ -9,6 +9,7 @@ public final class CharacterBuildModule implements PlatinumModule {
     private final Platinum plugin;
     private CharacterBuildService service;
     private CharacterStatProvider statProvider;
+    private CharacterBuildGameplayEffects gameplayEffects;
 
     public CharacterBuildModule(Platinum plugin) { this.plugin = plugin; }
 
@@ -37,6 +38,10 @@ public final class CharacterBuildModule implements PlatinumModule {
                 CharacterBuildCatalog.fromConfig(plugin.getConfig().getConfigurationSection("core.progression.build")),
                 skillDefinitions);
         statProvider = new CharacterStatProvider(service);
+        gameplayEffects = new CharacterBuildGameplayEffects(plugin);
+        context.track(gameplayEffects);
+        context.registerListener(gameplayEffects);
+        context.runTaskTimer(gameplayEffects::refreshOnlinePlayers, 20L, 20L);
     }
 
     public CharacterStatProvider statProvider() {
