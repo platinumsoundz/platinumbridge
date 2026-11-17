@@ -55,6 +55,11 @@ public final class CharacterBuildCatalog {
 
     public Map<String, Specialisation> specialisations() { return specialisations; }
 
+    /** The configured build node for the given identifier, or null when unknown. */
+    public CharacterBuildService.Node node(String id) {
+        return id == null ? null : nodes.get(normalize(id));
+    }
+
     private static void loadNodes(ConfigurationSection section, Map<String, CharacterBuildService.Node> nodes) {
         if (section == null) return;
         int custom = 0;

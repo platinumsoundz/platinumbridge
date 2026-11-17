@@ -76,4 +76,39 @@ class CharacterBuildServiceTest {
         assertEquals(1L, profile.longStatistic("manual.ability.unlock"));
     }
 
+    @Test void configuredNodesExtendTheTreeAndContributeToDerivedAttributes() {
+        org.bukkit.configuration.file.YamlConfiguration yaml =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        yaml.set("build.nodes.warden.cost", 1);
+        yaml.set("build.nodes.warden.prerequisite", "fortitude");
+        yaml.set("build.nodes.warden.attributes.defence", 0.07D);
+        CharacterBuildService configured = new CharacterBuildService(100, 5,
+                CharacterBuildCatalog.fromConfig(yaml.getConfigurationSection("build")));
+
+        assertTrue(configured.skillTree().containsKey("warden"));
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(16);
+        assertEquals(CharacterBuildService.PurchaseResult.PREREQUISITE_REQUIRED,
+                configured.unlock(profile, "warden"));
+        configured.unlock(profile, "endurance");
+        configured.unlock(profile, "fortitude");
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, configured.unlock(profile, "warden"));
+        assertEquals(0.09D, configured.derivedAttributes(profile).value("defence"), 0.0001D);
+    }
+
+    @Test void configuredSpecialisationsAreSelectableWithTheirOwnBonuses() {
+        org.bukkit.configuration.file.YamlConfiguration yaml =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        yaml.set("build.specialisations.guardian.attributes.defence", 0.05D);
+        CharacterBuildService configured = new CharacterBuildService(100, 5,
+                CharacterBuildCatalog.fromConfig(yaml.getConfigurationSection("build")));
+
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertTrue(configured.selectSpecialisation(profile, "guardian"));
+        assertEquals("guardian", configured.specialisation(profile));
+        assertEquals(0.05D, configured.derivedAttributes(profile).value("defence"), 0.0001D);
+        assertThrows(IllegalArgumentException.class,
+                () -> configured.selectSpecialisation(profile, "not-real"));
+    }
+
 }
