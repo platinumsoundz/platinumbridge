@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **471**
-- Test Java files: **293**
+- Main Java files: **475**
+- Test Java files: **297**
 - Markdown documents: **332**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -40,6 +40,7 @@
 | com.platinum.core.ability | AbilityService | [src/main/java/com/platinum/core/ability/AbilityService.java](../../src/main/java/com/platinum/core/ability/AbilityService.java) |
 | com.platinum.core.ability | AerialTraversalModule | [src/main/java/com/platinum/core/ability/AerialTraversalModule.java](../../src/main/java/com/platinum/core/ability/AerialTraversalModule.java) |
 | com.platinum.core.ability | MovementAbilityModule | [src/main/java/com/platinum/core/ability/MovementAbilityModule.java](../../src/main/java/com/platinum/core/ability/MovementAbilityModule.java) |
+| com.platinum.core.ability | TrailMarkTrackingRules | [src/main/java/com/platinum/core/ability/TrailMarkTrackingRules.java](../../src/main/java/com/platinum/core/ability/TrailMarkTrackingRules.java) |
 | com.platinum.core.admin | AdminModule | [src/main/java/com/platinum/core/admin/AdminModule.java](../../src/main/java/com/platinum/core/admin/AdminModule.java) |
 | com.platinum.core.admin | DeveloperSettingsService | [src/main/java/com/platinum/core/admin/DeveloperSettingsService.java](../../src/main/java/com/platinum/core/admin/DeveloperSettingsService.java) |
 | com.platinum.core.admin | SettingDefinition | [src/main/java/com/platinum/core/admin/SettingDefinition.java](../../src/main/java/com/platinum/core/admin/SettingDefinition.java) |
@@ -306,7 +307,9 @@
 | com.platinum.core.population | PopulationTickBudget | [src/main/java/com/platinum/core/population/PopulationTickBudget.java](../../src/main/java/com/platinum/core/population/PopulationTickBudget.java) |
 | com.platinum.core.profession | GatheringChainService | [src/main/java/com/platinum/core/profession/GatheringChainService.java](../../src/main/java/com/platinum/core/profession/GatheringChainService.java) |
 | com.platinum.core.profession | ProfessionModule | [src/main/java/com/platinum/core/profession/ProfessionModule.java](../../src/main/java/com/platinum/core/profession/ProfessionModule.java) |
+| com.platinum.core.profession | ProfessionProgressionLabels | [src/main/java/com/platinum/core/profession/ProfessionProgressionLabels.java](../../src/main/java/com/platinum/core/profession/ProfessionProgressionLabels.java) |
 | com.platinum.core.profession | ProfessionProgressionService | [src/main/java/com/platinum/core/profession/ProfessionProgressionService.java](../../src/main/java/com/platinum/core/profession/ProfessionProgressionService.java) |
+| com.platinum.core.profile | CharacterBuildDisplayLabels | [src/main/java/com/platinum/core/profile/CharacterBuildDisplayLabels.java](../../src/main/java/com/platinum/core/profile/CharacterBuildDisplayLabels.java) |
 | com.platinum.core.profile | CharacterBuildModule | [src/main/java/com/platinum/core/profile/CharacterBuildModule.java](../../src/main/java/com/platinum/core/profile/CharacterBuildModule.java) |
 | com.platinum.core.profile | CharacterBuildService | [src/main/java/com/platinum/core/profile/CharacterBuildService.java](../../src/main/java/com/platinum/core/profile/CharacterBuildService.java) |
 | com.platinum.core.profile | CharacterStatProvider | [src/main/java/com/platinum/core/profile/CharacterStatProvider.java](../../src/main/java/com/platinum/core/profile/CharacterStatProvider.java) |
@@ -327,6 +330,7 @@
 | com.platinum.core.profile | SkillDefinitionCatalog | [src/main/java/com/platinum/core/profile/SkillDefinitionCatalog.java](../../src/main/java/com/platinum/core/profile/SkillDefinitionCatalog.java) |
 | com.platinum.core.profile | SkillProgressionModule | [src/main/java/com/platinum/core/profile/SkillProgressionModule.java](../../src/main/java/com/platinum/core/profile/SkillProgressionModule.java) |
 | com.platinum.core.profile | SkillProgressionService | [src/main/java/com/platinum/core/profile/SkillProgressionService.java](../../src/main/java/com/platinum/core/profile/SkillProgressionService.java) |
+| com.platinum.core.profile | SkillRewardSourceLabels | [src/main/java/com/platinum/core/profile/SkillRewardSourceLabels.java](../../src/main/java/com/platinum/core/profile/SkillRewardSourceLabels.java) |
 | com.platinum.core.property | ClaimProtectionRules | [src/main/java/com/platinum/core/property/ClaimProtectionRules.java](../../src/main/java/com/platinum/core/property/ClaimProtectionRules.java) |
 | com.platinum.core.property | PropertyDataStore | [src/main/java/com/platinum/core/property/PropertyDataStore.java](../../src/main/java/com/platinum/core/property/PropertyDataStore.java) |
 | com.platinum.core.property | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
@@ -503,6 +507,7 @@
 | com.platinum.config | ModuleConfigurationTest | [src/test/java/com/platinum/config/ModuleConfigurationTest.java](../../src/test/java/com/platinum/config/ModuleConfigurationTest.java) |
 | com.platinum.core.ability | AbilityCooldownMathTest | [src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java](../../src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java) |
 | com.platinum.core.ability | AbilityDefinitionTest | [src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java](../../src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java) |
+| com.platinum.core.ability | TrailMarkTrackingRulesTest | [src/test/java/com/platinum/core/ability/TrailMarkTrackingRulesTest.java](../../src/test/java/com/platinum/core/ability/TrailMarkTrackingRulesTest.java) |
 | com.platinum.core.admin | SettingDefinitionTest | [src/test/java/com/platinum/core/admin/SettingDefinitionTest.java](../../src/test/java/com/platinum/core/admin/SettingDefinitionTest.java) |
 | com.platinum.core.adventure | CompanionAcquisitionEvidenceAuthorityTest | [src/test/java/com/platinum/core/adventure/CompanionAcquisitionEvidenceAuthorityTest.java](../../src/test/java/com/platinum/core/adventure/CompanionAcquisitionEvidenceAuthorityTest.java) |
 | com.platinum.core.adventure | CompanionAcquisitionRulesTest | [src/test/java/com/platinum/core/adventure/CompanionAcquisitionRulesTest.java](../../src/test/java/com/platinum/core/adventure/CompanionAcquisitionRulesTest.java) |
@@ -672,7 +677,9 @@
 | com.platinum.core.population | PopulationTickBudgetTest | [src/test/java/com/platinum/core/population/PopulationTickBudgetTest.java](../../src/test/java/com/platinum/core/population/PopulationTickBudgetTest.java) |
 | com.platinum.core.profession | GatheringChainServiceTest | [src/test/java/com/platinum/core/profession/GatheringChainServiceTest.java](../../src/test/java/com/platinum/core/profession/GatheringChainServiceTest.java) |
 | com.platinum.core.profession | ProfessionModuleTest | [src/test/java/com/platinum/core/profession/ProfessionModuleTest.java](../../src/test/java/com/platinum/core/profession/ProfessionModuleTest.java) |
+| com.platinum.core.profession | ProfessionProgressionLabelsTest | [src/test/java/com/platinum/core/profession/ProfessionProgressionLabelsTest.java](../../src/test/java/com/platinum/core/profession/ProfessionProgressionLabelsTest.java) |
 | com.platinum.core.profession | ProfessionProgressionServiceTest | [src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java](../../src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java) |
+| com.platinum.core.profile | CharacterBuildDisplayLabelsTest | [src/test/java/com/platinum/core/profile/CharacterBuildDisplayLabelsTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildDisplayLabelsTest.java) |
 | com.platinum.core.profile | CharacterBuildServiceTest | [src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java) |
 | com.platinum.core.profile | CharacterStatProviderTest | [src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java](../../src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java) |
 | com.platinum.core.profile | LeaderboardServiceTest | [src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java](../../src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java) |
@@ -683,6 +690,7 @@
 | com.platinum.core.profile | ProgressionServiceTest | [src/test/java/com/platinum/core/profile/ProgressionServiceTest.java](../../src/test/java/com/platinum/core/profile/ProgressionServiceTest.java) |
 | com.platinum.core.profile | SkillDefinitionCatalogTest | [src/test/java/com/platinum/core/profile/SkillDefinitionCatalogTest.java](../../src/test/java/com/platinum/core/profile/SkillDefinitionCatalogTest.java) |
 | com.platinum.core.profile | SkillProgressionServiceTest | [src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java](../../src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java) |
+| com.platinum.core.profile | SkillRewardSourceLabelsTest | [src/test/java/com/platinum/core/profile/SkillRewardSourceLabelsTest.java](../../src/test/java/com/platinum/core/profile/SkillRewardSourceLabelsTest.java) |
 | com.platinum.core.property | ClaimProtectionRulesTest | [src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java](../../src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java) |
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
