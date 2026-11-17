@@ -606,12 +606,11 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     private boolean isMasteryTarget(LivingEntity target) {
-        if (target instanceof Monster) return true;
         EntityType type = target.getType();
-        if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
-                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN) return true;
+        boolean vanillaBoss = type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
+                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN;
         String rank = target.getPersistentDataContainer().get(mobRankKey, PersistentDataType.STRING);
-        return "boss".equalsIgnoreCase(rank);
+        return EquipmentMasteryCombatRules.isEligibleTarget(target instanceof Monster, vanillaBoss, rank);
     }
 
     private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
