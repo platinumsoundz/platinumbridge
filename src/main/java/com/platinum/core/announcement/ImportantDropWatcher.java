@@ -55,21 +55,29 @@ public final class ImportantDropWatcher implements Listener {
 
         World world = event.getEntity().getWorld();
         Location deathLocation = event.getEntity().getLocation().clone();
+        java.util.Set<UUID> preExistingItems = world.getNearbyEntities(
+                        deathLocation, 3.0D, 3.0D, 3.0D).stream()
+                .filter(entity -> entity instanceof Item)
+                .map(org.bukkit.entity.Entity::getUniqueId)
+                .collect(java.util.stream.Collectors.toSet());
         long delaySeconds = plugin.getConfig().getLong(
                 "core.announcements.categories.important-drops.delay-seconds",
                 ImportantDropRules.DEFAULT_DELAY_SECONDS);
         long delayTicks = ImportantDropRules.delayTicks(delaySeconds);
-        context.runTaskLater(() -> markSpawnedDrops(world, deathLocation, expected, delayTicks), 1L);
+        context.runTaskLater(
+                () -> markSpawnedDrops(world, deathLocation, expected, preExistingItems, delayTicks), 1L);
     }
 
     private void markSpawnedDrops(World world, Location deathLocation,
-                                  List<ItemStack> expected, long delayTicks) {
+                                  List<ItemStack> expected, java.util.Set<UUID> preExistingItems,
+                                  long delayTicks) {
         if (world == null || deathLocation.getWorld() == null
                 || !world.getUID().equals(deathLocation.getWorld().getUID())) return;
         List<Item> candidates = world.getNearbyEntities(deathLocation, 3.0D, 3.0D, 3.0D).stream()
                 .filter(entity -> entity instanceof Item)
                 .map(entity -> (Item) entity)
                 .filter(item -> item.isValid() && !item.isDead()
+                        && !preExistingItems.contains(item.getUniqueId())
                         && !item.getPersistentDataContainer().has(watchKey, PersistentDataType.STRING))
                 .toList();
         for (ItemStack expectedDrop : expected) {
