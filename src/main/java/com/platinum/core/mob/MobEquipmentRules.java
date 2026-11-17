@@ -68,7 +68,9 @@ public final class MobEquipmentRules {
         if (suppressRewards || !Float.isFinite(baseChance) || !Double.isFinite(multiplier)) return 0.0F;
         double boundedBase = Math.max(0.0D, Math.min(1.0D, baseChance));
         double boundedMultiplier = Math.max(0.0D, Math.min(1.0D, multiplier));
-        return (float) (boundedBase * boundedMultiplier);
+        // Bukkit rolls each equipment slot independently; distribute the rank's
+        // per-mob loot budget across the maximum six generated equipment slots.
+        return (float) (boundedBase * boundedMultiplier / 6.0D);
     }
 
     private static Material meleeMaterial(String tier, boolean axe) {
