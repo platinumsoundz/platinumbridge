@@ -105,9 +105,9 @@ class CharacterBuildServiceTest {
         assertTrue(builds.canUnlock(profile, "duelist"));
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "duelist"));
         assertTrue(builds.declaresEntitlement("passive:measured-strike"));
-        assertTrue(builds.declaresEntitlement("ability:trail_mark"));
+        assertTrue(builds.declaresEntitlement("ability:trail-mark"));
         assertTrue(builds.hasEntitlement(profile, "passive:measured-strike"));
-        assertFalse(builds.hasEntitlement(profile, "ability:trail_mark"));
+        assertFalse(builds.hasEntitlement(profile, "ability:trail-mark"));
     }
 
     @Test void builtInCombatPassivesContributeToTheSharedDerivedStatBreakdown() {
