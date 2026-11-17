@@ -333,19 +333,27 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     public static long totalXpForLevel(int targetLevel, long base, long increment, int maximum) {
-        int target = Math.max(1, Math.min(maximum, targetLevel));
+        int safeMaximum = Math.max(1, Math.min(100, maximum));
+        long safeBase = Math.max(1L, Math.min(1_000_000L, base));
+        long safeIncrement = Math.max(0L, Math.min(1_000_000L, increment));
+        int target = Math.max(1, Math.min(safeMaximum, targetLevel));
         long total = 0L;
         for (int level = 1; level < target; level++) {
-            total = Math.addExact(total, Math.addExact(base, Math.multiplyExact(level - 1L, increment)));
+            total = Math.addExact(total,
+                    Math.addExact(safeBase, Math.multiplyExact(level - 1L, safeIncrement)));
         }
         return total;
     }
 
     public static int levelForExperience(long experience, long base, long increment, int maximum) {
+        int safeMaximum = Math.max(1, Math.min(100, maximum));
+        long safeBase = Math.max(1L, Math.min(1_000_000L, base));
+        long safeIncrement = Math.max(0L, Math.min(1_000_000L, increment));
         long remaining = Math.max(0L, experience);
         int level = 1;
-        while (level < maximum) {
-            long required = Math.addExact(base, Math.multiplyExact(level - 1L, increment));
+        while (level < safeMaximum) {
+            long required = Math.addExact(safeBase,
+                    Math.multiplyExact(level - 1L, safeIncrement));
             if (remaining < required) break;
             remaining -= required;
             level++;
