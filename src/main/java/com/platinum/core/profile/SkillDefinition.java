@@ -1,7 +1,9 @@
 package com.platinum.core.profile;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -14,6 +16,7 @@ public record SkillDefinition(
         long incrementPerLevel,
         int maximumLevel,
         Set<String> linkedAttributes,
+        Map<String, Double> attributeBonusesPerLevel,
         Set<String> rewardSourceIds) {
 
     /** Attribute links are metadata only; consumers must be explicitly integrated before effects apply. */
@@ -26,6 +29,14 @@ public record SkillDefinition(
             "block-break.foraging", "block-break.mining", "fishing.catch",
             "block-break.excavation", "movement.milestone", "potion.brew", "item.enchant");
 
+    /** Compatibility constructor for existing definitions using Platinum's default per-level effects. */
+    public SkillDefinition(String id, String displayName, Category category,
+                           long baseXpPerLevel, long incrementPerLevel, int maximumLevel,
+                           Set<String> linkedAttributes, Set<String> rewardSourceIds) {
+        this(id, displayName, category, baseXpPerLevel, incrementPerLevel, maximumLevel,
+                linkedAttributes, defaultBonuses(id, linkedAttributes), rewardSourceIds);
+    }
+
     public SkillDefinition {
         id = normalizeId(id);
         displayName = requireText(displayName, "displayName");
@@ -35,6 +46,10 @@ public record SkillDefinition(
             throw new IllegalArgumentException("Invalid per-skill XP curve.");
         }
         linkedAttributes = immutableIds(linkedAttributes, "linkedAttributes");
+        attributeBonusesPerLevel = immutableBonuses(attributeBonusesPerLevel);
+        if (!linkedAttributes.containsAll(attributeBonusesPerLevel.keySet())) {
+            throw new IllegalArgumentException("Skill stat bonuses must use declared linked attributes: " + id);
+        }
         rewardSourceIds = immutableIds(rewardSourceIds, "rewardSourceIds");
         if (!SUPPORTED_ATTRIBUTES.containsAll(linkedAttributes)) {
             throw new IllegalArgumentException("Skill links to an unknown character attribute: " + linkedAttributes);
@@ -74,7 +89,39 @@ public record SkillDefinition(
             case "enchanting" -> Set.of("item.enchant");
             default -> Set.of();
         };
-        return new SkillDefinition(id, titleCase(id), category, baseXp, increment, maximumLevel, attributes, rewards);
+        return new SkillDefinition(id, titleCase(id), category, baseXp, increment, maximumLevel,
+                attributes, defaultBonuses(id, attributes), rewards);
+    }
+
+    private static Map<String, Double> defaultBonuses(String rawId, Set<String> linkedAttributes) {
+        String id = normalizeId(rawId);
+        Map<String, Double> defaults = switch (id) {
+            case "defense" -> Map.of("defence", 0.01D);
+            case "agility" -> Map.of("stamina", 0.5D);
+            case "mining" -> Map.of("mining_speed", 0.01D);
+            case "farming" -> Map.of("gathering_yield", 0.01D);
+            case "foraging" -> Map.of("gathering_yield", 0.005D);
+            default -> Map.of();
+        };
+        Map<String, Double> selected = new LinkedHashMap<>();
+        defaults.forEach((attribute, amount) -> {
+            if (linkedAttributes.contains(attribute)) selected.put(attribute, amount);
+        });
+        return Map.copyOf(selected);
+    }
+
+    private static Map<String, Double> immutableBonuses(Map<String, Double> values) {
+        Objects.requireNonNull(values, "attributeBonusesPerLevel");
+        Map<String, Double> copy = new LinkedHashMap<>();
+        values.forEach((rawId, amount) -> {
+            String id = requireText(rawId, "attribute bonus ID").toLowerCase(Locale.ROOT);
+            if (!SUPPORTED_ATTRIBUTES.contains(id) || amount == null
+                    || !Double.isFinite(amount) || amount < 0.0D || amount > 10.0D) {
+                throw new IllegalArgumentException("Invalid per-level skill attribute bonus: " + rawId);
+            }
+            copy.put(id, amount);
+        });
+        return Map.copyOf(copy);
     }
 
     public static String normalizeId(String raw) {
