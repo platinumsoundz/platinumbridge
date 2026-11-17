@@ -1,5 +1,6 @@
 package com.platinum.core.profile;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -15,18 +16,33 @@ public final class CharacterBuildService {
     private final int maximumLevel;
     private final int levelsPerPoint;
     private final Map<String, Node> nodes;
+    private final Map<String, SkillDefinition> skillDefinitions;
     private final Map<String, Integer> specialisations;
     private final Map<String, Map<String, Double>> specialisationBonuses;
 
     public CharacterBuildService(int maximumLevel, int levelsPerPoint) {
-        this(maximumLevel, levelsPerPoint, CharacterBuildCatalog.defaults());
+        this(maximumLevel, levelsPerPoint, CharacterBuildCatalog.defaults(), defaultSkillDefinitions());
     }
 
     public CharacterBuildService(int maximumLevel, int levelsPerPoint, CharacterBuildCatalog catalog) {
+        this(maximumLevel, levelsPerPoint, catalog, defaultSkillDefinitions());
+    }
+
+    public CharacterBuildService(int maximumLevel, int levelsPerPoint, CharacterBuildCatalog catalog,
+                                 Collection<SkillDefinition> skillDefinitions) {
         if (maximumLevel < 1 || levelsPerPoint < 1) {
             throw new IllegalArgumentException("Build progression bounds must be positive.");
         }
         Objects.requireNonNull(catalog, "catalog");
+        Objects.requireNonNull(skillDefinitions, "skillDefinitions");
+        Map<String, SkillDefinition> configuredSkills = new LinkedHashMap<>();
+        for (SkillDefinition definition : skillDefinitions) {
+            Objects.requireNonNull(definition, "skill definition");
+            if (configuredSkills.putIfAbsent(definition.id(), definition) != null) {
+                throw new IllegalArgumentException("Duplicate skill definition: " + definition.id());
+            }
+        }
+        this.skillDefinitions = Map.copyOf(configuredSkills);
         this.maximumLevel = maximumLevel;
         this.levelsPerPoint = levelsPerPoint;
         Map<String, Node> configuredNodes = new LinkedHashMap<>();
@@ -159,11 +175,7 @@ public final class CharacterBuildService {
         values.put("defence", 0.0D);
 
         Map<String, Map<String, Double>> sources = new LinkedHashMap<>();
-        addSkill(values, sources, profile, "defense", "defence", 0.01D);
-        addSkill(values, sources, profile, "agility", "stamina", 0.5D);
-        addSkill(values, sources, profile, "mining", "mining_speed", 0.01D);
-        addSkill(values, sources, profile, "farming", "gathering_yield", 0.01D);
-        addSkill(values, sources, profile, "foraging", "gathering_yield", 0.005D);
+        skillDefinitions.values().forEach(definition -> addSkill(values, sources, profile, definition));
         for (Node node : nodes.values()) {
             if (isUnlocked(profile, node.id())) {
                 node.attributes().forEach((key, amount) -> addContribution(
@@ -181,10 +193,20 @@ public final class CharacterBuildService {
     }
 
     private static void addSkill(Map<String, Double> values, Map<String, Map<String, Double>> sources,
-                                 PlayerProfile profile, String skill, String attribute, double perLevel) {
-        long level = Math.max(1L, profile.longStatistic("skills." + skill + ".level"));
-        double amount = (level - 1L) * perLevel;
-        if (amount > 0.0D) addContribution(values, sources, attribute, "skill:" + skill, amount);
+                                 PlayerProfile profile, SkillDefinition definition) {
+        long level = Math.max(1L, profile.longStatistic("skills." + definition.id() + ".level"));
+        long levelsEarned = level - 1L;
+        definition.attributeBonusesPerLevel().forEach((attribute, perLevel) -> {
+            double amount = levelsEarned * perLevel;
+            if (Double.isFinite(amount) && amount > 0.0D) {
+                addContribution(values, sources, attribute, "skill:" + definition.id(), amount);
+            }
+        });
+    }
+
+    private static Collection<SkillDefinition> defaultSkillDefinitions() {
+        return SkillProgressionService.DEFAULT_SKILLS.stream().sorted()
+                .map(id -> SkillDefinition.defaults(id, 50L, 25L, 10_000)).toList();
     }
 
     private static void addContribution(Map<String, Double> values,
