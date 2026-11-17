@@ -8,7 +8,7 @@ import java.util.Map;
  */
 public final class SkillRewardSourceLabels {
     private static final Map<String, String> LABELS = Map.ofEntries(
-            Map.entry("projectile.hit", "Landing a successful bow or projectile hit on a living target"),
+            Map.entry("projectile.hit", "Landing a successful arrow hit on a living target"),
             Map.entry("mob-kill.hostile", "Defeating an eligible naturally spawned hostile mob"),
             Map.entry("boss.contribution", "Contributing to an eligible boss encounter"),
             Map.entry("damage.defended", "Taking eligible combat damage from a player or hostile mob"),
