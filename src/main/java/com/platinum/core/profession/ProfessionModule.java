@@ -252,8 +252,12 @@ public final class ProfessionModule implements PlatinumModule {
     }
 
     private static boolean matureCrop(Block block) {
-        if (!(block.getBlockData() instanceof Ageable ageable)) return false;
-        return ageable.getAge() >= ageable.getMaximumAge();
+        if (!(block.getBlockData() instanceof Ageable ageable)
+                || ageable.getAge() < ageable.getMaximumAge()) return false;
+        String name = block.getType().name();
+        return name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
+                || name.contains("BEETROOT") || name.contains("NETHER_WART")
+                || name.contains("COCOA") || name.contains("SWEET_BERRY");
     }
 
     private static boolean isOre(Material material) {
