@@ -99,6 +99,43 @@ public final class BossPhaseListener implements Listener {
             org.bukkit.Bukkit.getPluginManager().callEvent(
                     new com.platinum.api.event.PlatinumBossDefeatedEvent(
                             boss.getType().name(), boss.getUniqueId(), boss.getWorld().getUID(), contributions));
+            plugin.getAnnouncementService().announceWorld(
+                    "boss-defeats", "boss-defeated",
+                    com.platinum.core.announcement.WorldAnnouncementService.Importance.HIGH,
+                    "Boss defeated: " + bossName(boss) + ".", boss.getWorld());
+        }
+        announceConfiguredRareDrops(boss, event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRankedMobDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof org.bukkit.entity.Monster mob) || isBoss(mob)) return;
+        String rank = mob.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
+        if ("elite".equalsIgnoreCase(rank) || "champion".equalsIgnoreCase(rank)) {
+            plugin.getAnnouncementService().announceWorld(
+                    "elite-defeats", "ranked-mob-defeated",
+                    com.platinum.core.announcement.WorldAnnouncementService.Importance.NORMAL,
+                    rank.toUpperCase(java.util.Locale.ROOT) + " defeated: " + bossName(mob) + ".",
+                    mob.getWorld());
+        }
+        announceConfiguredRareDrops(mob, event);
+    }
+
+    private void announceConfiguredRareDrops(LivingEntity source, EntityDeathEvent event) {
+        java.util.Map<Material, Integer> quantities = new java.util.EnumMap<>(Material.class);
+        for (ItemStack drop : event.getDrops()) {
+            if (drop == null || drop.getType().isAir()
+                    || !plugin.getAnnouncementService().isConfiguredRareDrop(drop.getType())) continue;
+            quantities.merge(drop.getType(), drop.getAmount(), Integer::sum);
+        }
+        for (Map.Entry<Material, Integer> entry : quantities.entrySet()) {
+            String materialName = entry.getKey().name().replace('_', ' ');
+            plugin.getAnnouncementService().announceWorld(
+                    "rare-drops", entry.getKey().name().toLowerCase(java.util.Locale.ROOT),
+                    com.platinum.core.announcement.WorldAnnouncementService.Importance.HIGH,
+                    "Rare drop: " + entry.getValue() + "x " + materialName
+                            + " from " + bossName(source) + ".",
+                    source.getWorld());
         }
     }
 
