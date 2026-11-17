@@ -384,22 +384,27 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 }
             }
             if (nearest != null) {
-                try {
-                    var platinum = (Platinum) plugin;
-                    var profile = platinum.getPlayerProfileModule().profiles()
-                            .get(nearest.getUniqueId()).orElse(null);
-                    if (profile != null && platinum.getSkillProgressionModule().service().contains("fighting")) {
-                        int fightingLevel = platinum.getSkillProgressionModule().service()
-                                .snapshot(profile, "fighting").level();
-                        progression = 1.0D + Math.min(0.20D, Math.max(0, fightingLevel - 1) * 0.005D);
+                var platinum = (Platinum) plugin;
+                if (config.getBoolean("core.mobs.scaling.by-player-progression", false)) {
+                    try {
+                        var profile = platinum.getPlayerProfileModule().profiles()
+                                .get(nearest.getUniqueId()).orElse(null);
+                        if (profile != null && platinum.getSkillProgressionModule().service().contains("fighting")) {
+                            int fightingLevel = platinum.getSkillProgressionModule().service()
+                                    .snapshot(profile, "fighting").level();
+                            progression = 1.0D + Math.min(0.20D, Math.max(0, fightingLevel - 1) * 0.005D);
+                        }
+                    } catch (RuntimeException ignored) {
+                        progression = 1.0D;
                     }
-                    if (config.getBoolean("core.mobs.scaling.by-party-size", false)) {
+                }
+                if (config.getBoolean("core.mobs.scaling.by-party-size", false)) {
+                    try {
                         int partySize = platinum.getCommunityModule().service().partySize(nearest.getUniqueId());
                         party = 1.0D - Math.min(0.15D, Math.max(0, partySize - 1) * 0.03D);
+                    } catch (RuntimeException ignored) {
+                        party = 1.0D;
                     }
-                } catch (RuntimeException ignored) {
-                    progression = 1.0D;
-                    party = 1.0D;
                 }
             }
         }
