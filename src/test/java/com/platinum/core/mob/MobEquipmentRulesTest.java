@@ -31,6 +31,16 @@ class MobEquipmentRulesTest {
     }
 
     @Test
+    void equipmentDropEligibilityUsesTheSharedSpawnRewardPolicy() {
+        assertTrue(MobEquipmentRules.suppressesDropsForSpawnReason("SPAWNER"));
+        assertTrue(MobEquipmentRules.suppressesDropsForSpawnReason("SPAWNER_EGG"));
+        assertTrue(MobEquipmentRules.suppressesDropsForSpawnReason("DISPENSE_EGG"));
+        assertTrue(MobEquipmentRules.suppressesDropsForSpawnReason("TRIAL_SPAWNER"));
+        assertFalse(MobEquipmentRules.suppressesDropsForSpawnReason("NATURAL"));
+        assertFalse(MobEquipmentRules.suppressesDropsForSpawnReason("CHUNK_GEN"));
+    }
+
+    @Test
     void equipmentDropsAreSuppressedForPlayerControlledSpawnSources() {
         assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, 1.0D, true));
         assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, Double.NaN, false));
