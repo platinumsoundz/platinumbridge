@@ -4509,6 +4509,19 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
+        int maximumLevel = plugin.getProgressionService().maximumLevel();
+        long prestige = profile.longStatistic("build.prestige");
+        boolean prestigeReady = profile.level() >= maximumLevel
+                && profile.longStatistic("build.prestige-last-level") < maximumLevel;
+        inventory.setItem(26, button(prestigeReady ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(prestigeReady ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GRAY, "") + "Prestige Milestone",
+                "Prestige records a maximum-level milestone.",
+                "Current prestige: " + prestige,
+                "Maximum level: " + maximumLevel,
+                prestigeReady ? "Click to claim your milestone."
+                        : profile.level() < maximumLevel ? "Reach maximum level to claim."
+                        : "This maximum-level milestone has already been claimed.",
+                "Prestige does not reset XP, levels or inventory."));
         inventory.setItem(35, button(Material.ENCHANTED_BOOK,
                 legacy(NamedTextColor.AQUA, "") + "Skills • " + skillCount,
                 skillSummary.toArray(String[]::new)));
@@ -4584,6 +4597,31 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         var service = plugin.getCharacterBuildModule().service();
+        if (slot == 26) {
+            long previousPrestige = profile.longStatistic("build.prestige");
+            long previousPrestigeLevel = profile.longStatistic("build.prestige-last-level");
+            if (!service.awardPrestige(profile)) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + (profile.level()
+                        < plugin.getProgressionService().maximumLevel()
+                        ? "Reach maximum Platinum level before claiming prestige."
+                        : "Your current maximum-level prestige milestone has already been claimed."));
+            } else {
+                try {
+                    plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                    player.sendMessage(legacy(NamedTextColor.LIGHT_PURPLE, "")
+                            + "Prestige milestone claimed! Your XP, level and inventory are unchanged.");
+                } catch (java.io.IOException failure) {
+                    profile.setLongStatistic("build.prestige", previousPrestige);
+                    profile.setLongStatistic("build.prestige-last-level", previousPrestigeLevel);
+                    player.sendMessage(legacy(NamedTextColor.RED, "")
+                            + "Prestige could not be saved; the change was rolled back.");
+                    plugin.getLogger().warning("[CharacterBuild] Could not save prestige milestone for "
+                            + player.getUniqueId() + ": " + failure.getMessage());
+                }
+            }
+            openCharacterBuild(player);
+            return;
+        }
         if (List.of(10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22).contains(slot)) {
             var nodes = service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
                     com.platinum.core.profile.CharacterBuildService.Node::id)).toList();
