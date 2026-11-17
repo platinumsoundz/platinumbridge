@@ -543,3 +543,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Kept the Character catalogue and player-facing menu on the existing kebab-case entitlement ID; the movement input gate checks the same ID. Added mapping tests and a cross-component assertion against the Character build catalogue.
 - Trail Mark target selection is now a true inclusive 24-block three-dimensional radius, matching the player-facing description. Added range-boundary and invalid-number tests.
 - Source-only; tests/build and Paper gameplay verification remain outstanding.
+
+
+### PX-05 continuation — ranked equipment loot anti-farm — 2026-11-17
+
+- Found that the existing shared MobSpawnRewardPolicy already excluded spawner, spawn-egg, dispenser-egg and trial-spawner mobs from ordinary gameplay rewards, but ranked mob equipment still received its normal vanilla equipment drop chances.
+- MobProfileModule now marks those spawn origins before profile/loadout creation. Their generated ranked gear remains usable by the mob but has zero equipment drop chance, closing the repeatable gear-farming route without weakening the encounter.
+- Centralised per-slot equipment drop chance validation in MobEquipmentRules: configured multipliers and base chances are bounded, while non-finite or invalid values fail closed to zero.
+- Added regression tests for suppressed spawn origins, malformed/negative configuration and bounded loadout drop chances.
+- Existing natural-spawn rank tiers, deterministic archetypes and ordinary/hardened no-gear rules are preserved. Source-only; Gradle tests/build and Paper loot/runtime acceptance remain outstanding.
