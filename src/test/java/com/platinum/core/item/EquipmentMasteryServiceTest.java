@@ -51,6 +51,24 @@ class EquipmentMasteryServiceTest {
     }
 
     @Test
+    void exposesBalancedMilestoneRewardOptionsByEquipmentType() {
+        assertEquals(java.util.List.of("efficiency", "unbreaking"),
+                EquipmentMasteryService.rewardOptionIds(
+                        EquipmentMasteryService.Category.PICKAXE, Material.DIAMOND_PICKAXE, 5));
+        assertEquals(java.util.List.of("fortune", "silk_touch"),
+                EquipmentMasteryService.rewardOptionIds(
+                        EquipmentMasteryService.Category.PICKAXE, Material.DIAMOND_PICKAXE, 10));
+        assertEquals(java.util.List.of("sharpness", "smite"),
+                EquipmentMasteryService.rewardOptionIds(
+                        EquipmentMasteryService.Category.SWORD, Material.IRON_SWORD, 5));
+        assertEquals(java.util.List.of("feather_falling", "protection"),
+                EquipmentMasteryService.rewardOptionIds(
+                        EquipmentMasteryService.Category.ARMOUR, Material.DIAMOND_BOOTS, 5));
+        assertTrue(EquipmentMasteryService.rewardOptionIds(
+                EquipmentMasteryService.Category.SWORD, Material.IRON_SWORD, 7).isEmpty());
+    }
+
+    @Test
     void calculatesCumulativeExperienceRequiredForEachLevel() {
         assertEquals(0, EquipmentMasteryService.totalXpForLevel(1, 100, 50, 20));
         assertEquals(100, EquipmentMasteryService.totalXpForLevel(2, 100, 50, 20));
