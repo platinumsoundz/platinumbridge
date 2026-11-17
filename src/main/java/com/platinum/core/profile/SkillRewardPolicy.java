@@ -9,6 +9,14 @@ public final class SkillRewardPolicy {
         return hostileMonster && !boss;
     }
 
+    /** Fighting XP has its own source/config/cooldown gate, independent of Platinum XP. */
+    public static boolean shouldAwardFightingKill(boolean eligibleKill, long rewardAmount,
+                                                   boolean sourceAllowed, long previousAwardAt,
+                                                   long now, long cooldownMillis) {
+        return eligibleKill && rewardAmount > 0L && sourceAllowed
+                && cooldownElapsed(previousAwardAt, now, cooldownMillis);
+    }
+
     /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
