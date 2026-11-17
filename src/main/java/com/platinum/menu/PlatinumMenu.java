@@ -72,6 +72,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int SWORD_SLOT = 7;
     private static final int BACK_SLOT = 22;
     private static final int CATEGORY_BACK_SLOT = 49;
+    private static final int BOTTOM_BACK_SLOT = 49;
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
     private static final int SELL_FIRST_SLOT = 9;
     private static final int SELL_LAST_SLOT = 44;
@@ -512,7 +513,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case PROFILE_SETTINGS -> handleProfileSettingsClick(player, slot);
             case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
             case PROGRESSION -> {
-                if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openProgressionCategory(player); }
+                if (slot == BOTTOM_BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openProgressionCategory(player); }
             }
             case SURVIVAL -> {
                 if (slot == BACK_SLOT) openPlayerCategory(player);
@@ -522,9 +523,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case SKILLS -> handleSkillsClick(player, holder.pageIndex, slot);
             case PROFESSIONS -> handleProfessionsClick(player, holder.pageIndex, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, holder.pageIndex, slot);
-            case EQUIPMENT_MASTERY -> { if (slot == BACK_SLOT) openSkills(player, holder.pageIndex); }
+            case EQUIPMENT_MASTERY -> { if (slot == BOTTOM_BACK_SLOT) openSkills(player, holder.pageIndex); }
             case SKILL_DETAIL -> {
-                if (slot == BACK_SLOT) openSkills(player, holder.pageIndex);
+                if (slot == BOTTOM_BACK_SLOT) openSkills(player, holder.pageIndex);
             }
             case CHARACTER_BUILD -> handleCharacterBuildClick(player, slot);
             case CHARACTER_BUILD_RESPEC_CONFIRM -> handleCharacterBuildRespecClick(player, slot);
@@ -830,8 +831,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             if (entry.icon() == null || entry.icon() == Material.GRAY_STAINED_GLASS_PANE) continue;
             inventory.setItem(entry.slot(), button(entry.icon(), entry.title(), entry.description()));
         }
-        inventory.setItem(CATEGORY_BACK_SLOT, button(Material.BARRIER,
-                legacy(NamedTextColor.GRAY, "") + localizedText(player, "menu.close.title"),
+        inventory.setItem(CATEGORY_BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + localizedText(player, "menu.close.title"),
                 localizedText(player, "menu.close.description")));
         player.openInventory(inventory);
     }
@@ -923,7 +924,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                         "Survival & Health", "Hydration, stamina, injuries and conditions."),
                 new CategoryEntry(20, Material.WRITABLE_BOOK, "Feedback Centre", "Send a positive review or report a problem to the Platinum team."),
-                new CategoryEntry(18, plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                new CategoryEntry(45, plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                         && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
                         && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)
                         ? Material.TOTEM_OF_UNDYING : Material.GRAY_STAINED_GLASS_PANE,
@@ -1219,7 +1220,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     else unavailable(player, "The Feedback Centre is unavailable right now.");
                 }
                 else if (slot == 16) openSurvival(player);
-                else if (slot == 18) openEmergencyRespawnConfirm(player);
+                else if (slot == 45) openEmergencyRespawnConfirm(player);
                 else if (slot == 22) openTombstones(player, 0, false);
             }
             case PROGRESSION_HUB -> {
@@ -4206,12 +4207,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Track the nearest hostile mob with a personal boss bar.",
                 "Includes rank, level and current health.",
                 "This setting affects only your own display."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Settings & Help."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Settings & Help."));
         player.openInventory(inventory);
     }
 
     private void handleHudSettingsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openUtilitiesCategory(player); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openUtilitiesCategory(player); return; }
         if (slot == 11) {
             boolean state = plugin.getHudModule().toggleSidebar(player);
             player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Platinum sidebar " + (state ? "enabled." : "disabled."));
@@ -4274,12 +4275,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             inventory.setItem(22, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "No visible players yet",
                     "Players must be online and have leaderboard visibility enabled."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
     private void handleLeaderboardsClick(Player player, int selectedMetric, int slot) {
-        if (slot == BACK_SLOT) { openProgressionCategory(player); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openProgressionCategory(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profile is unavailable."); return; }
         if (slot == 4) {
@@ -4310,7 +4311,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Total Platinum XP: " + profile.experience(),
                 "Owned content definitions: " + profile.ownedContent().size(),
                 "Unique owned content instances: " + profile.contentInstances().size()));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         inventory.setItem(26, button(Material.COMPARATOR,
                 legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
                 "Choose whether a future public profile can show your details.",
@@ -4351,13 +4352,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "RPG: full progression HUD; MINIMAL: hide optional HUD;",
                 "ACCESSIBILITY: reduced visual clutter and title fades.",
                 "Your individual HUD toggles always override these defaults."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW,
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your Platinum profile."));
         player.openInventory(inventory);
     }
 
     private void handleProfileSettingsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openProfile(player); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openProfile(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your Platinum profile is unavailable."); return; }
         com.platinum.core.profile.ProfileVisibility oldVisibility = profile.profileVisibility();
@@ -4510,7 +4511,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         inventory.setItem(39, button(Material.PLAYER_HEAD,
                 legacy(NamedTextColor.YELLOW, "") + "Profile & Privacy",
                 "View your profile details and privacy settings."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
@@ -4546,7 +4547,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void handleCharacterBuildClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openPlayerCategory(player); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openPlayerCategory(player); return; }
         if (slot == 35) { openSkills(player, 2); return; }
         if (slot == 37) { openProfessions(player, 2); return; }
         if (slot == 39) { openProfile(player); return; }
@@ -4587,7 +4588,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     "Reset skill-tree choices and specialisation."));
             confirm.setItem(15, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel",
                     "Keep your current build."));
-            confirm.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+            confirm.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
             player.openInventory(confirm);
             return;
         } else { openCharacterBuild(player); return; }
@@ -4595,7 +4596,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void handleCharacterBuildRespecClick(Player player, int slot) {
-        if (slot == 15 || slot == BACK_SLOT) { openCharacterBuild(player); return; }
+        if (slot == 15 || slot == BOTTOM_BACK_SLOT) { openCharacterBuild(player); return; }
         if (slot != 11) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("character-build")) {
@@ -4646,7 +4647,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
         putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
         putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
-        inventory.setItem(BACK_SLOT, button(Material.ARROW,
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your previous Character section."));
         player.openInventory(inventory);
     }
@@ -4745,13 +4746,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnTarget == 2 ? "Return to Character." : returnTarget == 1 ? "Return to your profile." : "Return to Skills & Progression."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnTarget == 2 ? "Return to Character." : returnTarget == 1 ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
     private void handleSkillsClick(Player player, int returnTarget, int slot) {
         if (slot == 25) { openEquipmentMastery(player, returnTarget); return; }
-        if (slot == BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
+        if (slot == BOTTOM_BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
@@ -4804,7 +4805,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         details.add(legacy(NamedTextColor.GRAY, "") + "Skill XP is awarded by supported gameplay actions.");
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 legacy(NamedTextColor.GOLD, "") + "Skill Progress", details.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to all skills."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to all skills."));
         player.openInventory(inventory);
     }
 
@@ -4857,7 +4858,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 service.activeJob(profile).isEmpty() ? "No active job is selected."
                         : "Current: " + service.activeJob(profile),
                 "Requires confirmation; profession XP is kept."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 returnTarget == 2 ? "Return to Character." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
@@ -4903,7 +4904,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void handleProfessionJobConfirmClick(Player player, int returnTarget, int slot) {
-        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player, returnTarget); return; }
+        if (slot == 15 || slot == BOTTOM_BACK_SLOT) { openProfessions(player, returnTarget); return; }
         if (slot != 11 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
@@ -5124,7 +5125,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 legacy(NamedTextColor.GOLD, "") + "Your Progress", lore.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
