@@ -170,14 +170,14 @@ public final class QuestService implements Listener {
         return List.copyOf(values);
     }
     private boolean activityAvailable(String objective) {
-        return switch (objective) {
-            case "complete_dungeon" -> plugin.getConfig().getBoolean("core.dungeons.enabled", false);
-            case "complete_parkour" -> plugin.getConfig().getBoolean("core.dungeons.parkour.enabled", false)
-                    && !plugin.getConfig().getMapList("core.dungeons.parkour.courses").isEmpty();
-            case "complete_puzzle" -> plugin.getConfig().getBoolean("core.dungeons.puzzles.enabled", false)
-                    && !plugin.getConfig().getMapList("core.dungeons.puzzles.courses").isEmpty();
-            default -> true;
-        };
+        var config = plugin.getConfig();
+        return QuestChallengeAvailabilityRules.isAvailable(objective,
+                config.getBoolean("core.dungeons.enabled", false),
+                config.getBoolean("core.dungeons.parkour.enabled", false),
+                !config.getMapList("core.dungeons.parkour.courses").isEmpty(),
+                config.getBoolean("core.dungeons.puzzles.enabled", false),
+                !config.getMapList("core.dungeons.puzzles.courses").isEmpty(),
+                config.getBoolean("core.vehicles.racing.enabled", false));
     }
 
     public List<QuestState> states(Player player){
