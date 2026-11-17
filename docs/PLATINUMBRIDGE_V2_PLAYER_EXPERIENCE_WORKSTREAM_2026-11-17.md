@@ -405,3 +405,6 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Equipment mastery combat bonuses and per-item target claims now include the four named vanilla bosses and custom entities carrying `mob_rank=boss`, even when they do not implement Bukkit's `Monster` interface.
 - The same target classification is used for weapon XP, projectile XP, armour-use XP and combat bonuses. Ordinary passive living entities remain excluded.
 - Added pure target-eligibility tests. Paper runtime, boss damage balance and item-transfer acceptance remain outstanding.
+
+
+- Follow-up: named vanilla bosses without a custom rank PDC value now receive the Boss mastery reward tier, not the common-mob baseline. Added rank-normalisation coverage.
