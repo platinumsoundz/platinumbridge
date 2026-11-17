@@ -23,6 +23,15 @@ class CharacterBuildGameplayRulesTest {
     }
 
     @Test
+    void gatheringYieldRejectsPlacedResourcesSilkTouchAndLockedOre() {
+        assertTrue(CharacterBuildGameplayRules.shouldApplyGatheringYield(true, false, false, false));
+        assertTrue(CharacterBuildGameplayRules.shouldApplyGatheringYield(true, false, true, true));
+        assertFalse(CharacterBuildGameplayRules.shouldApplyGatheringYield(false, false, false, true));
+        assertFalse(CharacterBuildGameplayRules.shouldApplyGatheringYield(true, true, true, true));
+        assertFalse(CharacterBuildGameplayRules.shouldApplyGatheringYield(true, false, true, false));
+    }
+
+    @Test
     void deepSurveyOnlyAddsBoundedYieldToNaturalOre() {
         assertEquals(1.0D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.0D, true, false));
         assertEquals(1.05D, CharacterBuildGameplayRules.gatheringYieldMultiplier(1.0D, true, true));
