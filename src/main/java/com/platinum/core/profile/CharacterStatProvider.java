@@ -60,6 +60,9 @@ public final class CharacterStatProvider {
             Map<String, Value> copiedValues = new LinkedHashMap<>();
             Objects.requireNonNull(values, "values").forEach((rawId, value) -> {
                 String id = requireId(rawId);
+                if (!DEFINITIONS.containsKey(id)) {
+                    throw new IllegalArgumentException("Unknown character stat in snapshot: " + id);
+                }
                 Objects.requireNonNull(value, "stat value");
                 if (!id.equals(value.definition().id())) {
                     throw new IllegalArgumentException("Character stat map key does not match its definition: " + id);
