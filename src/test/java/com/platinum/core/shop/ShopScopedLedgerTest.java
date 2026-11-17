@@ -4,8 +4,11 @@ import com.platinum.core.setup.TestModeStoragePaths;
 import com.platinum.core.setup.TestModeStorageScope;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -16,6 +19,18 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShopScopedLedgerTest {
+    @BeforeEach
+    void setUp() {
+        MockBukkit.mock();
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (MockBukkit.isMocked()) {
+            MockBukkit.unmock();
+        }
+    }
+
     @TempDir
     Path directory;
 
