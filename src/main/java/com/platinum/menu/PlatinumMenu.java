@@ -4392,13 +4392,22 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
         var service = plugin.getCharacterBuildModule().service();
-        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, legacy(NamedTextColor.DARK_PURPLE, "") + "Character Build");
-        inventory.setItem(4, button(Material.NETHER_STAR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Your Build",
-                legacy(NamedTextColor.GRAY, "") + "Available points: " + service.availablePoints(profile),
-                legacy(NamedTextColor.GRAY, "") + "Spent points: " + service.spentPoints(profile),
+        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, legacy(NamedTextColor.DARK_PURPLE, "") + "Character • Skills & Build");
+        String activeProfession = moduleEnabled("professions") && plugin.getProfessionModule() != null
+                && plugin.getProfessionModule().enabled()
+                ? plugin.getProfessionModule().service().activeJob(profile) : "";
+        int skillCount = moduleEnabled("skills") && plugin.getSkillProgressionModule() != null
+                ? plugin.getSkillProgressionModule().service().skills().size() : 0;
+        inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.LIGHT_PURPLE, "") + player.getName(),
+                legacy(NamedTextColor.GRAY, "") + "Character level: " + profile.level(),
+                legacy(NamedTextColor.GRAY, "") + "Total Platinum XP: " + profile.experience(),
+                legacy(NamedTextColor.GRAY, "") + "Available build points: " + service.availablePoints(profile),
+                legacy(NamedTextColor.GRAY, "") + "Spent build points: " + service.spentPoints(profile),
                 legacy(NamedTextColor.GRAY, "") + "Specialisation: " + (service.specialisation(profile).isEmpty()
                         ? "Unselected" : service.specialisation(profile)),
-                legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige")));
+                legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige"),
+                legacy(NamedTextColor.GRAY, "") + "Tracked skills: " + skillCount,
+                legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None" : activeProfession)));
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
         int index = 0;
         for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
@@ -4435,20 +4444,46 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
         var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, buildGameplayEnabled);
         inventory.setItem(24, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
-                "Health: " + attributes.valueOrBase("health"), "Stamina: " + attributes.valueOrBase("stamina"),
-                "Mining speed: " + attributes.valueOrBase("mining_speed"),
-                "Gathering yield: " + attributes.valueOrBase("gathering_yield"),
-                "Damage: " + attributes.valueOrBase("damage"), "Defence: " + attributes.valueOrBase("defence"),
-                attributes.enabled() ? "Character build bonuses active" : "Character build bonuses disabled"));
+                characterAttributeLine(attributes, "health"),
+                characterAttributeLine(attributes, "stamina"),
+                characterAttributeLine(attributes, "mining_speed"),
+                characterAttributeLine(attributes, "gathering_yield"),
+                characterAttributeLine(attributes, "damage"),
+                characterAttributeLine(attributes, "defence"),
+                attributes.enabled() ? "Bonus = skill levels + unlocked build nodes + specialisation."
+                        : "Build bonuses are disabled; base values are shown."));
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
+        inventory.setItem(35, button(Material.ENCHANTED_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "Skills",
+                "Open all " + skillCount + " individual skill tracks."));
+        inventory.setItem(37, button(Material.ANVIL,
+                legacy(NamedTextColor.GREEN, "") + "Professions",
+                "View profession levels, XP and active job."));
+        inventory.setItem(39, button(Material.PLAYER_HEAD,
+                legacy(NamedTextColor.YELLOW, "") + "Profile & Privacy",
+                "View your profile details and privacy settings."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
+    private String characterAttributeLine(com.platinum.core.profile.CharacterStatProvider.Snapshot snapshot,
+                                          String id) {
+        var definition = plugin.getCharacterBuildModule().statProvider().definitions().get(id);
+        var value = snapshot.values().get(id);
+        double total = value == null ? definition.baseValue() : value.value();
+        double bonus = value == null ? 0.0D : value.bonus();
+        return definition.displayName() + ": " + String.format(java.util.Locale.ROOT, "%.2f", total)
+                + " (base " + String.format(java.util.Locale.ROOT, "%.2f", definition.baseValue())
+                + ", bonus +" + String.format(java.util.Locale.ROOT, "%.2f", bonus) + ")";
+    }
+
     private void handleCharacterBuildClick(Player player, int slot) {
         if (slot == BACK_SLOT) { openPlayerCategory(player); return; }
+        if (slot == 35) { openSkills(player, true); return; }
+        if (slot == 37) { openProfessions(player); return; }
+        if (slot == 39) { openProfile(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("character-build")) {
             unavailable(player, "Your character build service or profile is not ready; no change was made.");
