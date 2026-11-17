@@ -866,6 +866,8 @@ core:
       farming-harvest-xp: 2
       fishing-catch-xp: 5
       fighting-kill-xp: 3
+      # Independent persisted anti-farm cooldown for Fighting XP; does not use Platinum XP cooldown.
+      fighting-kill-cooldown-seconds: 3
       foraging-block-xp: 1
       excavation-block-xp: 1
       archery-hit-xp: 2
