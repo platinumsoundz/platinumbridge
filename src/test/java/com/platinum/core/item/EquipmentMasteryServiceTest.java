@@ -32,6 +32,16 @@ class EquipmentMasteryServiceTest {
     }
 
     @Test
+    void formedBlocksAreClassifiedForNonNaturalMasteryProtection() {
+        assertTrue(EquipmentMasteryService.isMasteryResourceBlock(Material.STONE));
+        assertTrue(EquipmentMasteryService.isMasteryResourceBlock(Material.OAK_LOG));
+        assertTrue(EquipmentMasteryService.isMasteryResourceBlock(Material.DIRT));
+        assertTrue(EquipmentMasteryService.isMasteryResourceBlock(Material.OAK_LEAVES));
+        assertFalse(EquipmentMasteryService.isMasteryResourceBlock(Material.GLASS));
+        assertFalse(EquipmentMasteryService.isMasteryResourceBlock(Material.DIAMOND_SWORD));
+    }
+
+    @Test
     void experienceThresholdsIncreaseGraduallyAndRemainBounded() {
         assertEquals(1, EquipmentMasteryService.levelForExperience(0, 100, 50, 20));
         assertEquals(1, EquipmentMasteryService.levelForExperience(99, 100, 50, 20));
