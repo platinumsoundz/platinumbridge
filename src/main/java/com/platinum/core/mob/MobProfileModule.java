@@ -56,6 +56,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey equipmentAppliedKey;
     private NamespacedKey mobEquipmentRankKey;
     private NamespacedKey mobEquipmentArchetypeKey;
+    private NamespacedKey noMobEquipmentDropsKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private final Set<UUID> pendingNameplateRefreshes = new HashSet<>();
     private long mobTrackerPulse;
@@ -108,6 +109,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         equipmentAppliedKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_applied");
         mobEquipmentRankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_rank");
         mobEquipmentArchetypeKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_equipment_archetype");
+        noMobEquipmentDropsKey = com.platinum.core.persistence.PersistentDataKeys.key("no_mob_equipment_drops");
         if (context.isFeatureEnabled("mobs.core")) {
             context.registerListener(this);
             context.runTaskLater(this::refreshLoadedEntities, 1L);
@@ -138,6 +140,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 event.setCancelled(true);
                 return;
             }
+        }
+        if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(
+                event.getSpawnReason().name())) {
+            monster.getPersistentDataContainer().set(noMobEquipmentDropsKey, PersistentDataType.BYTE, (byte) 1);
         }
         ensureProfile(monster);
         assignPack(monster);
@@ -184,9 +190,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         if (equipment == null) return;
         double multiplier = plugin.getConfig().getDouble(
                 "core.mobs.equipment.drop-chance-multiplier", 1.0D);
-        if (!Double.isFinite(multiplier)) multiplier = 1.0D;
-        float dropChance = (float) Math.max(0.0D, Math.min(1.0D,
-                loadout.dropChance() * Math.max(0.0D, Math.min(1.0D, multiplier))));
+        boolean suppressDrops = monster.getPersistentDataContainer()
+                .has(noMobEquipmentDropsKey, PersistentDataType.BYTE);
+        float dropChance = MobEquipmentRules.dropChance(loadout.dropChance(), multiplier, suppressDrops);
         String armourPrefix = loadout.armour().name().replace("_CHESTPLATE", "");
         equipIfEmpty(equipment.getHelmet(), equipment::setHelmet,
                 equipment::setHelmetDropChance, armourPrefix + "_HELMET", rank(monster),
