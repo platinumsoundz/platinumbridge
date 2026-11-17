@@ -88,6 +88,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private boolean fightingRewardUnavailableLogged;
     private final Set<String> disabledSkillHooks = new HashSet<>();
     private final Set<String> ignoredSkillSources = new HashSet<>();
+    private final Set<String> loggedSkillAwardFailures = new HashSet<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -692,9 +693,12 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             }
             return true;
         } catch (RuntimeException failure) {
-            if (disabledSkillHooks.add(skillId)) {
-                plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP; this reward hook "
-                        + "will remain fail-closed: " + failure.getMessage());
+            // A malformed/overflowing individual profile must not disable this
+            // skill for every other player on the server.
+            if (loggedSkillAwardFailures.add(skillId)) {
+                plugin.getLogger().warning("[Skills] A " + skillId
+                        + " reward failed for an individual player; the hook remains available to others: "
+                        + failure.getMessage());
             }
             return false;
         }
