@@ -63,6 +63,22 @@ references:
 - Definitions are currently loaded into an in-memory registry at startup. Hot reload, live entity migration, content updates and per-definition persistence are not implemented.
 - The YAML loader currently scans top-level `.yml` files only.
 
+## Equipment Mastery metadata
+
+Content tags may include one rarity label: `common`, `uncommon`, `rare`, `epic`, `legendary` or `mythic`. The equivalent `rarity.<label>` form is also accepted. Equipment Mastery uses the highest recognised rarity tag as a small, bounded modifier; unknown tags are ignored.
+
+The following optional numeric attributes are consumed by Equipment Mastery when the item carries the matching canonical `content_id`:
+
+| Attribute | Applied to |
+|---|---|
+| `mastery.damage_multiplier` | Melee mastery damage |
+| `mastery.projectile_multiplier` | Bow/crossbow mastery damage |
+| `mastery.defence_multiplier` | Armour mastery damage reduction |
+| `mastery.mining_multiplier` | Pickaxe mastery XP bonus |
+| `mastery.durability_multiplier` | Mastery durability-save chance |
+
+Each attribute is clamped to 0.75–1.25. Rarity, the applicable attribute and generated mob-equipment rank modifiers are combined and clamped again, while the existing global mastery caps remain authoritative. Built-in content does not currently declare these optional modifiers; ordinary vanilla items retain neutral metadata modifiers.
+
 ## Current integration
 
 - Built-in Platinum Sword and Grappling Hook have canonical content IDs and retain their existing legacy item IDs.
