@@ -13,6 +13,15 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void fightingKillRewardsHaveAnIndependentConfiguredEligibilityGate() {
+        assertTrue(SkillRewardPolicy.shouldAwardFightingKill(true, 3L, true, 0L, 10_000L, 3_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardFightingKill(true, 0L, true, 0L, 10_000L, 3_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardFightingKill(true, 3L, false, 0L, 10_000L, 3_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardFightingKill(false, 3L, true, 0L, 10_000L, 3_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardFightingKill(true, 3L, true, 9_000L, 10_000L, 3_000L));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
