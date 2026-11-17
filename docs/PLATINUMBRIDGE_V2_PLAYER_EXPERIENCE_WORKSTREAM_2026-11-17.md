@@ -447,3 +447,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - A player-specific skill award failure (for example, malformed or overflowing profile XP) no longer disables that skill's reward hook for every player on the server.
 - Missing skills in the active catalogue remain disabled fail-closed; individual award errors are logged once per skill and skipped only for the affected event/profile.
 - This prevents one bad profile from taking progression away from the entire player population. Source-only; failure-injection and Paper acceptance remain pending.
+
+### Boss contribution spawn-origin protection — 2026-11-17
+
+- Extended the shared spawner-origin exclusions to the boss contribution Fighting XP path. Custom bosses spawned from standard spawners, spawn eggs, dispensers or trial spawners are now marked and cannot grant contribution XP.
+- Boss phases, encounter announcements and configured loot remain separate from this XP exclusion; the change only closes the progression reward route.
+- Uses the same spawn-origin policy already covered by the new pure tests. Boss spawn/death acceptance remains a Paper runtime check.
