@@ -91,6 +91,12 @@ This avoids holding player items in a second container during an interrupted ses
 5. Add menu/service integration tests for preview changes, stale previews, partial sale failures, exact metadata matching, disconnect/close behaviour and restart recovery.
 6. Verify the Sell Items experience in Java and Bedrock. No production configuration or EconomyShopGUI files are changed by this source work.
 
+## 5A. Companion marketplace readiness
+
+The shipped configuration keeps `core.adventure.pets.marketplace.enabled: false` and all four catalogue prices at `-1` (unset). This remains intentionally disabled; no companion prices were selected and no purchase path was activated.
+
+Added strict `CompanionMarketplacePricingRules` parsing so fractional, malformed and out-of-range YAML values cannot be silently truncated by `getLong()` into a chargeable integer price. Only an exact positive integer within the configured bound is exposed as a marketplace price. Unset or invalid values remain unavailable.
+
 ## 6. Verification boundary
 
 Focused tests were added for independent price directions, disabled-price sentinel handling, invalid price rejection and canonical spawner identity. They have not been run locally. No Gradle build, Paper runtime, MineKeep/live-server, economy transaction, deployment, merge or release has been performed.
