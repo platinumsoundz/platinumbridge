@@ -24,6 +24,11 @@ public final class AbilityModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("character-build", "profiles");
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         if (context.storageScope().isTest()) {
             context.markBlocked("Ability cooldowns and player ability listeners remain disabled in Test Mode until player state and unlock effects are isolated.");
