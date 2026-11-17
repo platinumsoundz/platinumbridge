@@ -4,6 +4,13 @@ package com.platinum.core.ability;
 public final class TrailMarkTrackingRules {
     private TrailMarkTrackingRules() { }
 
+    public static boolean shouldActivate(boolean sneaking, boolean survivalPlayer, boolean grounded,
+                                          boolean sprinting, boolean unlocked, boolean featureEnabled,
+                                          boolean hostileTargetNearby) {
+        return sneaking && survivalPlayer && grounded && !sprinting
+                && unlocked && featureEnabled && hostileTargetNearby;
+    }
+
     public static boolean shouldContinue(boolean playerOnline, boolean playerAlive,
                                          boolean targetValid, boolean sameWorld,
                                          boolean compassStillOwned) {
