@@ -88,7 +88,10 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
             return;
         }
         if (current != null && current.getOperation() == AttributeModifier.Operation.ADD_NUMBER
-                && Math.abs(current.getAmount() - bonus) < 1.0E-9D) return;
+                && Math.abs(current.getAmount() - bonus) < 1.0E-9D) {
+            clampCurrentHealth(player, attribute.getValue());
+            return;
+        }
         attribute.removeModifier(healthModifierKey);
         try {
             attribute.addTransientModifier(new AttributeModifier(
