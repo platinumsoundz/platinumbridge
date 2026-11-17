@@ -4441,11 +4441,24 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             boolean canUnlock = service.canUnlock(profile, node.id());
             List<String> lore = new ArrayList<>();
             lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost() + " build point");
-            if (node.prerequisite() != null) lore.add(legacy(NamedTextColor.GRAY, "") + "Requires: " + node.prerequisite());
-            node.attributes().forEach((key, value) -> lore.add(legacy(NamedTextColor.GRAY, "") + key + ": +" + value));
+            if (!node.prerequisites().isEmpty()) {
+                lore.add(legacy(NamedTextColor.GRAY, "") + "Requires all: "
+                        + node.prerequisites().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
+                if (!unlocked && !service.missingPrerequisites(profile, node.id()).isEmpty()) {
+                    lore.add(legacy(NamedTextColor.RED, "") + "Still needed: "
+                            + service.missingPrerequisites(profile, node.id()).stream().sorted()
+                            .collect(java.util.stream.Collectors.joining(", ")));
+                }
+            }
+            node.attributes().forEach((key, value) ->
+                    lore.add(legacy(NamedTextColor.GRAY, "") + key.replace('_', ' ') + ": +" + value));
+            node.unlocks().stream().sorted().forEach(id ->
+                    lore.add(legacy(NamedTextColor.AQUA, "") + "Unlock entitlement: " + id));
             lore.add(unlocked ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
                     : canUnlock ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
-                    : legacy(NamedTextColor.RED, "") + "Locked / insufficient points");
+                    : service.availablePoints(profile) < node.cost()
+                    ? legacy(NamedTextColor.RED, "") + "Locked • need " + node.cost() + " build points"
+                    : legacy(NamedTextColor.RED, "") + "Locked • prerequisites incomplete");
             inventory.setItem(slots[index++], button(unlocked ? Material.ENCHANTED_BOOK
                     : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
                     legacy(NamedTextColor.GOLD, "") + node.id().replace('_', ' '), lore.toArray(String[]::new)));
