@@ -23,6 +23,15 @@ public final class QuestObjectiveRules {
         return OBJECTIVES.contains(normalize(objective));
     }
 
+    /** Maps an activity objective to the matching one-time quest ID. */
+    public static String questIdForObjective(String objective) {
+        String normalized = normalize(objective);
+        return switch (normalized) {
+            case "discover_structure" -> "treasure_hunter";
+            default -> normalized;
+        };
+    }
+
     public static long nextProgress(long current, long target, long increment) {
         if (target < 1L || target > MAXIMUM_TARGET || increment < 0L
                 || increment > MAXIMUM_INCREMENT) {
