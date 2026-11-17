@@ -56,7 +56,7 @@ public final class SkillDefinitionCatalog {
             Set<String> attributes = section == null || !section.contains("linked-attributes")
                     ? defaults.linkedAttributes()
                     : new LinkedHashSet<>(section.getStringList("linked-attributes"));
-            Map<String, Double> attributeBonuses = defaults.attributeBonusesPerLevel();
+            Map<String, Double> attributeBonuses = new LinkedHashMap<>(defaults.attributeBonusesPerLevel());
             if (section != null && section.contains("attribute-bonuses-per-level")) {
                 ConfigurationSection bonusSection = section.getConfigurationSection("attribute-bonuses-per-level");
                 if (bonusSection == null) {
