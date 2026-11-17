@@ -542,7 +542,11 @@ public final class EquipmentMasteryService implements Listener {
     private long combatExperience(LivingEntity target) {
         if (target == null) return 2L;
         var data = target.getPersistentDataContainer();
-        String rank = data.get(mobRankKey, PersistentDataType.STRING);
+        EntityType type = target.getType();
+        boolean vanillaBoss = type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
+                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN;
+        String rank = EquipmentMasteryCombatRules.rankForTarget(
+                data.get(mobRankKey, PersistentDataType.STRING), vanillaBoss);
         Integer level = data.get(mobLevelKey, PersistentDataType.INTEGER);
         return EquipmentMasteryCombatRules.experienceForTarget(rank, level == null ? 1 : level);
     }
