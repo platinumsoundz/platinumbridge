@@ -124,7 +124,8 @@ public final class SkillProgressionService {
         return levelForExperience(definition, xp);
     }
 
-    private static int levelForExperience(SkillDefinition definition, long xp) {
+    public static int levelForExperience(SkillDefinition definition, long xp) {
+        Objects.requireNonNull(definition, "definition");
         return levelForExperience(xp, definition.baseXpPerLevel(),
                 definition.incrementPerLevel(), definition.maximumLevel());
     }
