@@ -1,0 +1,80 @@
+name: Weekly full verification and project index
+
+on:
+  schedule:
+    # Weekly maintenance run; pull requests and active-branch pushes use the dedicated CI workflow.
+    - cron: '37 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Full Gradle verification and navigation index
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Clean build, tests and package
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace clean test build 2>&1 | tee weekly-build.log
+
+      - name: Verify packaged JAR and checksum
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'platinum-core-v1-*.jar' -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fxq 'plugin.yml'
+          jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
+          sha256sum "$JAR" | tee "${JAR}.sha256"
+
+      - name: Set up Python
+        if: always()
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate committed project index
+        if: always()
+        run: python tools/project_index.py --check
+
+      - name: Generate index for artifact review
+        if: always()
+        run: python tools/project_index.py --write
+
+      - name: Upload weekly verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platinumbridge-weekly-verification-${{ github.sha }}
+          path: |
+            weekly-build.log
+            build/libs/PlatinumBridge-*.jar
+            build/libs/PlatinumBridge-*.jar.sha256
+            build/reports/tests/
+            build/test-results/
+            docs/generated/PROJECT_INDEX.md
+            docs/generated/PROJECT_INDEX.json
+          if-no-files-found: warn
+          retention-days: 21

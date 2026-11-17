@@ -4,7 +4,6 @@ package com.platinum.core.profile;
 public final class CharacterBuildGameplayRules {
     public static final double MAX_MINING_SPEED_MULTIPLIER = 1.25D;
     public static final double MAX_GATHERING_YIELD_MULTIPLIER = 1.25D;
-
     private CharacterBuildGameplayRules() { }
 
     public static double miningSpeedMultiplier(double configured) {
@@ -12,17 +11,13 @@ public final class CharacterBuildGameplayRules {
         return Math.max(1.0D, Math.min(MAX_MINING_SPEED_MULTIPLIER, configured));
     }
 
-    /**
-     * Applies a fractional bonus as whole items plus a probability for one
-     * additional item. The result never exceeds the existing stack's max size.
-     */
+    /** Applies fractional yield as whole items plus a probability for one extra item. */
     public static int increasedDropAmount(int baseAmount, double configuredMultiplier,
                                           double roll, int maximumStackSize) {
         if (baseAmount <= 0 || maximumStackSize <= 0 || !Double.isFinite(roll)) return Math.max(0, baseAmount);
         int base = Math.min(baseAmount, maximumStackSize);
         double multiplier = Double.isFinite(configuredMultiplier)
-                ? Math.max(1.0D, Math.min(MAX_GATHERING_YIELD_MULTIPLIER, configuredMultiplier))
-                : 1.0D;
+                ? Math.max(1.0D, Math.min(MAX_GATHERING_YIELD_MULTIPLIER, configuredMultiplier)) : 1.0D;
         double extra = base * (multiplier - 1.0D);
         int whole = (int) Math.floor(extra);
         double fraction = extra - whole;

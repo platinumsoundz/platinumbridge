@@ -1,0 +1,48 @@
+name: Runner allocation diagnostic
+
+on:
+  push:
+    branches: [feature/standalone-core]
+    paths:
+      - '.github/workflows/runner-diagnostics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep this workflow lightweight so runner allocation can be distinguished from Gradle/build failures.
+concurrency:
+  group: runner-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runner-smoke:
+    name: Minimal hosted-runner smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner started
+        run: |
+          echo "Runner allocation succeeded."
+          echo "Repository: ${GITHUB_REPOSITORY}"
+          echo "Ref: ${GITHUB_REF}"
+          echo "Commit: ${GITHUB_SHA}"
+          echo "Runner: ${RUNNER_NAME}"
+          echo "OS: ${RUNNER_OS}"
+          uname -a
+
+      - name: Confirm checkout and repository access
+        uses: actions/checkout@v4
+
+      - name: Confirm Python availability
+        run: |
+          python3 --version
+          python3 -c "import pathlib; print('Repository root:', pathlib.Path('.').resolve())"
+
+      - name: Confirm Java availability on runner image
+        run: |
+          if command -v java >/dev/null 2>&1; then
+            java -version
+          else
+            echo "Java is not preinstalled; the Gradle workflow must provision its toolchain."
+          fi

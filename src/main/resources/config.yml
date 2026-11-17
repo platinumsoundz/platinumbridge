@@ -1,0 +1,1818 @@
+# PlatinumBridge Core Modules
+# Implemented V1 gameplay defaults are enabled for owner-directed staging tests.
+# This is not production acceptance; future/incomplete systems remain gated.
+# Existing server config.yml files are preserved and are not overwritten by saveDefaultConfig.
+core:
+  network:
+    # Stable local identity for future proxy-aware modules; no proxy transport is enabled.
+    server-id: standalone
+  vitality:
+    # Enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
+    start-level: 1
+    # Vitality reaches its configured cap at level 100; the overall RPG level cap remains unchanged.
+    cap-level: 100
+    health:
+      start: 100.0
+      maximum: 200.0
+    hunger:
+      start: 100.0
+      maximum: 200.0
+      # Higher-level players accumulate exhaustion more slowly.
+      base-depletion-multiplier: 1.0
+      maximum-level-depletion-multiplier: 0.5
+  performance:
+    # Observation-first monitoring; it never changes vanilla gameplay or third-party plugin settings.
+    enabled: true
+    sample-interval-seconds: 60
+    notify-admins: true
+    notify-affected-players: true
+    # Natural vanilla item despawns are routine. Keep per-item chat notices off unless explicitly requested.
+    notify-item-despawn-players: false
+    notify-item-despawn-admins: false
+    # Observation-only: the service reports a recommended workload budget but never applies it automatically.
+  setup:
+    # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
+    owner-uuid: ""
+  majority-sleep:
+    # Native Minecraft sleep rule; 40% of eligible players in bed skips night for the Overworld.
+    enabled: true
+    percentage: 40
+  starter-kit:
+    # One-time grants are tracked per player and per item in starter-kit-grants.yml.
+    enabled: true
+    items:
+      map:
+        enabled: true
+        material: MAP
+      spyglass:
+        enabled: true
+        material: SPYGLASS
+      water-bottle:
+        enabled: true
+        material: POTION
+  tester:
+    # Grants the verified owner scoped Platinum admin/developer test permissions,
+    # maximum registered progression/abilities and journalled test funds.
+    # Use /platinum tester reset while the owner is offline to restore the original profile/balance.
+    # Does not grant Minecraft OP or permissions in other plugins.
+    enabled: true
+  death-recovery:
+    # Enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
+    emergency-respawn:
+      enabled: true
+    tombstones:
+      # Tombstones have a fixed 10-minute owner-only window and no automatic expiry.
+      # Storage bounds are enforced in source and cannot be raised by server config.
+      enabled: true
+  vip:
+    ender-chest:
+      enabled: true
+  atlas:
+    # Atlas scanning is enabled for V1 staging tests.
+    landmarks:
+      enabled: true
+      reward-points-per-discovery: 1
+      landmarks: []
+  explorer:
+    scope:
+      enabled: true
+      maximum-range: 24.0
+      cooldown-ms: 1200
+  adventure:
+    # Adventure gameplay is enabled for V1 staging tests; complete acceptance before production use.
+    enabled: true
+    bestiary:
+      enabled: true
+    pets:
+      enabled: true
+      maximum-per-player: 1
+      # Defeated registered companions recover after this delay at their last safe home anchor.
+      # Recovery waits for the owner and an already-loaded, safe home area; it never force-loads chunks.
+      recovery-delay-seconds: 60
+      marketplace:
+        # Purchases use Platinum's in-game currency only. Disabled and unpriced by default.
+        enabled: false
+        prices:
+          wolf: -1
+          cat: -1
+          horse: -1
+          parrot: -1
+      progression:
+        # Companion XP is opt-in until gameplay balance and restart acceptance.
+        enabled: true
+        xp-per-kill: 5
+        experience-per-level: 100
+        maximum-level: 20
+        range-blocks: 12
+      stable:
+        # Stabling and retrieval remain opt-in until disposable-server acceptance.
+        enabled: true
+    exploration:
+      enabled: true
+      maximum-biomes: 256
+    activities:
+      enabled: true
+      interval-minutes: 60
+      duration-minutes: 20
+      kills-to-complete: 10
+      reward-xp: 50
+  population:
+    # Living Population gameplay is enabled for V1 staging tests.
+    enabled: true
+    # Respawn delay after a defeat; bounded to seven days by the source policy.
+    respawn-delay-seconds: 60
+    maximum-npcs-per-world: 250
+    maximum-npcs-per-chunk: 4
+    maximum-updates-per-tick: 20
+    spawn-search-radius: 8
+    gathering-cooldown-ticks: 100
+    movement-speed: 0.15
+    features:
+      spawning: true
+      roaming: true
+      combat: true
+      respawning: true
+      gathering: true
+      interactions: true
+      # Friendly NPC companion recruitment/rescue; also requires core.adventure.enabled and core.adventure.pets.enabled.
+      companions: true
+  vehicles:
+    # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
+    enabled: false
+    garage:
+      enabled: false
+    racing:
+      enabled: false
+      # Place these marker blocks beside/under a rail course in this order.
+      start-marker: GOLD_BLOCK
+      checkpoint-marker: EMERALD_BLOCK
+      finish-marker: DIAMOND_BLOCK
+      reward-xp: 25
+  spawn-village:
+    enabled: true
+    # WORLD_SPAWN preserves vanilla first-join starts; the menu's Kingdom Hub entry
+    # can still visit spawn-location below without changing first-join or respawn routing.
+    # CUSTOM and VILLAGE_HUB use spawn-location for configured arrival routing.
+    mode: WORLD_SPAWN
+    # WORLD_DEFAULT preserves bed/anchor respawns; SERVER_SPAWN opts into the configured Platinum arrival point.
+    respawn-mode: WORLD_DEFAULT
+    # Leave unset until a dedicated staging world and cuboid have been chosen.
+    region:
+      world: ""
+      min-x: 0
+      min-y: 0
+      min-z: 0
+      max-x: -1
+      max-y: -1
+      max-z: -1
+    spawn-location:
+      world: ""
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+      pitch: 0.0
+    maximum-blueprint-blocks: 32768
+    apply-blocks-per-tick: 100
+    edit-idle-timeout-seconds: 600
+  quests:
+    enabled: true
+  dungeons:
+    # Wave encounters are enabled for V1 staging tests; complete Paper acceptance before production use.
+    enabled: true
+    instances:
+      # Separate template-backed worlds remain opt-in and require owner-staged templates.
+      enabled: false
+      maximum-active: 4
+      # Each ID must match a folder under this plugin's data folder at dungeons/templates/.
+      approved-templates: []
+      template-crypt: ""
+      template-arena: ""
+    arena:
+      enabled: true
+    parkour:
+      # Configured courses use exact marker coordinates; no terrain is generated or modified.
+      enabled: true
+      courses: []
+    puzzles:
+      # Configured ordered block-interaction sequences; the plugin does not edit puzzle blocks.
+      enabled: true
+      courses: []
+  endgame:
+    dragon:
+      # Records first/repeat dragon defeats only; vanilla drops and mechanics are untouched.
+      enabled: true
+    wither:
+      # Records first/repeat Wither defeats only; vanilla skull/Nether Star drops remain vanilla.
+      enabled: true
+  community:
+    enabled: true
+    maximum-party-size: 5
+    maximum-guild-size: 50
+    maximum-mailbox-size: 50
+    # Zero preserves existing non-expiring party invitations; set seconds to opt in.
+    party-invite-expiry-seconds: 0
+    # Zero preserves existing non-expiring guild invitations; set seconds to opt in.
+    guild-invite-expiry-seconds: 0
+    teleport-requests:
+      enabled: true
+    reports:
+      enabled: true
+    moderation:
+      enabled: true
+    diplomacy:
+      # Multiplier applied only to PvP between members of groups formally at war; safe zones still block combat.
+      war-damage-multiplier: 1.10
+  settlements:
+    # Maximum town/nation chunks each settlement may claim through PropertyService.
+    maximum-territory-claims: 50
+  properties:
+    enabled: true
+    maximum-claims-per-player: 1
+  trade:
+    # Trading remains disabled until release verification is complete.
+    escrow-verified: false
+  marketplace:
+    enabled: true
+    maximum-listings-per-player: 10
+    # Listing duration is chosen per listing and bounded to 1–720 hours.
+    offer-expiry-minutes: 120
+    # Percentage of the gross sale permanently removed from currency circulation (0–0.20).
+    fee-percent: 0.05
+  economy:
+    monitor:
+      # Advisory signals only; no transaction is automatically blocked or punished.
+      large-transaction-threshold: 10000.00
+      rapid-transaction-limit: 8
+      window-seconds: 60
+  combat:
+    # Player-vs-player combat tag; tag expiry survives reconnect through player profiles.
+    tag-duration-ms: 15000
+    # keep-tag enforces the remaining timer after reconnect; clear-tag removes it on disconnect.
+    logout-policy: keep-tag
+    allow-plugin-teleports-while-tagged: false
+    safe-zones:
+      enabled: true
+      notify: true
+      # Empty by default. Add world-space cuboids only after confirming the target world and coordinates.
+      regions: []
+    boss-phases:
+      enabled: true
+    elemental-affinities:
+      enabled: true
+    elemental-multipliers:
+      fire: 1.0
+      ice: 1.0
+      lightning: 1.0
+      poison: 1.0
+      wither: 1.0
+      water: 1.0
+      arcane: 1.0
+      physical: 1.0
+    boss-loot:
+      # Empty tables add no bonus drops. Each entry supports material, amount (1-64), chance (0-1).
+      wither:
+        entries: []
+      ender_dragon:
+        entries: []
+      warden:
+        entries: []
+      elder_guardian:
+        entries: []
+  gathering:
+    # Vein mining is deliberate (sneaking); tree felling works naturally with an axe.
+    require-sneak: true
+    maximum-chain-blocks: 8
+    maximum-radius: 4
+    safe-vein-mining:
+      enabled: true
+      require-sneak: true
+      maximum-blocks: 64
+      maximum-radius: 8
+    tree-felling:
+      enabled: true
+      require-sneak: false
+      maximum-blocks: 256
+      maximum-radius: 12
+      maximum-falling-visuals: 32
+      minimum-leaf-contacts: 5
+      auto-replant: true
+  equipment:
+    mastery:
+      enabled: true
+      base-xp-per-level: 100
+      increment-per-level: 50
+      maximum-level: 20
+      weapon-damage-per-level: 0.005
+      projectile-damage-per-level: 0.005
+      maximum-projectile-damage-bonus: 0.10
+      mining-experience-per-level: 0.01
+      maximum-mining-experience-bonus: 0.20
+      maximum-weapon-damage-bonus: 0.10
+      armour-reduction-per-level: 0.001
+      maximum-armour-reduction-per-piece: 0.02
+      maximum-armour-reduction-total: 0.08
+      durability-save-chance-per-level: 0.02
+      maximum-durability-save-chance: 0.50
+    armor-set-bonuses:
+      # Additional armour set bonuses are enabled for V1 balance testing.
+      enabled: true
+      full-set-damage-reduction: 0.02
+  professions:
+    enabled: true
+    base-xp-per-level: 100
+    increment-per-level: 50
+    maximum-level: 100
+    action-cooldown-ms: 2000
+    exploration-cooldown-ms: 300000
+    rewards:
+      blacksmith: 2
+      engineer: 2
+      chef: 2
+      alchemist: 2
+      hunter: 2
+      farmer: 2
+      miner: 2
+      fisher: 3
+      explorer: 2
+      forager: 1
+      woodcutter: 2
+      enchanting: 3
+      merchant: 1
+    # Money is paid for eligible profession actions without requiring job selection.
+    # Set require-active-job to true to pay only the player's one selected active job.
+    require-active-job: false
+    money-payouts:
+      blacksmith: 2.00
+      engineer: 1.75
+      chef: 1.00
+      alchemist: 2.00
+      hunter: 2.50
+      farmer: 0.75
+      miner: 1.25
+      fisher: 1.50
+      explorer: 0.75
+      forager: 0.50
+      enchanting: 2.00
+      merchant: 1.00
+      woodcutter: 1.00
+    # Per-profession payout cooldowns and daily limits prevent repetitive actions from generating unlimited money.
+    money-cooldowns-ms:
+      blacksmith: 2000
+      engineer: 2000
+      chef: 2000
+      alchemist: 3000
+      hunter: 3000
+      farmer: 2000
+      miner: 2000
+      fisher: 3000
+      explorer: 300000
+      forager: 2000
+      enchanting: 5000
+      merchant: 30000
+    money-daily-caps:
+      blacksmith: 150.00
+      engineer: 125.00
+      chef: 100.00
+      alchemist: 125.00
+      hunter: 175.00
+      farmer: 100.00
+      miner: 150.00
+      fisher: 125.00
+      explorer: 75.00
+      forager: 75.00
+      enchanting: 125.00
+      merchant: 100.00
+  modules:
+    profiles:
+      enabled: true
+    adventure:
+      enabled: true
+    explorer:
+      enabled: true
+    population:
+      # The module is registered for diagnostics and stored identity access; gameplay stays opt-in via core.population.enabled and its child feature gates.
+      enabled: true
+    vehicles:
+      # Vehicle systems remain on hold until the later roadmap phase.
+      enabled: false
+    spawn-village:
+      enabled: true
+    community:
+      enabled: true
+    properties:
+      enabled: true
+    quests:
+      enabled: true
+    marketplace:
+      enabled: true
+    abilities:
+      enabled: true
+    movement-abilities:
+      enabled: true
+    aerial-traversal:
+      enabled: true
+    mob-profiles:
+      enabled: true
+    mob-behaviours:
+      enabled: true
+    combat:
+      enabled: true
+    items:
+      enabled: true
+    equipment-mastery:
+      enabled: true
+    content:
+      enabled: true
+    platform:
+      enabled: true
+    ui:
+      enabled: true
+    audit:
+      enabled: true
+    economy:
+      enabled: true
+    shop:
+      enabled: true
+    skills:
+      enabled: true
+    character-build:
+      enabled: true
+    professions:
+      enabled: true
+    admin:
+      enabled: true
+    hud:
+      enabled: true
+    sleeves:
+      # The 5 Sleeves is a separate development profile and is disabled on normal Platinum.
+      enabled: false
+    placeholders:
+      enabled: true
+    progression-gameplay:
+      enabled: true
+    survival:
+      enabled: true
+    forge:
+      # Keep the Forge catalogue available for its Coming Soon page; upgrades are separately disabled.
+      enabled: true
+    trade:
+      # Keep player trading disabled until release verification is complete.
+      enabled: false
+  world-profiles:
+    # Existing worlds remain legacy-owned unless explicitly assigned.
+    # Assignment keys use namespaced world keys, e.g. minecraft:world.
+    # New Platinum-native worlds must be assigned deliberately after staging.
+    fallback: legacy
+    profiles:
+      legacy:
+        kind: LEGACY
+      platinum:
+        kind: PLATINUM
+    assignments: {}
+  feature-ownership: {}
+  hud:
+    enabled: true
+    update-interval-ticks: 20
+    health:
+      # Use Minecraft's native health HUD; do not add a custom below-name health objective.
+      players-below-name: true
+      mobs: true
+    combat-feedback:
+      mob-abilities: true
+      movement-abilities: true
+      traversal-state: true
+    sidebar:
+      enabled: true
+      # Health and hunger are displayed by Minecraft's native HUD, not this sidebar.
+      show-balance: true
+      show-level: true
+      show-survival: true
+      rotate-seconds: 10
+    nameplates:
+      players: true
+      mobs: true
+      common-mobs-visible: true
+    boss-bars:
+      enabled: true
+      arbitration: true
+      show-events: true
+      show-boss-health: true
+    mob-tracker:
+      enabled: true
+    action-bars:
+      enabled: true
+    titles:
+      enabled: true
+  movement:
+    enabled: true
+    freerunning:
+      enabled: true
+      wall-running: true
+      wall-jumping: true
+      vaulting: true
+      sliding: true
+      rolling: true
+      double-jump: true
+      air-dash: true
+      ledge-grab: true
+      # First playable movement set. Each ability remains independently switchable.
+      combat-roll: true
+    costs:
+      double-jump: 5.0
+      air-dash: 12.0
+      combat-roll: 8.0
+      slide: 6.0
+      wall-jump: 10.0
+    cooldowns:
+      double-jump-ms: 1100
+      air-dash-ms: 1800
+      combat-roll-ms: 1400
+      slide-ms: 1600
+      wall-jump-ms: 1600
+    wall-jump:
+      horizontal-force: 0.72
+      vertical-force: 0.62
+    wall-run:
+      speed: 0.42
+      stamina-cost: 1.5
+      stamina-interval-ms: 800
+    unlocks:
+      double-jump: 5
+      combat-roll: 10
+      floor-slide: 10
+      air-dash: 20
+      wall-jump: 20
+    mountaineering:
+      enabled: true
+      climbing: true
+      ledge-traversal: true
+      controlled-descent: true
+      rope-traversal: true
+    traversal:
+      enabled: true
+      grappling: true
+      ziplines: true
+      rope-swinging: true
+      ceiling-hanging: true
+      gliding: true
+    aquatic:
+      enabled: true
+      underwater-dash: true
+      currents: true
+  flight:
+    enabled: true
+    elytra:
+      enhanced-control: true
+      stamina-cost: 2.0
+      stamina-interval-ms: 1000
+      dive-and-pull-up: true
+      braking: true
+      emergency-landing: true
+    gliders:
+      parachutes: true
+      hang-gliders: true
+      launch-boosts: true
+      air-dash: true
+    weather:
+      wind: true
+      thermals: true
+      storm-effects: true
+  mobs:
+    enabled: true
+    difficulty-preset: standard
+    default-level: 1
+    max-level: 30
+    ranks:
+      hardened: true
+      veteran: true
+      elite: true
+      champion: true
+      boss: true
+      chances:
+        boss: 0.25
+        hardened: 15.0
+        veteran: 8.0
+        elite: 3.0
+        champion: 0.5
+      multipliers:
+        common: { health: 1.0, damage: 1.0 }
+        hardened: { health: 1.15, damage: 1.05 }
+        veteran: { health: 1.35, damage: 1.15 }
+        elite: { health: 1.7, damage: 1.3 }
+        champion: { health: 2.2, damage: 1.5 }
+        boss: { health: 3.0, damage: 1.75 }
+    rank-scaling:
+      # When enabled, rank, level, world, biome, event, progression and party factors compose once.
+      enabled: true
+      health-per-level: 0.01
+      maximum-level-multiplier: 1.25
+    elite-templates:
+      enabled: true
+      ability-cooldown-ms: 14000
+    equipment:
+      enabled: true
+      # Multiplies conservative rank-based item drop chances; clamped between 0 and 1.
+      drop-chance-multiplier: 1.0
+    packs:
+      enabled: true
+      radius: 12
+      maximum-size: 5
+    spawn-pressure:
+      # Only natural spawns are restricted; plugin, spawner, egg and event spawns are untouched.
+      enabled: true
+      radius: 24
+      maximum-nearby-hostiles: 36
+    level-scaling:
+      enabled: true
+      blocks-from-world-spawn-per-level: 500
+      depth-blocks-per-level: 24
+    movement:
+      enabled: true
+      ground-hunter: true
+      agile-skirmisher: true
+      climbing: true
+      aerial-hunter: true
+      aquatic-hunter: true
+      crawler: true
+      ceiling-traversal: true
+      crawler-min-range: 2.5
+      crawler-max-range: 13.0
+      crawler-cooldown-ms: 5500
+      crawler-force: 0.42
+      ground-hunter-radius: 24.0
+      ground-hunter-cooldown-ms: 8000
+      ground-hunter-boost: 0.32
+      # Skeletons and strays perform a short lateral dodge at medium range.
+      skirmisher-min-range: 5.0
+      skirmisher-max-range: 14.0
+      skirmisher-cooldown-ms: 6000
+      skirmisher-dodge-force: 0.38
+      # Spiders and cave spiders get a brief upward pull while already climbing.
+      climbing-cooldown-ms: 5000
+      climbing-pull-force: 0.36
+      # Phantoms and vexes use a short, capped 3D pursuit burst.
+      aerial-hunter-min-range: 5.0
+      aerial-hunter-max-range: 28.0
+      aerial-hunter-cooldown-ms: 7000
+      aerial-hunter-force: 0.28
+      # Drowned and guardians surge only when both hunter and target are submerged.
+      aquatic-hunter-min-range: 3.0
+      aquatic-hunter-max-range: 20.0
+      aquatic-hunter-cooldown-ms: 6000
+      aquatic-hunter-force: 0.30
+    scaling:
+      # These switches independently control the matching context multiplier or level source.
+      # Distance/depth also gate first-time mob levels when level-scaling.enabled is true.
+      by-world: true
+      by-biome: true
+      by-depth: true
+      by-distance: true
+      by-events: true
+      by-player-progression: true
+      by-party-size: true
+      by-mob-type: true
+      # Per-type values are optional and ignored unless by-mob-type is enabled.
+      mob-type-multipliers: {}
+      # Event adapters may set this bounded global context factor while an event is active.
+      event-multiplier: 1.0
+      event-multipliers: {}
+      # Optional per-world and per-biome values; omitted entries use 1.0.
+      world-multipliers: {}
+      biome-multipliers: {}
+    limits:
+      max-special-mobs-near-player: 4
+      max-active-abilities-per-mob: 1
+      max-ground-hunter-updates-per-pulse: 16
+      max-ground-hunter-scans-per-pulse: 128
+      path-recheck-ticks: 20
+      ability-cooldown-min-ticks: 60
+  profiles:
+    autosave-seconds: 300
+  survival:
+    # Each major survival mechanic can be disabled independently without disabling the rest.
+    features:
+      thirst: true
+      stamina: true
+      temperature: true
+      injuries: true
+      food-illness: true
+      world-events: true
+    medical-recipes:
+      enabled: true
+    medical-station:
+      # When enabled, taking damage interrupts treatment. Supplies are only consumed on successful completion.
+      cancel-on-damage: true
+    # Simulation runs every 10 seconds; per-minute rates are scaled to elapsed time.
+    tick-seconds: 10
+    thirst:
+      drain-per-minute: 0.8
+      sprint-multiplier: 1.8
+      heat-multiplier: 1.5
+      dehydration-damage: 1.0
+      water-bottle-hydration: 30.0
+    stamina:
+      sprint-drain-per-second: 1.0
+      jump-cost: 3.0
+      jump-cooldown-ms: 450
+      swing-cost: 1.5
+      swing-cooldown-ms: 400
+      recovery-per-second: 2.0
+    recovery:
+      food-poisoning-per-minute: 0.1
+      sprain-per-minute: 0.05
+      fracture-per-minute: 0.002
+      broken-arm-per-minute: 0.002
+      concussion-per-minute: 0.03
+    temperature:
+      hypothermia-threshold: 35.0
+      heatstroke-threshold: 39.0
+      hot-target: 39.0
+      cold-target: 34.0
+      normal-target: 37.0
+      change-per-minute: 0.25
+      # Per-piece protection slows body-temperature change; each value is capped at 25%.
+      leather-cold-protection-per-piece: 0.15
+      leather-heat-protection-per-piece: 0.05
+      metal-heat-protection-per-piece: 0.10
+      netherite-heat-protection-per-piece: 0.18
+    injuries:
+      bleeding-threshold: 7.0
+      bleeding-chance: 0.15
+      bleeding-damage: 1.0
+      bleeding-damage-interval-seconds: 60
+      fracture-fall-damage: 12.0
+      fracture-chance: 0.25
+      sprain-fall-damage: 6.0
+      sprain-chance: 0.20
+      arm-fracture-damage: 9.0
+      arm-fracture-chance: 0.08
+      concussion-damage: 14.0
+      concussion-chance: 0.08
+      infection-chance-on-wound: 0.02
+      infection-damage-per-stage: 0.5
+      infection-stage-minutes: 15.0
+    events:
+      blood-moon-enabled: true
+      acid-rain-enabled: true
+      acid-rain-chance-per-check: 0.02
+      acid-rain-damage: 1.0
+      # Each worn leather armour piece reduces acid rain damage by this fraction (maximum 25% per piece).
+      acid-rain-leather-protection-per-piece: 0.15
+      acid-rain-damage-interval-seconds: 10
+      acid-rain-duration-minutes: 3
+      blood-moon-chance-per-check: 0.002
+      blood-moon-duration-minutes: 5
+    # Event Director is enabled for V1 staging tests; complete persistence and Paper recovery acceptance before production.
+    event-director:
+      enabled: true
+      max-scheduled-events: 32
+      maximum-region-blocks: 65536
+      action-cooldown-ms: 2000
+      minimum-reward-contribution: 10.0
+      reward-xp: 50
+    event-types:
+      zombie-horde: true
+      supply-drop: true
+      blizzard: true
+      heatwave: true
+      toxic-fog: true
+      drought: true
+      flood: true
+      meteor-shower: true
+  progression:
+    base-xp-per-level: 100
+    increment-per-level: 50
+    maximum-level: 1000000
+    build:
+      levels-per-point: 5
+      # Definitions are additive: shipped IDs/storage keys are retained when custom nodes are added.
+      # A node may use 'prerequisite' for one parent or 'prerequisites: [a, b]' for ALL required parents.
+      # 'unlocks' accepts stable IDs such as 'passive:unyielding' or 'ability:trail-mark'.
+      # These are entitlement contracts only; an ability/passive needs a registered gameplay consumer.
+      # The built-in tree includes ten nodes across four progression branches.
+      nodes:
+        endurance:
+          cost: 1
+          attributes:
+            health: 2.0
+            stamina: 5.0
+        fortitude:
+          cost: 1
+          prerequisite: endurance
+          attributes:
+            health: 2.0
+            defence: 0.02
+        precision:
+          cost: 1
+          attributes:
+            damage: 0.03
+        efficient_miner:
+          cost: 1
+          attributes:
+            mining_speed: 0.05
+        resourcefulness:
+          cost: 1
+          attributes:
+            gathering_yield: 0.03
+        trailblazer:
+          cost: 1
+          prerequisite: precision
+          attributes:
+            stamina: 10.0
+            damage: 0.02
+      specialisations:
+        vanguard:
+          attributes:
+            health: 4.0
+            defence: 0.03
+        scout:
+          attributes:
+            stamina: 15.0
+            damage: 0.02
+        artisan:
+          attributes:
+            gathering_yield: 0.05
+            mining_speed: 0.03
+    # Character-build gameplay effects are enabled for V1 staging tests; balance and accept before production.
+    character-build-gameplay:
+      enabled: true
+    # Optional level-gated Platinum ability IDs. Example:
+    # ability-unlocks:
+    #   air_dash: 5
+    #   combat_roll: 10
+    ability-unlocks:
+      double_jump: 5
+      combat_roll: 10
+      floor_slide: 10
+      air_dash: 20
+      wall_jump: 20
+    rewards:
+      # Hostile mob kills earn XP only when not spawned by a mob spawner.
+      mob-kill-xp: 5
+      # Persisted per-player cooldown to reduce rapid kill farming.
+      mob-kill-cooldown-seconds: 3
+      # Award once per configured amount of grounded movement distance.
+      movement-xp-per-milestone: 10
+      movement-distance-per-milestone: 250.0
+  skills:
+    base-xp-per-level: 50
+    increment-per-level: 25
+    maximum-level: 10000
+    rewards:
+      mining-block-xp: 1
+      farming-harvest-xp: 2
+      fishing-catch-xp: 5
+      fighting-kill-xp: 3
+      foraging-block-xp: 1
+      excavation-block-xp: 1
+      archery-hit-xp: 2
+      defense-damage-xp: 1
+      defense-cooldown-seconds: 5
+      enchanting-item-xp: 5
+      alchemy-brew-xp: 5
+      agility-movement-xp: 1
+    catalogue:
+      - archery
+      - fighting
+      - defense
+      - farming
+      - foraging
+      - mining
+      - fishing
+      - excavation
+      - agility
+      - alchemy
+      - enchanting
+    # Optional per-skill metadata, XP and stat contribution overrides.
+    # Omitted entries inherit the shared XP curve and built-in skill defaults.
+    # attribute-bonuses-per-level maps a linked stat to the bonus per skill level.
+    # Example: definitions.mining.attribute-bonuses-per-level.mining_speed: 0.01
+    # Custom reward sources must be registered by a source handler before use.
+    definitions: {}
+  forge:
+    # The catalogue is loaded and validated now; player-facing forge actions stay
+    # disabled until the transactional item mutation and menu flow are complete.
+    enabled: false
+    upgrades:
+      platinum_sword_temper:
+        path: weapon.platinum_sword
+        from-tier: 0
+        to-tier: 1
+        display-name: Tempered Platinum Sword
+        category: WEAPON
+        rarity: RARE
+        required-skill: fighting
+        required-skill-level: 5
+        currency-cost: '500.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          DIAMOND: 2
+          NETHERITE_INGOT: 1
+      leather_survival_treatment:
+        path: armour.leather
+        from-tier: 0
+        to-tier: 1
+        display-name: Treated Leather Armour
+        category: ARMOUR
+        rarity: UNCOMMON
+        required-skill: defense
+        required-skill-level: 3
+        currency-cost: '175.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          LEATHER: 8
+          IRON_NUGGET: 4
+      wooden_pickaxe_reinforcement:
+        path: tool.wooden_pickaxe
+        from-tier: 0
+        to-tier: 1
+        display-name: Reinforced Wooden Pickaxe
+        category: TOOL
+        rarity: UNCOMMON
+        required-skill: mining
+        required-skill-level: 3
+        currency-cost: '100.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          IRON_NUGGET: 8
+          STICK: 2
+  announcements:
+    # Global opt-in keeps new chat broadcasts quiet until the owner enables them.
+    enabled: false
+    minimum-importance: NORMAL
+    categories:
+      boss-defeats:
+        enabled: true
+        cooldown-seconds: 30
+      elite-defeats:
+        enabled: true
+        cooldown-seconds: 30
+      rare-drops:
+        enabled: true
+        cooldown-seconds: 60
+        # Only listed materials are announced; no guessed value threshold is applied.
+        materials: []
+      important-drops:
+        enabled: true
+        cooldown-seconds: 120
+        delay-seconds: 90
+        # Only listed mob-drop materials are watched; leave empty to disable watches.
+        materials: []
+      world-events:
+        enabled: true
+        cooldown-seconds: 120
+      weather:
+        enabled: true
+        cooldown-seconds: 300
+      supply-drops:
+        enabled: true
+        cooldown-seconds: 120
+      community:
+        enabled: true
+        cooldown-seconds: 30
+
+  shop:
+    # Native Platinum Marketplace. Prices are starter balancing values and can be
+    # adjusted without code changes. Sell price is paid per configured bundle.
+    auto-sell-chest:
+      enabled: true
+      interval-seconds: 60
+    spawners:
+      enabled: true
+      initial-delay-ticks: 200
+      minimum-delay-ticks: 200
+      maximum-delay-ticks: 800
+      spawn-count: 4
+      max-nearby-entities: 6
+      player-range: 16
+      spawn-range: 4
+    catalogue:
+      # Products left in the generic "misc" category are sorted by material type.
+      auto-categorize-misc: true
+      # Explicit products above always override generated prices. Missing player-obtainable
+      # vanilla items are added automatically and grouped into the existing eight shop tabs.
+      auto-include-vanilla-items: true
+      default-sell-ratio: '0.20'
+      maximum-generated-price: '100000000.00'
+    products:
+      grass_block:
+        category: blocks
+        material: GRASS_BLOCK
+        amount: 1
+        price: '8.00'
+        sell-price: '2.00'
+        name: Grass Block
+      dirt_bundle:
+        category: blocks
+        material: DIRT
+        amount: 16
+        price: '12.00'
+        sell-price: '3.00'
+        name: Dirt x16
+      stone_bundle:
+        category: blocks
+        material: STONE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Stone x16
+      oak_log_bundle:
+        category: blocks
+        material: OAK_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Oak Logs x8
+      sand_bundle:
+        category: blocks
+        material: SAND
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Sand x16
+      cooked_beef:
+        category: food
+        material: COOKED_BEEF
+        amount: 8
+        price: '32.00'
+        sell-price: '8.00'
+        name: Steak x8
+      cooked_pork:
+        category: food
+        material: COOKED_PORKCHOP
+        amount: 8
+        price: '28.00'
+        sell-price: '7.00'
+        name: Cooked Pork x8
+      bread_bundle:
+        category: food
+        material: BREAD
+        amount: 8
+        price: '16.00'
+        sell-price: '4.00'
+        name: Bread x8
+      golden_carrot:
+        category: food
+        material: GOLDEN_CARROT
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Golden Carrots x4
+      coal_bundle:
+        category: ores
+        material: COAL
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Coal x16
+      iron_ingot:
+        category: ores
+        material: IRON_INGOT
+        amount: 4
+        price: '40.00'
+        sell-price: '10.00'
+        name: Iron Ingots x4
+      gold_ingot:
+        category: ores
+        material: GOLD_INGOT
+        amount: 4
+        price: '64.00'
+        sell-price: '16.00'
+        name: Gold Ingots x4
+      diamond:
+        category: ores
+        material: DIAMOND
+        amount: 1
+        price: '120.00'
+        sell-price: '30.00'
+        name: Diamond
+      lapis_bundle:
+        category: ores
+        material: LAPIS_LAZULI
+        amount: 16
+        price: '32.00'
+        sell-price: '8.00'
+        name: Lapis x16
+      iron_sword:
+        category: weapons
+        material: IRON_SWORD
+        amount: 1
+        price: '80.00'
+        sell-price: '20.00'
+        name: Iron Sword
+      iron_pickaxe:
+        category: weapons
+        material: IRON_PICKAXE
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Iron Pickaxe
+      bow:
+        category: weapons
+        material: BOW
+        amount: 1
+        price: '65.00'
+        sell-price: '16.00'
+        name: Bow
+      arrows:
+        category: weapons
+        material: ARROW
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Arrows x16
+      redstone_bundle:
+        category: redstone
+        material: REDSTONE
+        amount: 16
+        price: '28.00'
+        sell-price: '7.00'
+        name: Redstone x16
+      repeater:
+        category: redstone
+        material: REPEATER
+        amount: 4
+        price: '36.00'
+        sell-price: '9.00'
+        name: Repeaters x4
+      piston:
+        category: redstone
+        material: PISTON
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Pistons x4
+      hopper:
+        category: redstone
+        material: HOPPER
+        amount: 1
+        price: '55.00'
+        sell-price: '13.00'
+        name: Hopper
+      ender_pearl:
+        category: misc
+        material: ENDER_PEARL
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Ender Pearls x4
+      name_tag:
+        category: misc
+        material: NAME_TAG
+        amount: 1
+        price: '100.00'
+        sell-price: '25.00'
+        name: Name Tag
+      saddle:
+        category: misc
+        material: SADDLE
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Saddle
+      glowstone:
+        category: nether
+        material: GLOWSTONE
+        amount: 4
+        price: '40.00'
+        sell-price: '10.00'
+        name: Glowstone x4
+      soul_sand:
+        category: nether
+        material: SOUL_SAND
+        amount: 8
+        price: '40.00'
+        sell-price: '10.00'
+        name: Soul Sand x8
+      quartz:
+        category: nether
+        material: QUARTZ
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Nether Quartz x8
+      magma_block:
+        category: nether
+        material: MAGMA_BLOCK
+        amount: 4
+        price: '44.00'
+        sell-price: '11.00'
+        name: Magma Blocks x4
+      cobblestone_bundle:
+        category: blocks
+        material: COBBLESTONE
+        amount: 32
+        price: '16.00'
+        sell-price: '4.00'
+        name: Cobblestone x32
+      oak_planks:
+        category: blocks
+        material: OAK_PLANKS
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Oak Planks x16
+      glass_bundle:
+        category: blocks
+        material: GLASS
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Glass x8
+      obsidian:
+        category: blocks
+        material: OBSIDIAN
+        amount: 4
+        price: '80.00'
+        sell-price: '20.00'
+        name: Obsidian x4
+      cooked_chicken:
+        category: food
+        material: COOKED_CHICKEN
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Cooked Chicken x8
+      carrot_bundle:
+        category: food
+        material: CARROT
+        amount: 16
+        price: '16.00'
+        sell-price: '4.00'
+        name: Carrots x16
+      baked_potato:
+        category: food
+        material: BAKED_POTATO
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Baked Potatoes x8
+      salmon:
+        category: food
+        material: COOKED_SALMON
+        amount: 4
+        price: '32.00'
+        sell-price: '8.00'
+        name: Cooked Salmon x4
+      emerald:
+        category: ores
+        material: EMERALD
+        amount: 1
+        price: '160.00'
+        sell-price: '40.00'
+        name: Emerald
+      quartz_block:
+        category: ores
+        material: QUARTZ_BLOCK
+        amount: 4
+        price: '56.00'
+        sell-price: '14.00'
+        name: Quartz Blocks x4
+      iron_helmet:
+        category: weapons
+        material: IRON_HELMET
+        amount: 1
+        price: '70.00'
+        sell-price: '17.50'
+        name: Iron Helmet
+      iron_chestplate:
+        category: weapons
+        material: IRON_CHESTPLATE
+        amount: 1
+        price: '110.00'
+        sell-price: '27.50'
+        name: Iron Chestplate
+      iron_leggings:
+        category: weapons
+        material: IRON_LEGGINGS
+        amount: 1
+        price: '95.00'
+        sell-price: '23.75'
+        name: Iron Leggings
+      iron_boots:
+        category: weapons
+        material: IRON_BOOTS
+        amount: 1
+        price: '60.00'
+        sell-price: '15.00'
+        name: Iron Boots
+      iron_axe:
+        category: weapons
+        material: IRON_AXE
+        amount: 1
+        price: '75.00'
+        sell-price: '18.75'
+        name: Iron Axe
+      shield:
+        category: weapons
+        material: SHIELD
+        amount: 1
+        price: '55.00'
+        sell-price: '13.75'
+        name: Shield
+      redstone_torch:
+        category: redstone
+        material: REDSTONE_TORCH
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Redstone Torches x8
+      comparator:
+        category: redstone
+        material: COMPARATOR
+        amount: 4
+        price: '44.00'
+        sell-price: '11.00'
+        name: Comparators x4
+      sticky_piston:
+        category: redstone
+        material: STICKY_PISTON
+        amount: 2
+        price: '40.00'
+        sell-price: '10.00'
+        name: Sticky Pistons x2
+      observer:
+        category: redstone
+        material: OBSERVER
+        amount: 2
+        price: '36.00'
+        sell-price: '9.00'
+        name: Observers x2
+      hopper_bundle:
+        category: redstone
+        material: HOPPER
+        amount: 4
+        price: '180.00'
+        sell-price: '45.00'
+        name: Hoppers x4
+      experience_bottle:
+        category: misc
+        material: EXPERIENCE_BOTTLE
+        amount: 4
+        price: '100.00'
+        sell-price: '25.00'
+        name: Experience Bottles x4
+      ender_chest:
+        category: misc
+        material: ENDER_CHEST
+        amount: 1
+        price: '150.00'
+        sell-price: '37.50'
+        name: Ender Chest
+      chest_bundle:
+        category: misc
+        material: CHEST
+        amount: 4
+        price: '20.00'
+        sell-price: '5.00'
+        name: Chests x4
+      beacon:
+        category: misc
+        material: BEACON
+        amount: 1
+        price: '800.00'
+        sell-price: '200.00'
+        name: Beacon
+      netherrack_bundle:
+        category: nether
+        material: NETHERRACK
+        amount: 32
+        price: '24.00'
+        sell-price: '6.00'
+        name: Netherrack x32
+      end_stone:
+        category: nether
+        material: END_STONE
+        amount: 16
+        price: '48.00'
+        sell-price: '12.00'
+        name: End Stone x16
+      magma_block_bundle:
+        category: nether
+        material: MAGMA_BLOCK
+        amount: 16
+        price: '120.00'
+        sell-price: '30.00'
+        name: Magma Blocks x16
+      zombie_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: ZOMBIE
+        amount: 1
+        price: '2500.00'
+        sell-price: '0.00'
+        name: Zombie Spawner
+      skeleton_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: SKELETON
+        amount: 1
+        price: '3000.00'
+        sell-price: '0.00'
+        name: Skeleton Spawner
+      spider_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: SPIDER
+        amount: 1
+        price: '2200.00'
+        sell-price: '0.00'
+        name: Spider Spawner
+      creeper_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: CREEPER
+        amount: 1
+        price: '4500.00'
+        sell-price: '0.00'
+        name: Creeper Spawner
+
+      spruce_log_bundle:
+        category: blocks
+        material: SPRUCE_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Spruce Logs x8
+      birch_log_bundle:
+        category: blocks
+        material: BIRCH_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Birch Logs x8
+      white_wool_bundle:
+        category: blocks
+        material: WHITE_WOOL
+        amount: 16
+        price: '40.00'
+        sell-price: '10.00'
+        name: White Wool x16
+      bricks_bundle:
+        category: blocks
+        material: BRICKS
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Bricks x8
+      gravel_bundle:
+        category: blocks
+        material: GRAVEL
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Gravel x16
+      clay_bundle:
+        category: blocks
+        material: CLAY
+        amount: 8
+        price: '36.00'
+        sell-price: '9.00'
+        name: Clay x8
+      ice_bundle:
+        category: blocks
+        material: ICE
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Ice x8
+      snow_block_bundle:
+        category: blocks
+        material: SNOW_BLOCK
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Snow Blocks x8
+      sea_lantern_bundle:
+        category: blocks
+        material: SEA_LANTERN
+        amount: 4
+        price: '80.00'
+        sell-price: '20.00'
+        name: Sea Lanterns x4
+      bookshelf:
+        category: blocks
+        material: BOOKSHELF
+        amount: 1
+        price: '65.00'
+        sell-price: '16.25'
+        name: Bookshelf
+      granite_bundle:
+        category: blocks
+        material: GRANITE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Granite x16
+      copper_block:
+        category: blocks
+        material: COPPER_BLOCK
+        amount: 1
+        price: '72.00'
+        sell-price: '18.00'
+        name: Copper Block
+      tuff_bundle:
+        category: blocks
+        material: TUFF
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Tuff x16
+      basalt_bundle:
+        category: nether
+        material: BASALT
+        amount: 16
+        price: '32.00'
+        sell-price: '8.00'
+        name: Basalt x16
+      cooked_cod_bundle:
+        category: food
+        material: COOKED_COD
+        amount: 8
+        price: '28.00'
+        sell-price: '7.00'
+        name: Cooked Cod x8
+      cookie_bundle:
+        category: food
+        material: COOKIE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Cookies x16
+      melon_slice_bundle:
+        category: food
+        material: MELON_SLICE
+        amount: 16
+        price: '16.00'
+        sell-price: '4.00'
+        name: Melon Slices x16
+      cake:
+        category: food
+        material: CAKE
+        amount: 1
+        price: '45.00'
+        sell-price: '11.25'
+        name: Cake
+      golden_apple:
+        category: food
+        material: GOLDEN_APPLE
+        amount: 1
+        price: '180.00'
+        sell-price: '45.00'
+        name: Golden Apple
+      enchanted_golden_apple:
+        category: food
+        material: ENCHANTED_GOLDEN_APPLE
+        amount: 1
+        price: '1800.00'
+        sell-price: '450.00'
+        name: Enchanted Golden Apple
+      iron_block:
+        category: ores
+        material: IRON_BLOCK
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Iron Block
+      gold_block:
+        category: ores
+        material: GOLD_BLOCK
+        amount: 1
+        price: '144.00'
+        sell-price: '36.00'
+        name: Gold Block
+      diamond_block:
+        category: ores
+        material: DIAMOND_BLOCK
+        amount: 1
+        price: '1080.00'
+        sell-price: '270.00'
+        name: Diamond Block
+      netherite_ingot:
+        category: ores
+        material: NETHERITE_INGOT
+        amount: 1
+        price: '2400.00'
+        sell-price: '600.00'
+        name: Netherite Ingot
+      totem_of_undying:
+        category: weapons
+        material: TOTEM_OF_UNDYING
+        amount: 1
+        price: '2500.00'
+        sell-price: '625.00'
+        name: Totem of Undying
+      iron_shovel:
+        category: weapons
+        material: IRON_SHOVEL
+        amount: 1
+        price: '55.00'
+        sell-price: '13.75'
+        name: Iron Shovel
+      netherite_sword:
+        category: weapons
+        material: NETHERITE_SWORD
+        amount: 1
+        price: '1800.00'
+        sell-price: '450.00'
+        name: Netherite Sword
+      tnt_bundle:
+        category: redstone
+        material: TNT
+        amount: 4
+        price: '160.00'
+        sell-price: '40.00'
+        name: TNT x4
+      slimeball_bundle:
+        category: redstone
+        material: SLIME_BALL
+        amount: 8
+        price: '80.00'
+        sell-price: '20.00'
+        name: Slimeballs x8
+      dispenser:
+        category: redstone
+        material: DISPENSER
+        amount: 2
+        price: '56.00'
+        sell-price: '14.00'
+        name: Dispensers x2
+      zombie_spawn_egg:
+        category: misc
+        material: ZOMBIE_SPAWN_EGG
+        amount: 1
+        price: '180.00'
+        sell-price: '45.00'
+        name: Zombie Spawn Egg
+      skeleton_spawn_egg:
+        category: misc
+        material: SKELETON_SPAWN_EGG
+        amount: 1
+        price: '200.00'
+        sell-price: '50.00'
+        name: Skeleton Spawn Egg
+      spider_spawn_egg:
+        category: misc
+        material: SPIDER_SPAWN_EGG
+        amount: 1
+        price: '160.00'
+        sell-price: '40.00'
+        name: Spider Spawn Egg
+      creeper_spawn_egg:
+        category: misc
+        material: CREEPER_SPAWN_EGG
+        amount: 1
+        price: '240.00'
+        sell-price: '60.00'
+        name: Creeper Spawn Egg
+      white_dye_bundle:
+        category: misc
+        material: WHITE_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: White Dye x16
+      red_dye_bundle:
+        category: misc
+        material: RED_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Red Dye x16
+      blue_dye_bundle:
+        category: misc
+        material: BLUE_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Blue Dye x16
+      end_rod_bundle:
+        category: nether
+        material: END_ROD
+        amount: 4
+        price: '120.00'
+        sell-price: '30.00'
+        name: End Rods x4
+      purpur_block_bundle:
+        category: nether
+        material: PURPUR_BLOCK
+        amount: 16
+        price: '80.00'
+        sell-price: '20.00'
+        name: Purpur Blocks x16
+      elytra:
+        category: nether
+        material: ELYTRA
+        amount: 1
+        price: '5000.00'
+        sell-price: '1250.00'
+        name: Elytra
+
+# Platinum Configuration
+# V1 test defaults enable implemented presentation features for staging.
+scoreboard:
+  enabled: true
+  update-interval: 20
+  title: "&b&lPLATINUMRPG"
+  pages:
+    stats:
+      - "&b--- Player Stats ---"
+      - "&fRank: %platinum_rank%"
+      - "&fPower: &b%platinum_skill_points%"
+      - "&fStatus: %platinum_combat_status%"
+      - "&fBalance: &a$%platinum_balance%"
+      - "&fThirst: &b%platinum_thirst%%"
+      - "&fCondition: &e%platinum_survival_status%"
+    skills:
+      - "&b--- Skill Levels ---"
+      - "&fMining Boost: &e%platinum_stat.mining_boost%x"
+      - "&fMining: &e%platinum_skill.mining%"
+      - "&fFishing: &e%platinum_skill.fishing%"
+
+nametags:
+  enabled: true
+
+bossbar:
+  rotation-interval: 3000
+  compass:
+    enabled: true
+    display-window: 24
+    marker: "◆"
+    separator: "│"
+    sensitivity: 50
+  frames:
+    - "&a &bLoading"
+    - "&a &b------"
+    - "&a &fWelcome to PlatinumSurvival!"
+    - "&a &bWe Hope Your Ready!"
+    - "&a &fIt's Gonna Be A Mad Ting!"
+    - "&a &b------"
+    - "&a &bSkills"
+    - "&a &fArchery Level: %platinum_skill.archery% &b| &e%platinum_skill.archery_progress% %To LevelUp!"
+    - "&a &fFighting Level: %platinum_skill.fighting% &b| &e%platinum_skill.fighting_progress% %To LevelUp!"
+    - "&a &fDefense Level: %platinum_skill.defense% &b| &e%platinum_skill.defense_progress% %To LevelUp!"
+    - "&a &fFarming Level: %platinum_skill.farming% &b| &e%platinum_skill.farming_progress% %To LevelUp!"
+    - "&a &fForaging Level: %platinum_skill.foraging% &b| &e%platinum_skill.foraging_progress% %To LevelUp!"
+    - "&a &fMining Level: %platinum_skill.mining% &b| &e%platinum_skill.mining_progress%%To LevelUp!"
+    - "&a &fFishing Level: %platinum_skill.fishing% &b| &e%platinum_skill.fishing_progress%%To LevelUp!"
+    - "&a &fExcavation Level: %platinum_skill.excavation% &b| &e%platinum_skill.excavation_progress%%To LevelUp!"
+    - "&a &fAgility Level: %platinum_skill.agility% &b| &e%platinum_skill.agility_progress%%To LevelUp!"
+    - "&a &fAlchemy Level: %platinum_skill.alchemy% &b| &e%platinum_skill.alchemy_progress%%To LevelUp!"
+    - "&a &fEnchanting Level: %platinum_skill.enchanting% &b| &e%platinum_skill.enchanting_progress%%To LevelUp!"
+    - "&a &fMana Level: %platinum_stat.mana% &b| Max Mana: %platinum_stat.mana_max% "
+    - "&a &b------"
+    - "&a &bAttributes"
+    - "&a &fCombined Skill Level: %platinum_skill_points% &b| &fStrength Level: &e%platinum_stat.strength%"
+    - "&a &fHealth Level: %platinum_stat.health% &b| &fRegeneration Level: &e%platinum_stat.regeneration%"
+    - "&a &fLuck Level: %platinum_stat.luck% &b| &fWisdom Level: &e%platinum_stat.wisdom%"
+    - "&a &fToughness Level: %platinum_stat.toughness% &b| &fCrit. Chance Level: &e%platinum_stat.crit_chance%"
+    - "&a &fCrit. Damage Level: %platinum_stat.crit_damage% &b| &fSpeed Level: &e%platinum_stat.speed%"
+    - "&a &b------"
+    - "&a &bPlayer Info"
+    - "&a &fLeaderboard rank: %platinum_rank% &b| &fActive Jobs: &e%platinum_skill.jobs_list%"
+    - "&a &b------"
+    - "&a &fThirst: &b%platinum_thirst%% &f| Status: &e%platinum_survival_status%"
+    - "&a &fMore Stats Coming soon!"
+    - "&a &b------"
+    - "&a &bplatinum.survival.bedrock.minekeep.gg"
+    - "&a &b------"
+
+# Platinum Configuration[cite: 8]
+# ... (existing sections like scoreboard, nametags, bossbar) ...
+
+# Existing mechanics...
+mechanics:
+  # Opt-in migration: when true, the AbilityService owns double-jump,
+  # air-dash and combat-roll input. Defaults off to preserve legacy behaviour.
+  ability-engine-movement:
+    enabled: true
+  double-jump:
+    enabled: true
+    base-height: 0.6
+  air-dash:
+    enabled: true
+    multiplier: 1.2
+    downward-force: -0.2
+  floor-slide:
+    enabled: true
+    multiplier: 1.5
+    upward-force: 0.1
+
+  # New Mechanics
+  grapple:
+    enabled: true
+    multiplier: 1.5
+  combat-roll:
+    enabled: true
+    multiplier: 1.2
+  wall-run:
+    enabled: true
+  attack:
+    enabled: true
+    sword-multiplier: 1.5

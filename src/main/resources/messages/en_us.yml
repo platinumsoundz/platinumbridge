@@ -1,0 +1,35 @@
+messages:
+  menu:
+    tabs:
+      player: "Player"
+      progression: "Progress"
+      world: "World"
+      community: "Community"
+      economy: "Economy"
+      settings: "Settings"
+      admin: "Admin"
+    category:
+      current: "Current category"
+      switch_to: "Switch to {category}"
+    close:
+      title: "Close Menu"
+      description: "Close the Platinum menu."
+  onboarding:
+    profile:
+      title: "Review your profile"
+      description: "Check your profile and privacy preferences."
+    controls:
+      title: "Explore your controls"
+      description: "Learn the menu and available player controls."
+    world:
+      title: "Explore the world"
+      description: "Find the atlas, spawn hub and safe places."
+    community:
+      title: "Meet the community"
+      description: "Review friends, parties, guilds and player safety."
+    progression:
+      title: "Understand progression"
+      description: "Review skills, professions and progression."
+    safety:
+      title: "Review safety and recovery"
+      description: "Learn about claims, reports and permanent tombstones."

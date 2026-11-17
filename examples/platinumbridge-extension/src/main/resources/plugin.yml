@@ -1,0 +1,10 @@
+name: PlatinumBridgeExample
+version: "1.0.0"
+main: com.example.platinumbridgeaddon.ExampleAddon
+api-version: "26.1"
+softdepend: [Platinum]
+
+permissions:
+  exampleaddon.block-double-jump:
+    description: Demonstration permission that blocks a selected Platinum ability.
+    default: false

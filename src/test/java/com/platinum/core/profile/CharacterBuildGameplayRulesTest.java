@@ -1,7 +1,6 @@
 package com.platinum.core.profile;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class CharacterBuildGameplayRulesTest {
@@ -15,9 +14,9 @@ class CharacterBuildGameplayRulesTest {
 
     @Test
     void gatheringYieldUsesWholeItemsAndFractionalChance() {
-        assertEquals(10, CharacterBuildGameplayRules.increasedDropAmount(10, 1.20D, 0.99D, 64));
-        assertEquals(11, CharacterBuildGameplayRules.increasedDropAmount(10, 1.20D, 0.10D, 64));
-        assertEquals(12, CharacterBuildGameplayRules.increasedDropAmount(10, 1.20D, 0.00D, 64));
+        assertEquals(11, CharacterBuildGameplayRules.increasedDropAmount(10, 1.15D, 0.99D, 64));
+        assertEquals(12, CharacterBuildGameplayRules.increasedDropAmount(10, 1.15D, 0.10D, 64));
+        assertEquals(12, CharacterBuildGameplayRules.increasedDropAmount(10, 1.15D, 0.00D, 64));
         assertEquals(10, CharacterBuildGameplayRules.increasedDropAmount(10, 1.0D, 0.00D, 64));
     }
 

@@ -1,0 +1,109 @@
+name: Platinum Core V1 build and tests
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - '.github/workflows/gradle-paper-build.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
+      - 'pom.xml'
+      - 'src/**'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/gradle-paper-build.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
+      - 'pom.xml'
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platinum-core-v1-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compile, test and package Platinum Core V1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25 (Paper 26.1.2 baseline)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile, test and package with diagnostics
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace --info clean test build 2>&1 | tee build-ci.log
+
+      - name: Verify plugin JAR contents and create checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'platinum-core-v1-*.jar' -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fxq 'plugin.yml'
+          jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
+          sha256sum "$JAR" | tee "${JAR}.sha256"
+          echo "Verified plugin archive: $JAR"
+
+      - name: Publish build summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Platinum Core V1 build"
+            echo ""
+            echo "- Commit: ` ${{ github.sha }} `"
+            echo "- Gradle result: ` ${{ job.status }} `"
+            echo "- Runtime target: Java 25 / Paper API 26.1.2"
+            echo ""
+            if [ -f build-ci.log ]; then
+              echo "### Final build diagnostics"
+              echo '~~~text'
+              tail -n 100 build-ci.log
+              echo '~~~'
+            else
+              echo "No Gradle build log was created; inspect checkout/setup runner steps."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload diagnostics, test reports and plugin JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platinum-core-v1-test-${{ github.sha }}
+          path: |
+            build-ci.log
+            build/libs/platinum-core-v1-*.jar
+            build/libs/platinum-core-v1-*.jar.sha256
+            build/reports/tests/
+            build/test-results/
+          if-no-files-found: warn
+          retention-days: 14

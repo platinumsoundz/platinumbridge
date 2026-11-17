@@ -18,9 +18,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.persistence.PersistentDataType;
 
-import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Applies the bounded mining and gathering stats through native Paper gameplay events. */
@@ -39,14 +37,10 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
     }
 
     @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        refresh(event.getPlayer());
-    }
+    public void onJoin(PlayerJoinEvent event) { refresh(event.getPlayer()); }
 
     @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        removeMiningModifier(event.getPlayer());
-    }
+    public void onQuit(PlayerQuitEvent event) { removeMiningModifier(event.getPlayer()); }
 
     private void refresh(Player player) {
         AttributeInstance attribute = player.getAttribute(Attribute.BLOCK_BREAK_SPEED);
@@ -55,8 +49,7 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         if (!featureEnabled()) return;
         CharacterStatProvider.Snapshot stats = stats(player);
         if (stats == null) return;
-        double multiplier = CharacterBuildGameplayRules.miningSpeedMultiplier(
-                stats.valueOrBase("mining_speed"));
+        double multiplier = CharacterBuildGameplayRules.miningSpeedMultiplier(stats.valueOrBase("mining_speed"));
         double bonus = multiplier - 1.0D;
         if (bonus <= 0.0D) return;
         try {
@@ -78,8 +71,7 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
 
     private boolean featureEnabled() {
         var registry = plugin.getModuleRegistry();
-        return registry != null
-                && registry.stateOf("character-build") == ModuleState.ENABLED
+        return registry != null && registry.stateOf("character-build") == ModuleState.ENABLED
                 && registry.isFeatureEnabled("character-build.gameplay");
     }
 
@@ -89,9 +81,7 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
                     .get(player.getUniqueId()).orElse(null);
             if (profile == null || plugin.getCharacterBuildModule() == null) return null;
             return plugin.getCharacterBuildModule().statProvider().snapshot(profile, true);
-        } catch (RuntimeException unavailable) {
-            return null;
-        }
+        } catch (RuntimeException unavailable) { return null; }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

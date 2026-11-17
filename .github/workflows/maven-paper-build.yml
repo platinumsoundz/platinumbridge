@@ -1,0 +1,48 @@
+name: Maven Paper Build
+
+on:
+  # Retained as an optional manual comparison only. Gradle is the authoritative
+  # build path for candidate JARs; do not produce a second artifact on every push.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maven-build:
+    name: Maven compile, tests and JAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Show toolchain
+        run: |
+          java -version
+          mvn -version
+
+      - name: Compile and run tests
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Stage test JAR and checksum
+        if: success()
+        run: |
+          mkdir -p candidate
+          cp target/platinumbridge-0.1.0-test.jar candidate/PlatinumBridge-0.1.0-test.jar
+          sha256sum candidate/PlatinumBridge-0.1.0-test.jar > candidate/SHA256SUMS.txt
+
+      - name: Upload test candidate
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlatinumBridge-Maven-test-candidate
+          path: candidate/*
+          if-no-files-found: error
+          retention-days: 14

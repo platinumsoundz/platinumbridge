@@ -1,0 +1,296 @@
+name: platinum-core
+version: "0.1.0-test"
+main: com.platinum.Platinum
+api-version: "26.1"
+description: "Platinum Core V1: standalone survival, gameplay, and server systems."
+
+permissions:
+  platinum.explorer.atlas:
+    description: Access the personal World Atlas and waypoint commands.
+  platinum.explorer.scope:
+    description: Use the visible-target Explorer Scope.
+    default: op
+  platinum.vip:
+    description: VIP cosmetics and reward eligibility only; grants no staff capabilities.
+    default: false
+  platinum.admin:
+    description: Access Platinum administration tools.
+    default: op
+  platinum.feedback.review:
+    description: Review recent player feedback submissions.
+    default: op
+  platinum.developer:
+    description: Access validated Platinum developer tools.
+    default: op
+  platinum.performance.notify:
+    description: Receive Platinum performance diagnostics and pressure notices.
+    default: op
+  platinum.population.view:
+    description: View registered Living Population NPC information.
+    default: op
+  platinum.tombstone.admin:
+    description: Review interrupted permanent tombstone claims without replaying them.
+    default: op
+  platinum.dungeons.instance.bypass:
+    description: Staff-only bypass for managed dungeon instance teleport boundaries.
+    default: op
+  platinum.population.interact:
+    description: Interact with enabled Living Population services.
+    default: true
+  platinum.population.manage:
+    description: Manage Living Population identities and behaviour.
+    default: op
+  platinum.population.spawn:
+    description: Spawn registered Living Population NPCs.
+    default: op
+  platinum.population.remove:
+    description: Remove registered Living Population NPCs.
+    default: op
+  platinum.population.debug:
+    description: View read-only Living Population diagnostics.
+    default: op
+  platinum.population.admin:
+    description: Administer Living Population systems.
+    default: op
+  platinum.population.action.guide.welcome:
+    description: Use the read-only friendly guide welcome service.
+    default: true
+  platinum.population.action.guide.quests:
+    description: Use the read-only friendly guide quest service.
+    default: true
+  platinum.population.action.guide.exploration:
+    description: Use the read-only friendly guide exploration service.
+    default: true
+  platinum.population.action.guide.dungeons:
+    description: Use the read-only friendly guide expedition service.
+    default: true
+  platinum.population.action.companion.recruit.wolf:
+    description: Recruit a wolf companion from a trusted friendly inhabitant.
+    default: true
+  platinum.population.action.companion.recruit.horse:
+    description: Recruit a horse companion from a trusted friendly inhabitant.
+    default: true
+  platinum.population.action.quest.board:
+    description: View the friendly NPC quest board.
+    default: true
+  platinum.population.action.banker.balance:
+    description: View a read-only Platinum account balance at a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.gather_wood:
+    description: Accept the gather wood quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.monster_hunter:
+    description: Accept the monster hunter quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.angler:
+    description: Accept the angler quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.mine_ore:
+    description: Accept the mine ore quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.craft_item:
+    description: Accept the craft item quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.explore_biome:
+    description: Accept the explore biome quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.complete_dungeon:
+    description: Accept the complete dungeon quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.event_participant:
+    description: Accept the event participant quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.interact_npc:
+    description: Accept the interact npc quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.survive_night:
+    description: Accept the survive night quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.archaeology:
+    description: Accept the archaeology quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.treasure_hunter:
+    description: Accept the treasure hunter quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.deliver_item:
+    description: Accept the deliver item quest from a friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.wolf:
+    description: Begin a wolf companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.wolf:
+    description: Claim a wolf companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.cat:
+    description: Begin a cat companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.cat:
+    description: Claim a cat companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.horse:
+    description: Begin a horse companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.horse:
+    description: Claim a horse companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.parrot:
+    description: Begin a parrot companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.parrot:
+    description: Claim a parrot companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.moderator:
+    description: Platinum Moderator role; grants only the listed moderation capabilities.
+    default: false
+    children:
+      platinum.moderator.reports: true
+      platinum.moderator.warn: true
+      platinum.moderator.mute: true
+      platinum.moderator.kick: true
+      platinum.moderator.tempban: true
+  platinum.moderator.reports:
+    description: Review and resolve player reports without administrator or developer access.
+    default: false
+  platinum.moderator.warn:
+    description: Issue and record player warnings.
+    default: false
+  platinum.moderator.mute:
+    description: Apply and remove time-limited chat mutes.
+    default: false
+  platinum.moderator.kick:
+    description: Kick players with a recorded reason.
+    default: false
+  platinum.moderator.tempban:
+    description: Apply and remove time-limited player bans.
+    default: false
+
+commands:
+  platinum:
+    description: Platinum Core player menu and command root; use /platinum admin for staff controls.
+    usage: /platinum help | /balance | /pay | /skills | /market | /trade | /admin | /recovery
+  menu:
+    description: Opens the Platinum Core main menu.
+    usage: /menu
+  population:
+    description: Manages Living Population NPCs and read-only diagnostics.
+    usage: /population [status|create|spawn]
+  grave:
+    description: View and recover permanent death tombstones.
+    usage: /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]
+  tombstones:
+    description: View and recover permanent death tombstones.
+    usage: /tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]
+  atlas:
+    description: Opens your World Atlas and manages personal waypoints.
+    usage: /atlas [list|waypoint]
+  feedback:
+    description: Submit positive or negative feedback to the Platinum team.
+    usage: /feedback [good|bad <message>|review]
+  vitals:
+    description: View your current Platinum survival status.
+    usage: /vitals
+  balance:
+    description: "View your Platinum account balance and transaction history."
+    usage: "/balance [player] | history [1-50]"
+  pay:
+    description: "Send Platinum currency to another online player."
+    usage: "/pay <player> <amount>"
+  market:
+    description: "Browse and manage the player marketplace."
+    usage: "/market [help|...]"
+  guildbank:
+    description: "Manage your guild treasury."
+    usage: "/guildbank balance|deposit|withdraw|status|new"
+  trade:
+    description: "Request and manage player trades."
+    usage: "/trade <player>|accept|deny|cancel"
+  companions:
+    description: "Manage your companion roster."
+    usage: "/companions [roster|inspect|summon|stable]"
+  progress:
+    description: "View Platinum progression."
+    usage: "/progress"
+  xp:
+    description: "View or administer Platinum experience."
+    usage: "/xp"
+  level:
+    description: "View Platinum level."
+    usage: "/level"
+  skills:
+    description: "View skills or administer skill XP."
+    usage: "/skills [give|...]"
+  abilities:
+    description: "View unlocked abilities."
+    usage: "/abilities"
+  ability:
+    description: "Use or inspect an ability."
+    usage: "/ability <...>"
+  survival:
+    description: "View and manage survival systems."
+    usage: "/survival [status|...]"
+  event:
+    description: "View or manage Platinum events."
+    usage: "/event [status|...]"
+  moderate:
+    description: "Use permission-gated moderation tools."
+    usage: "/moderate [reports|warn|mute|kick|tempban]"
+  admin:
+    description: "Open the Platinum staff control panel."
+    usage: "/admin"
+  diagnostics:
+    description: "View Platinum diagnostic reports."
+    usage: "/diagnostics [search|...]"
+  health:
+    description: "View Platinum health diagnostics."
+    usage: "/health"
+  modules:
+    description: "View Platinum module readiness."
+    usage: "/modules"
+  platform:
+    description: "View platform diagnostics."
+    usage: "/platform"
+  config:
+    description: "Preview and manage Platinum configuration."
+    usage: "/config [preview|...]"
+  setup:
+    description: "Preview and manage server setup."
+    usage: "/setup [catalogue [category] [page]|wizard start|resume|profile|spawn|respawn|answer|preview|cancel|...]"
+  rewards:
+    description: "View reward diagnostics."
+    usage: "/rewards"
+  money:
+    description: "Administer Platinum balances."
+    usage: "/money <player> <add|take> <amount>"
+  economy:
+    description: "Inspect and reconcile the Platinum economy."
+    usage: "/economy [status|reconcile|...]"
+  plugins:
+    description: "Inspect the plugin inventory."
+    usage: "/plugins"
+  debug:
+    description: "Open Platinum developer diagnostics."
+    usage: "/debug"
+  performance:
+    description: "View adaptive performance diagnostics."
+    usage: "/performance"
+  onboarding:
+    description: "Review or resume optional player onboarding."
+    usage: "/onboarding [status|complete|skip|resume]"
+  profile:
+    description: "Export or import a same-UUID player profile."
+    usage: "/profile export|import <uuid>"
+  challenge:
+    description: "Submit or moderate player challenges."
+    usage: "/challenge [help|...]"
+  recovery:
+    description: "Inspect or reconcile recovery records."
+    usage: "/recovery [help|...]"
+  dungeon-recovery:
+    description: "Review managed dungeon recovery state."
+    usage: "/dungeon-recovery [help|...]"
+  world:
+    description: "Preview managed world lifecycle state."
+    usage: "/world [help|...]"
+  tester:
+    description: "Reset the owner tester profile and balance."
+    usage: "/tester reset"

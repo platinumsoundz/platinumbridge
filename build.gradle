@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.platinum'
+version = '0.1.0-test'
+
+dependencies {
+    // Compile against the same Paper API generation used by PlatinumSurvival.
+    // Paper 26.1+ uses the versioned build format rather than the old SNAPSHOT scheme.
+    compileOnly "io.papermc.paper:paper-api:26.1.2.build.72-stable"
+
+    // Profile persistence tests exercise Bukkit's YAML configuration implementation.
+    testImplementation "io.papermc.paper:paper-api:26.1.2.build.72-stable"
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    // Boot a compatible mock Paper server so registry-backed Bukkit types work in unit tests.
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v26.1.2:4.115.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(25)
+    options.compilerArgs << "-Xlint:deprecation"
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+
+    // Keep the test executor bounded independently from the Gradle process.
+    maxHeapSize = '768m'
+    maxParallelForks = 1
+
+    // Recycle the shared MockBukkit/JUnit JVM periodically so server state and
+    // retained test fixtures cannot accumulate across the entire test suite.
+    forkEvery = 50
+
+    // MockBukkit's Byte Buddy runtime currently uses Unsafe field offsets.
+    // On JDK 24+, allow that third-party compatibility path without emitting
+    // the JDK 25 terminal-deprecation warning. Remove when the dependency no
+    // longer invokes the deprecated Unsafe memory-access methods.
+    if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_24)) {
+        jvmArgs '--sun-misc-unsafe-memory-access=allow'
+    }
+}
+
+// Clear, stable name for the V1 core plugin distributable.
+tasks.named('jar') {
+    archiveBaseName.set('platinum-core-v1')
+}
