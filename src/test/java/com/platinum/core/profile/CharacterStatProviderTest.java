@@ -13,8 +13,8 @@ class CharacterStatProviderTest {
         var provider = new CharacterStatProvider(builds);
         var profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(6);
-        profile.setLongStatistic("skills.defense.level", 11L);
-        profile.setLongStatistic("skills.agility.level", 5L);
+        profile.setLongStatistic("skills.defense.experience", 1625L);
+        profile.setLongStatistic("skills.agility.experience", 350L);
         assertTrue(builds.unlock(profile, "endurance") == CharacterBuildService.PurchaseResult.UNLOCKED);
 
         var snapshot = provider.snapshot(profile, true);
