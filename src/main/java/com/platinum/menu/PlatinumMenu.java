@@ -2040,7 +2040,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     "Declines the oldest valid invitation."));
         }
         inventory.setItem(24,button(Material.SUNFLOWER,legacy(NamedTextColor.YELLOW, "")+"Refresh"));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         player.openInventory(inventory);
     }
 
