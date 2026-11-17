@@ -3,7 +3,7 @@
 **Date:** 2026-11-17  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Active branch:** `feature/standalone-core`  
-**Status:** PX-01 source audit complete; connected Character overview and stat-source attribution source-implemented; configurable skill-to-stat foundations source-implemented; PX-02 branching tree foundations, central active-ability entitlement gate and empty-respec safeguard source-implemented; passive gameplay consumers and build/runtime verification pending  
+**Status:** PX-01 through PX-04 source batches are implemented at their documented first-pass scope; PX-05 weapon mastery choices, per-target anti-farm and ranked humanoid mob equipment are now source-implemented with focused tests authored; local build/test and Paper/Bedrock acceptance remain pending  
 **Authority:** This is the active player-experience workstream addendum to [Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). It does not reopen V1 or replace the V2 feature register.
 
 ## 1. Owner decision and working method
@@ -183,6 +183,14 @@ A realistic range is **8–9 large sessions**, not eight tiny commits or eight g
 - Do not claim Paper runtime, Bedrock, MineKeep or release acceptance from unit tests.
 - End each session with one concise consolidated report: session/batches covered, commits, files/systems changed, tests and exact outcomes, remaining blockers, and next session. No running commentary unless a genuine blocker requires the Owner.
 - At the end of the full workstream, provide one consolidated roadmap reconciliation and updated session estimate.
+
+### PX-05 implementation continuation — 2026-11-17
+
+- Existing per-item mastery remains the sole authority. Melee and projectile combat XP now require a successful hostile-mob hit and are claimed once per item/target; spawner-generated mobs do not grant combat XP. Rewards scale within a bounded range by saved mob rank and level.
+- Bow/crossbow XP is awarded on projectile impact rather than on firing, so missed shots grant no mastery. PvP does not receive weapon mastery damage bonuses or combat XP.
+- Level 5 and 10 now expose category-specific, compatibility-checked enchantment choices through an Equipment Mastery subpage. Each choice is permanent for that item; existing legacy automatic milestone enchantments are recognised and preserved.
+- Added deterministic loadouts for supported humanoid Veteran/Elite/Champion/Boss mobs. Common/Hardened and unsupported/non-humanoid mobs receive no generated equipment. Existing equipment is preserved; rank-based drops are low and configurable.
+- Added focused pure-rule tests for combat claim caps, rank-scaled XP and mob loadout selection. Tests are authored, not run; Paper runtime and item-drop balance remain unverified.
 
 ## 7. Verification and release boundaries
 
