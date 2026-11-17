@@ -306,8 +306,8 @@ public final class QuestService implements Listener {
         PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){return;}
         for(Challenge challenge:challengeDefinitions()){
-            if(!challenge.objective().equals(objective)
-                    || challenge.id().equals(excludedChallengeId))continue;
+            if(!QuestChallengeProgressRules.shouldAdvance(
+                    challenge.id(), challenge.objective(), objective, excludedChallengeId))continue;
             String path="challenges."+challenge.id()+".";long period=currentPeriod(challenge.period());
             long oldPeriod=p.longStatistic(path+"period"),oldProgress=p.longStatistic(path+"progress"),oldCompleted=p.longStatistic(path+"completed");
             long progress=oldPeriod==period?oldProgress:0L,completed=oldPeriod==period?oldCompleted:0L;
