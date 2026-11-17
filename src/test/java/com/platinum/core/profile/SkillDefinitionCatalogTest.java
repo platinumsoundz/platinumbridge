@@ -11,6 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SkillDefinitionCatalogTest {
     @Test
+    void defaultDefenceSkillUsesBritishPlayerFacingSpelling() {
+        SkillDefinition definition = SkillDefinition.defaults("defense", 50L, 25L, 100);
+        assertEquals("Defence", definition.displayName());
+    }
+
+    @Test
     void defaultCataloguePreservesExistingIdsAndAddsValidatedMetadata() {
         YamlConfiguration config = new YamlConfiguration();
         var catalogue = SkillDefinitionCatalog.fromConfig(config);
