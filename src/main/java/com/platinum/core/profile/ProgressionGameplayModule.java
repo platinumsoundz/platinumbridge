@@ -77,6 +77,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long foragingSkillXp;
     private long excavationSkillXp;
     private long archerySkillXp;
+    private long archeryCooldownMillis;
     private long defenseSkillXp;
     private long alchemySkillXp;
     private long enchantingSkillXp;
@@ -131,6 +132,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         foragingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.foraging-block-xp", 1L));
         excavationSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.excavation-block-xp", 1L));
         archerySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.archery-hit-xp", 2L));
+        archeryCooldownMillis = Math.max(0L, Math.min(300L,
+                plugin.getConfig().getLong("core.skills.rewards.archery-cooldown-seconds", 1L))) * 1_000L;
         defenseSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.defense-damage-xp", 1L));
         alchemySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.alchemy-brew-xp", 5L));
         enchantingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.enchanting-item-xp", 5L));
@@ -352,8 +355,22 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         public void onArcheryHit(EntityDamageByEntityEvent event) {
             if (!(event.getDamager() instanceof Arrow arrow)
                     || !(arrow.getShooter() instanceof Player archer)
-                    || event.getFinalDamage() <= 0.0D) return;
-            awardSkill(archer, "archery", "projectile.hit", archerySkillXp);
+                    || !(event.getEntity() instanceof org.bukkit.entity.LivingEntity)
+                    || event.getFinalDamage() <= 0.0D || archerySkillXp <= 0L) return;
+            PlayerProfile profile;
+            try {
+                profile = plugin.getPlayerProfileModule().profiles()
+                        .get(archer.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                return;
+            }
+            if (profile == null) return;
+            long now = System.currentTimeMillis();
+            long previous = profile.longStatistic("skills.archery.last_award_at");
+            if (!SkillRewardPolicy.cooldownElapsed(previous, now, archeryCooldownMillis)) return;
+            if (awardSkill(archer, "archery", "projectile.hit", archerySkillXp)) {
+                profile.setLongStatistic("skills.archery.last_award_at", now);
+            }
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
