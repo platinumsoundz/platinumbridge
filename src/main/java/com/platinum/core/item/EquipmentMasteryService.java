@@ -521,8 +521,9 @@ public final class EquipmentMasteryService implements Listener {
                 reduction += armourDamageReduction(armour, progress);
             }
         }
-        reduction = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-armour-reduction-total", 0.08D)), reduction);
+        reduction = EquipmentMasteryCombatRules.totalArmourReduction(reduction,
+                plugin.getConfig().getDouble(
+                        "core.equipment.mastery.maximum-armour-reduction-total", 0.08D));
         if (reduction > 0.0D) event.setDamage(event.getDamage() * (1.0D - reduction));
     }
 
