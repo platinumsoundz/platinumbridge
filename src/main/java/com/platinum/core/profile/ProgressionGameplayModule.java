@@ -322,11 +322,14 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
             var provenance = plugin.getResourceBlockProvenanceService();
-            if (provenance.isMarked(event.getBlock())) {
-                provenance.consumeNextTick(event.getBlock());
-                return;
-            }
+            boolean markedNonNatural = provenance.isMarked(event.getBlock());
             String skill = skillForBrokenBlock(event.getBlock());
+            if (markedNonNatural) {
+                provenance.consumeNextTick(event.getBlock());
+                // A mature planted crop is the intended farming loop, not a
+                // renewable ore/wood/excavation resource exploit.
+                if (!"farming".equals(skill)) return;
+            }
             if (skill == null) return;
             long amount = switch (skill) {
                 case "mining" -> miningSkillXp;
