@@ -107,6 +107,9 @@ class SkillDefinitionCatalogTest {
         assertFalse(mining.acceptsRewardSource("block-break.farming"));
         assertFalse(mining.acceptsRewardSource("unknown.source"));
         assertFalse(mining.acceptsRewardSource(null));
+        SkillDefinition alchemy = SkillDefinition.defaults("alchemy", 50L, 25L, 100);
+        assertTrue(alchemy.acceptsRewardSource("potion.brew"));
+        assertTrue(alchemy.acceptsRewardSource("potion.throw"));
 
         YamlConfiguration disabled = new YamlConfiguration();
         disabled.set("core.skills.catalogue", List.of("mining"));
