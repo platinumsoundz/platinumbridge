@@ -39,11 +39,15 @@ public final class CharacterStatProvider {
             if (!Double.isFinite(value) || !Double.isFinite(bonus)) {
                 throw new IllegalArgumentException("Character stat values must be finite.");
             }
-            sources = Collections.unmodifiableMap(new LinkedHashMap<>(
-                    Objects.requireNonNull(sources, "sources")));
-            if (sources.values().stream().anyMatch(amount -> amount == null || !Double.isFinite(amount))) {
-                throw new IllegalArgumentException("Character stat source values must be finite.");
-            }
+            Map<String, Double> copiedSources = new LinkedHashMap<>();
+            Objects.requireNonNull(sources, "sources").forEach((source, amount) -> {
+                String sourceId = requireSourceId(source);
+                if (amount == null || !Double.isFinite(amount)) {
+                    throw new IllegalArgumentException("Character stat source values must be finite.");
+                }
+                copiedSources.put(sourceId, amount);
+            });
+            sources = Collections.unmodifiableMap(copiedSources);
         }
 
         public Value(Definition definition, double value, double bonus) {
@@ -53,7 +57,16 @@ public final class CharacterStatProvider {
 
     public record Snapshot(boolean enabled, Map<String, Value> values, int prestige) {
         public Snapshot {
-            values = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(values, "values")));
+            Map<String, Value> copiedValues = new LinkedHashMap<>();
+            Objects.requireNonNull(values, "values").forEach((rawId, value) -> {
+                String id = requireId(rawId);
+                Objects.requireNonNull(value, "stat value");
+                if (!id.equals(value.definition().id())) {
+                    throw new IllegalArgumentException("Character stat map key does not match its definition: " + id);
+                }
+                copiedValues.put(id, value);
+            });
+            values = Collections.unmodifiableMap(copiedValues);
             if (!enabled && !values.isEmpty()) {
                 throw new IllegalArgumentException("Disabled character stats cannot expose active values.");
             }
@@ -121,6 +134,14 @@ public final class CharacterStatProvider {
         if (values.putIfAbsent(definition.id(), definition) != null) {
             throw new IllegalStateException("Duplicate character stat definition: " + definition.id());
         }
+    }
+
+    private static String requireSourceId(String value) {
+        String id = requireText(value, "sourceId");
+        if (id.length() > 96 || !id.matches("[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}")) {
+            throw new IllegalArgumentException("Invalid character stat source ID.");
+        }
+        return id;
     }
 
     private static String requireId(String value) {
