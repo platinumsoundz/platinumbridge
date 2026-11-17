@@ -5762,7 +5762,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Each product group is processed separately; any failure is reported."));
         inventory.setItem(SELL_CANCEL_SLOT, button(Material.BARRIER,
                 legacy(NamedTextColor.RED, "") + "Cancel",
-                "Close the page and return all items."));
+                "Close the page and clear the preview.",
+                "Your original items remain in your inventory."));
         player.openInventory(inventory);
     }
 
