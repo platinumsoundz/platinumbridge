@@ -590,7 +590,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     killer.sendMessage(Component.text("+" + fightingSkillXp + " Fighting XP • Hostile mob defeated",
                             NamedTextColor.GREEN));
                     if (fightingChange != null && fightingChange.levelChanged()) {
-                        killer.sendMessage(Component.text("Fighting Level Up! ", NamedTextColor.GOLD)
+                        killer.sendMessage(Component.text(skillService.definition("fighting").displayName()
+                                + " Level Up! ", NamedTextColor.GOLD)
                                 .append(Component.text(fightingChange.before().level(), NamedTextColor.YELLOW))
                                 .append(Component.text(" → ", NamedTextColor.GRAY))
                                 .append(Component.text(fightingChange.after().level(), NamedTextColor.GREEN)));
@@ -691,8 +692,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             }
             SkillProgressionService.SkillChange change = service.addExperience(profile, skillId, amount);
             if (change.levelChanged()) {
-                player.sendMessage(Component.text(skillId.substring(0, 1).toUpperCase()
-                        + skillId.substring(1) + " Level Up! ", NamedTextColor.GOLD)
+                player.sendMessage(Component.text(service.definition(skillId).displayName()
+                        + " Level Up! ", NamedTextColor.GOLD)
                         .append(Component.text(change.before().level(), NamedTextColor.YELLOW))
                         .append(Component.text(" → ", NamedTextColor.GRAY))
                         .append(Component.text(change.after().level(), NamedTextColor.GREEN)));
