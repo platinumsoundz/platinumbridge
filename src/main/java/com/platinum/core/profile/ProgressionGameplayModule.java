@@ -79,7 +79,6 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long enchantingSkillXp;
     private long agilityMovementXp;
     private long defenseCooldownMillis;
-    private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
     private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private boolean rewardLedgerUnavailableLogged;
@@ -145,7 +144,6 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler
         public void onPlayerQuit(PlayerQuitEvent event) {
-            lastDefenseAward.remove(event.getPlayer().getUniqueId());
             brewingOwners.values().removeIf(id -> id.equals(event.getPlayer().getUniqueId()));
         }
 
@@ -358,11 +356,20 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         public void onPlayerDefended(EntityDamageEvent event) {
             if (!(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D
                     || defenseSkillXp <= 0L) return;
+            PlayerProfile profile;
+            try {
+                profile = plugin.getPlayerProfileModule().profiles()
+                        .get(player.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                return;
+            }
+            if (profile == null) return;
             long now = System.currentTimeMillis();
-            long previous = lastDefenseAward.getOrDefault(player.getUniqueId(), 0L);
-            if (defenseCooldownMillis > 0L && now - previous < defenseCooldownMillis) return;
-            lastDefenseAward.put(player.getUniqueId(), now);
-            awardSkill(player, "defense", "damage.defended", defenseSkillXp);
+            long previous = profile.longStatistic("skills.defense.last_award_at");
+            if (!SkillRewardPolicy.cooldownElapsed(previous, now, defenseCooldownMillis)) return;
+            if (awardSkill(player, "defense", "damage.defended", defenseSkillXp)) {
+                profile.setLongStatistic("skills.defense.last_award_at", now);
+            }
         }
 
         @EventHandler(ignoreCancelled = true)
@@ -568,28 +575,28 @@ public final class ProgressionGameplayModule implements PlatinumModule {
      * profile autosave/session-save path. Do not synchronously write a YAML
      * file for every mined block, arrow hit or defensive action.
      */
-    private void awardSkill(Player player, String skillId, String sourceId, long amount) {
+    private boolean awardSkill(Player player, String skillId, String sourceId, long amount) {
         if (amount <= 0L || plugin.getModuleRegistry() == null
                 || plugin.getModuleRegistry().stateOf("skills") != com.platinum.core.module.ModuleState.ENABLED
-                || plugin.getPlayerProfileModule() == null) return;
+                || plugin.getPlayerProfileModule() == null) return false;
         PlayerProfile profile;
         try {
             profile = plugin.getPlayerProfileModule().profiles()
                     .get(player.getUniqueId()).orElse(null);
         } catch (RuntimeException unavailable) {
-            return;
+            return false;
         }
-        if (profile == null || disabledSkillHooks.contains(skillId)) return;
+        if (profile == null || disabledSkillHooks.contains(skillId)) return false;
         try {
             SkillProgressionModule skillModule = plugin.getSkillProgressionModule();
-            if (skillModule == null) return;
+            if (skillModule == null) return false;
             SkillProgressionService service = skillModule.service();
             if (!service.contains(skillId)) {
                 if (disabledSkillHooks.add(skillId)) {
                     plugin.getLogger().warning("[Skills] Disabled the " + skillId
                             + " reward hook because that skill is not in the active catalogue.");
                 }
-                return;
+                return false;
             }
             if (!service.definition(skillId).acceptsRewardSource(sourceId)) {
                 String key = skillId + ":" + sourceId;
@@ -597,7 +604,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     plugin.getLogger().info("[Skills] " + skillId + " XP source " + sourceId
                             + " is not enabled by the active skill definition; this reward path is skipped.");
                 }
-                return;
+                return false;
             }
             SkillProgressionService.SkillChange change = service.addExperience(profile, skillId, amount);
             if (change.levelChanged()) {
@@ -607,6 +614,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         .append(Component.text(" → ", NamedTextColor.GRAY))
                         .append(Component.text(change.after().level(), NamedTextColor.GREEN)));
             }
+            return true;
         } catch (RuntimeException failure) {
             if (disabledSkillHooks.add(skillId)) {
                 plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP; this reward hook "
