@@ -508,3 +508,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - The crop marker is still consumed through the existing deferred cleanup path, preserving the shared provenance lifecycle and natural-resource gathering-yield exclusion.
 - Added pure regression coverage for supported crop types, maturity boundaries, unsupported ageable blocks and the marked-resource exception.
 - Source-only. Gradle tests/build and Paper event-order/runtime acceptance remain outstanding.
+
+
+### PX-02 continuation — Wayfinder Trail Mark and Character tree usability — 2026-11-17
+
+- Completed the player input path for Wayfinder Trail Mark. A player with the Wayfinder entitlement can sneak while grounded and not sprinting when an eligible hostile is within 24 blocks. It costs 8 stamina and uses a 30-second cooldown.
+- Trail Mark now follows the hostile's moving location through the compass for an eight-second window, refreshing every five ticks. It stops if the player disconnects, dies or changes world; if the target dies or becomes invalid; or if the player changes their compass target. It restores the previous compass target only while the ability still owns the current target. Task cleanup is registered with module lifecycle and player quit handling.
+- Tracking errors fail safely and attempt to restore the prior compass target. Added pure rules/tests for activation conditions, tracking continuation, compass ownership and bounded duration.
+- Character build menus now use consistent readable names for built-in nodes, specialisations, attributes and unlocks; internal entitlement IDs are no longer presented as player-facing titles.
+- Source-only. Gradle tests/build and live Paper input/compass acceptance remain outstanding.
