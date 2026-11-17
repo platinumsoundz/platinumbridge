@@ -70,7 +70,6 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int FORGE_SLOT = 5;
     private static final int TRADE_SLOT = 6;
     private static final int SWORD_SLOT = 7;
-    private static final int BACK_SLOT = 22;
     private static final int CATEGORY_BACK_SLOT = 49;
     private static final int BOTTOM_BACK_SLOT = 49;
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
@@ -1073,7 +1072,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         inventory.setItem(24, button(Material.BARRIER,
                 legacy(NamedTextColor.GREEN, "") + "Cancel",
                 "Return without dying or changing your inventory."));
-        inventory.setItem(26, button(Material.ARROW,
+        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
@@ -1086,7 +1085,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 player.sendMessage(legacy(NamedTextColor.RED, "")
                         + "Emergency Respawn is unavailable because tombstone recovery did not initialise.");
             }
-        } else if (slot == 24 || slot == 26) {
+        } else if (slot == 24 || slot == BOTTOM_BACK_SLOT) {
             openPlayerCategory(player);
         }
     }
