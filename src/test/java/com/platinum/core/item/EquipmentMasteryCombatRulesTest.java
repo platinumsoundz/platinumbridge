@@ -78,6 +78,15 @@ class EquipmentMasteryCombatRulesTest {
     }
 
     @Test
+    void itemClaimIdentityIsCaseInsensitive() {
+        String item = UUID.randomUUID().toString();
+        var first = EquipmentMasteryCombatRules.claim("", item, 8);
+        assertTrue(first.accepted());
+        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(),
+                item.toUpperCase(java.util.Locale.ROOT), 8).accepted());
+    }
+
+    @Test
     void migratesLegacyPlayerItemClaimsWithoutResettingTransferredItems() {
         String player = UUID.randomUUID().toString();
         String claimedItem = UUID.randomUUID().toString();
