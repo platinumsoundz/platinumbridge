@@ -174,6 +174,8 @@ public final class MovementAbilityModule implements PlatinumModule {
         return player.getNearbyEntities(24.0D, 12.0D, 24.0D).stream()
                 .filter(Monster.class::isInstance).map(Monster.class::cast)
                 .filter(entity -> entity.isValid() && !entity.isDead())
+                .filter(entity -> TrailMarkTrackingRules.withinRange(
+                        entity.getLocation().distanceSquared(player.getLocation()), 24.0D))
                 .min(java.util.Comparator.comparingDouble(entity ->
                         entity.getLocation().distanceSquared(player.getLocation())))
                 .orElse(null);
