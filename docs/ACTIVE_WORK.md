@@ -2518,3 +2518,8 @@ Added a feature-gated Companions & Stable entry to Economy & Trading, routed to 
 ## 2026-11-17 — Test Mode catalogue command hardening
 
 Tightened the fail-closed Test Mode command policy for the read-only setup catalogue. It now accepts only the documented category allow-list and, when supplied, a positive whole-number page. Unknown categories, zero/negative/non-numeric pages and excess arguments are rejected before dispatch. Added regression tests for all supported categories and malformed inputs. This does not change Test Mode activation readiness: all isolation-registry boundaries remain unverified and activation remains blocked. Source-only; build and runtime checks pending.
+
+
+## 2026-11-17 — Test Mode storage symlink containment
+
+Hardened `TestModeStoragePaths` beyond lexical traversal checks. Resolution now canonicalises the nearest existing filesystem ancestor (including symlinks) and rejects a TEST session root or nested path that resolves outside its selected scope. Missing descendant paths remain supported without creating directories, and symlinks that remain within the same TEST session remain valid. Added regression coverage for an escaping session-root link, an escaping nested link with a not-yet-created target, and an in-scope link. The check is explicitly resolution-time only; it does not claim to prevent a hostile filesystem race between path resolution and a later file open. Tests/build and filesystem portability checks have not been run.
