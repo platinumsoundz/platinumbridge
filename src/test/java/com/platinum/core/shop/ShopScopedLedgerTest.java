@@ -32,7 +32,8 @@ class ShopScopedLedgerTest {
         ShopOrderLedger otherOrders = new ShopOrderLedger(TestModeStoragePaths.resolve(
                 directory, TestModeStorageScope.test(UUID.randomUUID()), "shop/purchases.yml"));
 
-        testOrders.create("test-order", owner, "test-transaction",
+        String orderId = UUID.randomUUID().toString();
+        testOrders.create(orderId, owner, "test-transaction",
                 new BigDecimal("5.00"), item);
 
         assertEquals(1, testOrders.ordersFor(owner).size());
@@ -46,7 +47,8 @@ class ShopScopedLedgerTest {
         ShopSaleLedger otherSales = new ShopSaleLedger(TestModeStoragePaths.resolve(
                 directory, TestModeStorageScope.test(UUID.randomUUID()), "shop/sales.yml"));
 
-        testSales.create("test-sale", owner, "test-sale-transaction",
+        String saleId = UUID.randomUUID().toString();
+        testSales.create(saleId, owner, "test-sale-transaction",
                 new BigDecimal("2.00"), List.of(new ShopSaleLedger.Line(0, item, 1)));
 
         assertEquals(1, testSales.salesFor(owner).size());
