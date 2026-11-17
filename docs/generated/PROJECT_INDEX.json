@@ -2,7 +2,1316 @@
   "configuration": [
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.setup.owner-uuid",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"\""
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vip.ender-chest.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.atlas.landmarks.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.atlas.landmarks.reward-points-per-discovery",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.atlas.landmarks.landmarks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.explorer.scope.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.explorer.scope.maximum-range",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "24.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.explorer.scope.cooldown-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1200"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.bestiary.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.maximum-per-player",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.progression.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.progression.xp-per-kill",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.progression.experience-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.progression.maximum-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "20"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.progression.range-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "12"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.pets.stable.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.exploration.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.exploration.maximum-biomes",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "256"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.activities.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.activities.interval-minutes",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "60"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.activities.duration-minutes",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "20"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.activities.kills-to-complete",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "10"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.adventure.activities.reward-xp",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.garage.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.racing.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.racing.start-marker",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "GOLD_BLOCK"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.racing.checkpoint-marker",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "EMERALD_BLOCK"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.racing.finish-marker",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "DIAMOND_BLOCK"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.vehicles.racing.reward-xp",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "25"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.mode",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "WORLD_SPAWN"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.respawn-mode",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "WORLD_DEFAULT"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.world",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"\""
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.min-x",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.min-y",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.min-z",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.max-x",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "-1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.max-y",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "-1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.region.max-z",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "-1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.world",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"\""
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.x",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.y",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.z",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.yaw",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.spawn-location.pitch",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.maximum-blueprint-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "32768"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.apply-blocks-per-tick",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.spawn-village.edit-idle-timeout-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "600"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.quests.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.dungeons.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.dungeons.arena.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.maximum-party-size",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.maximum-guild-size",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.maximum-mailbox-size",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.teleport-requests.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.reports.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.community.moderation.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.properties.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.properties.maximum-claims-per-player",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.trade.escrow-verified",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.marketplace.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.marketplace.maximum-listings-per-player",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "10"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.marketplace.offer-expiry-minutes",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "120"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.marketplace.fee-percent",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.05"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.economy.monitor.large-transaction-threshold",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "10000.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.economy.monitor.rapid-transaction-limit",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "8"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.economy.monitor.window-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "60"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.tag-duration-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "15000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.logout-policy",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "keep-tag"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.allow-plugin-teleports-while-tagged",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.safe-zones.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.safe-zones.notify",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.safe-zones.regions",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.boss-phases.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-affinities.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.fire",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.ice",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.lightning",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.poison",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.wither",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.water",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.arcane",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.elemental-multipliers.physical",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.boss-loot.wither.entries",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.boss-loot.ender_dragon.entries",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.boss-loot.warden.entries",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.combat.boss-loot.elder_guardian.entries",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "[]"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.require-sneak",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.maximum-chain-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "8"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.maximum-radius",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "4"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.safe-vein-mining.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.safe-vein-mining.require-sneak",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.safe-vein-mining.maximum-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "64"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.safe-vein-mining.maximum-radius",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "8"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.require-sneak",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.maximum-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "256"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.maximum-radius",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "12"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.maximum-falling-visuals",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "32"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.minimum-leaf-contacts",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.gathering.tree-felling.auto-replant",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.base-xp-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.increment-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "20"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.weapon-damage-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.005"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.projectile-damage-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.005"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-projectile-damage-bonus",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.10"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.mining-experience-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.01"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-mining-experience-bonus",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.20"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-weapon-damage-bonus",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.10"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.armour-reduction-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.001"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-armour-reduction-per-piece",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.02"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-armour-reduction-total",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.08"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.durability-save-chance-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.02"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.mastery.maximum-durability-save-chance",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.armor-set-bonuses.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.equipment.armor-set-bonuses.full-set-damage-reduction",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.02"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.base-xp-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.increment-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.maximum-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.action-cooldown-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.exploration-cooldown-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "300000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.blacksmith",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.engineer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.chef",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.alchemist",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.hunter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.farmer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.miner",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.fisher",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.explorer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.forager",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.woodcutter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.enchanting",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.rewards.merchant",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.require-active-job",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.blacksmith",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.engineer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.75"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.chef",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.alchemist",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.hunter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2.50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.farmer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.75"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.miner",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.25"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.fisher",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.explorer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.75"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.forager",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.enchanting",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.merchant",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-payouts.woodcutter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.blacksmith",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.engineer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.chef",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.alchemist",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.hunter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.farmer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.miner",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.fisher",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "3000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.explorer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "300000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.forager",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.enchanting",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-cooldowns-ms.merchant",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "30000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.blacksmith",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "150.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.engineer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "125.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.chef",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.alchemist",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "125.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.hunter",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "175.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.farmer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.miner",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "150.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.fisher",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "125.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.explorer",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "75.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.forager",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "75.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.enchanting",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "125.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.professions.money-daily-caps.merchant",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "100.00"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.modules.profiles.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.adventure.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.explorer.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.vehicles.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.spawn-village.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.community.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.properties.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.quests.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.marketplace.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "true"
@@ -58,6 +1367,13 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.modules.equipment-mastery.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.modules.content.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -107,7 +1423,28 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.modules.character-build.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.professions.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.modules.admin.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.modules.hud.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "true"
@@ -153,6 +1490,41 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.world-profiles.fallback",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "legacy"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.world-profiles.profiles.legacy.kind",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "LEGACY"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.world-profiles.profiles.platinum.kind",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "PLATINUM"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.world-profiles.assignments",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.feature-ownership",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -290,6 +1662,27 @@
     {
       "file": "src/main/resources/config.yml",
       "key": "core.hud.boss-bars.show-boss-health",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.hud.mob-tracker.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.hud.action-bars.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.hud.titles.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "true"
@@ -772,6 +2165,13 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.mobs.ranks.chances.boss",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.25"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.mobs.ranks.chances.hardened",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -835,10 +2235,87 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.mobs.ranks.multipliers.boss",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{ health: 3.0, damage: 1.75 }"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.mobs.rank-scaling.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.rank-scaling.health-per-level",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.01"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.rank-scaling.maximum-level-multiplier",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.25"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.elite-templates.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.elite-templates.ability-cooldown-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "14000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.packs.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.packs.radius",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "12"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.packs.maximum-size",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.spawn-pressure.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.spawn-pressure.radius",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "24"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.spawn-pressure.maximum-nearby-hostiles",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "36"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -1108,6 +2585,55 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.by-party-size",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.by-mob-type",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.mob-type-multipliers",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.event-multiplier",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.event-multipliers",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.world-multipliers",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.mobs.scaling.biome-multipliers",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "{}"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.mobs.limits.max-special-mobs-near-player",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -1157,7 +2683,56 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.thirst",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.stamina",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.temperature",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.injuries",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.food-illness",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.features.world-events",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.survival.medical-recipes.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.medical-station.cancel-on-damage",
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "true"
@@ -1167,7 +2742,7 @@
       "key": "core.survival.tick-seconds",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "60"
+      "value": "10"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -1248,6 +2823,13 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.survival.recovery.food-poisoning-per-minute",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.1"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.survival.recovery.sprain-per-minute",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -1287,6 +2869,34 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "39.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.temperature.hot-target",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "39.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.temperature.cold-target",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "34.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.temperature.normal-target",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "37.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.temperature.change-per-minute",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "0.25"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -1336,6 +2946,13 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "1.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.injuries.bleeding-damage-interval-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "60"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -1476,6 +3093,104 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.enabled",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.max-scheduled-events",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "32"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.maximum-region-blocks",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "65536"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.action-cooldown-ms",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "2000"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.minimum-reward-contribution",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "10.0"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-director.reward-xp",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "50"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.zombie-horde",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.supply-drop",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.blizzard",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.heatwave",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.toxic-fog",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.drought",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.flood",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.survival.event-types.meteor-shower",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -2015,6 +3730,13 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "4"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.shop.catalogue.auto-categorize-misc",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
     },
     {
       "file": "src/main/resources/config.yml",
@@ -6309,90 +8031,6 @@
     },
     {
       "file": "src/main/resources/config.yml",
-      "key": "core.modules.profiles.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.abilities.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.combat.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.items.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.ui.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.audit.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.economy.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.shop.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.skills.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.survival.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.admin.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "true"
-    },
-    {
-      "file": "src/main/resources/config.yml",
-      "key": "core.modules.sleeves.enabled",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "false"
-    },
-    {
-      "file": "src/main/resources/config.yml",
       "key": "scoreboard.enabled",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -6445,14 +8083,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"◆\""
+      "value": "\"\u25c6\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"│\""
+      "value": "\"\u2502\""
     },
     {
       "file": "src/main/resources/config.yml",
@@ -6572,52 +8210,443 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "1.5"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "name",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "platinum-core-v1"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "version",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"0.1.0-test\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "main",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "com.platinum.Platinum"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "api-version",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"26.1\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Platinum Core V1: standalone survival, gameplay, and server systems.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.explorer.atlas.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access the personal World Atlas and waypoint commands."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.explorer.atlas.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.vip.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "VIP cosmetics and reward eligibility only; grants no staff capabilities."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.vip.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.admin.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access Platinum administration tools."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.admin.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.developer.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access validated Platinum developer tools."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.developer.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Platinum Moderator role; grants only the listed moderation capabilities."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.reports",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.warn",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.mute",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.kick",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.tempban",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.reports.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Review and resolve player reports without administrator or developer access."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.reports.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.warn.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Issue and record player warnings."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.warn.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.mute.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Apply and remove time-limited chat mutes."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.mute.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.kick.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Kick players with a recorded reason."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.kick.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.tempban.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Apply and remove time-limited player bans."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.tempban.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platinum.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Platinum Core player menu and command root; use /platinum admin for staff controls."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platinum.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/platinum [menu|admin|debug|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config|setup]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.menu.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Opens the Platinum Core main menu."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.menu.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/menu"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.atlas.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Opens your World Atlas and manages personal waypoints."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.atlas.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/atlas [list|waypoint]"
     }
   ],
   "counts": {
-    "configuration_entries": 939,
-    "github_workflows": 4,
-    "main_java_files": 115,
-    "main_resources": 4,
-    "markdown_documents": 48,
+    "configuration_entries": 1209,
+    "github_workflows": 5,
+    "main_java_files": 308,
+    "main_resources": 3,
+    "markdown_documents": 196,
     "reference_jars": 52,
-    "test_java_files": 31
+    "test_java_files": 172
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
+    "docs/BATCH_10_COMPLETION.md",
+    "docs/BATCH_10_PROGRESS.md",
+    "docs/BATCH_11_COMPLETION.md",
+    "docs/BATCH_12_COMPLETION.md",
+    "docs/BATCH_12_PROGRESS.md",
+    "docs/BATCH_13_COMPLETION.md",
+    "docs/BATCH_13_PROGRESS.md",
+    "docs/BATCH_14_COMPLETION.md",
+    "docs/BATCH_14_PROGRESS.md",
+    "docs/BATCH_14_SOURCE_AUDIT.md",
+    "docs/BATCH_15_COMPLETION.md",
+    "docs/BATCH_15_PROGRESS.md",
+    "docs/BATCH_16_PROGRESS.md",
+    "docs/BATCH_17_PROGRESS.md",
+    "docs/BATCH_18_PROGRESS.md",
+    "docs/BATCH_18_SOURCE_AUDIT.md",
+    "docs/BATCH_19_PROGRESS.md",
+    "docs/BATCH_19_SOURCE_AUDIT.md",
+    "docs/BATCH_6_COMPLETION.md",
+    "docs/BATCH_7_WORLD_ADVENTURE.md",
+    "docs/BATCH_8_COMPLETION.md",
+    "docs/BATCH_9_COMPLETION.md",
+    "docs/BRANCH_AND_PR_AUDIT_2026-11-12.md",
     "docs/BUILD_AND_FRESH_SERVER_PLAN.md",
+    "docs/CHECKPOINT_SNAPSHOT_2026-11-10.md",
     "docs/CONFIG_AND_FEATURE_MAP.md",
+    "docs/CONTENT_DEFINITION_SCHEMA.md",
     "docs/CORE_FOUNDATION_IMPLEMENTATION.md",
+    "docs/CREATURE_AND_TRANSPORTATION_ROADMAP.md",
     "docs/CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md",
     "docs/CURRENT_BOOTSTRAP_AND_LIFECYCLE.md",
     "docs/DECISION_REGISTER.md",
     "docs/DEPENDENCY_AND_SOURCE_REGISTER.md",
     "docs/DEVELOPMENT_OPERATING_SYSTEM.md",
     "docs/DIAGNOSTICS_AND_RECOVERY.md",
+    "docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md",
+    "docs/EQUIPMENT_MASTERY_AND_GATHERING.md",
+    "docs/EXTENSION_DEVELOPER_GUIDE.md",
     "docs/GAMEPLAY_FEATURE_AND_MODULE_MAP.md",
+    "docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md",
     "docs/generated/PROJECT_INDEX.md",
     "docs/IMPLEMENTATION_BACKLOG.md",
     "docs/INTEGRATION_CAPABILITY_MATRIX.md",
     "docs/INTELLIJ_SETUP.md",
     "docs/LEGACY_PLUGIN_FEATURE_PARITY_AUDIT.md",
     "docs/MASTER_FEATURE_GAP_REGISTER.md",
+    "docs/MENU_ACTION_MATRIX.md",
     "docs/MINEKEEP_PAPER_26_1_2_COMPATIBILITY.md",
     "docs/MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md",
     "docs/MODULE_DEPENDENCY_AND_STARTUP_MAP.md",
     "docs/MOVEMENT_AND_AERIAL_TRAVERSAL_SPEC.md",
+    "docs/operations/MINEKEEP-TERMALIN-ACCESS.md",
+    "docs/P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md",
+    "docs/P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md",
+    "docs/P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md",
+    "docs/P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md",
+    "docs/P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md",
+    "docs/P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md",
     "docs/PHASE_0_AUDIT_REPORT.md",
+    "docs/PHASED_BUILD_ROADMAP.md",
     "docs/PLATINUM_FORGE_SYSTEM.md",
     "docs/PLATINUM_SURVIVAL_SYSTEM.md",
+    "docs/PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md",
     "docs/PLATINUMBRIDGE_BLUEPRINT.md",
+    "docs/PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md",
     "docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md",
+    "docs/PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_PUBLIC_API_V1.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_C2_SERVER_PROFILE_PRESETS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_C3_MODULE_RESOURCE_OWNERSHIP_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_02_BATCH_D_FEATURE_LEVEL_ADOPTION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_02_SCHEMA_MIGRATION_CONTRACT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_03_TRANSACTION_IDEMPOTENCY_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_05_RECOVERY_TESTS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_D_PROFILE_PRIVACY_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B13_TIME_BOUNDED_APPROVALS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B14_CONFIGURED_OWNER_IDENTITY_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B15_ATOMIC_APPROVAL_STORE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B16_CONFIG_BACKUP_FOUNDATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B6_READ_ONLY_CONFIG_ADAPTER_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md",
+    "docs/PLATINUMBRIDGE_V2_17_P4_WITHER_STEWARDSHIP_2026-11-14.md",
+    "docs/PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md",
+    "docs/PLATINUMBRIDGE_V2_FEATURE_REGISTER.md",
+    "docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md",
+    "docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md",
+    "docs/PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md",
     "docs/PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md",
     "docs/PLAYER_DATA_AND_UI_AUDIT.md",
     "docs/PLAYER_TRADING_SYSTEM.md",
+    "docs/PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md",
     "docs/PRIVATE_TEST_SERVER_CHECKLIST.md",
+    "docs/PROGRESS_SNAPSHOT_2026-11-10.md",
     "docs/RELEASE_READINESS.md",
     "docs/REPOSITORY_HYGIENE_AUDIT.md",
+    "docs/ROADMAP_REBASELINE_2026-11-10.md",
     "docs/S23_BEDROCK_TEST_PLAN.md",
     "docs/SERVER_TREE_AUDIT.md",
+    "docs/SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md",
     "docs/SLEEVE_DEVELOPMENT_SANDBOX.md",
     "docs/STANDALONE_ARCHITECTURE.md",
     "docs/STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md",
@@ -6628,10 +8657,19 @@
     "docs/SURVIVAL_CORE_BATCH_4.md",
     "docs/SURVIVAL_CORE_BATCH_5.md",
     "docs/SURVIVAL_CORE_BATCH_6.md",
+    "docs/SURVIVAL_CORE_BATCH_7.md",
     "docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md",
     "docs/TITAN_ECONOMY_MARKETPLACE_REBUILD.md",
     "docs/UI_INTEGRATION_AND_PRESERVATION.md",
-    "docs/UNIFIED_HUD_AND_NAMEPLATE_SPEC.md"
+    "docs/UNIFIED_HUD_AND_NAMEPLATE_SPEC.md",
+    "docs/V1_2_CONSOLIDATION_STATUS.md",
+    "docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md",
+    "docs/V1_COMMAND_REGISTER_AND_NPC_ACTIONS_2026-11-13.md",
+    "docs/V1_EMERGENCY_RESPAWN_TOMBSTONES_SPEC_2026-11-13.md",
+    "docs/V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md",
+    "docs/V1_LIVING_POPULATION_PROGRESS_2026-11-13.md",
+    "docs/V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md",
+    "docs/V2_08_PROGRESS.md"
   ],
   "index_method": "Git tree path inventory; filenames and package paths are navigation hints, not parsed Java declarations.",
   "interpretation_limits": [
@@ -6661,12 +8699,20 @@
       "path": "src/main/java/com/platinum/core/admin/AdminModule.java"
     },
     {
+      "name": "AdventureModule",
+      "path": "src/main/java/com/platinum/core/adventure/AdventureModule.java"
+    },
+    {
       "name": "AuditModule",
       "path": "src/main/java/com/platinum/core/audit/AuditModule.java"
     },
     {
       "name": "CombatModule",
       "path": "src/main/java/com/platinum/core/combat/CombatModule.java"
+    },
+    {
+      "name": "CommunityModule",
+      "path": "src/main/java/com/platinum/core/community/CommunityModule.java"
     },
     {
       "name": "ContentModule",
@@ -6677,12 +8723,24 @@
       "path": "src/main/java/com/platinum/core/economy/EconomyModule.java"
     },
     {
+      "name": "ExplorerModule",
+      "path": "src/main/java/com/platinum/core/explorer/ExplorerModule.java"
+    },
+    {
       "name": "ForgeModule",
       "path": "src/main/java/com/platinum/core/forge/ForgeModule.java"
     },
     {
+      "name": "EquipmentMasteryModule",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryModule.java"
+    },
+    {
       "name": "ItemModule",
       "path": "src/main/java/com/platinum/core/item/ItemModule.java"
+    },
+    {
+      "name": "MarketplaceModule",
+      "path": "src/main/java/com/platinum/core/marketplace/MarketplaceModule.java"
     },
     {
       "name": "MobBehaviourModule",
@@ -6701,6 +8759,14 @@
       "path": "src/main/java/com/platinum/core/platform/PlatformModule.java"
     },
     {
+      "name": "ProfessionModule",
+      "path": "src/main/java/com/platinum/core/profession/ProfessionModule.java"
+    },
+    {
+      "name": "CharacterBuildModule",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildModule.java"
+    },
+    {
       "name": "PlayerProfileModule",
       "path": "src/main/java/com/platinum/core/profile/PlayerProfileModule.java"
     },
@@ -6713,12 +8779,24 @@
       "path": "src/main/java/com/platinum/core/profile/SkillProgressionModule.java"
     },
     {
+      "name": "PropertyModule",
+      "path": "src/main/java/com/platinum/core/property/PropertyModule.java"
+    },
+    {
+      "name": "QuestModule",
+      "path": "src/main/java/com/platinum/core/quest/QuestModule.java"
+    },
+    {
       "name": "ShopModule",
       "path": "src/main/java/com/platinum/core/shop/ShopModule.java"
     },
     {
       "name": "SleeveModule",
       "path": "src/main/java/com/platinum/core/sleeve/SleeveModule.java"
+    },
+    {
+      "name": "SpawnVillageModule",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageModule.java"
     },
     {
       "name": "SurvivalModule",
@@ -6739,6 +8817,10 @@
     {
       "name": "UIModule",
       "path": "src/main/java/com/platinum/core/ui/UIModule.java"
+    },
+    {
+      "name": "VehicleModule",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleModule.java"
     }
   ],
   "reference_jars": [
@@ -6797,7 +8879,6 @@
   ],
   "resources": [
     "src/main/resources/config.yml",
-    "src/main/resources/META-INF/mods.toml",
     "src/main/resources/pack.mcmeta",
     "src/main/resources/plugin.yml"
   ],
@@ -6806,6 +8887,10 @@
     {
       "name": "RewardProvider",
       "path": "src/main/java/com/platinum/api/RewardProvider.java"
+    },
+    {
+      "name": "AtomicConfigStore",
+      "path": "src/main/java/com/platinum/config/AtomicConfigStore.java"
     },
     {
       "name": "AbilityService",
@@ -6824,6 +8909,26 @@
       "path": "src/main/java/com/platinum/core/combat/CombatService.java"
     },
     {
+      "name": "CombatTagService",
+      "path": "src/main/java/com/platinum/core/combat/CombatTagService.java"
+    },
+    {
+      "name": "CommunityService",
+      "path": "src/main/java/com/platinum/core/community/CommunityService.java"
+    },
+    {
+      "name": "CommunityStore",
+      "path": "src/main/java/com/platinum/core/community/CommunityStore.java"
+    },
+    {
+      "name": "GuildBankService",
+      "path": "src/main/java/com/platinum/core/community/GuildBankService.java"
+    },
+    {
+      "name": "ModerationStore",
+      "path": "src/main/java/com/platinum/core/community/ModerationStore.java"
+    },
+    {
       "name": "ContentRegistry",
       "path": "src/main/java/com/platinum/core/content/ContentRegistry.java"
     },
@@ -6834,6 +8939,10 @@
     {
       "name": "DiagnosticService",
       "path": "src/main/java/com/platinum/core/diagnostics/DiagnosticService.java"
+    },
+    {
+      "name": "DungeonChallengeService",
+      "path": "src/main/java/com/platinum/core/dungeon/DungeonChallengeService.java"
     },
     {
       "name": "EconomyProvider",
@@ -6852,6 +8961,26 @@
       "path": "src/main/java/com/platinum/core/economy/TransactionalEconomyProvider.java"
     },
     {
+      "name": "AtlasWaypointStore",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasWaypointStore.java"
+    },
+    {
+      "name": "DiscoveryRegistry",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryRegistry.java"
+    },
+    {
+      "name": "DiscoveryService",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryService.java"
+    },
+    {
+      "name": "DiscoveryStore",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryStore.java"
+    },
+    {
+      "name": "ExplorerScopeService",
+      "path": "src/main/java/com/platinum/core/explorer/ExplorerScopeService.java"
+    },
+    {
       "name": "ForgeEquipmentIdentityService",
       "path": "src/main/java/com/platinum/core/forge/ForgeEquipmentIdentityService.java"
     },
@@ -6864,8 +8993,28 @@
       "path": "src/main/java/com/platinum/core/forge/ForgeUpgradeRegistry.java"
     },
     {
+      "name": "LegacyIntegrationRegistry",
+      "path": "src/main/java/com/platinum/core/integration/LegacyIntegrationRegistry.java"
+    },
+    {
+      "name": "PluginInventoryService",
+      "path": "src/main/java/com/platinum/core/integration/PluginInventoryService.java"
+    },
+    {
+      "name": "EquipmentMasteryService",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryService.java"
+    },
+    {
       "name": "ItemIdentityService",
       "path": "src/main/java/com/platinum/core/item/ItemIdentityService.java"
+    },
+    {
+      "name": "MarketplaceService",
+      "path": "src/main/java/com/platinum/core/marketplace/MarketplaceService.java"
+    },
+    {
+      "name": "FeatureRegistry",
+      "path": "src/main/java/com/platinum/core/module/FeatureRegistry.java"
     },
     {
       "name": "ModuleRegistry",
@@ -6878,6 +9027,22 @@
     {
       "name": "PlatformIdentityProvider",
       "path": "src/main/java/com/platinum/core/platform/PlatformIdentityProvider.java"
+    },
+    {
+      "name": "GatheringChainService",
+      "path": "src/main/java/com/platinum/core/profession/GatheringChainService.java"
+    },
+    {
+      "name": "ProfessionProgressionService",
+      "path": "src/main/java/com/platinum/core/profession/ProfessionProgressionService.java"
+    },
+    {
+      "name": "CharacterBuildService",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildService.java"
+    },
+    {
+      "name": "LeaderboardService",
+      "path": "src/main/java/com/platinum/core/profile/LeaderboardService.java"
     },
     {
       "name": "PlayerProfileService",
@@ -6900,6 +9065,34 @@
       "path": "src/main/java/com/platinum/core/profile/SkillProgressionService.java"
     },
     {
+      "name": "PropertyDataStore",
+      "path": "src/main/java/com/platinum/core/property/PropertyDataStore.java"
+    },
+    {
+      "name": "PropertyService",
+      "path": "src/main/java/com/platinum/core/property/PropertyService.java"
+    },
+    {
+      "name": "QuestService",
+      "path": "src/main/java/com/platinum/core/quest/QuestService.java"
+    },
+    {
+      "name": "CapabilityService",
+      "path": "src/main/java/com/platinum/core/security/CapabilityService.java"
+    },
+    {
+      "name": "ServerSetupApprovalStore",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupApprovalStore.java"
+    },
+    {
+      "name": "ServerSetupAuditStore",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupAuditStore.java"
+    },
+    {
+      "name": "ServerSetupConfigBackupStore",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java"
+    },
+    {
       "name": "AutoSellChestService",
       "path": "src/main/java/com/platinum/core/shop/AutoSellChestService.java"
     },
@@ -6920,8 +9113,28 @@
       "path": "src/main/java/com/platinum/core/sleeve/SleeveRegistry.java"
     },
     {
+      "name": "SpawnVillageService",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageService.java"
+    },
+    {
+      "name": "EventDirectorService",
+      "path": "src/main/java/com/platinum/core/survival/EventDirectorService.java"
+    },
+    {
+      "name": "EventDirectorStore",
+      "path": "src/main/java/com/platinum/core/survival/EventDirectorStore.java"
+    },
+    {
+      "name": "TeleportCountdownService",
+      "path": "src/main/java/com/platinum/core/teleport/TeleportCountdownService.java"
+    },
+    {
       "name": "PlaceholderService",
       "path": "src/main/java/com/platinum/core/text/PlaceholderService.java"
+    },
+    {
+      "name": "TombstoneRepository",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRepository.java"
     },
     {
       "name": "PlayerTradeService",
@@ -6930,9 +9143,59 @@
     {
       "name": "UIService",
       "path": "src/main/java/com/platinum/core/ui/UIService.java"
+    },
+    {
+      "name": "VehicleRegistry",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleRegistry.java"
+    },
+    {
+      "name": "FeatureOwnershipRegistry",
+      "path": "src/main/java/com/platinum/core/world/FeatureOwnershipRegistry.java"
+    },
+    {
+      "name": "FeatureOwnershipService",
+      "path": "src/main/java/com/platinum/core/world/FeatureOwnershipService.java"
+    },
+    {
+      "name": "FeatureProvider",
+      "path": "src/main/java/com/platinum/core/world/FeatureProvider.java"
+    },
+    {
+      "name": "WorldProfileRegistry",
+      "path": "src/main/java/com/platinum/core/world/WorldProfileRegistry.java"
     }
   ],
   "source_files": [
+    {
+      "file": "PlatinumAbilityActivatedEvent",
+      "package": "com.platinum.api.event",
+      "path": "src/main/java/com/platinum/api/event/PlatinumAbilityActivatedEvent.java"
+    },
+    {
+      "file": "PlatinumAbilityPreActivateEvent",
+      "package": "com.platinum.api.event",
+      "path": "src/main/java/com/platinum/api/event/PlatinumAbilityPreActivateEvent.java"
+    },
+    {
+      "file": "PlatinumChallengeCompletedEvent",
+      "package": "com.platinum.api.event",
+      "path": "src/main/java/com/platinum/api/event/PlatinumChallengeCompletedEvent.java"
+    },
+    {
+      "file": "PlatinumQuestCompletedEvent",
+      "package": "com.platinum.api.event",
+      "path": "src/main/java/com/platinum/api/event/PlatinumQuestCompletedEvent.java"
+    },
+    {
+      "file": "DefaultPlatinumApi",
+      "package": "com.platinum.api.internal",
+      "path": "src/main/java/com/platinum/api/internal/DefaultPlatinumApi.java"
+    },
+    {
+      "file": "PlatinumApi",
+      "package": "com.platinum.api",
+      "path": "src/main/java/com/platinum/api/PlatinumApi.java"
+    },
     {
       "file": "RewardProvider",
       "package": "com.platinum.api",
@@ -6949,9 +9212,29 @@
       "path": "src/main/java/com/platinum/commands/CommandHandler.java"
     },
     {
+      "file": "AtomicConfigStore",
+      "package": "com.platinum.config",
+      "path": "src/main/java/com/platinum/config/AtomicConfigStore.java"
+    },
+    {
+      "file": "ConfigSaveTransaction",
+      "package": "com.platinum.config",
+      "path": "src/main/java/com/platinum/config/ConfigSaveTransaction.java"
+    },
+    {
+      "file": "ConfigSchema",
+      "package": "com.platinum.config",
+      "path": "src/main/java/com/platinum/config/ConfigSchema.java"
+    },
+    {
       "file": "ConfigurationEngine",
       "package": "com.platinum.config",
       "path": "src/main/java/com/platinum/config/ConfigurationEngine.java"
+    },
+    {
+      "file": "FeatureTogglePolicy",
+      "package": "com.platinum.config",
+      "path": "src/main/java/com/platinum/config/FeatureTogglePolicy.java"
     },
     {
       "file": "AbilityDefinition",
@@ -6999,6 +9282,21 @@
       "path": "src/main/java/com/platinum/core/admin/SettingDefinition.java"
     },
     {
+      "file": "AdventureModule",
+      "package": "com.platinum.core.adventure",
+      "path": "src/main/java/com/platinum/core/adventure/AdventureModule.java"
+    },
+    {
+      "file": "CompanionRoster",
+      "package": "com.platinum.core.adventure",
+      "path": "src/main/java/com/platinum/core/adventure/CompanionRoster.java"
+    },
+    {
+      "file": "CompanionRosterRules",
+      "package": "com.platinum.core.adventure",
+      "path": "src/main/java/com/platinum/core/adventure/CompanionRosterRules.java"
+    },
+    {
       "file": "AuditLogService",
       "package": "com.platinum.core.audit",
       "path": "src/main/java/com/platinum/core/audit/AuditLogService.java"
@@ -7014,9 +9312,29 @@
       "path": "src/main/java/com/platinum/core/audit/AuditRecord.java"
     },
     {
+      "file": "ArmorSetDamageModifier",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/ArmorSetDamageModifier.java"
+    },
+    {
+      "file": "BossPhaseListener",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/BossPhaseListener.java"
+    },
+    {
+      "file": "BossPhaseRules",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/BossPhaseRules.java"
+    },
+    {
       "file": "CombatContext",
       "package": "com.platinum.core.combat",
       "path": "src/main/java/com/platinum/core/combat/CombatContext.java"
+    },
+    {
+      "file": "CombatDamageRules",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CombatDamageRules.java"
     },
     {
       "file": "CombatModifier",
@@ -7029,14 +9347,99 @@
       "path": "src/main/java/com/platinum/core/combat/CombatModule.java"
     },
     {
+      "file": "CombatRulesListener",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CombatRulesListener.java"
+    },
+    {
+      "file": "CombatSafeZone",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CombatSafeZone.java"
+    },
+    {
       "file": "CombatService",
       "package": "com.platinum.core.combat",
       "path": "src/main/java/com/platinum/core/combat/CombatService.java"
     },
     {
+      "file": "CombatTagRules",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CombatTagRules.java"
+    },
+    {
+      "file": "CombatTagService",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/CombatTagService.java"
+    },
+    {
+      "file": "ElementalDamageModifier",
+      "package": "com.platinum.core.combat",
+      "path": "src/main/java/com/platinum/core/combat/ElementalDamageModifier.java"
+    },
+    {
       "file": "PlatinumSwordDamageModifier",
       "package": "com.platinum.core.combat",
       "path": "src/main/java/com/platinum/core/combat/PlatinumSwordDamageModifier.java"
+    },
+    {
+      "file": "CommunityModule",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/CommunityModule.java"
+    },
+    {
+      "file": "CommunityService",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/CommunityService.java"
+    },
+    {
+      "file": "CommunityStore",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/CommunityStore.java"
+    },
+    {
+      "file": "GuildBankService",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/GuildBankService.java"
+    },
+    {
+      "file": "GuildProgression",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/GuildProgression.java"
+    },
+    {
+      "file": "GuildRoleRules",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/GuildRoleRules.java"
+    },
+    {
+      "file": "MailboxMessageIdentity",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/MailboxMessageIdentity.java"
+    },
+    {
+      "file": "MailboxPageRules",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/MailboxPageRules.java"
+    },
+    {
+      "file": "ModerationStore",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/ModerationStore.java"
+    },
+    {
+      "file": "ModerationTargetRules",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/ModerationTargetRules.java"
+    },
+    {
+      "file": "ReportCooldownRules",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/ReportCooldownRules.java"
+    },
+    {
+      "file": "TeleportRequestRules",
+      "package": "com.platinum.core.community",
+      "path": "src/main/java/com/platinum/core/community/TeleportRequestRules.java"
     },
     {
       "file": "BuiltInContentCatalog",
@@ -7049,9 +9452,19 @@
       "path": "src/main/java/com/platinum/core/content/ContentDefinition.java"
     },
     {
+      "file": "ContentDefinitionLoader",
+      "package": "com.platinum.core.content",
+      "path": "src/main/java/com/platinum/core/content/ContentDefinitionLoader.java"
+    },
+    {
       "file": "ContentId",
       "package": "com.platinum.core.content",
       "path": "src/main/java/com/platinum/core/content/ContentId.java"
+    },
+    {
+      "file": "ContentInstance",
+      "package": "com.platinum.core.content",
+      "path": "src/main/java/com/platinum/core/content/ContentInstance.java"
     },
     {
       "file": "ContentKind",
@@ -7074,6 +9487,16 @@
       "path": "src/main/java/com/platinum/core/content/LegacyContentIdentityRegistry.java"
     },
     {
+      "file": "TombstoneAccessRules",
+      "package": "com.platinum.core.death",
+      "path": "src/main/java/com/platinum/core/death/TombstoneAccessRules.java"
+    },
+    {
+      "file": "BootstrapStageRunner",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/main/java/com/platinum/core/diagnostics/BootstrapStageRunner.java"
+    },
+    {
       "file": "DiagnosticEntry",
       "package": "com.platinum.core.diagnostics",
       "path": "src/main/java/com/platinum/core/diagnostics/DiagnosticEntry.java"
@@ -7094,6 +9517,36 @@
       "path": "src/main/java/com/platinum/core/diagnostics/DiagnosticSeverity.java"
     },
     {
+      "file": "GuardedEventRegistrar",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/main/java/com/platinum/core/diagnostics/GuardedEventRegistrar.java"
+    },
+    {
+      "file": "HandlerFailureTracker",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/main/java/com/platinum/core/diagnostics/HandlerFailureTracker.java"
+    },
+    {
+      "file": "RuntimeHealthMonitor",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/main/java/com/platinum/core/diagnostics/RuntimeHealthMonitor.java"
+    },
+    {
+      "file": "DungeonChallengeService",
+      "package": "com.platinum.core.dungeon",
+      "path": "src/main/java/com/platinum/core/dungeon/DungeonChallengeService.java"
+    },
+    {
+      "file": "DungeonRunCoordinator",
+      "package": "com.platinum.core.dungeon",
+      "path": "src/main/java/com/platinum/core/dungeon/DungeonRunCoordinator.java"
+    },
+    {
+      "file": "EconomyJournal",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyJournal.java"
+    },
+    {
       "file": "EconomyModule",
       "package": "com.platinum.core.economy",
       "path": "src/main/java/com/platinum/core/economy/EconomyModule.java"
@@ -7104,9 +9557,19 @@
       "path": "src/main/java/com/platinum/core/economy/EconomyProvider.java"
     },
     {
+      "file": "EconomyReceipt",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyReceipt.java"
+    },
+    {
       "file": "EconomyResult",
       "package": "com.platinum.core.economy",
       "path": "src/main/java/com/platinum/core/economy/EconomyResult.java"
+    },
+    {
+      "file": "EconomyRiskMonitor",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyRiskMonitor.java"
     },
     {
       "file": "EconomyService",
@@ -7119,6 +9582,16 @@
       "path": "src/main/java/com/platinum/core/economy/EconomyTransactionOutcome.java"
     },
     {
+      "file": "EconomyTransferOutcome",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyTransferOutcome.java"
+    },
+    {
+      "file": "EconomyTransferResult",
+      "package": "com.platinum.core.economy",
+      "path": "src/main/java/com/platinum/core/economy/EconomyTransferResult.java"
+    },
+    {
       "file": "NativeEconomyProvider",
       "package": "com.platinum.core.economy",
       "path": "src/main/java/com/platinum/core/economy/NativeEconomyProvider.java"
@@ -7127,6 +9600,131 @@
       "file": "TransactionalEconomyProvider",
       "package": "com.platinum.core.economy",
       "path": "src/main/java/com/platinum/core/economy/TransactionalEconomyProvider.java"
+    },
+    {
+      "file": "EncounterDirector",
+      "package": "com.platinum.core.encounter",
+      "path": "src/main/java/com/platinum/core/encounter/EncounterDirector.java"
+    },
+    {
+      "file": "EncounterRules",
+      "package": "com.platinum.core.encounter",
+      "path": "src/main/java/com/platinum/core/encounter/EncounterRules.java"
+    },
+    {
+      "file": "AtlasCommand",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasCommand.java"
+    },
+    {
+      "file": "AtlasLandmark",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasLandmark.java"
+    },
+    {
+      "file": "AtlasLandmarkCatalog",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasLandmarkCatalog.java"
+    },
+    {
+      "file": "AtlasLandmarkListener",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasLandmarkListener.java"
+    },
+    {
+      "file": "AtlasRewardLedger",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasRewardLedger.java"
+    },
+    {
+      "file": "AtlasScanBudget",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasScanBudget.java"
+    },
+    {
+      "file": "AtlasScanScheduler",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasScanScheduler.java"
+    },
+    {
+      "file": "AtlasWaypoint",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasWaypoint.java"
+    },
+    {
+      "file": "AtlasWaypointStore",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasWaypointStore.java"
+    },
+    {
+      "file": "AtlasYamlPersistence",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/AtlasYamlPersistence.java"
+    },
+    {
+      "file": "BukkitLoadedChunkSource",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/BukkitLoadedChunkSource.java"
+    },
+    {
+      "file": "ChunkInspector",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/ChunkInspector.java"
+    },
+    {
+      "file": "DiscoveryProtection",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryProtection.java"
+    },
+    {
+      "file": "DiscoveryRecord",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryRecord.java"
+    },
+    {
+      "file": "DiscoveryRecordResult",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryRecordResult.java"
+    },
+    {
+      "file": "DiscoveryRegistry",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryRegistry.java"
+    },
+    {
+      "file": "DiscoveryService",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryService.java"
+    },
+    {
+      "file": "DiscoveryStore",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/DiscoveryStore.java"
+    },
+    {
+      "file": "ExplorerModule",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/ExplorerModule.java"
+    },
+    {
+      "file": "ExplorerScopeListener",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/ExplorerScopeListener.java"
+    },
+    {
+      "file": "ExplorerScopeService",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/ExplorerScopeService.java"
+    },
+    {
+      "file": "LoadedChunkSource",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/LoadedChunkSource.java"
+    },
+    {
+      "file": "ScopeObservation",
+      "package": "com.platinum.core.explorer",
+      "path": "src/main/java/com/platinum/core/explorer/ScopeObservation.java"
     },
     {
       "file": "ForgeEquipmentIdentityService",
@@ -7154,6 +9752,71 @@
       "path": "src/main/java/com/platinum/core/forge/ForgeUpgradeRegistry.java"
     },
     {
+      "file": "IdentityKey",
+      "package": "com.platinum.core.identity",
+      "path": "src/main/java/com/platinum/core/identity/IdentityKey.java"
+    },
+    {
+      "file": "AdapterObservation",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/AdapterObservation.java"
+    },
+    {
+      "file": "AdapterStatus",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/AdapterStatus.java"
+    },
+    {
+      "file": "BukkitPluginLookup",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/BukkitPluginLookup.java"
+    },
+    {
+      "file": "LegacyIntegrationRegistry",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/LegacyIntegrationRegistry.java"
+    },
+    {
+      "file": "LegacyPluginAdapter",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/LegacyPluginAdapter.java"
+    },
+    {
+      "file": "PluginInventoryEntry",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/PluginInventoryEntry.java"
+    },
+    {
+      "file": "PluginInventoryService",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/PluginInventoryService.java"
+    },
+    {
+      "file": "PluginLookup",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/PluginLookup.java"
+    },
+    {
+      "file": "PluginMetadata",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/PluginMetadata.java"
+    },
+    {
+      "file": "ViaVersionAdapter",
+      "package": "com.platinum.core.integration",
+      "path": "src/main/java/com/platinum/core/integration/ViaVersionAdapter.java"
+    },
+    {
+      "file": "EquipmentMasteryModule",
+      "package": "com.platinum.core.item",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryModule.java"
+    },
+    {
+      "file": "EquipmentMasteryService",
+      "package": "com.platinum.core.item",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryService.java"
+    },
+    {
       "file": "ItemIdentityService",
       "package": "com.platinum.core.item",
       "path": "src/main/java/com/platinum/core/item/ItemIdentityService.java"
@@ -7169,14 +9832,49 @@
       "path": "src/main/java/com/platinum/core/item/PlatinumItemFactory.java"
     },
     {
+      "file": "MarketplaceLedger",
+      "package": "com.platinum.core.marketplace",
+      "path": "src/main/java/com/platinum/core/marketplace/MarketplaceLedger.java"
+    },
+    {
+      "file": "MarketplaceModule",
+      "package": "com.platinum.core.marketplace",
+      "path": "src/main/java/com/platinum/core/marketplace/MarketplaceModule.java"
+    },
+    {
+      "file": "MarketplaceService",
+      "package": "com.platinum.core.marketplace",
+      "path": "src/main/java/com/platinum/core/marketplace/MarketplaceService.java"
+    },
+    {
+      "file": "MobArchetypeRules",
+      "package": "com.platinum.core.mob",
+      "path": "src/main/java/com/platinum/core/mob/MobArchetypeRules.java"
+    },
+    {
       "file": "MobBehaviourModule",
       "package": "com.platinum.core.mob",
       "path": "src/main/java/com/platinum/core/mob/MobBehaviourModule.java"
     },
     {
+      "file": "MobDifficultyRules",
+      "package": "com.platinum.core.mob",
+      "path": "src/main/java/com/platinum/core/mob/MobDifficultyRules.java"
+    },
+    {
       "file": "MobProfileModule",
       "package": "com.platinum.core.mob",
       "path": "src/main/java/com/platinum/core/mob/MobProfileModule.java"
+    },
+    {
+      "file": "MobSpawnBudget",
+      "package": "com.platinum.core.mob",
+      "path": "src/main/java/com/platinum/core/mob/MobSpawnBudget.java"
+    },
+    {
+      "file": "FeatureRegistry",
+      "package": "com.platinum.core.module",
+      "path": "src/main/java/com/platinum/core/module/FeatureRegistry.java"
     },
     {
       "file": "ModuleContext",
@@ -7197,6 +9895,16 @@
       "file": "PlatinumModule",
       "package": "com.platinum.core.module",
       "path": "src/main/java/com/platinum/core/module/PlatinumModule.java"
+    },
+    {
+      "file": "ResourceCleanup",
+      "package": "com.platinum.core.module",
+      "path": "src/main/java/com/platinum/core/module/ResourceCleanup.java"
+    },
+    {
+      "file": "TaskFailureGate",
+      "package": "com.platinum.core.module",
+      "path": "src/main/java/com/platinum/core/module/TaskFailureGate.java"
     },
     {
       "file": "BedrockPackManifest",
@@ -7234,6 +9942,16 @@
       "path": "src/main/java/com/platinum/core/pack/ResourcePackArchiveBuilder.java"
     },
     {
+      "file": "SchemaMigration",
+      "package": "com.platinum.core.persistence",
+      "path": "src/main/java/com/platinum/core/persistence/SchemaMigration.java"
+    },
+    {
+      "file": "YamlSchemaMigrationChain",
+      "package": "com.platinum.core.persistence",
+      "path": "src/main/java/com/platinum/core/persistence/YamlSchemaMigrationChain.java"
+    },
+    {
       "file": "ClientPlatform",
       "package": "com.platinum.core.platform",
       "path": "src/main/java/com/platinum/core/platform/ClientPlatform.java"
@@ -7254,6 +9972,46 @@
       "path": "src/main/java/com/platinum/core/platform/PlatformModule.java"
     },
     {
+      "file": "GatheringChainService",
+      "package": "com.platinum.core.profession",
+      "path": "src/main/java/com/platinum/core/profession/GatheringChainService.java"
+    },
+    {
+      "file": "ProfessionModule",
+      "package": "com.platinum.core.profession",
+      "path": "src/main/java/com/platinum/core/profession/ProfessionModule.java"
+    },
+    {
+      "file": "ProfessionProgressionService",
+      "package": "com.platinum.core.profession",
+      "path": "src/main/java/com/platinum/core/profession/ProfessionProgressionService.java"
+    },
+    {
+      "file": "CharacterBuildCatalog",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildCatalog.java"
+    },
+    {
+      "file": "CharacterBuildModule",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildModule.java"
+    },
+    {
+      "file": "CharacterBuildService",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildService.java"
+    },
+    {
+      "file": "InterfaceProfile",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/InterfaceProfile.java"
+    },
+    {
+      "file": "LeaderboardService",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/LeaderboardService.java"
+    },
+    {
       "file": "PlayerProfile",
       "package": "com.platinum.core.profile",
       "path": "src/main/java/com/platinum/core/profile/PlayerProfile.java"
@@ -7272,6 +10030,16 @@
       "file": "PlayerProfileStore",
       "package": "com.platinum.core.profile",
       "path": "src/main/java/com/platinum/core/profile/PlayerProfileStore.java"
+    },
+    {
+      "file": "ProfileLoadResult",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/ProfileLoadResult.java"
+    },
+    {
+      "file": "ProfileVisibility",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/ProfileVisibility.java"
     },
     {
       "file": "ProgressionGameplayModule",
@@ -7299,6 +10067,206 @@
       "path": "src/main/java/com/platinum/core/profile/SkillProgressionService.java"
     },
     {
+      "file": "ClaimProtectionRules",
+      "package": "com.platinum.core.property",
+      "path": "src/main/java/com/platinum/core/property/ClaimProtectionRules.java"
+    },
+    {
+      "file": "PropertyDataStore",
+      "package": "com.platinum.core.property",
+      "path": "src/main/java/com/platinum/core/property/PropertyDataStore.java"
+    },
+    {
+      "file": "PropertyModule",
+      "package": "com.platinum.core.property",
+      "path": "src/main/java/com/platinum/core/property/PropertyModule.java"
+    },
+    {
+      "file": "PropertyService",
+      "package": "com.platinum.core.property",
+      "path": "src/main/java/com/platinum/core/property/PropertyService.java"
+    },
+    {
+      "file": "ChallengePeriods",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/ChallengePeriods.java"
+    },
+    {
+      "file": "DialogueGraph",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/DialogueGraph.java"
+    },
+    {
+      "file": "ProfileRewardTransaction",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java"
+    },
+    {
+      "file": "QuestModule",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/QuestModule.java"
+    },
+    {
+      "file": "QuestObjectiveRules",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/QuestObjectiveRules.java"
+    },
+    {
+      "file": "QuestPrerequisiteRules",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java"
+    },
+    {
+      "file": "QuestService",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/QuestService.java"
+    },
+    {
+      "file": "CapabilityService",
+      "package": "com.platinum.core.security",
+      "path": "src/main/java/com/platinum/core/security/CapabilityService.java"
+    },
+    {
+      "file": "ServerSetupApproval",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupApproval.java"
+    },
+    {
+      "file": "ServerSetupApprovalSet",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupApprovalSet.java"
+    },
+    {
+      "file": "ServerSetupApprovalStore",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupApprovalStore.java"
+    },
+    {
+      "file": "ServerSetupApprovalWorkflow",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupApprovalWorkflow.java"
+    },
+    {
+      "file": "ServerSetupAuditStore",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupAuditStore.java"
+    },
+    {
+      "file": "ServerSetupChange",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupChange.java"
+    },
+    {
+      "file": "ServerSetupConfigBackupStore",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java"
+    },
+    {
+      "file": "ServerSetupConfigCapture",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupConfigCapture.java"
+    },
+    {
+      "file": "ServerSetupConfigurationWriter",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupConfigurationWriter.java"
+    },
+    {
+      "file": "ServerSetupDurableConfigWriter",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupDurableConfigWriter.java"
+    },
+    {
+      "file": "ServerSetupFinalExecutionGate",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupFinalExecutionGate.java"
+    },
+    {
+      "file": "ServerSetupOwnerIdentity",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupOwnerIdentity.java"
+    },
+    {
+      "file": "ServerSetupPlan",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupPlan.java"
+    },
+    {
+      "file": "ServerSetupPlanBuilder",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupPlanBuilder.java"
+    },
+    {
+      "file": "ServerSetupPlanReadiness",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupPlanReadiness.java"
+    },
+    {
+      "file": "ServerSetupPostSaveVerifier",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupPostSaveVerifier.java"
+    },
+    {
+      "file": "ServerSetupProfile",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupProfile.java"
+    },
+    {
+      "file": "ServerSetupRollbackRecovery",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupRollbackRecovery.java"
+    },
+    {
+      "file": "ServerSetupSnapshot",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupSnapshot.java"
+    },
+    {
+      "file": "ServerSetupSnapshotReader",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupSnapshotReader.java"
+    },
+    {
+      "file": "ServerSetupSpawnValidator",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupSpawnValidator.java"
+    },
+    {
+      "file": "ServerSetupTransactionAuditor",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionAuditor.java"
+    },
+    {
+      "file": "ServerSetupTransactionCoordinator",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionCoordinator.java"
+    },
+    {
+      "file": "ServerSetupTransactionExecutor",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionExecutor.java"
+    },
+    {
+      "file": "ServerSetupTransactionJournal",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionJournal.java"
+    },
+    {
+      "file": "ServerSetupTransactionPreflight",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionPreflight.java"
+    },
+    {
+      "file": "ServerSetupTransactionReconciler",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupTransactionReconciler.java"
+    },
+    {
+      "file": "ServerSetupYamlCodec",
+      "package": "com.platinum.core.setup",
+      "path": "src/main/java/com/platinum/core/setup/ServerSetupYamlCodec.java"
+    },
+    {
       "file": "AutoSellChestPlacementRules",
       "package": "com.platinum.core.shop",
       "path": "src/main/java/com/platinum/core/shop/AutoSellChestPlacementRules.java"
@@ -7307,6 +10275,11 @@
       "file": "AutoSellChestService",
       "package": "com.platinum.core.shop",
       "path": "src/main/java/com/platinum/core/shop/AutoSellChestService.java"
+    },
+    {
+      "file": "AutoSellSaleIdentity",
+      "package": "com.platinum.core.shop",
+      "path": "src/main/java/com/platinum/core/shop/AutoSellSaleIdentity.java"
     },
     {
       "file": "NativeSpawnerService",
@@ -7319,9 +10292,24 @@
       "path": "src/main/java/com/platinum/core/shop/ShopCatalogueDefaults.java"
     },
     {
+      "file": "ShopLedgerPersistence",
+      "package": "com.platinum.core.shop",
+      "path": "src/main/java/com/platinum/core/shop/ShopLedgerPersistence.java"
+    },
+    {
       "file": "ShopModule",
       "package": "com.platinum.core.shop",
       "path": "src/main/java/com/platinum/core/shop/ShopModule.java"
+    },
+    {
+      "file": "ShopOrderLedger",
+      "package": "com.platinum.core.shop",
+      "path": "src/main/java/com/platinum/core/shop/ShopOrderLedger.java"
+    },
+    {
+      "file": "ShopSaleLedger",
+      "package": "com.platinum.core.shop",
+      "path": "src/main/java/com/platinum/core/shop/ShopSaleLedger.java"
     },
     {
       "file": "ShopService",
@@ -7369,9 +10357,54 @@
       "path": "src/main/java/com/platinum/core/sleeve/SleeveRegistry.java"
     },
     {
+      "file": "SpawnMode",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnMode.java"
+    },
+    {
+      "file": "SpawnRespawnMode",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnRespawnMode.java"
+    },
+    {
+      "file": "SpawnVillageModule",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageModule.java"
+    },
+    {
+      "file": "SpawnVillageRegionRules",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageRegionRules.java"
+    },
+    {
+      "file": "SpawnVillageSafetyRules",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageSafetyRules.java"
+    },
+    {
+      "file": "SpawnVillageService",
+      "package": "com.platinum.core.spawn",
+      "path": "src/main/java/com/platinum/core/spawn/SpawnVillageService.java"
+    },
+    {
+      "file": "EventDirectorService",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/EventDirectorService.java"
+    },
+    {
+      "file": "EventDirectorStore",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/EventDirectorStore.java"
+    },
+    {
       "file": "MedicalItemFactory",
       "package": "com.platinum.core.survival",
       "path": "src/main/java/com/platinum/core/survival/MedicalItemFactory.java"
+    },
+    {
+      "file": "ShelterQuality",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/ShelterQuality.java"
     },
     {
       "file": "StaminaActionCosts",
@@ -7384,6 +10417,26 @@
       "path": "src/main/java/com/platinum/core/survival/SurvivalModule.java"
     },
     {
+      "file": "SurvivalStatistics",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/SurvivalStatistics.java"
+    },
+    {
+      "file": "SurvivalTickMath",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/SurvivalTickMath.java"
+    },
+    {
+      "file": "WaterSafety",
+      "package": "com.platinum.core.survival",
+      "path": "src/main/java/com/platinum/core/survival/WaterSafety.java"
+    },
+    {
+      "file": "TeleportCountdownService",
+      "package": "com.platinum.core.teleport",
+      "path": "src/main/java/com/platinum/core/teleport/TeleportCountdownService.java"
+    },
+    {
       "file": "PlaceholderModule",
       "package": "com.platinum.core.text",
       "path": "src/main/java/com/platinum/core/text/PlaceholderModule.java"
@@ -7394,6 +10447,51 @@
       "path": "src/main/java/com/platinum/core/text/PlaceholderService.java"
     },
     {
+      "file": "TombstoneBlockMarker",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneBlockMarker.java"
+    },
+    {
+      "file": "TombstoneBlockProtectionListener",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneBlockProtectionListener.java"
+    },
+    {
+      "file": "TombstoneDirectory",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneDirectory.java"
+    },
+    {
+      "file": "TombstonePlacementPlan",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstonePlacementPlan.java"
+    },
+    {
+      "file": "TombstonePlacementPlanner",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstonePlacementPlanner.java"
+    },
+    {
+      "file": "TombstoneRecord",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRecord.java"
+    },
+    {
+      "file": "TombstoneRepository",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneRepository.java"
+    },
+    {
+      "file": "TombstoneTransaction",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneTransaction.java"
+    },
+    {
+      "file": "TombstoneTransactionJournal",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java"
+    },
+    {
       "file": "PlayerTradeService",
       "package": "com.platinum.core.trade",
       "path": "src/main/java/com/platinum/core/trade/PlayerTradeService.java"
@@ -7402,6 +10500,11 @@
       "file": "TradeModule",
       "package": "com.platinum.core.trade",
       "path": "src/main/java/com/platinum/core/trade/TradeModule.java"
+    },
+    {
+      "file": "TransactionId",
+      "package": "com.platinum.core.transaction",
+      "path": "src/main/java/com/platinum/core/transaction/TransactionId.java"
     },
     {
       "file": "HudModule",
@@ -7419,9 +10522,94 @@
       "path": "src/main/java/com/platinum/core/ui/UIModule.java"
     },
     {
+      "file": "UIRequestRules",
+      "package": "com.platinum.core.ui",
+      "path": "src/main/java/com/platinum/core/ui/UIRequestRules.java"
+    },
+    {
       "file": "UIService",
       "package": "com.platinum.core.ui",
       "path": "src/main/java/com/platinum/core/ui/UIService.java"
+    },
+    {
+      "file": "MountTraversalRules",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/MountTraversalRules.java"
+    },
+    {
+      "file": "RaceCourseRules",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/RaceCourseRules.java"
+    },
+    {
+      "file": "VehicleDefinition",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleDefinition.java"
+    },
+    {
+      "file": "VehicleGarageRules",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleGarageRules.java"
+    },
+    {
+      "file": "VehicleModule",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleModule.java"
+    },
+    {
+      "file": "VehicleRegistry",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/main/java/com/platinum/core/vehicle/VehicleRegistry.java"
+    },
+    {
+      "file": "FeatureOwnership",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/FeatureOwnership.java"
+    },
+    {
+      "file": "FeatureOwnershipRegistry",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/FeatureOwnershipRegistry.java"
+    },
+    {
+      "file": "FeatureOwnershipService",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/FeatureOwnershipService.java"
+    },
+    {
+      "file": "FeatureProvider",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/FeatureProvider.java"
+    },
+    {
+      "file": "FeatureScope",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/FeatureScope.java"
+    },
+    {
+      "file": "WorldProfile",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/WorldProfile.java"
+    },
+    {
+      "file": "WorldProfileConfiguration",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/WorldProfileConfiguration.java"
+    },
+    {
+      "file": "WorldProfileContext",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/WorldProfileContext.java"
+    },
+    {
+      "file": "WorldProfileContextResolver",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/WorldProfileContextResolver.java"
+    },
+    {
+      "file": "WorldProfileRegistry",
+      "package": "com.platinum.core.world",
+      "path": "src/main/java/com/platinum/core/world/WorldProfileRegistry.java"
     },
     {
       "file": "EventsRegister",
@@ -7489,6 +10677,16 @@
       "path": "src/main/java/com/platinum/mechanics/StepCounterHandler.java"
     },
     {
+      "file": "CategoryMenuAvailability",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/CategoryMenuAvailability.java"
+    },
+    {
+      "file": "MenuItemSafetyRules",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/MenuItemSafetyRules.java"
+    },
+    {
       "file": "PlatinumMenu",
       "package": "com.platinum.menu",
       "path": "src/main/java/com/platinum/menu/PlatinumMenu.java"
@@ -7511,6 +10709,46 @@
   ],
   "test_files": [
     {
+      "file": "PlatinumDomainEventTest",
+      "package": "com.platinum.api.event",
+      "path": "src/test/java/com/platinum/api/event/PlatinumDomainEventTest.java"
+    },
+    {
+      "file": "PlatinumApiContractTest",
+      "package": "com.platinum.api",
+      "path": "src/test/java/com/platinum/api/PlatinumApiContractTest.java"
+    },
+    {
+      "file": "AtomicConfigStoreTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/AtomicConfigStoreTest.java"
+    },
+    {
+      "file": "ConfigSaveTransactionTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/ConfigSaveTransactionTest.java"
+    },
+    {
+      "file": "ConfigSchemaTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/ConfigSchemaTest.java"
+    },
+    {
+      "file": "ConfigurationEngineContractTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/ConfigurationEngineContractTest.java"
+    },
+    {
+      "file": "FeatureTogglePolicyTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/FeatureTogglePolicyTest.java"
+    },
+    {
+      "file": "ModuleConfigurationTest",
+      "package": "com.platinum.config",
+      "path": "src/test/java/com/platinum/config/ModuleConfigurationTest.java"
+    },
+    {
       "file": "AbilityDefinitionTest",
       "package": "com.platinum.core.ability",
       "path": "src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java"
@@ -7521,9 +10759,94 @@
       "path": "src/test/java/com/platinum/core/admin/SettingDefinitionTest.java"
     },
     {
+      "file": "CompanionRosterRulesTest",
+      "package": "com.platinum.core.adventure",
+      "path": "src/test/java/com/platinum/core/adventure/CompanionRosterRulesTest.java"
+    },
+    {
+      "file": "CompanionRosterTest",
+      "package": "com.platinum.core.adventure",
+      "path": "src/test/java/com/platinum/core/adventure/CompanionRosterTest.java"
+    },
+    {
       "file": "AuditRecordTest",
       "package": "com.platinum.core.audit",
       "path": "src/test/java/com/platinum/core/audit/AuditRecordTest.java"
+    },
+    {
+      "file": "BossPhaseRulesTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/BossPhaseRulesTest.java"
+    },
+    {
+      "file": "CombatDamageRulesTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/CombatDamageRulesTest.java"
+    },
+    {
+      "file": "CombatSafeZoneTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/CombatSafeZoneTest.java"
+    },
+    {
+      "file": "CombatTagRulesTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/CombatTagRulesTest.java"
+    },
+    {
+      "file": "CombatTagServiceTest",
+      "package": "com.platinum.core.combat",
+      "path": "src/test/java/com/platinum/core/combat/CombatTagServiceTest.java"
+    },
+    {
+      "file": "CommunityStoreTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/CommunityStoreTest.java"
+    },
+    {
+      "file": "GuildBankServiceTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/GuildBankServiceTest.java"
+    },
+    {
+      "file": "GuildProgressionTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/GuildProgressionTest.java"
+    },
+    {
+      "file": "GuildRoleRulesTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/GuildRoleRulesTest.java"
+    },
+    {
+      "file": "MailboxMessageIdentityTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/MailboxMessageIdentityTest.java"
+    },
+    {
+      "file": "MailboxPageRulesTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/MailboxPageRulesTest.java"
+    },
+    {
+      "file": "ModerationStoreTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/ModerationStoreTest.java"
+    },
+    {
+      "file": "ModerationTargetRulesTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/ModerationTargetRulesTest.java"
+    },
+    {
+      "file": "ReportCooldownRulesTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/ReportCooldownRulesTest.java"
+    },
+    {
+      "file": "TeleportRequestRulesTest",
+      "package": "com.platinum.core.community",
+      "path": "src/test/java/com/platinum/core/community/TeleportRequestRulesTest.java"
     },
     {
       "file": "BuiltInContentCatalogTest",
@@ -7531,9 +10854,19 @@
       "path": "src/test/java/com/platinum/core/content/BuiltInContentCatalogTest.java"
     },
     {
+      "file": "ContentDefinitionLoaderTest",
+      "package": "com.platinum.core.content",
+      "path": "src/test/java/com/platinum/core/content/ContentDefinitionLoaderTest.java"
+    },
+    {
       "file": "ContentIdTest",
       "package": "com.platinum.core.content",
       "path": "src/test/java/com/platinum/core/content/ContentIdTest.java"
+    },
+    {
+      "file": "ContentInstanceTest",
+      "package": "com.platinum.core.content",
+      "path": "src/test/java/com/platinum/core/content/ContentInstanceTest.java"
     },
     {
       "file": "ContentRegistryTest",
@@ -7546,14 +10879,124 @@
       "path": "src/test/java/com/platinum/core/content/LegacyContentIdentityRegistryTest.java"
     },
     {
+      "file": "TombstoneAccessRulesTest",
+      "package": "com.platinum.core.death",
+      "path": "src/test/java/com/platinum/core/death/TombstoneAccessRulesTest.java"
+    },
+    {
+      "file": "BootstrapStageRunnerTest",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java"
+    },
+    {
       "file": "DiagnosticServiceTest",
       "package": "com.platinum.core.diagnostics",
       "path": "src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java"
     },
     {
+      "file": "GuardedEventRegistrarTest",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/test/java/com/platinum/core/diagnostics/GuardedEventRegistrarTest.java"
+    },
+    {
+      "file": "HandlerFailureTrackerTest",
+      "package": "com.platinum.core.diagnostics",
+      "path": "src/test/java/com/platinum/core/diagnostics/HandlerFailureTrackerTest.java"
+    },
+    {
+      "file": "DungeonRunCoordinatorTest",
+      "package": "com.platinum.core.dungeon",
+      "path": "src/test/java/com/platinum/core/dungeon/DungeonRunCoordinatorTest.java"
+    },
+    {
+      "file": "EconomyJournalTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/EconomyJournalTest.java"
+    },
+    {
+      "file": "EconomyReceiptHistoryTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/EconomyReceiptHistoryTest.java"
+    },
+    {
+      "file": "EconomyReconciliationSummaryTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/EconomyReconciliationSummaryTest.java"
+    },
+    {
       "file": "EconomyResultTest",
       "package": "com.platinum.core.economy",
       "path": "src/test/java/com/platinum/core/economy/EconomyResultTest.java"
+    },
+    {
+      "file": "EconomyRiskMonitorTest",
+      "package": "com.platinum.core.economy",
+      "path": "src/test/java/com/platinum/core/economy/EconomyRiskMonitorTest.java"
+    },
+    {
+      "file": "EncounterLedgerPathSafetyTest",
+      "package": "com.platinum.core.encounter",
+      "path": "src/test/java/com/platinum/core/encounter/EncounterLedgerPathSafetyTest.java"
+    },
+    {
+      "file": "EncounterRulesTest",
+      "package": "com.platinum.core.encounter",
+      "path": "src/test/java/com/platinum/core/encounter/EncounterRulesTest.java"
+    },
+    {
+      "file": "AtlasLandmarkCatalogTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasLandmarkCatalogTest.java"
+    },
+    {
+      "file": "AtlasRewardLedgerTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasRewardLedgerTest.java"
+    },
+    {
+      "file": "AtlasScanBudgetTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasScanBudgetTest.java"
+    },
+    {
+      "file": "AtlasScanSchedulerTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasScanSchedulerTest.java"
+    },
+    {
+      "file": "AtlasWaypointStoreTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasWaypointStoreTest.java"
+    },
+    {
+      "file": "AtlasYamlPersistenceTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/AtlasYamlPersistenceTest.java"
+    },
+    {
+      "file": "DiscoveryRegistryTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/DiscoveryRegistryTest.java"
+    },
+    {
+      "file": "DiscoveryServiceTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/DiscoveryServiceTest.java"
+    },
+    {
+      "file": "DiscoveryStoreTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/DiscoveryStoreTest.java"
+    },
+    {
+      "file": "ExplorerModuleFeatureTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/ExplorerModuleFeatureTest.java"
+    },
+    {
+      "file": "ExplorerScopeListenerPolicyTest",
+      "package": "com.platinum.core.explorer",
+      "path": "src/test/java/com/platinum/core/explorer/ExplorerScopeListenerPolicyTest.java"
     },
     {
       "file": "ForgeCatalogueConfigTest",
@@ -7571,9 +11014,69 @@
       "path": "src/test/java/com/platinum/core/forge/ForgeUpgradeRegistryTest.java"
     },
     {
+      "file": "IdentityKeyTest",
+      "package": "com.platinum.core.identity",
+      "path": "src/test/java/com/platinum/core/identity/IdentityKeyTest.java"
+    },
+    {
+      "file": "LegacyIntegrationRegistryTest",
+      "package": "com.platinum.core.integration",
+      "path": "src/test/java/com/platinum/core/integration/LegacyIntegrationRegistryTest.java"
+    },
+    {
+      "file": "PluginInventoryEntryTest",
+      "package": "com.platinum.core.integration",
+      "path": "src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java"
+    },
+    {
+      "file": "EquipmentMasteryServiceTest",
+      "package": "com.platinum.core.item",
+      "path": "src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java"
+    },
+    {
+      "file": "ItemIdentityServiceTest",
+      "package": "com.platinum.core.item",
+      "path": "src/test/java/com/platinum/core/item/ItemIdentityServiceTest.java"
+    },
+    {
+      "file": "MarketplaceLedgerTest",
+      "package": "com.platinum.core.marketplace",
+      "path": "src/test/java/com/platinum/core/marketplace/MarketplaceLedgerTest.java"
+    },
+    {
+      "file": "MobArchetypeRulesTest",
+      "package": "com.platinum.core.mob",
+      "path": "src/test/java/com/platinum/core/mob/MobArchetypeRulesTest.java"
+    },
+    {
+      "file": "MobDifficultyRulesTest",
+      "package": "com.platinum.core.mob",
+      "path": "src/test/java/com/platinum/core/mob/MobDifficultyRulesTest.java"
+    },
+    {
+      "file": "MobSpawnBudgetTest",
+      "package": "com.platinum.core.mob",
+      "path": "src/test/java/com/platinum/core/mob/MobSpawnBudgetTest.java"
+    },
+    {
+      "file": "FeatureRegistryTest",
+      "package": "com.platinum.core.module",
+      "path": "src/test/java/com/platinum/core/module/FeatureRegistryTest.java"
+    },
+    {
       "file": "ModuleRegistryDependencyTest",
       "package": "com.platinum.core.module",
       "path": "src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java"
+    },
+    {
+      "file": "ResourceCleanupTest",
+      "package": "com.platinum.core.module",
+      "path": "src/test/java/com/platinum/core/module/ResourceCleanupTest.java"
+    },
+    {
+      "file": "TaskFailureGateTest",
+      "package": "com.platinum.core.module",
+      "path": "src/test/java/com/platinum/core/module/TaskFailureGateTest.java"
     },
     {
       "file": "BedrockPackManifestTest",
@@ -7606,9 +11109,39 @@
       "path": "src/test/java/com/platinum/core/pack/ResourcePackArchiveBuilderTest.java"
     },
     {
+      "file": "YamlSchemaMigrationChainTest",
+      "package": "com.platinum.core.persistence",
+      "path": "src/test/java/com/platinum/core/persistence/YamlSchemaMigrationChainTest.java"
+    },
+    {
       "file": "ClientPlatformServiceTest",
       "package": "com.platinum.core.platform",
       "path": "src/test/java/com/platinum/core/platform/ClientPlatformServiceTest.java"
+    },
+    {
+      "file": "GatheringChainServiceTest",
+      "package": "com.platinum.core.profession",
+      "path": "src/test/java/com/platinum/core/profession/GatheringChainServiceTest.java"
+    },
+    {
+      "file": "ProfessionProgressionServiceTest",
+      "package": "com.platinum.core.profession",
+      "path": "src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java"
+    },
+    {
+      "file": "CharacterBuildCatalogTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/CharacterBuildCatalogTest.java"
+    },
+    {
+      "file": "CharacterBuildServiceTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java"
+    },
+    {
+      "file": "LeaderboardServiceTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java"
     },
     {
       "file": "PlayerProfileStoreTest",
@@ -7631,14 +11164,199 @@
       "path": "src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java"
     },
     {
+      "file": "ClaimProtectionRulesTest",
+      "package": "com.platinum.core.property",
+      "path": "src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java"
+    },
+    {
+      "file": "PropertyDataStoreTest",
+      "package": "com.platinum.core.property",
+      "path": "src/test/java/com/platinum/core/property/PropertyDataStoreTest.java"
+    },
+    {
+      "file": "ChallengePeriodsTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java"
+    },
+    {
+      "file": "DialogueGraphTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/DialogueGraphTest.java"
+    },
+    {
+      "file": "ProfileRewardTransactionTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java"
+    },
+    {
+      "file": "QuestObjectiveRulesTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java"
+    },
+    {
+      "file": "QuestPrerequisiteRulesTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java"
+    },
+    {
+      "file": "CapabilityServiceTest",
+      "package": "com.platinum.core.security",
+      "path": "src/test/java/com/platinum/core/security/CapabilityServiceTest.java"
+    },
+    {
+      "file": "ServerSetupApprovalSetTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupApprovalSetTest.java"
+    },
+    {
+      "file": "ServerSetupApprovalStoreTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupApprovalStoreTest.java"
+    },
+    {
+      "file": "ServerSetupAuditStoreTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupAuditStoreTest.java"
+    },
+    {
+      "file": "ServerSetupConfigBackupStoreTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupConfigBackupStoreTest.java"
+    },
+    {
+      "file": "ServerSetupConfigCaptureTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupConfigCaptureTest.java"
+    },
+    {
+      "file": "ServerSetupConfigurationWriterTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupConfigurationWriterTest.java"
+    },
+    {
+      "file": "ServerSetupDurableConfigWriterTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupDurableConfigWriterTest.java"
+    },
+    {
+      "file": "ServerSetupFinalExecutionGateTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupFinalExecutionGateTest.java"
+    },
+    {
+      "file": "ServerSetupOwnerIdentityTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupOwnerIdentityTest.java"
+    },
+    {
+      "file": "ServerSetupPlanBuilderTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupPlanBuilderTest.java"
+    },
+    {
+      "file": "ServerSetupPlanReadinessTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupPlanReadinessTest.java"
+    },
+    {
+      "file": "ServerSetupPlanTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupPlanTest.java"
+    },
+    {
+      "file": "ServerSetupPostSaveVerifierTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupPostSaveVerifierTest.java"
+    },
+    {
+      "file": "ServerSetupProfileTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupProfileTest.java"
+    },
+    {
+      "file": "ServerSetupRollbackRecoveryTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupRollbackRecoveryTest.java"
+    },
+    {
+      "file": "ServerSetupSnapshotReaderTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupSnapshotReaderTest.java"
+    },
+    {
+      "file": "ServerSetupSnapshotTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupSnapshotTest.java"
+    },
+    {
+      "file": "ServerSetupSpawnValidatorTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupSpawnValidatorTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionAuditorTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionAuditorTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionCoordinatorTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionCoordinatorTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionIntegrationTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionIntegrationTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionJournalTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionJournalTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionPreflightTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionPreflightTest.java"
+    },
+    {
+      "file": "ServerSetupTransactionReconcilerTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupTransactionReconcilerTest.java"
+    },
+    {
+      "file": "ServerSetupYamlCodecTest",
+      "package": "com.platinum.core.setup",
+      "path": "src/test/java/com/platinum/core/setup/ServerSetupYamlCodecTest.java"
+    },
+    {
       "file": "AutoSellChestPlacementRulesTest",
       "package": "com.platinum.core.shop",
       "path": "src/test/java/com/platinum/core/shop/AutoSellChestPlacementRulesTest.java"
     },
     {
+      "file": "AutoSellSaleIdentityTest",
+      "package": "com.platinum.core.shop",
+      "path": "src/test/java/com/platinum/core/shop/AutoSellSaleIdentityTest.java"
+    },
+    {
       "file": "MarketplaceCatalogueTest",
       "package": "com.platinum.core.shop",
       "path": "src/test/java/com/platinum/core/shop/MarketplaceCatalogueTest.java"
+    },
+    {
+      "file": "ShopCatalogueDefaultsTest",
+      "package": "com.platinum.core.shop",
+      "path": "src/test/java/com/platinum/core/shop/ShopCatalogueDefaultsTest.java"
+    },
+    {
+      "file": "ShopLedgerPersistenceTest",
+      "package": "com.platinum.core.shop",
+      "path": "src/test/java/com/platinum/core/shop/ShopLedgerPersistenceTest.java"
+    },
+    {
+      "file": "ShopTransactionRecoveryTest",
+      "package": "com.platinum.core.shop",
+      "path": "src/test/java/com/platinum/core/shop/ShopTransactionRecoveryTest.java"
     },
     {
       "file": "SleeveLoadoutServiceTest",
@@ -7656,19 +11374,205 @@
       "path": "src/test/java/com/platinum/core/sleeve/SleeveRegistryTest.java"
     },
     {
+      "file": "SpawnModeTest",
+      "package": "com.platinum.core.spawn",
+      "path": "src/test/java/com/platinum/core/spawn/SpawnModeTest.java"
+    },
+    {
+      "file": "SpawnRespawnModeTest",
+      "package": "com.platinum.core.spawn",
+      "path": "src/test/java/com/platinum/core/spawn/SpawnRespawnModeTest.java"
+    },
+    {
+      "file": "SpawnVillageRegionRulesTest",
+      "package": "com.platinum.core.spawn",
+      "path": "src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java"
+    },
+    {
+      "file": "SpawnVillageSafetyRulesTest",
+      "package": "com.platinum.core.spawn",
+      "path": "src/test/java/com/platinum/core/spawn/SpawnVillageSafetyRulesTest.java"
+    },
+    {
+      "file": "EventDirectorServiceTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/EventDirectorServiceTest.java"
+    },
+    {
+      "file": "EventDirectorStoreTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java"
+    },
+    {
+      "file": "ShelterQualityTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/ShelterQualityTest.java"
+    },
+    {
       "file": "StaminaActionCostsTest",
       "package": "com.platinum.core.survival",
       "path": "src/test/java/com/platinum/core/survival/StaminaActionCostsTest.java"
     },
     {
+      "file": "SupplyDropRulesTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/SupplyDropRulesTest.java"
+    },
+    {
+      "file": "SurvivalStatisticsTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/SurvivalStatisticsTest.java"
+    },
+    {
+      "file": "SurvivalTickMathTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/SurvivalTickMathTest.java"
+    },
+    {
+      "file": "ToxicFogRulesTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/ToxicFogRulesTest.java"
+    },
+    {
+      "file": "WaterSafetyTest",
+      "package": "com.platinum.core.survival",
+      "path": "src/test/java/com/platinum/core/survival/WaterSafetyTest.java"
+    },
+    {
+      "file": "TombstoneDirectoryTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java"
+    },
+    {
+      "file": "TombstonePlacementPlanTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java"
+    },
+    {
+      "file": "TombstoneRecordTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java"
+    },
+    {
+      "file": "TombstoneRepositoryTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java"
+    },
+    {
+      "file": "TombstoneTransactionJournalTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java"
+    },
+    {
+      "file": "TombstoneTransactionTest",
+      "package": "com.platinum.core.tombstone",
+      "path": "src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java"
+    },
+    {
       "file": "PlayerTradeConfigTest",
       "package": "com.platinum.core.trade",
       "path": "src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java"
+    },
+    {
+      "file": "TransactionIdTest",
+      "package": "com.platinum.core.transaction",
+      "path": "src/test/java/com/platinum/core/transaction/TransactionIdTest.java"
+    },
+    {
+      "file": "HudModuleTest",
+      "package": "com.platinum.core.ui",
+      "path": "src/test/java/com/platinum/core/ui/HudModuleTest.java"
+    },
+    {
+      "file": "UIRequestRulesTest",
+      "package": "com.platinum.core.ui",
+      "path": "src/test/java/com/platinum/core/ui/UIRequestRulesTest.java"
+    },
+    {
+      "file": "UIServiceTest",
+      "package": "com.platinum.core.ui",
+      "path": "src/test/java/com/platinum/core/ui/UIServiceTest.java"
+    },
+    {
+      "file": "MountTraversalRulesTest",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/test/java/com/platinum/core/vehicle/MountTraversalRulesTest.java"
+    },
+    {
+      "file": "RaceCourseRulesTest",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/test/java/com/platinum/core/vehicle/RaceCourseRulesTest.java"
+    },
+    {
+      "file": "VehicleGarageRulesTest",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/test/java/com/platinum/core/vehicle/VehicleGarageRulesTest.java"
+    },
+    {
+      "file": "VehicleRegistryTest",
+      "package": "com.platinum.core.vehicle",
+      "path": "src/test/java/com/platinum/core/vehicle/VehicleRegistryTest.java"
+    },
+    {
+      "file": "FeatureOwnershipPlayerScopeTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/FeatureOwnershipPlayerScopeTest.java"
+    },
+    {
+      "file": "FeatureOwnershipRegistryTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/FeatureOwnershipRegistryTest.java"
+    },
+    {
+      "file": "FeatureOwnershipServiceTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/FeatureOwnershipServiceTest.java"
+    },
+    {
+      "file": "WorldProfileConfigurationTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/WorldProfileConfigurationTest.java"
+    },
+    {
+      "file": "WorldProfileContextResolverTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/WorldProfileContextResolverTest.java"
+    },
+    {
+      "file": "WorldProfileContextTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/WorldProfileContextTest.java"
+    },
+    {
+      "file": "WorldProfileRegistryTest",
+      "package": "com.platinum.core.world",
+      "path": "src/test/java/com/platinum/core/world/WorldProfileRegistryTest.java"
+    },
+    {
+      "file": "RewardTransactionLedgerTest",
+      "package": "com.platinum.manager",
+      "path": "src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java"
+    },
+    {
+      "file": "CategoryMenuAvailabilityTest",
+      "package": "com.platinum.menu",
+      "path": "src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java"
+    },
+    {
+      "file": "MenuItemSafetyRulesTest",
+      "package": "com.platinum.menu",
+      "path": "src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java"
+    },
+    {
+      "file": "MockBukkitExtension",
+      "package": "com.platinum.test",
+      "path": "src/test/java/com/platinum/test/MockBukkitExtension.java"
     }
   ],
   "workflows": [
     ".github/workflows/automated-roadmap-build.yml",
     ".github/workflows/gradle-paper-build.yml",
+    ".github/workflows/maven-paper-build.yml",
     ".github/workflows/project-index.yml",
     ".github/workflows/runner-diagnostics.yml"
   ]
