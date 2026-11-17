@@ -141,7 +141,13 @@ public final class BossPhaseListener implements Listener {
 
     private void awardContributors(LivingEntity boss, Map<UUID, Double> contributions) {
         if (contributions == null || contributions.isEmpty()
-                || plugin.getRewardsManager() == null) return;
+                || plugin.getRewardsManager() == null || plugin.getModuleRegistry() == null
+                || plugin.getModuleRegistry().stateOf("skills")
+                != com.platinum.core.module.ModuleState.ENABLED
+                || plugin.getSkillProgressionModule() == null) return;
+        var skillService = plugin.getSkillProgressionModule().service();
+        if (!skillService.contains("fighting")
+                || !skillService.definition("fighting").acceptsRewardSource("boss.contribution")) return;
         double total = contributions.values().stream().mapToDouble(Double::doubleValue).sum();
         if (!Double.isFinite(total) || total <= 0.0D) return;
         for (Map.Entry<UUID, Double> entry : contributions.entrySet()) {
@@ -155,8 +161,7 @@ public final class BossPhaseListener implements Listener {
             long previousLevel = 0L;
             try {
                 profile = plugin.getPlayerProfileModule().profiles().getOrLoad(entry.getKey());
-                var skills = plugin.getSkillProgressionModule().service();
-                if (profile == null || !skills.contains("fighting")) {
+                if (profile == null) {
                     rewards.fail(transactionId);
                     continue;
                 }
@@ -167,7 +172,7 @@ public final class BossPhaseListener implements Listener {
                     rewards.complete(transactionId);
                     continue;
                 }
-                skills.addExperience(profile, "fighting", xp);
+                skillService.addExperience(profile, "fighting", xp);
                 plugin.getPlayerProfileModule().profiles().save(entry.getKey());
                 if (!rewards.complete(transactionId)) {
                     throw new IllegalStateException("Reward ledger could not complete encounter contribution.");
