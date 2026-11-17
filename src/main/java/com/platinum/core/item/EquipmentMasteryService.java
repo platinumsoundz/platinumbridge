@@ -354,7 +354,7 @@ public final class EquipmentMasteryService implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
                 || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
-        if (isMarkedNonNatural(event.getBlock())) return;
+        if (isMarkedNonNatural(event.getBlock()) || isSharedProvenanceMarked(event.getBlock())) return;
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         Category category = category(tool);
         if (category != null && category != Category.SWORD && category != Category.BOW
@@ -405,6 +405,11 @@ public final class EquipmentMasteryService implements Listener {
     private boolean isMarkedNonNatural(org.bukkit.block.Block block) {
         return block.getChunk().getPersistentDataContainer()
                 .has(placedBlockKey(block), PersistentDataType.BYTE);
+    }
+
+    private boolean isSharedProvenanceMarked(org.bukkit.block.Block block) {
+        if (!(plugin instanceof com.platinum.Platinum platinum)) return false;
+        return platinum.getResourceBlockProvenanceService().isMarked(block);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
