@@ -271,7 +271,7 @@ public final class MovementAbilityModule implements PlatinumModule {
             var profile = profiles.get(player.getUniqueId()).orElse(null);
             return profile != null && plugin.getCharacterBuildModule() != null
                     && plugin.getCharacterBuildModule().service()
-                    .hasEntitlement(profile, "ability:trail_mark");
+                    .hasEntitlement(profile, "ability:trail-mark");
         } catch (RuntimeException unavailable) {
             return false;
         }
