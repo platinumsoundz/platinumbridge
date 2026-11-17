@@ -293,7 +293,7 @@ public final class ProfessionModule implements PlatinumModule {
     private final class ProfessionListener implements Listener {
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onSpawnerSpawn(CreatureSpawnEvent event) {
-            if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+            if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(event.getSpawnReason().name())) {
                 event.getEntity().getPersistentDataContainer()
                         .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
             }
