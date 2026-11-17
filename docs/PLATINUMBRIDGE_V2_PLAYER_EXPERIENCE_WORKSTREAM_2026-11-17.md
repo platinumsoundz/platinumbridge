@@ -420,3 +420,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Defence XP now requires damage from a player or hostile mob, directly or through a projectile. Environmental damage (falling, fire, drowning, cactus, void and similar sources) no longer grants Defence XP.
 - The existing persisted cooldown remains in place as a second anti-farm layer. The source check is deliberately independent of the cooldown.
 - Added deterministic policy tests for combat-source eligibility. This remains source-only until the local Gradle suite and Paper event behaviour are verified.
+
+### Player-facing prestige milestone — 2026-11-17
+
+- Connected the existing CharacterBuildService prestige milestone to the Character overview menu.
+- Players can now claim the milestone once they reach the configured maximum Platinum level. The overview shows current prestige, maximum level and whether the milestone is ready/already claimed.
+- Claiming prestige is non-destructive: XP, level, inventory, build nodes and specialisation are not reset.
+- The prestige count and claimed-level marker are saved together through the player profile store. If the save fails, both values are restored in memory and the player is told the claim did not complete.
+- Existing service tests already cover reaching maximum level and rejecting a duplicate claim. Menu interaction and persistence still require Paper acceptance.
