@@ -4477,7 +4477,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             node.attributes().forEach((key, value) ->
                     lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
             node.unlocks().stream().sorted().forEach(id -> {
-                lore.add(legacy(NamedTextColor.AQUA, "") + "Unlock entitlement: " + id);
+                lore.add(legacy(NamedTextColor.AQUA, "") + "Unlocks: " + characterBuildEntitlementName(id));
                 lore.add(legacy(NamedTextColor.GRAY, "") + characterBuildEntitlementDescription(id));
             });
             lore.add(unlocked ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
@@ -4497,7 +4497,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             String id = specialisationIds.get(i);
             List<String> lore = new ArrayList<>();
             service.specialisationBonuses().getOrDefault(id, Map.of()).forEach((key, value) ->
-                    lore.add(legacy(NamedTextColor.GRAY, "") + key.replace('_', ' ') + ": +" + value));
+                    lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
             lore.add(service.specialisation(profile).equals(id)
                     ? legacy(NamedTextColor.GREEN, "") + "Currently selected"
                     : legacy(NamedTextColor.YELLOW, "") + "Click to select");
@@ -4543,6 +4543,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "View your profile details and privacy settings."));
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
+    }
+
+    private String characterBuildEntitlementName(String entitlementId) {
+        return switch (entitlementId) {
+            case "passive:unyielding" -> "Unyielding passive";
+            case "passive:measured-strike" -> "Measured Strike passive";
+            case "passive:deep-survey" -> "Deep Survey passive";
+            case "ability:trail-mark" -> "Wayfinder Trail Mark ability";
+            default -> "Special ability";
+        };
     }
 
     private String characterBuildEntitlementDescription(String entitlementId) {
