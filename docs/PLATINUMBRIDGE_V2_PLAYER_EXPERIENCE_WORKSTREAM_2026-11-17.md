@@ -398,3 +398,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Equipment mastery now marks resource blocks created by block-form events as non-natural, in addition to player-placed blocks. This closes the obvious cobblestone/stone/ore formation farming path for tool mastery XP.
 - The check is limited to block types that can award tool mastery, avoiding needless per-coordinate chunk metadata for unrelated block formations.
 - Existing marker storage and cleanup remain backward compatible. Added classification tests; runtime event ordering and chunk persistence still require Paper verification.
+
+
+### Equipment mastery boss-target coverage — 2026-11-17
+
+- Equipment mastery combat bonuses and per-item target claims now include the four named vanilla bosses and custom entities carrying `mob_rank=boss`, even when they do not implement Bukkit's `Monster` interface.
+- The same target classification is used for weapon XP, projectile XP, armour-use XP and combat bonuses. Ordinary passive living entities remain excluded.
+- Added pure target-eligibility tests. Paper runtime, boss damage balance and item-transfer acceptance remain outstanding.
