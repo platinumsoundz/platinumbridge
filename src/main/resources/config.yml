@@ -785,6 +785,10 @@ core:
     build:
       levels-per-point: 5
       # Definitions are additive: shipped IDs/storage keys are retained when custom nodes are added.
+      # A node may use 'prerequisite' for one parent or 'prerequisites: [a, b]' for ALL required parents.
+      # 'unlocks' accepts stable IDs such as 'passive:unyielding' or 'ability:trail-mark'.
+      # These are entitlement contracts only; an ability/passive needs a registered gameplay consumer.
+      # The built-in tree includes ten nodes across four progression branches.
       nodes:
         endurance:
           cost: 1
