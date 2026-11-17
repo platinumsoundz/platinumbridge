@@ -8,6 +8,8 @@ import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Bounded PvE-only bridge from character builds into the shared damage pipeline.
@@ -15,9 +17,11 @@ import org.bukkit.entity.Player;
  */
 public final class CharacterBuildDamageModifier implements CombatModifier {
     private final Platinum plugin;
+    private final NamespacedKey rankKey;
 
     public CharacterBuildDamageModifier(Platinum plugin) {
         this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+        this.rankKey = new NamespacedKey(plugin, "mob_rank");
     }
 
     @Override public String id() { return "character_build_pve"; }
@@ -69,9 +73,9 @@ public final class CharacterBuildDamageModifier implements CombatModifier {
         EntityType type = entity.getType();
         if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
                 || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN) return true;
-        if (entity instanceof org.bukkit.entity.LivingEntity living
-                && plugin.getMobProfileModule() != null) {
-            return "boss".equalsIgnoreCase(plugin.getMobProfileModule().rank(living));
+        if (entity instanceof org.bukkit.entity.LivingEntity living) {
+            String rank = living.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
+            return CharacterBuildCombatRules.isBossRank(rank);
         }
         return false;
     }
