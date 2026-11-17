@@ -133,7 +133,7 @@ public final class AbilityService {
                 || registry.stateOf("character-build") != com.platinum.core.module.ModuleState.ENABLED) {
             return false;
         }
-        String entitlement = "ability:" + abilityId;
+        String entitlement = AbilityEntitlementRules.characterBuildEntitlementId(abilityId);
         var service = module.service();
         if (!service.declaresEntitlement(entitlement)) return false;
         var profileModule = platinum.getPlayerProfileModule();
