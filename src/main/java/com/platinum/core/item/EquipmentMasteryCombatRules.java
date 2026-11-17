@@ -13,6 +13,20 @@ public final class EquipmentMasteryCombatRules {
 
     private EquipmentMasteryCombatRules() { }
 
+    public static long experienceForTarget(String rank, int level) {
+        String safeRank = rank == null ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
+        long base = switch (safeRank) {
+            case "hardened" -> 3L;
+            case "veteran" -> 4L;
+            case "elite" -> 6L;
+            case "champion" -> 8L;
+            case "boss" -> 12L;
+            default -> 2L;
+        };
+        long levelBonus = Math.min(8L, Math.max(0, Math.min(100, level) - 1) / 5L);
+        return Math.min(20L, base + levelBonus);
+    }
+
     public static ClaimResult claim(String current, UUID playerId, String itemInstanceId,
                                     int maximumClaims) {
         if (playerId == null || !isUuid(itemInstanceId)) {
