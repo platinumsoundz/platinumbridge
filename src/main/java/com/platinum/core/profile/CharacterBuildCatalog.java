@@ -35,6 +35,7 @@ public final class CharacterBuildCatalog {
             if (cost < 1 || cost > 100) throw new IllegalArgumentException("Build node cost must be 1..100.");
             if (prerequisite != null && !prerequisite.isBlank()) prerequisite = normalizeId(prerequisite);
             else prerequisite = null;
+            if (id.equals(prerequisite)) throw new IllegalArgumentException("A build node cannot require itself: " + id);
             Set<String> normalized = new LinkedHashSet<>();
             for (String value : Objects.requireNonNull(additionalPrerequisites, "additionalPrerequisites")) {
                 String required = normalizeId(value);
@@ -118,11 +119,13 @@ public final class CharacterBuildCatalog {
                     Set<String> additionalPrerequisites = previous == null
                             ? new LinkedHashSet<>() : new LinkedHashSet<>(previous.additionalPrerequisites());
                     if (definition.contains("prerequisites")) {
-                        List<String> configured = definition.getStringList("prerequisites");
-                        if (configured.isEmpty()) {
+                        Object rawPrerequisites = definition.get("prerequisites");
+                        if (!(rawPrerequisites instanceof List<?> configured) || configured.isEmpty()
+                                || configured.stream().anyMatch(value -> !(value instanceof String text) || text.isBlank())) {
                             throw new IllegalArgumentException("Build node prerequisites must be a non-empty string list: " + id);
                         }
-                        Set<String> all = new LinkedHashSet<>(configured);
+                        Set<String> all = new LinkedHashSet<>();
+                        configured.forEach(value -> all.add((String) value));
                         if (!prerequisite.isBlank()) all.add(prerequisite);
                         String first = all.stream().sorted().findFirst().orElse(null);
                         prerequisite = first == null ? "" : first;
@@ -132,7 +135,13 @@ public final class CharacterBuildCatalog {
                     Set<String> unlocks = previous == null
                             ? new LinkedHashSet<>() : new LinkedHashSet<>(previous.unlocks());
                     if (definition.contains("unlocks")) {
-                        unlocks = new LinkedHashSet<>(definition.getStringList("unlocks"));
+                        Object rawUnlocks = definition.get("unlocks");
+                        if (!(rawUnlocks instanceof List<?> configured)
+                                || configured.stream().anyMatch(value -> !(value instanceof String))) {
+                            throw new IllegalArgumentException("Build node unlocks must be a string list: " + id);
+                        }
+                        unlocks = new LinkedHashSet<>();
+                        configured.forEach(value -> unlocks.add((String) value));
                     }
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
