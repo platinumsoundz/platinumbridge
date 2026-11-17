@@ -4748,7 +4748,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
-        var skills = plugin.getSkillProgressionModule().service().skills().stream().toList();
+        var skills = plugin.getSkillProgressionModule().service().skills().stream().sorted().toList();
         if (index >= skills.size()) return;
         openSkillDetail(player, skills.get(index), returnTarget);
     }
@@ -4776,7 +4776,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + definition.maximumLevel());
         if (!definition.linkedAttributes().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
-                    + String.join(", ", definition.linkedAttributes()));
+                    + definition.linkedAttributes().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
+        }
+        if (!definition.attributeBonusesPerLevel().isEmpty()) {
+            details.add(legacy(NamedTextColor.AQUA, "") + "Character bonuses earned per level after level 1:");
+            definition.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + entry.getKey().replace('_', ' ')
+                            + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
+        }
+        if (!definition.rewardSourceIds().isEmpty()) {
+            details.add(legacy(NamedTextColor.GRAY, "") + "Supported XP sources: "
+                    + definition.rewardSourceIds().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
         }
         details.add(legacy(NamedTextColor.GRAY, "") + "Current level: " + snapshot.level());
         details.add(legacy(NamedTextColor.GRAY, "") + "Total skill XP: " + snapshot.totalExperience());
