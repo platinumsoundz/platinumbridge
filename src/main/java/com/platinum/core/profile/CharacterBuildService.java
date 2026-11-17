@@ -239,8 +239,8 @@ public final class CharacterBuildService {
 
     private static void addSkill(Map<String, Double> values, Map<String, Map<String, Double>> sources,
                                  PlayerProfile profile, SkillDefinition definition) {
-        long level = Math.min(definition.maximumLevel(),
-                Math.max(1L, profile.longStatistic("skills." + definition.id() + ".level")));
+        long experience = profile.longStatistic("skills." + definition.id() + ".experience");
+        long level = SkillProgressionService.levelForExperience(definition, experience);
         long levelsEarned = level - 1L;
         definition.attributeBonusesPerLevel().forEach((attribute, perLevel) -> {
             double amount = levelsEarned * perLevel;
