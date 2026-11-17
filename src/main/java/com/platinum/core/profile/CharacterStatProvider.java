@@ -15,7 +15,7 @@ import java.util.Optional;
  */
 public final class CharacterStatProvider {
     public enum Unit {
-        HEARTS,
+        HEALTH_POINTS,
         STAMINA_POINTS,
         MULTIPLIER,
         DAMAGE_REDUCTION_RATIO
@@ -130,8 +130,8 @@ public final class CharacterStatProvider {
 
     private static Map<String, Definition> createDefinitions() {
         Map<String, Definition> values = new LinkedHashMap<>();
-        add(values, new Definition("health", "Maximum Health", Unit.HEARTS, 20.0D,
-                "A derived health-cap value; consumers must preserve current health and vanilla modifiers."));
+        add(values, new Definition("health", "Maximum Health", Unit.HEALTH_POINTS, 20.0D,
+                "Health points (20 points = 10 hearts); Character Build applies a bounded native maximum-health bonus without healing the player."));
         add(values, new Definition("stamina", "Stamina", Unit.STAMINA_POINTS, 100.0D,
                 "A derived stamina capacity; Survival applies it through the shared stamina owner with a 100–200 point cap."));
         add(values, new Definition("mining_speed", "Mining Speed", Unit.MULTIPLIER, 1.0D,

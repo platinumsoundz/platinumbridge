@@ -22,7 +22,7 @@ class CharacterStatProviderTest {
         assertEquals(6, snapshot.values().size());
         assertEquals(22.0D, snapshot.valueOrBase("health"));
         assertEquals(107.0D, snapshot.valueOrBase("stamina"));
-        assertEquals(CharacterStatProvider.Unit.HEARTS,
+        assertEquals(CharacterStatProvider.Unit.HEALTH_POINTS,
                 snapshot.find("health").orElseThrow().definition().unit());
         assertEquals(CharacterStatProvider.Unit.MULTIPLIER,
                 snapshot.find("damage").orElseThrow().definition().unit());
@@ -56,10 +56,10 @@ class CharacterStatProviderTest {
                 () -> provider.snapshot(new PlayerProfile(UUID.randomUUID()), true).valueOrBase("unknown"));
         assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
                 new CharacterStatProvider.Definition("health", "Health",
-                        CharacterStatProvider.Unit.HEARTS, 20.0D, "base"),
+                        CharacterStatProvider.Unit.HEALTH_POINTS, 20.0D, "base"),
                 Double.NaN, 0.0D));
         var health = new CharacterStatProvider.Definition("health", "Health",
-                CharacterStatProvider.Unit.HEARTS, 20.0D, "base");
+                CharacterStatProvider.Unit.HEALTH_POINTS, 20.0D, "base");
         assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
                 health, 22.0D, 2.0D, java.util.Map.of("skill:agility", 1.0D)));
         assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
@@ -68,7 +68,7 @@ class CharacterStatProviderTest {
     @Test
     void snapshotRejectsMismatchedStatKeysAndInvalidSourceIds() {
         var health = new CharacterStatProvider.Definition("health", "Health",
-                CharacterStatProvider.Unit.HEARTS, 20.0D, "base");
+                CharacterStatProvider.Unit.HEALTH_POINTS, 20.0D, "base");
         var value = new CharacterStatProvider.Value(health, 22.0D, 2.0D, java.util.Map.of("build:endurance", 2.0D));
         assertThrows(IllegalArgumentException.class,
                 () -> new CharacterStatProvider.Snapshot(true, java.util.Map.of("damage", value), 0));
