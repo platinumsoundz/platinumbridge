@@ -65,6 +65,11 @@ public final class MobEquipmentRules {
         return com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(spawnReason);
     }
 
+    /** Preserves vanilla drop chances unless the shared spawn policy excludes rewards. */
+    public static float existingEquipmentDropChance(float currentChance, boolean suppressRewards) {
+        return suppressRewards ? 0.0F : currentChance;
+    }
+
     /**
      * Prevents player-controlled spawn sources from becoming repeatable equipment-drop farms.
      * Invalid configuration values fail closed rather than increasing loot.
