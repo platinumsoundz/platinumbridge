@@ -526,3 +526,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Quest-chain prerequisite names are presented as readable quest titles rather than internal IDs.
 - Rotating challenge availability now checks the relevant optional feature gates, including `vehicles.racing.enabled`; unsupported custom objective IDs are hidden rather than advertised as activities that cannot progress.
 - Added regression coverage for readable prerequisite titles and optional challenge availability. Source-only; Gradle tests/build and Paper gameplay acceptance remain outstanding.
+
+
+### PX-02 skill and quest presentation polish — 2026-11-17
+
+- Skill detail pages now show readable category and attribute labels. Default Defence uses the server's British spelling, and skill level-up notifications use each configured skill's display name.
+- Archery reward guidance now matches the implemented successful-arrow-hit listener instead of implying every projectile type qualifies.
+- Activity Board challenge visibility is fail-closed for unsupported objective IDs and respects the checkpoint-racing feature toggle. The quest prerequisite and active profession labels use player-facing names.
+- Source-only; focused tests are authored but not run, and Paper gameplay verification remains outstanding.
