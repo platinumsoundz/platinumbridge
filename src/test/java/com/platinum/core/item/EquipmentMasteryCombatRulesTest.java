@@ -34,6 +34,20 @@ class EquipmentMasteryCombatRulesTest {
     }
 
     @Test
+    void aggregatesArmourReductionWithinConfiguredFiniteCap() {
+        assertEquals(0.08D, EquipmentMasteryCombatRules.totalArmourReduction(0.12D, 0.08D), 0.000001D);
+        assertEquals(0.06D, EquipmentMasteryCombatRules.totalArmourReduction(0.06D, 0.08D), 0.000001D);
+    }
+
+    @Test
+    void invalidArmourReductionInputsFailClosed() {
+        assertEquals(0.0D, EquipmentMasteryCombatRules.totalArmourReduction(Double.NaN, 0.08D));
+        assertEquals(0.0D, EquipmentMasteryCombatRules.totalArmourReduction(0.06D, Double.POSITIVE_INFINITY));
+        assertEquals(0.0D, EquipmentMasteryCombatRules.totalArmourReduction(-0.1D, 0.08D));
+        assertEquals(0.0D, EquipmentMasteryCombatRules.totalArmourReduction(0.06D, -0.1D));
+    }
+
+    @Test
     void allowsOneClaimForAnItemAgainstEachTarget() {
         UUID player = UUID.randomUUID();
         String item = UUID.randomUUID().toString();
