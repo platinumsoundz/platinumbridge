@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Persistent per-target mastery claims. One item can earn combat mastery once
- * from a particular hostile entity, preventing repeated-hit XP farming.
+ * Persistent per-target mastery claims. Each physical item identity can earn
+ * combat mastery only once from a particular hostile entity, including after transfer.
  */
 public final class EquipmentMasteryCombatRules {
     public record ClaimResult(boolean accepted, String encodedClaims) { }
@@ -47,31 +47,36 @@ public final class EquipmentMasteryCombatRules {
         return Math.min(20L, base + levelBonus);
     }
 
-    public static ClaimResult claim(String current, UUID playerId, String itemInstanceId,
-                                    int maximumClaims) {
-        if (playerId == null || !isUuid(itemInstanceId)) {
+    public static ClaimResult claim(String current, String itemInstanceId, int maximumClaims) {
+        if (!isUuid(itemInstanceId)) {
             return new ClaimResult(false, current == null ? "" : current);
         }
         int maximum = Math.max(1, Math.min(64, maximumClaims));
         Set<String> claims = parse(current, maximum);
-        String token = playerId + ":" + itemInstanceId;
-        if (claims.contains(token) || claims.size() >= maximum) {
+        if (claims.contains(itemInstanceId) || claims.size() >= maximum) {
             return new ClaimResult(false, current == null ? "" : current);
         }
-        claims.add(token);
+        claims.add(itemInstanceId);
         return new ClaimResult(true, String.join(";", claims));
     }
 
+    /**
+     * Reads both the current item-only format and the previous player:item format.
+     * Legacy entries are reduced to item identity so transfers cannot reset a claim.
+     */
     private static Set<String> parse(String encoded, int maximum) {
         Set<String> claims = new LinkedHashSet<>();
         if (encoded == null || encoded.isBlank()) return claims;
         for (String token : encoded.split(";")) {
             if (claims.size() >= maximum) break;
+            String item = token;
             int separator = token.indexOf(':');
-            if (separator <= 0 || separator != token.lastIndexOf(':')) continue;
-            String player = token.substring(0, separator);
-            String item = token.substring(separator + 1);
-            if (isUuid(player) && isUuid(item)) claims.add(player + ":" + item);
+            if (separator > 0) {
+                if (separator != token.lastIndexOf(':')
+                        || !isUuid(token.substring(0, separator))) continue;
+                item = token.substring(separator + 1);
+            }
+            if (isUuid(item)) claims.add(item.toLowerCase(java.util.Locale.ROOT));
         }
         return claims;
     }
