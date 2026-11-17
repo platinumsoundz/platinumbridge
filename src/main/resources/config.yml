@@ -434,7 +434,38 @@ core:
       enabled: true
     economy:
       enabled: true
-    shop:
+    announcements:
+    # Global opt-in keeps new chat broadcasts quiet until the owner enables them.
+    enabled: false
+    minimum-importance: NORMAL
+    categories:
+      boss-defeats:
+        enabled: true
+        cooldown-seconds: 30
+      elite-defeats:
+        enabled: true
+        cooldown-seconds: 30
+      rare-drops:
+        enabled: true
+        cooldown-seconds: 60
+        # Only listed materials are announced; no guessed value threshold is applied.
+        materials: []
+      important-drops:
+        enabled: true
+        cooldown-seconds: 120
+      world-events:
+        enabled: true
+        cooldown-seconds: 120
+      weather:
+        enabled: true
+        cooldown-seconds: 300
+      supply-drops:
+        enabled: true
+        cooldown-seconds: 120
+      community:
+        enabled: true
+        cooldown-seconds: 30
+  shop:
       enabled: true
     skills:
       enabled: true
