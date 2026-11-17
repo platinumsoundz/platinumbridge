@@ -620,6 +620,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP; this reward hook "
                         + "will remain fail-closed: " + failure.getMessage());
             }
+            return false;
         }
     }
 
