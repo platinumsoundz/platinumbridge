@@ -71,6 +71,7 @@ public final class AbilityService {
                 && !progressionUnlocks.isUnlocked(player, ability.id())) {
             return AbilityResult.LOCKED;
         }
+        if (isCharacterBuildLocked(player, ability.id())) return AbilityResult.LOCKED;
 
         long now = System.nanoTime();
         long expiresAt = cooldowns.getOrDefault(player.getUniqueId(), Collections.emptyMap())
@@ -100,6 +101,7 @@ public final class AbilityService {
                     && !progressionUnlocks.isUnlocked(player, ability.id())) {
                 return AbilityResult.LOCKED;
             }
+            if (isCharacterBuildLocked(player, ability.id())) return AbilityResult.LOCKED;
             if (!ability.canUse(player)) return AbilityResult.REQUIREMENTS_NOT_MET;
 
             long activationTime = System.nanoTime();
@@ -121,6 +123,23 @@ public final class AbilityService {
                     + player.getUniqueId() + ": " + exception.getMessage());
             return AbilityResult.EXECUTION_FAILED;
         }
+    }
+
+    private boolean isCharacterBuildLocked(Player player, String abilityId) {
+        if (!(plugin instanceof Platinum platinum)) return false;
+        var registry = platinum.getModuleRegistry();
+        var module = platinum.getCharacterBuildModule();
+        if (registry == null || module == null
+                || registry.stateOf("character-build") != com.platinum.core.module.ModuleState.ENABLED) {
+            return false;
+        }
+        String entitlement = "ability:" + abilityId;
+        var service = module.service();
+        if (!service.declaresEntitlement(entitlement)) return false;
+        var profileModule = platinum.getPlayerProfileModule();
+        if (profileModule == null) return true;
+        var profile = profileModule.profiles().get(player.getUniqueId());
+        return profile.isEmpty() || !service.hasEntitlement(profile.get(), entitlement);
     }
 
     public long remainingCooldownMillis(Player player, String abilityId) {
