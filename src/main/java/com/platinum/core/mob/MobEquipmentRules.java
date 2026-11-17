@@ -60,6 +60,11 @@ public final class MobEquipmentRules {
         return new Loadout(armour, weapon, shield, enchantmentLevel, dropChance);
     }
 
+    /** Uses the shared gameplay reward policy for equipment-drop eligibility. */
+    public static boolean suppressesDropsForSpawnReason(String spawnReason) {
+        return com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(spawnReason);
+    }
+
     /**
      * Prevents player-controlled spawn sources from becoming repeatable equipment-drop farms.
      * Invalid configuration values fail closed rather than increasing loot.
