@@ -2131,6 +2131,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "The final member cannot leave while faction territory remains."));
         inventory.setItem(20, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Leave"));
         inventory.setItem(24, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -2140,7 +2141,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the faction."
                     : legacy(NamedTextColor.RED, "") + "You could not leave. Remove faction territory first if you are the final member.");
         }
-        if (slot == 20 || slot == 24 || slot == 26) openCommunityGroups(player);
+        if (slot == 20 || slot == 24 || slot == SMALL_BOTTOM_BACK_SLOT) openCommunityGroups(player);
     }
 
     private void openTownNationHub(Player player) {
@@ -2468,6 +2469,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Town/nation membership and leadership will be updated safely."));
         inventory.setItem(20, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Leave"));
         inventory.setItem(24, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -2479,7 +2481,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the " + type + "."
                     : legacy(NamedTextColor.RED, "") + "You could not leave the " + type + ".");
         }
-        if (slot == 20 || slot == 24 || slot == 26) openTownNationHub(player);
+        if (slot == 20 || slot == 24 || slot == SMALL_BOTTOM_BACK_SLOT) openTownNationHub(player);
     }
 
     private void openDiplomacyHub(Player player) { openDiplomacyHub(player, 0); }
