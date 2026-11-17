@@ -59,4 +59,19 @@ class CharacterStatProviderTest {
                         CharacterStatProvider.Unit.HEARTS, 20.0D, "base"),
                 Double.NaN, 0.0D));
     }
+    @Test
+    void snapshotRejectsMismatchedStatKeysAndInvalidSourceIds() {
+        var health = new CharacterStatProvider.Definition("health", "Health",
+                CharacterStatProvider.Unit.HEARTS, 20.0D, "base");
+        var value = new CharacterStatProvider.Value(health, 22.0D, 2.0D);
+        assertThrows(IllegalArgumentException.class,
+                () -> new CharacterStatProvider.Snapshot(true, java.util.Map.of("damage", value), 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new CharacterStatProvider.Value(health, 22.0D, 2.0D,
+                        java.util.Map.of(" ", 2.0D)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new CharacterStatProvider.Value(health, 22.0D, 2.0D,
+                        java.util.Map.of("x".repeat(97), 2.0D)));
+    }
+
 }
