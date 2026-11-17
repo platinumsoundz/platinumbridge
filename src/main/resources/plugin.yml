@@ -10,7 +10,6 @@ permissions:
   platinum.explorer.scope:
     description: Use the visible-target Explorer Scope.
     default: op
-    default: true
   platinum.vip:
     description: VIP cosmetics and reward eligibility only; grants no staff capabilities.
     default: false
