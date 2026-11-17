@@ -476,3 +476,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Extracted the final Defence attacker classifier into a pure rules class while keeping projectile-shooter resolution in the gameplay listener.
 - Added deterministic tests for players, ordinary hostile mobs, all four supported vanilla bosses, explicitly ranked custom bosses, and passive/non-boss entities.
 - This makes the previously embedded boss eligibility rules independently regression-testable. The new tests have not yet been executed locally.
+
+### PX-06 continuation — companion catalogue from Economy & Trading — 2026-11-17
+
+- Added a feature-gated **Companions & Stable** entry to the Economy & Trading category. It opens the existing owner-scoped companion catalogue and reuses the current acquisition, purchase confirmation and receipt-history services rather than creating a second companion purchase system.
+- The entry is shown only when the Adventure module and companion feature are actually available; click-time routing rechecks live feature readiness. The existing catalogue still shows marketplace purchasing as unavailable when the marketplace feature or a valid configured price is absent. No prices were invented or enabled.
+- Purchase history now distinguishes an unavailable marketplace/journal from a genuinely empty purchase history, avoiding a misleading “No purchases recorded” message when the service is disabled or failed to open.
+- Added pure category-routing tests for the companion feature gate. Tests/build and Java/Bedrock menu acceptance remain pending.
