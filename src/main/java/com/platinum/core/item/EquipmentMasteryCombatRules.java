@@ -1,0 +1,53 @@
+package com.platinum.core.item;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Persistent per-target mastery claims. One item can earn combat mastery once
+ * from a particular hostile entity, preventing repeated-hit XP farming.
+ */
+public final class EquipmentMasteryCombatRules {
+    public record ClaimResult(boolean accepted, String encodedClaims) { }
+
+    private EquipmentMasteryCombatRules() { }
+
+    public static ClaimResult claim(String current, UUID playerId, String itemInstanceId,
+                                    int maximumClaims) {
+        if (playerId == null || !isUuid(itemInstanceId)) {
+            return new ClaimResult(false, current == null ? "" : current);
+        }
+        int maximum = Math.max(1, Math.min(64, maximumClaims));
+        Set<String> claims = parse(current, maximum);
+        String token = playerId + ":" + itemInstanceId;
+        if (claims.contains(token) || claims.size() >= maximum) {
+            return new ClaimResult(false, current == null ? "" : current);
+        }
+        claims.add(token);
+        return new ClaimResult(true, String.join(";", claims));
+    }
+
+    private static Set<String> parse(String encoded, int maximum) {
+        Set<String> claims = new LinkedHashSet<>();
+        if (encoded == null || encoded.isBlank()) return claims;
+        for (String token : encoded.split(";")) {
+            if (claims.size() >= maximum) break;
+            int separator = token.indexOf(':');
+            if (separator <= 0 || separator != token.lastIndexOf(':')) continue;
+            String player = token.substring(0, separator);
+            String item = token.substring(separator + 1);
+            if (isUuid(player) && isUuid(item)) claims.add(player + ":" + item);
+        }
+        return claims;
+    }
+
+    private static boolean isUuid(String value) {
+        if (value == null || value.length() != 36) return false;
+        try {
+            return UUID.fromString(value).toString().equalsIgnoreCase(value);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+}
