@@ -1,0 +1,65 @@
+# PX-01 — Character and Player-Experience Source Audit
+
+**Reviewed:** 2026-11-17  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Branch:** `feature/standalone-core`  
+**Scope:** Read-only audit of existing Character, profile, skills, professions, menu and HUD ownership, followed by the first connected Character overview UI slice.  
+**Runtime status:** Source-only. No local Gradle build, Paper runtime, MineKeep operation or player acceptance was performed in this session.
+
+## 1. Existing source to preserve
+
+| Area | Existing owner/source | Confirmed position |
+|---|---|---|
+| Player identity/profile | `PlayerProfile`, `PlayerProfileService`, `PlayerProfileStore`, `PlayerProfileModule` | Profile schema v10; cumulative Platinum XP/level, onboarding, privacy/interface preferences, owned content and exact long-stat counters. File-backed persistence has backup recovery and storage-scope support. |
+| Character builds | `CharacterBuildCatalog`, `CharacterBuildService`, `CharacterBuildModule` | Configurable additive tree, prerequisite validation/cycle rejection, build-point costs, one-time specialisation selection, confirmed respec and prestige. Default catalogue has 6 nodes and 3 specialisations. |
+| Derived stats | `CharacterStatProvider` | Canonical read-only projection of six values: health, stamina, mining speed, gathering yield, damage and defence. It deliberately does not mutate Bukkit attributes or gameplay by itself. |
+| Native skills | `SkillDefinition`, `SkillDefinitionCatalog`, `SkillProgressionService`, `SkillProgressionModule` | 11 default skill tracks; configurable XP curves and up to 12 catalogue entries in the current menu. Skill XP and level are profile-backed exact long counters. |
+| Skill reward sources | `ProgressionGameplayModule` | Existing event hooks award supported skill XP for combat, defence, farming, foraging, mining, fishing, excavation, archery, movement, brewing and enchanting. Spawner mobs are marked; reward-ledger and cooldown safeguards exist on key reward paths. |
+| Professions | `ProfessionProgressionService`, `ProfessionModule` | 13 default professions; independent XP/levels; stable profession identity; one active job with 25% profession XP bonus; event cooldowns and bounded profession money payouts. |
+| Main menu/player journeys | `PlatinumMenu` | A 6,098-line menu owner with 54-slot screens, category tabs and existing safety/session handling. Profile, Character Build, Skills, Progression and Professions were separate destinations. |
+| HUD | `HudModule`, `UIService`, `UIModule` | HUD uses shared UI ownership for boss/action bars and owns sidebar/nameplate rendering. Sidebar keeps fixed thirst/stamina bars and rotates between PLAYER and SURVIVAL panels. Temperature is shown in the survival panel when enabled. |
+
+## 2. Confirmed gaps and risks
+
+1. **Fragmented Character journey:** Profile, Character Build, Skills, Progression and Professions were separate menu destinations. The player had to understand the internal menu categories rather than one joined-up character experience.
+2. **Skill links are not a fully configurable stat contract:** `SkillDefinition.linkedAttributes` is validated metadata. Actual skill-to-stat contributions are currently hard-coded in `CharacterBuildService.derivedAttributes` for defence, agility, mining, farming and foraging. Custom linked attributes do not automatically create gameplay bonuses.
+3. **Stat projection is read-only:** `CharacterStatProvider` reports values and aggregate bonuses; gameplay consumers must explicitly opt in. It does not itself change health, combat, mining or survival behaviour.
+4. **Build respec has no configured economic cost:** it requires confirmation and resets only build-owned choices. No payment or cooldown policy is currently attached. Do not add a charge until the owner approves a cost and the economy transaction path is designed.
+5. **Profession/skill overlap needs careful ownership:** both progression modules have event bridges. Existing profession comments deliberately avoid awarding a linked skill where a native skill event already owns that action; preserve this anti-duplication rule.
+6. **Navigation is monolithic:** menu routes are centralised in `PlatinumMenu`, but several screens still route back to category hubs and not to the exact parent destination. Avoid introducing another competing router while reducing layers.
+7. **HUD scope remains partial:** thirst/stamina are fixed; temperature is conditional; no mana meter is confirmed. The sidebar currently has two rotating panels and a limited conditions count. Do not display mana or other values until an authoritative service and update/cost rules exist.
+8. **Boss-bar visibility needs a separate ownership audit:** `HudModule` delegates owned boss bars to `UIService`; mob encounter display policy is not implemented in this class. Trace all callers and the shared UI lease/priority rules before changing spotted/engaged behaviour.
+9. **No player-facing visual acceptance:** source inspection cannot establish that the 54-slot layout is comfortable on Java, Bedrock or mobile clients.
+
+## 3. First connected Character overview slice
+
+Two source-only updates were made in `PlatinumMenu`:
+
+- The Player & Profile category now calls the destination **Character**, describing level, skills, professions, attributes and build choices.
+- The Character screen now shows player level and total Platinum XP, available/spent build points, specialisation, prestige, active profession and skill count.
+- Skill and profession buttons show each configured track's current level and total XP in their item details, while still opening their existing detailed screens.
+- Derived attributes now show total value, base value and aggregate bonus separately, with a clear explanation that the bonus comes from skill levels, unlocked build nodes and specialisation.
+- Direct links to Skills, Professions and Profile & Privacy were added without replacing existing command or category entry points.
+
+Source commits:
+- `624c9dea7c04070387651f7af3a292c3f767ccc6` — unify character overview with skills and profession entry points.
+- `43b2710081ad6823332c94f00ea8bc3cb75ff916` — show skill and profession progress on character overview.
+
+These commits are on `feature/standalone-core`. They are not build-verified in this session.
+
+## 4. Next implementation dependencies
+
+1. Create a stable Character overview/read model so menu rendering does not duplicate progression calculations or silently show unavailable services as real values.
+2. Define configurable per-level skill-to-attribute contribution rules, preserving current default balance and legacy IDs. Add tests for config validation, caps, disabled features and stat explanations before connecting more gameplay consumers.
+3. Audit the current skill-tree model for branches, prerequisites, point costs, active/passive unlocks and respec safeguards. Keep build nodes distinct from the 11 skill XP tracks unless a deliberate unified design is approved.
+4. Decide and document the respec economic policy before any payment implementation. Until then, preserve the current confirmation-only respec.
+5. Flatten menu journeys incrementally, preserving permissions, click safety, session identity and existing command entry points.
+6. Continue the HUD ownership audit separately; do not add mana or temperature meters as decorative UI.
+
+## 5. Verification required
+
+- Owner runs `bash ./gradlew --no-daemon clean test build --console=plain` in Termux against the latest branch.
+- Review all test failures and generated JAR output before copying it.
+- Test Character overview, skill details, profession details, build-node unlock, specialisation selection and respec on a disposable Paper server.
+- Check Java and Bedrock/MineKeep inventory rendering and click behaviour.
+- No live MineKeep changes, production profile/economy changes, deployment, merge, release or Test Mode activation are included.
