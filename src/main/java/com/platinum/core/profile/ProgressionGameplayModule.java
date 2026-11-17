@@ -376,7 +376,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPlayerDefended(EntityDamageEvent event) {
             if (!(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D
-                    || defenseSkillXp <= 0L) return;
+                    || defenseSkillXp <= 0L
+                    || !(event instanceof EntityDamageByEntityEvent byEntity)
+                    || !SkillRewardPolicy.shouldAwardDefendedDamage(
+                            true, isEligibleDefenceAttacker(byEntity.getDamager()))) return;
             PlayerProfile profile;
             try {
                 profile = plugin.getPlayerProfileModule().profiles()
@@ -418,6 +421,15 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             if (brewerId == null) return;
             Player brewer = plugin.getServer().getPlayer(brewerId);
             if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", "potion.brew", alchemySkillXp);
+        }
+
+        private boolean isEligibleDefenceAttacker(org.bukkit.entity.Entity damager) {
+            if (damager instanceof Player || damager instanceof Monster) return true;
+            if (damager instanceof Projectile projectile
+                    && projectile.getShooter() instanceof org.bukkit.entity.Entity shooter) {
+                return shooter instanceof Player || shooter instanceof Monster;
+            }
+            return false;
         }
 
         private String blockKey(Block block) {
