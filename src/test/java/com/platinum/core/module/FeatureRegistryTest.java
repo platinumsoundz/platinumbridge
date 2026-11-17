@@ -32,6 +32,25 @@ class FeatureRegistryTest {
         assertTrue(result.get("profiles.journal").reason().contains("DISABLED"));
     }
 
+    @Test void treatsIntentionallyDisabledOwningModuleAsDisabledNotBlocked() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("vehicles", List.of(new FeatureRegistry.Definition(
+                "vehicles.garage", "core.vehicles.garage.enabled", List.of(), true)));
+        var snapshot = registry.resolve(Map.of("vehicles", ModuleState.DISABLED), Map.of())
+                .get("vehicles.garage");
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.state());
+        assertEquals("Owning module is disabled.", snapshot.reason());
+    }
+
+    @Test void permitsFeaturesOwnedByDegradedModules() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("hud", List.of(new FeatureRegistry.Definition(
+                "hud.sidebar", "core.hud.sidebar.enabled", List.of(), true)));
+        assertEquals(FeatureRegistry.State.ENABLED,
+                registry.resolve(Map.of("hud", ModuleState.DEGRADED), Map.of())
+                        .get("hud.sidebar").state());
+    }
+
     @Test void permitsFeatureResolutionDuringOwningModuleStartup() {
         FeatureRegistry registry = new FeatureRegistry();
         registry.registerAll("profiles", List.of(new FeatureRegistry.Definition(
