@@ -360,3 +360,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added a pure eligibility rule and regression cases for placed resources, Silk Touch and the Deep Survey ore gate.
 - Natural-resource provenance remains a required independent check; this is an additional guard, not a replacement.
 - Verification is source-only; the local Gradle test/build and Paper runtime remain outstanding.
+
+
+### Fighting kill progression ownership — 2026-11-17
+
+- Separated ordinary hostile-mob Fighting XP from Platinum XP eligibility. Fighting no longer depends on Platinum kill XP being enabled or the Platinum XP cooldown being ready.
+- Added its own persisted per-player cooldown statistic and configuration key, `core.skills.rewards.fighting-kill-cooldown-seconds` (default 3 seconds).
+- Both reward channels remain under one per-mob transaction and share the spawner/boss exclusions. Each channel is only applied when its own configured amount, source allow-list and cooldown permit it.
+- Added pure policy coverage for Fighting eligibility. Local Gradle verification and Paper runtime validation remain outstanding.
