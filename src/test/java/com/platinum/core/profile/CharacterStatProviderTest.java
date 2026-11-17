@@ -27,7 +27,11 @@ class CharacterStatProviderTest {
         assertEquals(CharacterStatProvider.Unit.MULTIPLIER,
                 snapshot.find("damage").orElseThrow().definition().unit());
         assertEquals(2.0D, snapshot.find("health").orElseThrow().bonus());
+        assertEquals(2.0D, snapshot.find("health").orElseThrow().sources().get("build:endurance"));
+        assertEquals(2.0D, snapshot.find("stamina").orElseThrow().sources().get("skill:agility"));
         assertThrows(UnsupportedOperationException.class, () -> snapshot.values().clear());
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.find("health").orElseThrow().sources().clear());
     }
 
     @Test
