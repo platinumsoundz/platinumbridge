@@ -5,6 +5,7 @@ import org.bukkit.NamespacedKey;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -13,13 +14,17 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -31,12 +36,20 @@ public final class EquipmentMasteryService implements Listener {
     public enum Category { PICKAXE, AXE, SHOVEL, HOE, SWORD, BOW, CROSSBOW, ARMOUR }
 
     public record Progress(Category category, int level, long experience, long nextLevelAt) { }
+    public record RewardChoice(String enchantmentId, String displayName) { }
+    private record HeldWeapon(ItemStack item, int inventorySlot) { }
 
     private final JavaPlugin plugin;
     private final NamespacedKey instanceKey;
     private final NamespacedKey experienceKey;
     private final NamespacedKey levelKey;
     private final NamespacedKey projectileDamageBonusKey;
+    private final NamespacedKey projectileInstanceKey;
+    private final NamespacedKey projectileAwardedKey;
+    private final NamespacedKey combatClaimsKey;
+    private final NamespacedKey noMasteryXpKey;
+    private final NamespacedKey rewardFiveKey;
+    private final NamespacedKey rewardTenKey;
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -44,6 +57,12 @@ public final class EquipmentMasteryService implements Listener {
         experienceKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_xp");
         levelKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_level");
         projectileDamageBonusKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_projectile_bonus");
+        projectileInstanceKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_projectile_item");
+        projectileAwardedKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_projectile_awarded");
+        combatClaimsKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_combat_claims");
+        noMasteryXpKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_no_xp");
+        rewardFiveKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_reward_5");
+        rewardTenKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_reward_10");
     }
 
     public boolean enabled() {
@@ -74,6 +93,95 @@ public final class EquipmentMasteryService implements Listener {
         if (required <= 0L) return 100.0D;
         long earned = Math.max(0L, progress.experience() - levelStart);
         return Math.min(100.0D, earned * 100.0D / required);
+    }
+
+    public boolean hasRewardChoiceAvailable(ItemStack item, int milestone) {
+        if (item == null || item.getAmount() != 1 || (milestone != 5 && milestone != 10)) return false;
+        Progress progress = progress(item);
+        if (progress == null || progress.level() < milestone) return false;
+        return !item.getItemMeta().getPersistentDataContainer()
+                .has(rewardKey(milestone), PersistentDataType.STRING);
+    }
+
+    public List<RewardChoice> rewardChoices(ItemStack item, int milestone) {
+        if (!hasRewardChoiceAvailable(item, milestone)) return List.of();
+        List<RewardChoice> choices = new ArrayList<>();
+        ItemMeta meta = item.getItemMeta();
+        var registry = io.papermc.paper.registry.RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.ENCHANTMENT);
+        for (String id : rewardOptionIds(category(item), item.getType(), milestone)) {
+            var enchantment = registry.get(NamespacedKey.minecraft(id));
+            if (enchantment == null || !enchantment.canEnchantItem(item) || meta.hasEnchant(enchantment)) continue;
+            boolean conflict = meta.getEnchants().keySet().stream()
+                    .anyMatch(existing -> existing.conflictsWith(enchantment)
+                            || enchantment.conflictsWith(existing));
+            if (!conflict) choices.add(new RewardChoice(id, id.replace('_', ' ')));
+        }
+        return List.copyOf(choices);
+    }
+
+    public boolean chooseReward(ItemStack item, int milestone, String enchantmentId) {
+        if (enchantmentId == null || enchantmentId.isBlank()) return false;
+        String requested = enchantmentId.trim().toLowerCase(Locale.ROOT);
+        RewardChoice choice = rewardChoices(item, milestone).stream()
+                .filter(candidate -> candidate.enchantmentId().equals(requested))
+                .findFirst().orElse(null);
+        if (choice == null) return false;
+        var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(choice.enchantmentId()));
+        if (enchantment == null) return false;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return false;
+        meta.addEnchant(enchantment, 1, false);
+        meta.getPersistentDataContainer().set(rewardKey(milestone),
+                PersistentDataType.STRING, choice.enchantmentId());
+        item.setItemMeta(meta);
+        return true;
+    }
+
+    public String selectedReward(ItemStack item, int milestone) {
+        if (item == null || !item.hasItemMeta() || (milestone != 5 && milestone != 10)) return null;
+        return item.getItemMeta().getPersistentDataContainer()
+                .get(rewardKey(milestone), PersistentDataType.STRING);
+    }
+
+    public static List<String> rewardOptionIds(Category category, Material material, int milestone) {
+        if (category == null || material == null) return List.of();
+        if (milestone == 5) {
+            return switch (category) {
+                case PICKAXE, SHOVEL, HOE -> List.of("efficiency", "unbreaking");
+                case AXE -> List.of("efficiency", "sharpness");
+                case SWORD -> List.of("sharpness", "smite");
+                case BOW -> List.of("power", "punch");
+                case CROSSBOW -> List.of("quick_charge", "piercing");
+                case ARMOUR -> material.name().endsWith("_BOOTS")
+                        ? List.of("feather_falling", "protection")
+                        : List.of("protection", "projectile_protection");
+            };
+        }
+        if (milestone == 10) {
+            return switch (category) {
+                case PICKAXE, SHOVEL, HOE, AXE -> List.of("fortune", "silk_touch");
+                case SWORD -> List.of("looting", "fire_aspect");
+                case BOW -> List.of("flame", "infinity");
+                case CROSSBOW -> List.of("multishot", "quick_charge");
+                case ARMOUR -> {
+                    String name = material.name();
+                    if (name.endsWith("_BOOTS")) yield List.of("depth_strider", "soul_speed");
+                    if (name.endsWith("_HELMET") || material == Material.TURTLE_HELMET) {
+                        yield List.of("respiration", "aqua_affinity");
+                    }
+                    if (name.endsWith("_LEGGINGS")) yield List.of("swift_sneak", "thorns");
+                    if (material == Material.ELYTRA) yield List.of("unbreaking", "mending");
+                    yield List.of("thorns", "blast_protection");
+                }
+            };
+        }
+        return List.of();
+    }
+
+    private NamespacedKey rewardKey(int milestone) {
+        return milestone == 5 ? rewardFiveKey : rewardTenKey;
     }
 
     public double weaponDamageBonus(Progress progress) {
@@ -196,7 +304,8 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWeaponDamage(EntityDamageByEntityEvent event) {
-        if (!enabled() || !(event.getDamager() instanceof Player player)) return;
+        if (!enabled() || !(event.getEntity() instanceof Monster)
+                || !(event.getDamager() instanceof Player player)) return;
         ItemStack weapon = player.getInventory().getItemInMainHand();
         Category category = category(weapon);
         if (category != Category.SWORD && category != Category.AXE) return;
@@ -207,13 +316,14 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMeleeHit(EntityDamageByEntityEvent event) {
-        if (!enabled() || event.getFinalDamage() <= 0.0D) return;
-        if (event.getDamager() instanceof Player player) {
-            ItemStack weapon = player.getInventory().getItemInMainHand();
-            Category category = category(weapon);
-            if (category == Category.SWORD || category == Category.AXE) {
-                award(weapon, 2L, player, category, -1);
-            }
+        if (!enabled() || event.getFinalDamage() <= 0.0D
+                || !(event.getEntity() instanceof Monster target)
+                || !(event.getDamager() instanceof Player player)) return;
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        Category category = category(weapon);
+        if ((category == Category.SWORD || category == Category.AXE)
+                && claimCombatExperience(target, player, weapon)) {
+            award(weapon, 2L, player, category, -1);
         }
     }
 
@@ -225,26 +335,46 @@ public final class EquipmentMasteryService implements Listener {
                 ? player.getInventory().getItemInOffHand()
                 : player.getInventory().getItemInMainHand();
         Category category = category(weapon);
-        if (category == Category.BOW || category == Category.CROSSBOW) {
-            award(weapon, 2L, player, category,
-                    hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND ? -2 : -1);
-            double bonus = projectileDamageBonus(progress(weapon));
-            if (bonus > 0.0D && event.getProjectile() instanceof Projectile projectile) {
-                projectile.getPersistentDataContainer().set(
-                        projectileDamageBonusKey, PersistentDataType.DOUBLE, bonus);
-            }
+        if (category != Category.BOW && category != Category.CROSSBOW) return;
+        String instanceId = ensureInstanceId(weapon);
+        if (instanceId == null || !(event.getProjectile() instanceof Projectile projectile)) return;
+        if (hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND) {
+            player.getInventory().setItemInOffHand(weapon);
+        } else {
+            player.getInventory().setItemInMainHand(weapon);
+        }
+        projectile.getPersistentDataContainer().set(projectileInstanceKey, PersistentDataType.STRING, instanceId);
+        projectile.getPersistentDataContainer().set(projectileAwardedKey, PersistentDataType.BYTE, (byte) 0);
+        double bonus = projectileDamageBonus(progress(weapon));
+        if (bonus > 0.0D) {
+            projectile.getPersistentDataContainer().set(projectileDamageBonusKey, PersistentDataType.DOUBLE, bonus);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onProjectileDamage(EntityDamageByEntityEvent event) {
-        if (!enabled() || !(event.getDamager() instanceof Projectile projectile)) return;
+        if (!enabled() || event.getFinalDamage() <= 0.0D
+                || !(event.getEntity() instanceof Monster target)
+                || !(event.getDamager() instanceof Projectile projectile)) return;
         Double bonus = projectile.getPersistentDataContainer().get(
                 projectileDamageBonusKey, PersistentDataType.DOUBLE);
-        if (bonus == null || !Double.isFinite(bonus) || bonus <= 0.0D) return;
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
-        event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
+        if (bonus != null && Double.isFinite(bonus) && bonus > 0.0D) {
+            double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                    "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
+            event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
+        }
+        if (projectile.getPersistentDataContainer().getOrDefault(
+                projectileAwardedKey, PersistentDataType.BYTE, (byte) 0) != 0
+                || !(projectile.getShooter() instanceof Player player)) return;
+        String instanceId = projectile.getPersistentDataContainer().get(
+                projectileInstanceKey, PersistentDataType.STRING);
+        HeldWeapon held = findHeldWeapon(player, instanceId);
+        if (held == null) return;
+        Category category = category(held.item());
+        if ((category != Category.BOW && category != Category.CROSSBOW)
+                || !claimCombatExperience(target, player, held.item())) return;
+        award(held.item(), 2L, player, category, held.inventorySlot());
+        projectile.getPersistentDataContainer().set(projectileAwardedKey, PersistentDataType.BYTE, (byte) 1);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -264,10 +394,14 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onArmourUse(EntityDamageEvent event) {
-        if (!enabled() || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
+        if (!enabled() || !(event instanceof EntityDamageByEntityEvent byEntity)
+                || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
+        Monster attacker = hostileMobDamager(byEntity.getDamager());
+        if (attacker == null) return;
         ItemStack[] armour = player.getInventory().getArmorContents();
         for (int slot = 0; slot < armour.length; slot++) {
-            if (category(armour[slot]) == Category.ARMOUR) {
+            if (category(armour[slot]) == Category.ARMOUR
+                    && claimCombatExperience(attacker, player, armour[slot])) {
                 award(armour[slot], 1L, player, Category.ARMOUR, slot);
             }
         }
@@ -284,12 +418,80 @@ public final class EquipmentMasteryService implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void markSpawnerMobs(CreatureSpawnEvent event) {
+        if (!(event.getEntity() instanceof Monster)) return;
+        String reason = event.getSpawnReason().name();
+        if (Set.of("SPAWNER", "SPAWNER_EGG", "DISPENSE_EGG", "TRIAL_SPAWNER").contains(reason)) {
+            event.getEntity().getPersistentDataContainer()
+                    .set(noMasteryXpKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    private boolean claimCombatExperience(Monster target, Player player, ItemStack item) {
+        if (target == null || player == null || item == null
+                || target.getPersistentDataContainer().has(noMasteryXpKey, PersistentDataType.BYTE)) return false;
+        String instanceId = ensureInstanceId(item);
+        if (instanceId == null) return false;
+        var data = target.getPersistentDataContainer();
+        EquipmentMasteryCombatRules.ClaimResult claim = EquipmentMasteryCombatRules.claim(
+                data.get(combatClaimsKey, PersistentDataType.STRING), player.getUniqueId(), instanceId, 24);
+        if (!claim.accepted()) return false;
+        data.set(combatClaimsKey, PersistentDataType.STRING, claim.encodedClaims());
+        return true;
+    }
+
+    private String ensureInstanceId(ItemStack item) {
+        if (item == null || item.getAmount() != 1) return null;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return null;
+        var data = meta.getPersistentDataContainer();
+        String existing = data.get(instanceKey, PersistentDataType.STRING);
+        if (isUuid(existing)) return existing;
+        String created = UUID.randomUUID().toString();
+        data.set(instanceKey, PersistentDataType.STRING, created);
+        item.setItemMeta(meta);
+        return created;
+    }
+
+    private String storedInstanceId(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return null;
+        return item.getItemMeta().getPersistentDataContainer().get(instanceKey, PersistentDataType.STRING);
+    }
+
+    private static boolean isUuid(String value) {
+        if (value == null || value.length() != 36) return false;
+        try {
+            return UUID.fromString(value).toString().equalsIgnoreCase(value);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    private HeldWeapon findHeldWeapon(Player player, String instanceId) {
+        if (player == null || !isUuid(instanceId)) return null;
+        ItemStack main = player.getInventory().getItemInMainHand();
+        if (instanceId.equals(storedInstanceId(main))) return new HeldWeapon(main, -1);
+        ItemStack offhand = player.getInventory().getItemInOffHand();
+        if (instanceId.equals(storedInstanceId(offhand))) return new HeldWeapon(offhand, -2);
+        return null;
+    }
+
+    private Monster hostileMobDamager(org.bukkit.entity.Entity damager) {
+        if (damager instanceof Monster monster) return monster;
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Monster monster) {
+            return monster;
+        }
+        return null;
+    }
+
     private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
         if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         var data = meta.getPersistentDataContainer();
-        if (!data.has(instanceKey, PersistentDataType.STRING)) {
+        String instanceId = data.get(instanceKey, PersistentDataType.STRING);
+        if (!isUuid(instanceId)) {
             data.set(instanceKey, PersistentDataType.STRING, UUID.randomUUID().toString());
         }
         long beforeXp = Math.max(0L, data.getOrDefault(experienceKey, PersistentDataType.LONG, 0L));
@@ -305,12 +507,11 @@ public final class EquipmentMasteryService implements Listener {
         data.set(levelKey, PersistentDataType.INTEGER, afterLevel);
         item.setItemMeta(meta);
         if (afterLevel > beforeLevel) {
-            for (int level = beforeLevel + 1; level <= afterLevel; level++) {
-                if (level == 5) unlockEnchantment(item, expected, 5);
-                if (level == 10) unlockEnchantment(item, expected, 10);
-            }
+            boolean rewardUnlocked = (beforeLevel < 5 && afterLevel >= 5)
+                    || (beforeLevel < 10 && afterLevel >= 10);
             player.sendMessage("§6Equipment mastery increased! §e" + expected.name().toLowerCase(Locale.ROOT)
-                    + " §7reached level §a" + afterLevel + "§7.");
+                    + " §7reached level §a" + afterLevel + "§7."
+                    + (rewardUnlocked ? " §dChoose your unlocked enchantment in Equipment Mastery." : ""));
         }
         persistItem(player, item, armourSlot);
     }
@@ -327,26 +528,6 @@ public final class EquipmentMasteryService implements Listener {
         } else {
             player.getInventory().setItemInMainHand(updated);
         }
-    }
-
-    private void unlockEnchantment(ItemStack item, Category category, int milestone) {
-        String enchantmentId = switch (category) {
-            case PICKAXE, AXE, SHOVEL, HOE -> milestone == 5 ? "efficiency" : "unbreaking";
-            case SWORD -> milestone == 5 ? "sharpness" : "unbreaking";
-            case BOW -> milestone == 5 ? "power" : "unbreaking";
-            case CROSSBOW -> milestone == 5 ? "quick_charge" : "unbreaking";
-            case ARMOUR -> milestone == 5 ? "protection" : "unbreaking";
-        };
-        var enchantment = io.papermc.paper.registry.RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(enchantmentId));
-        if (enchantment == null || !enchantment.canEnchantItem(item)) return;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || meta.hasEnchant(enchantment)) return;
-        boolean conflict = meta.getEnchants().keySet().stream()
-                .anyMatch(existing -> existing.conflictsWith(enchantment) || enchantment.conflictsWith(existing));
-        if (conflict) return;
-        meta.addEnchant(enchantment, Math.min(1, enchantment.getMaxLevel()), false);
-        item.setItemMeta(meta);
     }
 
     private static boolean suitableForBlock(Category category, Material material) {
