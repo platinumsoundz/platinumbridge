@@ -11,7 +11,7 @@ class CategoryMenuAvailabilityTest {
             "character-build", "survival", "skills", "profiles",
             "adventure", "quests", "explorer", "properties", "spawn-village",
             "movement-abilities", "community", "trade", "shop", "economy",
-            "marketplace", "forge", "hud", "professions");
+            "marketplace", "forge", "hud", "professions", "adventure.pets");
 
     private static CategoryMenuAvailability.State state(Set<String> enabledModules,
                                                           boolean spawnEnabled,
@@ -54,6 +54,7 @@ class CategoryMenuAvailabilityTest {
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 14, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 18, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.UTILITIES, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.UTILITIES, 14, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.DEVELOPER, 10, state)),
@@ -114,6 +115,20 @@ class CategoryMenuAvailabilityTest {
         var missingForge = state(ALL_MODULES.stream().filter(id -> !id.equals("forge")).collect(java.util.stream.Collectors.toSet()),
                 true, null, true, true, true, true);
         assertNotNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.ECONOMY, 14, missingForge));
+    }
+
+    @Test
+    void companionCatalogueRequiresTheAdventurePetsFeature() {
+        var enabled = fullyAvailable();
+        assertNull(CategoryMenuAvailability.unavailableReason(
+                CategoryMenuAvailability.Category.ECONOMY, 18, enabled));
+
+        var disabled = state(ALL_MODULES.stream()
+                .filter(id -> !id.equals("adventure.pets"))
+                .collect(java.util.stream.Collectors.toSet()), true, null, true, true, true, true);
+        assertEquals("Companion services are currently unavailable.",
+                CategoryMenuAvailability.unavailableReason(
+                        CategoryMenuAvailability.Category.ECONOMY, 18, disabled));
     }
 
     @Test
