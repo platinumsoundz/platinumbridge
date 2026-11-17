@@ -108,6 +108,13 @@ public final class CharacterBuildService {
         return PurchaseResult.UNLOCKED;
     }
 
+    public Set<String> missingPrerequisites(PlayerProfile profile, String nodeId) {
+        Objects.requireNonNull(profile, "profile");
+        Node node = requireNode(nodeId);
+        return node.prerequisites().stream().filter(id -> !isUnlocked(profile, id))
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
     private boolean prerequisitesMet(PlayerProfile profile, Node node) {
         return node.prerequisites().stream().allMatch(id -> isUnlocked(profile, id));
     }
