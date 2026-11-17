@@ -12,4 +12,10 @@ public final class ProfessionRewardPolicy {
     public static boolean shouldAwardBlockBreak(boolean markedNonNatural) {
         return !markedNonNatural;
     }
+
+    /** Clock rollback never shortens a persisted cooldown. */
+    public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
+        if (previousAwardAt <= 0L) return true;
+        return now >= previousAwardAt && now - previousAwardAt >= Math.max(0L, cooldownMillis);
+    }
 }
