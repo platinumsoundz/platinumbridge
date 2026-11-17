@@ -30,6 +30,14 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void matureCropsRemainEligibleWhenPlacedResourceProvenanceIsPresent() {
+        assertTrue(SkillRewardPolicy.shouldAwardResourceBreak(false, false));
+        assertFalse(SkillRewardPolicy.shouldAwardResourceBreak(true, false));
+        assertTrue(SkillRewardPolicy.shouldAwardResourceBreak(true, true));
+        assertTrue(SkillRewardPolicy.shouldAwardResourceBreak(false, true));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
