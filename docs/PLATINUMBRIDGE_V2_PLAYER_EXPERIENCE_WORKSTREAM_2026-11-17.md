@@ -222,3 +222,13 @@ Applied the shared bottom-centre back layout to compact community menus and conf
 Community Groups: Diplomacy moved to slot 24, Back at 22. Party Travel: Decline moved to 21, Accept remains 20, Back at 22. Towns & Nations: nation-election action moved to 23, Back at 22.
 Faction and settlement confirmations now have explicit Back controls. Treasury History uses a 36-slot inventory to retain its 17 entries while placing Back at slot 31. The Handbook keeps its original footer because its bottom-centre slot is occupied by Village Services.
 Unit tests already cover 27- and 36-slot bottom-centre positions; local Gradle and in-game verification remain pending.
+
+PX-04 — Character gameplay integration, first pass — 2026-11-17
+
+### Character gameplay integration — 2026-11-17
+
+- Wayfinder's `ability:trail-mark` now has a real Ability Engine registration in MovementAbilityModule. AbilityService continues to enforce the profile entitlement before and after the pre-activation event. It requires the Character Build gameplay feature, a nearby living hostile `Monster`, and 8 stamina; it has a 30-second cooldown. Activation points the player's compass at the nearest valid hostile within 24 horizontal / 12 vertical blocks, then restores the previous target after 8 seconds only if the player has not changed the compass target in the meantime.
+- Bulwark's `passive:unyielding` contributes +0.02 defence; Duelist's `passive:measured-strike` contributes +0.02 outgoing damage. Both appear in the canonical derived-stat source breakdown and flow through the existing bounded PvE CharacterBuildDamageModifier. PvP and named boss protections remain unchanged.
+- Added service-level regression coverage for both passive contributions and their source attribution.
+- `passive:deep-survey` is still declared but has no safe gameplay consumer yet. Mining speed / gathering yield remain projections only; do not present this passive as active. It needs a separate anti-farm and block-drop/mining adapter design.
+- Source-only. Tests/build and Paper runtime behaviour have not been verified. No live server, deployment, merge, release, economy mutation or Test Mode activation.
