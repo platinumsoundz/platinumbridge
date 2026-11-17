@@ -328,7 +328,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 provenance.consumeNextTick(event.getBlock());
                 // A mature planted crop is the intended farming loop, not a
                 // renewable ore/wood/excavation resource exploit.
-                if (!"farming".equals(skill)) return;
+                if (!SkillRewardPolicy.shouldAwardResourceBreak(true, "farming".equals(skill))) return;
             }
             if (skill == null) return;
             long amount = switch (skill) {
