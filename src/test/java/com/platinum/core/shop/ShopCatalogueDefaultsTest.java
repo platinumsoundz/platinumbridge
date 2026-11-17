@@ -8,7 +8,7 @@ import com.platinum.test.MockBukkitExtension;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockBukkitExtension.class)
 class ShopCatalogueDefaultsTest {
