@@ -31,6 +31,22 @@ class MobEquipmentRulesTest {
     }
 
     @Test
+    void equipmentDropsAreSuppressedForPlayerControlledSpawnSources() {
+        assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, 1.0D, true));
+        assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, Double.NaN, false));
+        assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, Double.POSITIVE_INFINITY, false));
+    }
+
+    @Test
+    void equipmentDropChanceIsBoundedByBothLoadoutAndConfiguration() {
+        assertEquals(0.05F, MobEquipmentRules.dropChance(0.10F, 0.5D, false), 0.000001F);
+        assertEquals(0.10F, MobEquipmentRules.dropChance(0.10F, 5.0D, false), 0.000001F);
+        assertEquals(0.0F, MobEquipmentRules.dropChance(-0.10F, 1.0D, false));
+        assertEquals(0.0F, MobEquipmentRules.dropChance(0.10F, -1.0D, false));
+        assertEquals(0.0F, MobEquipmentRules.dropChance(Float.NaN, 1.0D, false));
+    }
+
+    @Test
     void loadoutSelectionIsDeterministicAndArchetypeSpecific() {
         var first = MobEquipmentRules.loadout(EntityType.ZOMBIE, "elite", 5L, 8L);
         var repeated = MobEquipmentRules.loadout(EntityType.ZOMBIE, "elite", 5L, 8L);
