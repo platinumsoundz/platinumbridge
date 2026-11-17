@@ -9,6 +9,7 @@ import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.SkillProgressionModule;
 import com.platinum.core.profile.SkillProgressionService;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -16,6 +17,9 @@ import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockFormEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -28,6 +32,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -50,6 +55,8 @@ public final class ProfessionModule implements PlatinumModule {
     private ModuleContext moduleContext;
     private final Map<String, Long> lastAward = new HashMap<>();
     private final Map<UUID, Long> lastExploration = new HashMap<>();
+    private final java.util.Set<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
+    private NamespacedKey spawnerMobKey;
     private long cooldownMillis = 2_000L;
     private long explorationCooldownMillis = 300_000L;
 
@@ -79,6 +86,7 @@ public final class ProfessionModule implements PlatinumModule {
             return;
         }
         moduleContext = context;
+        spawnerMobKey = new NamespacedKey(plugin, "profession_spawner_mob");
         var config = context.plugin().getConfig();
         cooldownMillis = Math.max(250L, Math.min(60_000L,
                 config.getLong("core.professions.action-cooldown-ms", 2_000L)));
@@ -243,6 +251,25 @@ public final class ProfessionModule implements PlatinumModule {
                 || name.equals("RAW_COPPER_BLOCK");
     }
 
+    private static boolean isProfessionBlock(Block block) {
+        Material type = block.getType();
+        return isOre(type) || Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)
+                || type.name().endsWith("_LOG") || type.name().endsWith("_WOOD")
+                || type.name().endsWith("_STEM") || type.name().endsWith("_HYPHAE")
+                || matureCrop(block);
+    }
+
+    private void rememberNonNaturalBlock(Block block) {
+        nonNaturalBlocks.add(blockKey(block));
+        while (nonNaturalBlocks.size() > 100_000) {
+            nonNaturalBlocks.remove(nonNaturalBlocks.iterator().next());
+        }
+    }
+
+    private static String blockKey(Block block) {
+        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+    }
+
     private static boolean isFood(Material material) {
         return material.isEdible();
     }
@@ -265,16 +292,35 @@ public final class ProfessionModule implements PlatinumModule {
     }
 
     private final class ProfessionListener implements Listener {
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+        public void onSpawnerSpawn(CreatureSpawnEvent event) {
+            if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+                event.getEntity().getPersistentDataContainer()
+                        .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
+            }
+        }
+
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+        public void onBlockPlace(BlockPlaceEvent event) {
+            if (isProfessionBlock(event.getBlockPlaced())) rememberNonNaturalBlock(event.getBlockPlaced());
+        }
+
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+        public void onBlockForm(BlockFormEvent event) {
+            if (isOre(event.getNewState().getType())) rememberNonNaturalBlock(event.getBlock());
+        }
+
         @EventHandler(ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
+            if (nonNaturalBlocks.remove(blockKey(event.getBlock()))) return;
             Material type = event.getBlock().getType();
             if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);
             else if (Tag.LOGS.isTagged(type) || type.name().endsWith("_LOG")
                     || type.name().endsWith("_WOOD") || type.name().endsWith("_STEM")
                     || type.name().endsWith("_HYPHAE")) {
-                award(event.getPlayer(), "woodcutter", reward("woodcutter", 2L), "foraging");
+                award(event.getPlayer(), "woodcutter", reward("woodcutter", 2L), null);
             } else if (Tag.LEAVES.isTagged(type)) {
-                award(event.getPlayer(), "forager", reward("forager", 1L), "foraging");
+                award(event.getPlayer(), "forager", reward("forager", 1L), null);
             } else if (matureCrop(event.getBlock())) {
                 award(event.getPlayer(), "farmer", reward("farmer", 2L), null);
             }
@@ -289,9 +335,11 @@ public final class ProfessionModule implements PlatinumModule {
 
         @EventHandler(ignoreCancelled = true)
         public void onMobDeath(EntityDeathEvent event) {
-            if (event.getEntity() instanceof Monster && event.getEntity().getKiller() != null) {
-                award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), null);
-            }
+            if (!(event.getEntity() instanceof Monster)
+                    || event.getEntity().getKiller() == null
+                    || event.getEntity().getPersistentDataContainer()
+                    .has(spawnerMobKey, PersistentDataType.BYTE)) return;
+            award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), null);
         }
 
         @EventHandler(ignoreCancelled = true)
