@@ -158,14 +158,16 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void trailMark(Player player) {
         Monster target = findTrailMarkTarget(player);
         if (target == null || !survival.consumeStamina(player, "trail mark", 8.0D)) return;
-        Location previous = player.getCompassTarget().clone();
+        Location previous = player.getCompassTarget();
+        if (previous != null) previous = previous.clone();
         Location marked = target.getLocation().clone();
         player.setCompassTarget(marked);
+        Location restoreTarget = previous;
         movementCue(player, "✦ TRAIL MARK", "Compass tracking " + target.getType().name().toLowerCase(java.util.Locale.ROOT));
         moduleContext.runTaskLater(() -> {
-            if (!player.isOnline()) return;
+            if (!player.isOnline() || restoreTarget == null) return;
             Location current = player.getCompassTarget();
-            if (sameBlock(current, marked)) player.setCompassTarget(previous);
+            if (sameBlock(current, marked)) player.setCompassTarget(restoreTarget);
         }, 160L);
     }
 
