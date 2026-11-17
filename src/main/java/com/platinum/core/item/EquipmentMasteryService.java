@@ -50,6 +50,8 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey noMasteryXpKey;
     private final NamespacedKey rewardFiveKey;
     private final NamespacedKey rewardTenKey;
+    private final NamespacedKey mobRankKey;
+    private final NamespacedKey mobLevelKey;
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -63,6 +65,8 @@ public final class EquipmentMasteryService implements Listener {
         noMasteryXpKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_no_xp");
         rewardFiveKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_reward_5");
         rewardTenKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_reward_10");
+        mobRankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_rank");
+        mobLevelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
     }
 
     public boolean enabled() {
@@ -154,7 +158,9 @@ public final class EquipmentMasteryService implements Listener {
                 case SWORD -> List.of("sharpness", "smite");
                 case BOW -> List.of("power", "punch");
                 case CROSSBOW -> List.of("quick_charge", "piercing");
-                case ARMOUR -> material.name().endsWith("_BOOTS")
+                case ARMOUR -> material == Material.ELYTRA
+                        ? List.of("unbreaking", "mending")
+                        : material.name().endsWith("_BOOTS")
                         ? List.of("feather_falling", "protection")
                         : List.of("protection", "projectile_protection");
             };
@@ -323,7 +329,7 @@ public final class EquipmentMasteryService implements Listener {
         Category category = category(weapon);
         if ((category == Category.SWORD || category == Category.AXE)
                 && claimCombatExperience(target, player, weapon)) {
-            award(weapon, 2L, player, category, -1);
+            award(weapon, combatExperience(target), player, category, -1);
         }
     }
 
@@ -373,7 +379,7 @@ public final class EquipmentMasteryService implements Listener {
         Category category = category(held.item());
         if ((category != Category.BOW && category != Category.CROSSBOW)
                 || !claimCombatExperience(target, player, held.item())) return;
-        award(held.item(), 2L, player, category, held.inventorySlot());
+        award(held.item(), combatExperience(target), player, category, held.inventorySlot());
         projectile.getPersistentDataContainer().set(projectileAwardedKey, PersistentDataType.BYTE, (byte) 1);
     }
 
@@ -426,6 +432,14 @@ public final class EquipmentMasteryService implements Listener {
             event.getEntity().getPersistentDataContainer()
                     .set(noMasteryXpKey, PersistentDataType.BYTE, (byte) 1);
         }
+    }
+
+    private long combatExperience(Monster target) {
+        if (target == null) return 2L;
+        var data = target.getPersistentDataContainer();
+        String rank = data.get(mobRankKey, PersistentDataType.STRING);
+        Integer level = data.get(mobLevelKey, PersistentDataType.INTEGER);
+        return EquipmentMasteryCombatRules.experienceForTarget(rank, level == null ? 1 : level);
     }
 
     private boolean claimCombatExperience(Monster target, Player player, ItemStack item) {
