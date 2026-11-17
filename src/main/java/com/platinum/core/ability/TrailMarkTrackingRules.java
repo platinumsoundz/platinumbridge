@@ -14,7 +14,7 @@ public final class TrailMarkTrackingRules {
     public static boolean withinRange(double distanceSquared, double maximumRange) {
         if (!Double.isFinite(distanceSquared) || !Double.isFinite(maximumRange)
                 || distanceSquared < 0.0D || maximumRange < 0.0D) return false;
-        return distanceSquared <= maximumRange * maximumRange;
+        return Math.sqrt(distanceSquared) <= maximumRange;
     }
 
     public static boolean shouldContinue(boolean playerOnline, boolean playerAlive,
