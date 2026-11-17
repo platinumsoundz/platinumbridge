@@ -137,3 +137,21 @@ Source commits:
 - 4e32216db14e65a1e808f4e1c89dd5538c7ddf04 and c77a5aa295a5d889d6ffbc30f4a1caef5c0f7597 — use shared layout across main, shop and market navigation.
 
 Verification status: source review only; local Gradle compilation/tests and Paper menu interaction testing remain outstanding. No live server changes.
+
+## 9. PX-03.2 — Compact community navigation
+
+The same bottom-centre rule now supports compact inventory sizes. Community Groups, Party Travel, Towns & Nations, faction/settlement leave confirmations and treasury history have been adjusted so their back controls sit in the centre of the bottom row without covering active controls.
+
+- Community Groups moves Diplomacy to slot 24 and uses slot 22 for Back.
+- Party Travel moves Decline Invitation to slot 21 and uses slot 22 for Back; Accept remains slot 20.
+- Towns & Nations moves the nation-election action to slot 23 and uses slot 22 for Back.
+- Faction and settlement leave confirmations have explicit Back controls at slot 22, separate from Confirm and Cancel.
+- Treasury History expands from 27 to 36 slots so its 17-entry history list remains intact and Back can sit at slot 31.
+- The handbook retains its existing slot-26 back control because slot 22 contains Village Services; no content is overwritten.
+
+Source commits:
+- eef3775d04f406398b9f05584ffb4e28500a5d5c — compact community menu navigation.
+- fd c827d952ffff4855c7a663c71a8b5fa2879f50 — explicit Back controls on leave confirmations.
+- 5498b3acd14c5a5fa19b1507bbb8dd6e972a6702 — expand Treasury History to preserve entries with the shared footer.
+- 30859d392fec3dc234eb5cde70e849d1e86e9602 — align Party Travel footer.
+- 0d5940596ac233a0c2a3c1cd410952b42b4103ff — preserve Handbook Village Services content.
