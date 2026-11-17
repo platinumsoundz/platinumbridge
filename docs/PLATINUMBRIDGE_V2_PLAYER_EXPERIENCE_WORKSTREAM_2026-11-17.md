@@ -242,3 +242,13 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added pure helper tests for temperature range mapping, threshold colours and warning output.
 - Mana remains intentionally absent from the HUD: source audit has not identified a dedicated mana resource service or gameplay consumer. A decorative or fabricated meter would be misleading. The next resource batch needs to introduce a profile-backed, bounded resource with real ability costs/regeneration before displaying it.
 - Source-only; Gradle and in-game verification pending.
+
+### Mob tracker visibility and encounter priority — 2026-11-17
+
+### Mob tracker visibility and encounter priority — 2026-11-17
+
+- Mob tracker bars no longer appear solely because a hostile is nearby. A mob must currently be in the viewer's line of sight, be within the short spotted-memory window after being seen, or be in/just out of combat with that viewer.
+- Spotted memory lasts 3 seconds. Engagement is remembered for 6 seconds and is recorded from mob targeting and player/mob damage events (including projectile shooters).
+- The tracker prefers higher encounter ranks (Boss, Champion, Elite, Veteran, Hardened, Common) and then prefers an engaged mob within the same rank before distance.
+- Added pure policy tests for unseen/spotted/engaged expiry and rank priority. Existing per-viewer opt-in, scan limits and single tracked bar are preserved.
+- Source-only; Gradle and live Paper behaviour remain unverified.
