@@ -1,0 +1,200 @@
+# PlatinumBridge V2 — Player Experience Upgrade Workstream
+
+**Date:** 2026-11-17  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Active branch:** `feature/standalone-core`  
+**Status:** Owner-approved roadmap and session plan; implementation not started by this document  
+**Authority:** This is the active player-experience workstream addendum to [Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). It does not reopen V1 or replace the V2 feature register.
+
+## 1. Owner decision and working method
+
+The Owner approved this as the next major V2 work series on 2026-11-17.
+
+The goal is to make PlatinumBridge feel like one joined-up survival RPG rather than a collection of disconnected plugin menus. Prioritise complete, rewarding player journeys and visible gameplay improvements while extending existing services. Do not rebuild systems that already exist.
+
+**Session style is explicitly changed:** work in large, coherent batches. During a working session, continue through the assigned batch and its safe dependent subtasks without stopping for mini-reports, repeated approval prompts for already-approved in-scope work, or tiny progress summaries. Do not stop after each file or small test. Deliver one consolidated end-of-session report covering the whole session: completed work, commits, tests actually run, failures/limitations, and what remains. If a genuine blocker, scope conflict, destructive action, live-server operation, paid service, or decision outside this approval is encountered, stop only that affected action and continue other independent approved work where safe.
+
+This is not permission to alter the live MineKeep server, production player/economy/world data, merge, release, deploy, change external plugin configuration, introduce paid services, or perform irreversible operations. Those still require separate explicit approval. Local Termux build/test remains the Owner's normal verification route. Keep source implementation, automated verification, Paper runtime, Java/Bedrock acceptance and release certification as separate statuses.
+
+## 2. Product decisions captured from Owner feedback
+
+### Character and progression
+- Bring player profile, level/XP, attributes, skills, skill trees and professions together in one Character destination.
+- Explain where stats and bonuses come from and what affects them.
+- Complete meaningful skill progression: XP sources, levels, rewards, prerequisites, skill points, active/passive abilities, branch unlocks, profession links and safe respec rules.
+- Connect stats/builds to real gameplay consumers; do not leave a catalogue of decorative values.
+- Benchmark against AuraSkills and SkillTree behaviours, while implementing original Platinum-owned systems.
+
+### Menus and navigation
+- Reduce unnecessary menu depth. A top-level tab should open its useful content rather than a second page containing one lonely button.
+- Community should expose Friends, Parties, Guilds and related destinations directly in its page where the platform allows.
+- Establish one shared navigation/session convention and use it consistently.
+- Standard page Back action: arrow in the bottom-centre slot of the 54-slot inventory.
+- Reserve the red stop-sign control for reset actions; it is not a generic close/back button.
+- Put Emergency Respawn in a bottom corner. Place Return to Kingdom and Return Home alongside it; show Return to Guild in the same area when applicable.
+- Audit the existing live-designed menus and external DeluxeMenus/EconomyShopGUI configuration before migrating or replacing their layouts. Preserve existing entry points and rollback routes. Do not invent a replacement visual design from Java class names alone.
+- Keep Bedrock/mobile and controller usability in scope; Java inventory parity alone is not acceptance.
+
+### HUD, scoreboard and encounters
+- Retain thirst and stamina as fixed meters.
+- Evaluate and implement mana and temperature as additional fixed meters only where their authoritative gameplay values, update lifecycle and client rendering are sound. Do not display decorative/unbacked values.
+- Make the rotating scoreboard accurate and useful: level/XP, money, health/important condition, injuries (e.g. poisoned or broken leg), active buffs/debuffs and selected relevant activity/world information. Avoid clutter.
+- Ordinary mobs must not occupy the boss bar merely because they are nearby. Use unseen / genuinely spotted / actively engaged states, with sensible expiry and priority. Bosses and elite encounters take precedence. Avoid duplicating ordinary overhead nametags.
+
+### Equipment and creatures
+- Extend the existing `EquipmentMasteryModule`; do not create a parallel weapon XP system.
+- Weapons should gain mastery through legitimate use, retain per-item progression, and unlock balanced bonuses/enchantment choices at milestones. Verify anti-farm, transfer, durability, projectile and persistence behaviour.
+- Add stronger mob equipment by deliberate archetype/tier (e.g. veteran, elite, champion, boss), not random gear on every ordinary mob. Connect equipment, abilities, difficulty, loot and encounter display rules.
+
+### Shop and companions
+- Audit and rebalance the shop using item rarity, protection/damage/usefulness, acquisition effort, progression stage, buy/sell relationships and economy health. Do not simply make every armour piece a different arbitrary price.
+- Recover parity gaps including catalogue navigation, quantity selection, confirmations, receipts/history, safe failure states and the old SellGUI drag-and-drop journey where relevant.
+- **Narrow companion scope is re-approved:** make companions already supported by the current system purchasable through the shop, with a clear catalogue and safe purchase/ownership flow. This does not reactivate broad taming, flying mounts, advanced vehicles or other previously deferred companion expansion.
+
+### World and chat announcements
+- Add controlled player-facing announcements for meaningful boss/elite kills, valuable/rare drops, important drops left uncollected beyond a configured duration, major weather changes, Blood Moon/world events, supply drops and important community events.
+- Use severity, audience, cooldowns, deduplication and configurable thresholds. Ordinary mob deaths and routine item drops must not spam chat.
+- Console diagnostics remain detailed; player chat receives only useful, curated events.
+
+### Test Mode
+- Complete Test Mode only after proving isolation from production profiles, economy, world, permissions, storage and external integrations.
+- Keep the current global activation barrier in place until the safety conditions and owner-controlled activation path are verified.
+- Test Mode is a separately gated workstream; never claim it is available merely because the Control Catalogue or setup wizard exists.
+
+## 3. Historical benchmark checklist to reuse
+
+Use the existing parity and benchmark documents as requirements evidence, not as a reason to copy third-party code or binaries:
+
+- AuraSkills: skill XP sources, level rewards, stats, abilities, anti-farming and integration surface.
+- SkillTree: branches, prerequisites, unlock points and respec.
+- EliteMobs: elites, bosses, phases, abilities, encounters, dungeons and loot.
+- LevelledMobs: deterministic level scaling, caps, display rules and custom drops.
+- SmartSurvivalRPG: thirst, stamina, temperature, injuries, weather/events, hordes, supply drops and survival statistics.
+- EconomyShopGUI: categories, subsections, buy/sell, quantity, pricing, multiple currencies/discounts where approved, receipts, history and Bedrock usability.
+- DeluxeMenus: conditional visibility, action-time permission checks, disabled reasons, confirmation, pagination and consistent navigation.
+- SimpleScore: a useful scoreboard coordinated with action bars, boss bars, titles and nameplates.
+
+Retain the existing policy: Platinum owns its gameplay, profiles, progression, survival, economy, items and player journeys; mature specialist infrastructure such as WorldGuard, CoreProtect, LuckPerms, Geyser/Floodgate, ViaVersion and profiling tools remains external unless a separately tested migration is approved.
+
+Reference records:
+- [Standalone Parity and Dependency Review](STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md)
+- [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)
+- [UI Integration and Preservation Rules](UI_INTEGRATION_AND_PRESERVATION.md)
+- [V2 Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md)
+- [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md)
+
+## 4. Large implementation batches
+
+These are delivery batches, not one-file tasks. During each session, complete as much of the coherent batch as possible, including focused tests and documentation. Split only where a real dependency, safety boundary or reviewability issue requires it.
+
+### PX-01 — Source audit, dependency map and player-journey design
+- Inspect current source for Character/profile, stat provider, skill definitions, build nodes/specialisations, professions, menu router/session framework, HUD coordinator, EquipmentMasteryModule, companion catalogue/shop, economy catalogue and announcement/event services.
+- Reconcile source against the feature register and historical parity checklist.
+- Trace each journey from entry point through permission/capability checks, service calls, persistence, feedback and recovery.
+- Identify duplicate authorities, dead menu routes, missing consumers, unfinished screens and existing tests.
+- Record exact existing source to extend and an implementation dependency graph.
+- Import/review existing menu/shop configuration only if the Owner supplies it; otherwise preserve external designs and document that visual parity cannot yet be verified.
+**Exit:** an evidence-based implementation map and final acceptance checklist; no speculative rebuild.
+
+### PX-02 — Character, skills, professions and stat integration
+- Build the unified Character destination on existing profile/stat/build/skill/profession services.
+- Complete the connected player journey for profile, level/XP, attributes, skills and profession progression.
+- Connect skill XP, level rewards, stat effects and unlocks to real gameplay actions.
+- Implement meaningful skill-tree branches, prerequisites, points, active/passive unlocks and safe respec where existing contracts support it.
+- Show explanations for stat/bonus sources and locked/unavailable reasons.
+- Add persistence, anti-farm, offline/restart and permission tests.
+**Exit:** a player can understand their character and make meaningful progression choices; displayed values are backed by real services.
+
+### PX-03 — Shared menu navigation and consolidation
+- Establish/reuse one shared menu session/router and reusable page navigation.
+- Implement the agreed Back/reset/respawn/return navigation convention.
+- Flatten Community and Character routes; remove unnecessary intermediary pages and one-action screens where safe.
+- Integrate the character/skills experience into the main menu without adding a competing launcher.
+- Preserve commands, existing entry points, permission visibility, external configuration and rollback.
+- Add click/drag/shift-click, stale-session, permission, disabled-route and navigation tests.
+**Exit:** consistent shallow navigation across the migrated pages, with no dead clickable controls or accidental reset/close behaviour.
+
+### PX-04 — HUD, scoreboard, status and combat-aware boss bars
+- Audit every current writer for sidebar, action bar, boss bar, titles, tab and nametags.
+- Extend the shared UI coordinator rather than allowing modules to compete.
+- Retain thirst/stamina and add mana/temperature only after confirming authoritative service values and update rules.
+- Make rotating scoreboard fields accurate, prioritised, readable and configurable.
+- Implement unseen/spotted/engaged enemy display states, expiry and boss/elite priority.
+- Add Java/Bedrock fallback and coexistence tests.
+**Exit:** stable four-meter HUD where supported, accurate useful scoreboard and encounter displays that do not track arbitrary nearby mobs.
+
+### PX-05 — Weapon mastery, enchantments and mob equipment
+- Extend and harden EquipmentMasteryModule for per-item XP, levels and milestone rewards.
+- Define balanced enchantment/bonus selection and compatibility with item rarity/metadata.
+- Prevent trivial XP farming and validate persistence, item transfer, durability, armour and projectile behaviour.
+- Add controlled equipment/loadout archetypes for stronger mobs and bosses.
+- Integrate mob gear with scaling, encounter priority, drops and loot balance.
+**Exit:** repeatable, testable weapon progression and distinct stronger enemy tiers without ordinary-mob gear spam.
+
+### PX-06 — Shop, pricing, SellGUI parity and companion purchases
+- Audit the current native catalogue against available legacy shop evidence; explicitly record missing legacy exports rather than guessing.
+- Produce a price review using rarity, tier, protection/damage, effort, progression and buy/sell economy.
+- Implement only evidence-backed price changes and regression tests; avoid arbitrary bulk repricing.
+- Complete safe catalogue, quantity, confirmation, receipt/history and selling journeys.
+- Add shop purchases for companions already supported by the existing companion system; validate ownership, duplicate purchase, refund/failure and persistence rules.
+**Exit:** coherent, auditable shop journeys and companion purchases without reopening deferred mount/taming scope.
+
+### PX-07 — Curated world announcements
+- Add a central, bounded announcement policy/service or extend the existing event/UI infrastructure.
+- Wire only meaningful events: boss/elite kills, rare/valuable drops, long-uncollected important drops, major weather, Blood Moon, supply drops and community events.
+- Add cooldown, deduplication, severity, audience and configuration controls.
+- Test that ordinary deaths/drops remain quiet and that restart/repeated events do not spam.
+**Exit:** useful in-game information with no routine chat flood.
+
+### PX-08 — Test Mode isolation and activation gate
+- Audit the setup wizard, Control Catalogue, storage namespaces, module lifecycle, command/capability enforcement, world/economy/profile services and external adapters.
+- Prove that Test Mode cannot mutate production data or gain production permissions.
+- Add disposable test fixtures and negative isolation tests.
+- Implement owner-controlled activation/deactivation and safe status visibility only after every isolation prerequisite passes.
+- Keep unavailable/blocked with explicit reasons if any boundary remains unproven.
+**Exit:** Test Mode is either genuinely isolated and accepted or remains safely blocked; never expose a false-positive mode.
+
+## 5. Estimated working sessions
+
+**Planning estimate: 8 substantial working sessions, with PX-08 potentially requiring a ninth session if isolation gaps are larger than the current documents suggest.** This is an effort estimate, not a calendar promise. One session may cover more than one sub-batch when dependencies and tests allow; do not artificially stop at a batch boundary.
+
+| Session | Main coverage | Intended substantial result |
+|---|---|---|
+| 1 | PX-01 plus initial PX-02 implementation | Complete source map and begin/complete the core Character/Skills service integration where evidence permits. |
+| 2 | PX-02 continuation | Finish the connected Character, skill-tree, profession and stat-explanation journey with tests. |
+| 3 | PX-03 | Shared navigation and meaningful menu consolidation across the agreed pages. |
+| 4 | PX-04 | HUD/scoreboard/boss-bar coordination and focused tests. |
+| 5 | PX-05 | Per-item weapon mastery progression and stronger mob equipment archetypes. |
+| 6 | PX-06 | Shop audit/rebalance, selling parity and existing-companion purchase journey. |
+| 7 | PX-07 plus cross-workstream integration | Curated announcements and end-to-end checks across the player-facing work. |
+| 8 | PX-08 | Test Mode isolation audit, negative tests and activation gate; reserve a ninth session if required. |
+
+A realistic range is **8–9 large sessions**, not eight tiny commits or eight guaranteed calendar days. The source audit may change the exact effort. If a workstream has more missing foundations than expected, record the evidence and adjust the session estimate rather than pretending it is complete.
+
+## 6. Session execution and reporting rules
+
+- Do not send mini-reports after each subtask, file or commit.
+- Do not stop after a small batch merely to ask whether to continue within this approved workstream.
+- Work through the session's connected tasks, tests and documentation in one sustained pass.
+- Prefer a few coherent commits per session over a stream of tiny commits.
+- Keep the working tree and branch state safe; inspect before writes and never overwrite unrelated work.
+- Run focused tests as they are added and the broadest practical local test/build at the end of the source session when feasible.
+- If a full test suite is too expensive or fails, report exact scope and do not claim success.
+- Do not claim Paper runtime, Bedrock, MineKeep or release acceptance from unit tests.
+- End each session with one concise consolidated report: session/batches covered, commits, files/systems changed, tests and exact outcomes, remaining blockers, and next session. No running commentary unless a genuine blocker requires the Owner.
+- At the end of the full workstream, provide one consolidated roadmap reconciliation and updated session estimate.
+
+## 7. Verification and release boundaries
+
+For each vertical, track separately:
+1. Source implementation.
+2. Local automated tests/build (normally run by the Owner in Termux).
+3. Disposable Paper startup, lifecycle, restart and recovery.
+4. Java and Bedrock/mobile/controller player acceptance.
+5. Production deployment/release decision.
+
+No step implies the next. The Owner retains approval over live MineKeep changes, production data/configuration, merge, release and deployment.
+
+## 8. Initial status
+
+All PX batches are **APPROVED / PLANNED**, not implemented by this planning document. PX-01 is the first execution batch. The current source branch remains `feature/standalone-core`; V1 remains frozen; V2 continues from its existing architecture.
