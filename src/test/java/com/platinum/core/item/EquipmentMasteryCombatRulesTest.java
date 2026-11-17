@@ -1,0 +1,41 @@
+package com.platinum.core.item;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class EquipmentMasteryCombatRulesTest {
+    @Test
+    void allowsOneClaimForAnItemAgainstEachTarget() {
+        UUID player = UUID.randomUUID();
+        String item = UUID.randomUUID().toString();
+        var first = EquipmentMasteryCombatRules.claim("", player, item, 24);
+        assertTrue(first.accepted());
+        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player, item, 24).accepted());
+        assertTrue(EquipmentMasteryCombatRules.claim(first.encodedClaims(), UUID.randomUUID(), item, 24).accepted());
+        assertTrue(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player,
+                UUID.randomUUID().toString(), 24).accepted());
+    }
+
+    @Test
+    void capsClaimsAndRejectsMalformedIdentityValues() {
+        UUID player = UUID.randomUUID();
+        String firstItem = UUID.randomUUID().toString();
+        var first = EquipmentMasteryCombatRules.claim("", player, firstItem, 1);
+        assertTrue(first.accepted());
+        assertFalse(EquipmentMasteryCombatRules.claim(first.encodedClaims(), player,
+                UUID.randomUUID().toString(), 1).accepted());
+        assertFalse(EquipmentMasteryCombatRules.claim("", player, "not-a-uuid", 8).accepted());
+    }
+
+    @Test
+    void ignoresMalformedStoredEntriesAndBoundsTheParsedSet() {
+        UUID player = UUID.randomUUID();
+        String item = UUID.randomUUID().toString();
+        var result = EquipmentMasteryCombatRules.claim("broken;also:broken", player, item, 4);
+        assertTrue(result.accepted());
+        assertEquals(player + ":" + item, result.encodedClaims());
+    }
+}
