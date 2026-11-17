@@ -20,13 +20,14 @@ class CompanionPurchaseJournalTest {
 
     @Test
     void persistsStateBeforeExposingTransitions() throws Exception {
-        Path file = directory.resolve("purchases.yml");
+        Path dataFolder = directory.resolve("journal-one");
+        Path file = dataFolder.resolve("adventure/companion-purchases.yml");
         CompanionPurchaseRecord initial = record();
-        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(file);
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(dataFolder);
         journal.create(initial);
         journal.transition(initial.purchaseId(), CompanionPurchaseRecord.Status.DEBITED, 101L);
 
-        CompanionPurchaseJournal reloaded = new CompanionPurchaseJournal(file);
+        CompanionPurchaseJournal reloaded = new CompanionPurchaseJournal(dataFolder);
         assertEquals(CompanionPurchaseRecord.Status.DEBITED,
                 reloaded.find(initial.purchaseId()).orElseThrow().status());
         assertEquals(1, reloaded.unresolved().size());
@@ -34,7 +35,7 @@ class CompanionPurchaseJournalTest {
 
     @Test
     void rejectsDuplicatePurchaseIdsAndIllegalTransitions() throws Exception {
-        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(directory.resolve("purchases.yml"));
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(directory.resolve("journal-two"));
         CompanionPurchaseRecord initial = record();
         journal.create(initial);
 
@@ -45,17 +46,18 @@ class CompanionPurchaseJournalTest {
 
     @Test
     void restoresValidatedBackupWhenPrimaryIsMalformedAndPreservesBothInputs() throws Exception {
-        Path file = directory.resolve("purchases.yml");
-        Path backup = directory.resolve("purchases.yml.bak");
+        Path dataFolder = directory.resolve("journal-recovery");
+        Path file = dataFolder.resolve("adventure/companion-purchases.yml");
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
         CompanionPurchaseRecord initial = record();
-        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(file);
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(dataFolder);
         journal.create(initial);
         byte[] validBackup = java.nio.file.Files.readAllBytes(file);
         byte[] corruptPrimary = "schema: [broken".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         java.nio.file.Files.write(backup, validBackup);
         java.nio.file.Files.write(file, corruptPrimary);
 
-        CompanionPurchaseJournal recovered = new CompanionPurchaseJournal(file);
+        CompanionPurchaseJournal recovered = new CompanionPurchaseJournal(dataFolder);
 
         assertEquals(initial, recovered.find(initial.purchaseId()).orElseThrow());
         assertArrayEquals(validBackup, java.nio.file.Files.readAllBytes(backup));
@@ -64,19 +66,22 @@ class CompanionPurchaseJournalTest {
 
     @Test
     void rejectsMalformedUtf8WithoutMutatingThePrimary() throws Exception {
-        Path file = directory.resolve("malformed-purchases.yml");
+        Path dataFolder = directory.resolve("journal-malformed");
+        Path file = dataFolder.resolve("adventure/companion-purchases.yml");
+        java.nio.file.Files.createDirectories(file.getParent());
         byte[] malformed = new byte[] { 's', 'c', 'h', 'e', 'm', 'a', ':', ' ', '1', (byte) 0xC3 };
         java.nio.file.Files.write(file, malformed);
 
-        assertThrows(java.io.IOException.class, () -> new CompanionPurchaseJournal(file));
+        assertThrows(java.io.IOException.class, () -> new CompanionPurchaseJournal(dataFolder));
         assertArrayEquals(malformed, java.nio.file.Files.readAllBytes(file));
     }
 
     @Test
     void removesStaleHardLinkedTempWithoutTruncatingItsExternalTarget() throws Exception {
-        Path file = directory.resolve("hardlink-purchases.yml");
-        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(file);
-        Path temporary = directory.resolve("hardlink-purchases.yml.tmp");
+        Path dataFolder = directory.resolve("journal-hardlink");
+        Path file = dataFolder.resolve("adventure/companion-purchases.yml");
+        CompanionPurchaseJournal journal = new CompanionPurchaseJournal(dataFolder);
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path outside = directory.resolve("outside-purchases.tmp");
         byte[] externalBytes = "external purchase data".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         java.nio.file.Files.write(outside, externalBytes);
