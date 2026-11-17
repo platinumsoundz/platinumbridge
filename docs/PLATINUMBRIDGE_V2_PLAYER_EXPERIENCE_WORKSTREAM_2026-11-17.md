@@ -306,3 +306,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 - Follow-up validation tightened the stat snapshot contract further: enabled snapshots must contain all six canonical attributes, source IDs are normalized to lowercase and must remain unique after normalization, and each source list must reconcile exactly (within floating-point tolerance) to the declared bonus and total. Tests cover incomplete snapshots and duplicate normalized source IDs.
 - Character build/stat tests now seed cumulative skill XP rather than cached level fields, matching the corrected production source-of-truth rule.
+
+
+### PX-02 continuation — boss reward ownership and encounter separation — 2026-11-17
+
+- Added `boss.contribution` as a distinct, configurable Fighting XP source. BossPhaseListener now checks the active Fighting definition before opening contributor reward transactions; removing that source disables this route without disabling ordinary Fighting rewards.
+- Ordinary hostile-mob progression now excludes entities identified as bosses (vanilla boss types and custom mobs marked with the shared `mob_rank=boss` persistent-data key). This prevents a custom boss that is also a Bukkit Monster from receiving both ordinary kill Fighting XP and boss contribution Fighting XP for the same encounter.
+- Added a pure policy test for ordinary-hostile versus boss reward ownership and expanded the default Fighting source tests.
+- Hunter profession progression remains its own profession track; it no longer grants linked Fighting XP. Boss contribution is the separate Fighting reward path for boss encounters.
+- Source-only. Gradle tests/build and Paper runtime verification remain outstanding. No MineKeep, deployment, merge or release changes.
