@@ -4646,20 +4646,19 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Each individual tool or armour piece has its own XP and level.",
                 "Level 5: first mastery enchantment. Level 10: second enchantment.",
                 "Bonuses travel with the item when it is traded."));
-        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery, "main-hand");
-        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery, "helmet");
-        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery, "chestplate");
-        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery, "leggings");
-        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery, "boots");
-        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery, "off-hand");
+        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery);
+        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery);
+        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery);
+        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
+        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
+        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your previous Character section."));
         player.openInventory(inventory);
     }
 
     private void putMasteryItem(Inventory inventory, int slot, String label, ItemStack item,
-                                com.platinum.core.item.EquipmentMasteryService mastery,
-                                String itemKey) {
+                                com.platinum.core.item.EquipmentMasteryService mastery) {
         var progress = mastery.progress(item);
         if (progress == null) {
             inventory.setItem(slot, button(Material.GRAY_STAINED_GLASS_PANE,
@@ -4681,23 +4680,23 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.PICKAXE) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Mining XP bonus: "
-                    + Math.round(mastery.miningExperienceBonus(progress) * 1000.0D) / 10.0D + "%");
+                    + Math.round(mastery.miningExperienceBonus(item, progress) * 1000.0D) / 10.0D + "%");
         }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.SWORD
                 || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.AXE) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
-                    + Math.round(mastery.weaponDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+                    + Math.round(mastery.weaponDamageBonus(item, progress) * 1000.0D) / 10.0D + "%");
         }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.BOW
                 || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.CROSSBOW) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Projectile damage bonus: "
-                    + Math.round(mastery.projectileDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+                    + Math.round(mastery.projectileDamageBonus(item, progress) * 1000.0D) / 10.0D + "%");
         }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.ARMOUR) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Damage reduction: "
-                    + Math.round(mastery.armourDamageReduction(progress) * 1000.0D) / 10.0D + "%");
+                    + Math.round(mastery.armourDamageReduction(item, progress) * 1000.0D) / 10.0D + "%");
         }
-        double durabilityChance = mastery.durabilitySaveChance(progress);
+        double durabilityChance = mastery.durabilitySaveChance(item, progress);
         if (durabilityChance > 0.0D) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Durability save chance: "
                     + Math.round(durabilityChance * 1000.0D) / 10.0D + "%");
@@ -4715,6 +4714,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (mastery.hasRewardChoiceAvailable(item, 10)) {
             details.add(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Level 10 enchantment choice available.");
         }
+        details.add(legacy(NamedTextColor.GRAY, "") + "Rarity tags and content attributes apply bounded bonus modifiers.");
         details.add(legacy(NamedTextColor.AQUA, "") + "Click to view milestone enchantment choices.");
         details.add(legacy(NamedTextColor.GRAY, "") + "Use this exact item to keep progressing it.");
         inventory.setItem(slot, button(item.getType(), legacy(NamedTextColor.GOLD, "") + label,
