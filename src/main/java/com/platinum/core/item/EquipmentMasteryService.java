@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
@@ -351,7 +352,7 @@ public final class EquipmentMasteryService implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
                 || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
-        if (isPlayerPlaced(event.getBlock())) return;
+        if (isMarkedNonNatural(event.getBlock())) return;
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         Category category = category(tool);
         if (category != null && category != Category.SWORD && category != Category.BOW
@@ -367,7 +368,7 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void clearPlacedBlockMarker(BlockBreakEvent event) {
+    public void clearNonNaturalBlockMarker(BlockBreakEvent event) {
         event.getBlock().getChunk().getPersistentDataContainer().remove(placedBlockKey(event.getBlock()));
     }
 
@@ -379,12 +380,27 @@ public final class EquipmentMasteryService implements Listener {
                 placedBlockKey(block), PersistentDataType.BYTE, (byte) 1);
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockForm(BlockFormEvent event) {
+        if (!enabled() || !isMasteryResourceBlock(event.getNewState().getType())) return;
+        org.bukkit.block.Block block = event.getBlock();
+        block.getChunk().getPersistentDataContainer().set(
+                placedBlockKey(block), PersistentDataType.BYTE, (byte) 1);
+    }
+
+    static boolean isMasteryResourceBlock(Material material) {
+        return suitableForBlock(Category.PICKAXE, material)
+                || suitableForBlock(Category.AXE, material)
+                || suitableForBlock(Category.SHOVEL, material)
+                || suitableForBlock(Category.HOE, material);
+    }
+
     private NamespacedKey placedBlockKey(org.bukkit.block.Block block) {
         return com.platinum.core.persistence.PersistentDataKeys.key("placed_" + (block.getX() & 15)
                 + "_" + block.getY() + "_" + (block.getZ() & 15));
     }
 
-    private boolean isPlayerPlaced(org.bukkit.block.Block block) {
+    private boolean isMarkedNonNatural(org.bukkit.block.Block block) {
         return block.getChunk().getPersistentDataContainer()
                 .has(placedBlockKey(block), PersistentDataType.BYTE);
     }
