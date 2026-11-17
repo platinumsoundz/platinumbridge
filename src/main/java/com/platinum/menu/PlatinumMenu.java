@@ -5746,19 +5746,20 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         inventory.setItem(2, button(Material.PAPER, legacy(NamedTextColor.YELLOW, "") + "How selling works",
                 "Only items with a configured sell price are included.",
                 "The total updates as you add or remove items.",
-                "Unsellable items are returned safely."));
+                "Unsellable items stay in your inventory."));
         inventory.setItem(4, button(Material.EMERALD, legacy(NamedTextColor.GREEN, "") + "Estimated total: $0.00",
                 "Eligible items: 0", "Unsellable items: 0"));
         inventory.setItem(6, button(Material.BARREL, legacy(NamedTextColor.GRAY, "") + "Sell area",
                 "Use slots 9–44 for items you want to sell."));
         inventory.setItem(8, button(Material.BOOK, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sale protection",
                 "Your items stay yours until confirmation.",
-                "Cancelling returns everything."));
+                "Cancelling clears the preview; your items stay in your inventory."));
         inventory.setItem(SELL_BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back to Economy"));
         inventory.setItem(SELL_CONFIRM_SLOT, button(Material.LIME_DYE,
                 legacy(NamedTextColor.GREEN, "") + "Confirm Sale",
-                "Sell eligible items at the displayed total."));
+                "Sell eligible items at the displayed total.",
+                "Each product group is processed separately; any failure is reported."));
         inventory.setItem(SELL_CANCEL_SLOT, button(Material.BARRIER,
                 legacy(NamedTextColor.RED, "") + "Cancel",
                 "Close the page and return all items."));
@@ -5939,7 +5940,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 legacy(NamedTextColor.GREEN, "") + "Estimated total: $" + total.toPlainString(),
                 "Eligible items: " + eligible,
                 "Unsellable items: " + unsellable,
-                "Confirm only when the total looks right."));
+                "Your inventory is checked again at confirmation.",
+                "If a quantity changed, that product will not be sold."));
         inventory.setItem(SELL_CONFIRM_SLOT, button(eligible > 0 ? Material.LIME_DYE : Material.GRAY_DYE,
                 legacy(eligible > 0 ? NamedTextColor.GREEN : NamedTextColor.GRAY, "") + "Confirm Sale",
                 "Eligible items: " + eligible,
