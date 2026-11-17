@@ -96,10 +96,17 @@ public final class FeatureRegistry {
             if (cyclic.contains(id)) {
                 state = State.BLOCKED;
                 reason = "Feature dependency cycle detected.";
-            } else if (ownerState != ModuleState.ENABLED && ownerState != ModuleState.ENABLING) {
+            } else if (ownerState == ModuleState.DISABLED) {
+                // A module disabled by configuration is an intentional off state,
+                // not a dependency failure that should generate a warning.
+                state = State.DISABLED;
+                reason = "Owning module is disabled.";
+            } else if (ownerState != ModuleState.ENABLED
+                    && ownerState != ModuleState.ENABLING
+                    && ownerState != ModuleState.DEGRADED) {
                 state = State.BLOCKED;
                 reason = ownerState == null ? "Owning module is not registered."
-                        : "Owning module is not enabled (" + ownerState + ").";
+                        : "Owning module is not available (" + ownerState + ").";
             } else if (!configValues.getOrDefault(definition.configPath(), definition.enabledByDefault())) {
                 state = State.DISABLED;
                 reason = "Feature disabled by configuration.";
