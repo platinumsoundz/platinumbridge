@@ -54,7 +54,6 @@ public final class ProfessionModule implements PlatinumModule {
     private ProfessionProgressionService service;
     private ModuleContext moduleContext;
     private final Map<String, Long> lastAward = new HashMap<>();
-    private final Map<UUID, Long> lastExploration = new HashMap<>();
     private final java.util.Set<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private NamespacedKey spawnerMobKey;
     private long cooldownMillis = 2_000L;
@@ -130,8 +129,12 @@ public final class ProfessionModule implements PlatinumModule {
                 profile.longStatistic("professions." + profession + ".last-award-at"));
         Long memoryLastAward = lastAward.get(key);
         long previousAwardAt = Math.max(profileLastAward, memoryLastAward == null ? 0L : memoryLastAward);
-        long actionCooldown = "merchant".equals(profession) ? Math.max(cooldownMillis, 30_000L) : cooldownMillis;
-        if (previousAwardAt > 0L && now - previousAwardAt < actionCooldown) return;
+        long actionCooldown = switch (profession) {
+            case "merchant" -> Math.max(cooldownMillis, 30_000L);
+            case "explorer" -> explorationCooldownMillis;
+            default -> cooldownMillis;
+        };
+        if (!ProfessionRewardPolicy.cooldownElapsed(previousAwardAt, now, actionCooldown)) return;
         if (lastAward.size() > 20_000) lastAward.clear();
 
         long previousProfessionXp = profile.longStatistic("professions." + profession + ".experience");
@@ -403,18 +406,14 @@ public final class ProfessionModule implements PlatinumModule {
             if (event.getFrom().getChunk().getX() == event.getTo().getChunk().getX()
                     && event.getFrom().getChunk().getZ() == event.getTo().getChunk().getZ()) return;
             long now = System.currentTimeMillis();
-            UUID id = event.getPlayer().getUniqueId();
-            Long previous = lastExploration.get(id);
-            if (previous != null && now - previous < explorationCooldownMillis) return;
-            if (lastExploration.size() > 20_000) lastExploration.clear();
-            lastExploration.put(id, now);
+            // award() uses the profile-backed last-award timestamp, so relogging
+            // or restarting cannot reset the exploration cooldown.
             award(event.getPlayer(), "explorer", reward("explorer", 2L), null);
         }
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
             UUID id = event.getPlayer().getUniqueId();
-            lastExploration.remove(id);
             lastAward.keySet().removeIf(key -> key.startsWith(id.toString() + ":"));
         }
     }
