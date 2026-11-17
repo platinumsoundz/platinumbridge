@@ -297,7 +297,7 @@ public final class MovementAbilityModule implements PlatinumModule {
 
         @EventHandler
         public void onTrailMarkQuit(PlayerQuitEvent event) {
-            stopTrailMark(event.getPlayer(), false);
+            stopTrailMark(event.getPlayer(), true);
         }
     }
 
@@ -522,6 +522,7 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     @Override
     public void disable() {
+        clearTrailMarks();
         for (UUID id : Set.copyOf(grantedDoubleJumpFlight)) {
             Player player = org.bukkit.Bukkit.getPlayer(id);
             if (player != null && player.isOnline() && !player.isFlying()) {
