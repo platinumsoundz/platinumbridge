@@ -128,6 +128,27 @@ class CharacterBuildServiceTest {
         assertTrue(configured.hasEntitlement(profile, "ability:pathfinder-mark"));
     }
 
+    @Test void branchingTreeRejectsUnknownPrerequisitesCyclesAndMalformedUnlocks() {
+        org.bukkit.configuration.file.YamlConfiguration unknown =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        unknown.set("core.progression.build.nodes.pathfinder.prerequisites", java.util.List.of("missing_node"));
+        assertThrows(IllegalArgumentException.class, () -> CharacterBuildCatalog.fromConfig(
+                unknown.getConfigurationSection("core.progression.build")));
+
+        org.bukkit.configuration.file.YamlConfiguration cycle =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        cycle.set("core.progression.build.nodes.endurance.prerequisite", "fortitude");
+        assertThrows(IllegalArgumentException.class, () -> CharacterBuildCatalog.fromConfig(
+                cycle.getConfigurationSection("core.progression.build")));
+
+        org.bukkit.configuration.file.YamlConfiguration invalidUnlock =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        invalidUnlock.set("core.progression.build.nodes.pathfinder.unlocks",
+                java.util.List.of("permission:operator"));
+        assertThrows(IllegalArgumentException.class, () -> CharacterBuildCatalog.fromConfig(
+                invalidUnlock.getConfigurationSection("core.progression.build")));
+    }
+
     @Test void respecRemovesOnlyTreeEntitlementsAndPreservesUnrelatedProgression() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLevel(21);
