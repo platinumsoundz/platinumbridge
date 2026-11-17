@@ -878,8 +878,10 @@ core:
       - agility
       - alchemy
       - enchanting
-    # Optional per-skill metadata and XP overrides. Omitted entries inherit the
-    # shared XP curve and the built-in metadata for that existing skill ID.
+    # Optional per-skill metadata, XP and stat contribution overrides.
+    # Omitted entries inherit the shared XP curve and built-in skill defaults.
+    # attribute-bonuses-per-level maps a linked stat to the bonus per skill level.
+    # Example: definitions.mining.attribute-bonuses-per-level.mining_speed: 0.01
     # Custom reward sources must be registered by a source handler before use.
     definitions: {}
   forge:
