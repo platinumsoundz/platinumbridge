@@ -502,6 +502,11 @@ public final class AdventureModule implements PlatinumModule, Listener {
         applyCompanionName(candidate, recruited);        player.sendMessage(Component.text(entry.displayName() + " has joined your Platinum companion roster.",
                 NamedTextColor.GREEN));        return true;
     }
+    /** True when the owner-scoped companion catalogue is registered and enabled. */
+    public boolean companionCatalogueAvailable() {
+        return companionCatalogueMenu != null && enabled("pets.enabled");
+    }
+
     public void openCompanionCatalogue(Player player) {        if (player == null) return;
         if (!enabled("pets.enabled") || companionCatalogueMenu == null) {
             player.sendMessage(Component.text("The companion catalogue is currently disabled.", NamedTextColor.YELLOW));
