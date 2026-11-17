@@ -22,6 +22,15 @@ public final class SkillRewardPolicy {
         return entityAttack && eligibleAttacker;
     }
 
+    /**
+     * Placed/formed resources are excluded, except mature crops which are the
+     * intended farming progression loop. The caller still validates crop type
+     * and maturity before setting farmingCrop=true.
+     */
+    public static boolean shouldAwardResourceBreak(boolean markedNonNatural, boolean farmingCrop) {
+        return !markedNonNatural || farmingCrop;
+    }
+
     /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
