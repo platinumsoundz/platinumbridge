@@ -334,7 +334,7 @@ public final class EquipmentMasteryService implements Listener {
         event.setDamage(event.getDamage() * (1.0D + weaponDamageBonus(progress)));
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMeleeHit(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D
                 || !(event.getEntity() instanceof Monster target)
@@ -372,19 +372,25 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onProjectileDamage(EntityDamageByEntityEvent event) {
+    public void applyProjectileDamageBonus(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D
-                || !(event.getEntity() instanceof Monster target)
+                || !(event.getEntity() instanceof Monster)
                 || !(event.getDamager() instanceof Projectile projectile)) return;
         Double bonus = projectile.getPersistentDataContainer().get(
                 projectileDamageBonusKey, PersistentDataType.DOUBLE);
-        if (bonus != null && Double.isFinite(bonus) && bonus > 0.0D) {
-            double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                    "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
-            event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
-        }
-        if (projectile.getPersistentDataContainer().getOrDefault(
-                projectileAwardedKey, PersistentDataType.BYTE, (byte) 0) != 0
+        if (bonus == null || !Double.isFinite(bonus) || bonus <= 0.0D) return;
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
+        event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void awardProjectileMastery(EntityDamageByEntityEvent event) {
+        if (!enabled() || event.getFinalDamage() <= 0.0D
+                || !(event.getEntity() instanceof Monster target)
+                || !(event.getDamager() instanceof Projectile projectile)
+                || projectile.getPersistentDataContainer().getOrDefault(
+                        projectileAwardedKey, PersistentDataType.BYTE, (byte) 0) != 0
                 || !(projectile.getShooter() instanceof Player player)) return;
         String instanceId = projectile.getPersistentDataContainer().get(
                 projectileInstanceKey, PersistentDataType.STRING);
@@ -412,7 +418,7 @@ public final class EquipmentMasteryService implements Listener {
         if (reduction > 0.0D) event.setDamage(event.getDamage() * (1.0D - reduction));
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onArmourUse(EntityDamageEvent event) {
         if (!enabled() || !(event instanceof EntityDamageByEntityEvent byEntity)
                 || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
