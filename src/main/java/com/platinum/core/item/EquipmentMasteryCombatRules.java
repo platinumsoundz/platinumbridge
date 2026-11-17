@@ -13,6 +13,10 @@ public final class EquipmentMasteryCombatRules {
 
     private EquipmentMasteryCombatRules() { }
 
+    public static boolean isEligibleTarget(boolean hostileMonster, boolean vanillaBoss, String rank) {
+        return hostileMonster || vanillaBoss || (rank != null && "boss".equalsIgnoreCase(rank.trim()));
+    }
+
     public static long experienceForTarget(String rank, int level) {
         String safeRank = rank == null ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
         long base = switch (safeRank) {
