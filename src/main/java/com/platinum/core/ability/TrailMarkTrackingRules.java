@@ -11,6 +11,12 @@ public final class TrailMarkTrackingRules {
                 && unlocked && featureEnabled && hostileTargetNearby;
     }
 
+    public static boolean withinRange(double distanceSquared, double maximumRange) {
+        if (!Double.isFinite(distanceSquared) || !Double.isFinite(maximumRange)
+                || distanceSquared < 0.0D || maximumRange < 0.0D) return false;
+        return distanceSquared <= maximumRange * maximumRange;
+    }
+
     public static boolean shouldContinue(boolean playerOnline, boolean playerAlive,
                                          boolean targetValid, boolean sameWorld,
                                          boolean compassStillOwned) {
