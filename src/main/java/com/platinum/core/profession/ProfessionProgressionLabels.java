@@ -13,7 +13,7 @@ public final class ProfessionProgressionLabels {
             Map.entry("enchanting", new Label("Enchanter", "Apply eligible enchantments to items")),
             Map.entry("engineer", new Label("Engineer", "Craft redstone machinery and collect eligible refined materials")),
             Map.entry("explorer", new Label("Explorer", "Discover new chunks while travelling; exploration awards have a cooldown")),
-            Map.entry("farmer", new Label("Farmer", "Harvest mature crops from natural farmland")),
+            Map.entry("farmer", new Label("Farmer", "Harvest fully grown crops; planted crops count once they mature")),
             Map.entry("fisher", new Label("Fisher", "Catch fish while fishing")),
             Map.entry("forager", new Label("Forager", "Gather natural leaves")),
             Map.entry("hunter", new Label("Hunter", "Defeat eligible naturally spawned hostile mobs")),
