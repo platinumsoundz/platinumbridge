@@ -232,3 +232,13 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added service-level regression coverage for both passive contributions and their source attribution.
 - `passive:deep-survey` is still declared but has no safe gameplay consumer yet. Mining speed / gathering yield remain projections only; do not present this passive as active. It needs a separate anti-farm and block-drop/mining adapter design.
 - Source-only. Tests/build and Paper runtime behaviour have not been verified. No live server, deployment, merge, release, economy mutation or Test Mode activation.
+
+### HUD progression and temperature pass — 2026-11-17
+
+### HUD progression and temperature pass — 2026-11-17
+
+- The fixed resource area now keeps Thirst and Stamina and adds a permanent Temperature meter whenever the existing Survival temperature feature is enabled. It uses the configured hypothermia/heatstroke thresholds, displays the actual °C value, and changes to warning/critical colours at the real danger bands.
+- Sidebar rotation now has three panels: Player (level, XP, cash), Character (active profession and level plus Mining, Fighting, Defence and Agility skill levels), and Survival (injury/illness count and other survival context). The repeated Agility/Temperature rows were removed from the Survival panel where they are now represented in the fixed meter / Character panel.
+- Added pure helper tests for temperature range mapping, threshold colours and warning output.
+- Mana remains intentionally absent from the HUD: source audit has not identified a dedicated mana resource service or gameplay consumer. A decorative or fabricated meter would be misleading. The next resource batch needs to introduce a profile-backed, bounded resource with real ability costs/regeneration before displaying it.
+- Source-only; Gradle and in-game verification pending.
