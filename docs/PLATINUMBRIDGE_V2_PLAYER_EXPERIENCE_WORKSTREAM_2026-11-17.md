@@ -491,3 +491,11 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added one shared label catalogue for all supported reward-source IDs. Unknown values remain explicit rather than being misrepresented as a supported action.
 - Regression tests derive the supported-source set from the default skill catalogue, ensuring future default reward-source additions must also have readable labels.
 - Source-only. Tests/build and Java/Bedrock Paper menu acceptance remain outstanding.
+
+
+### PX-02 continuation — profession progression explanations — 2026-11-17
+
+- Character summaries and the Jobs & Professions screen now use consistent player-facing profession names.
+- Each profession entry explains the activity that currently earns its XP, based on the implemented reward listeners and successful marketplace commerce hook. The descriptions do not advertise unimplemented routes.
+- Added regression tests covering every default profession and explicit fallback behaviour for unknown IDs.
+- Source-only. Tests/build and Java/Bedrock Paper menu acceptance remain outstanding.
