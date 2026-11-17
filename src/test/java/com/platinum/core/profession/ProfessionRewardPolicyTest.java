@@ -14,6 +14,15 @@ class ProfessionRewardPolicyTest {
     }
 
     @Test
+    void cooldownPolicySurvivesClockRollbackAndUsesExactBoundary() {
+        assertTrue(ProfessionRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
+        assertFalse(ProfessionRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
+        assertTrue(ProfessionRewardPolicy.cooldownElapsed(10_000L, 15_000L, 5_000L));
+        assertFalse(ProfessionRewardPolicy.cooldownElapsed(10_000L, 9_000L, 1_000L));
+        assertTrue(ProfessionRewardPolicy.cooldownElapsed(10_000L, 10_000L, 0L));
+    }
+
+    @Test
     void placedOrOtherwiseMarkedBlocksDoNotGrantProfessionRewards() {
         assertTrue(ProfessionRewardPolicy.shouldAwardBlockBreak(false));
         assertFalse(ProfessionRewardPolicy.shouldAwardBlockBreak(true));
