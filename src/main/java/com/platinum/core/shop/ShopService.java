@@ -157,8 +157,8 @@ public final class ShopService implements Listener {
     }
 
     private void includeMissingVanillaItems() {
-        java.util.Set<Material> alreadyListed = new java.util.HashSet<>();
-        products.values().forEach(product -> alreadyListed.add(product.material()));
+        java.util.Set<Material> alreadyListed =
+                ShopCatalogueDefaults.genericProductMaterials(products.values());
         BigDecimal sellRatio;
         try {
             sellRatio = new BigDecimal(plugin.getConfig().getString(
