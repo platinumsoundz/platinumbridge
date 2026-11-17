@@ -2561,3 +2561,6 @@ The Test Mode isolation register now names `SCOPED_PLUGIN_STORAGE_PATHS_AND_SYML
 
 
 > **Ranked mob equipment loot budget (2026-11-17):** Balanced the six independent Bukkit equipment-slot drop rolls. The rank's documented per-mob chance is now divided across up to six generated slots, so a default 10% Boss budget yields about 1.67% per slot and less than 10% chance of any gear dropping when all slots are present. Updated the config explanation and added a combined-probability regression test. Commits: b999eb0b052595d71689658c1ec9aeaed6050fc6, c3b34f7c2ec8aeb9546e0930058de98a2f708250, e156c30061826ed8f4eefbff12e17d2450323bb7. Source-only; Paper loot behaviour remains to be verified.
+
+
+> **Mob equipment reward-policy integration (2026-11-17):** Made the ranked equipment drop gate call the same shared MobSpawnRewardPolicy used by combat, skills, quests and professions, rather than duplicating spawn-reason strings. Added regression coverage proving SPAWNER, SPAWNER_EGG, DISPENSE_EGG and TRIAL_SPAWNER are suppressed while NATURAL and CHUNK_GEN remain eligible. Commits: e69811244903de095e4ead54622171cd26d9ce5c, 3dba12bc3453cd4c79744029a54e2fa8325569cb, d20f944fff7bdab578822a24ede5258e44cd3cf3. Source-only; Gradle and Paper runtime verification pending.
