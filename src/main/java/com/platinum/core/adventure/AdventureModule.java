@@ -187,10 +187,10 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 || !enabled("pets.marketplace.enabled")) {
             return base.withMarketplacePrice(-1L);
         }
-        long price = plugin.getConfig().getLong(
-                "core.adventure.pets.marketplace.prices." + base.catalogueId(), -1L);
-        if (price < 1L || price > 1_000_000_000L) return base.withMarketplacePrice(-1L);
-        return base.withMarketplacePrice(price);
+        var configuredPrice = CompanionMarketplacePricingRules.resolve(plugin.getConfig().get(
+                "core.adventure.pets.marketplace.prices." + base.catalogueId()));
+        if (configuredPrice.isEmpty()) return base.withMarketplacePrice(-1L);
+        return base.withMarketplacePrice(configuredPrice.getAsLong());
     }
 
     public CompanionMarketplaceService.Result purchaseCompanion(Player player, String catalogueId) {
