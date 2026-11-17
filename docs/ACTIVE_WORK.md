@@ -2487,3 +2487,6 @@ Build/test execution remains pending owner Termux verification.
 ## 2026-11-17 — Shared menu navigation foundation
 
 Added MenuNavigationLayout with tested bottom-centre slot rules and migrated the main Character/Profile/Survival/Progression/Skills/Professions/Equipment Mastery/Forge, category-root and shop/market back controls. Emergency Respawn is now at the bottom-left of Player & Profile; confirmation back is bottom-centre. Source-only; Termux build/test and in-game acceptance pending.
+
+
+Compact community navigation also migrated to shared bottom-centre back controls: Community Groups, Party Travel, Towns & Nations, faction/settlement confirmations and 36-slot Treasury History. The Handbook's existing back control is preserved because its centre-bottom slot contains Village Services.
