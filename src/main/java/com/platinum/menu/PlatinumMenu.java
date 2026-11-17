@@ -4439,8 +4439,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual profession progression:");
             for (String professionId : professionService.professions().stream().sorted().toList()) {
                 var profession = professionService.snapshot(profile, professionId);
-                professionSummary.add(legacy(NamedTextColor.GRAY, "") + professionId + ": "
-                        + profession.level() + " (" + profession.totalExperience() + " XP)");
+                professionSummary.add(legacy(NamedTextColor.GRAY, "")
+                        + com.platinum.core.profession.ProfessionProgressionLabels.displayName(professionId)
+                        + ": " + profession.level() + " (" + profession.totalExperience() + " XP)");
             }
         } else {
             professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Professions are currently unavailable.");
@@ -5075,8 +5076,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             boolean active = profession.equals(activeJob);
             inventory.setItem(slots[index++], button(professionIcon(profession),
                     (active ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.GOLD, ""))
-                            + profession.substring(0, 1).toUpperCase() + profession.substring(1),
+                            + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession),
                     active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
+                    legacy(NamedTextColor.GRAY, "") + "How to earn XP: "
+                            + com.platinum.core.profession.ProfessionProgressionLabels.activity(profession),
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
                     legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 1.0D),
