@@ -107,6 +107,9 @@ class SkillDefinitionCatalogTest {
         assertFalse(mining.acceptsRewardSource("block-break.farming"));
         assertFalse(mining.acceptsRewardSource("unknown.source"));
         assertFalse(mining.acceptsRewardSource(null));
+        SkillDefinition fighting = SkillDefinition.defaults("fighting", 50L, 25L, 100);
+        assertTrue(fighting.acceptsRewardSource("mob-kill.hostile"));
+        assertTrue(fighting.acceptsRewardSource("boss.contribution"));
         SkillDefinition alchemy = SkillDefinition.defaults("alchemy", 50L, 25L, 100);
         assertTrue(alchemy.acceptsRewardSource("potion.brew"));
         assertTrue(alchemy.acceptsRewardSource("potion.throw"));
