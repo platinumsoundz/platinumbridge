@@ -155,12 +155,10 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
         Material material = event.getBlockState().getType();
         if (!isYieldEligible(material, event.getBlockState().getBlockData())) return;
-        // Silk Touch turns the resource block itself into the drop. Do not multiply
-        // that block item, which would duplicate ore/log/leaf blocks instead of yield.
-        if (player.getInventory().getItemInMainHand().containsEnchantment(
-                org.bukkit.enchantments.Enchantment.SILK_TOUCH)) return;
+        boolean silkTouch = player.getInventory().getItemInMainHand().containsEnchantment(
+                org.bukkit.enchantments.Enchantment.SILK_TOUCH);
         Block block = event.getBlockState().getBlock();
-        if (plugin.getResourceBlockProvenanceService().isMarked(block)) return;
+        boolean naturalResource = !plugin.getResourceBlockProvenanceService().isMarked(block);
 
         PlayerProfile profile = profile(player);
         CharacterStatProvider.Snapshot stats = stats(profile);
@@ -168,7 +166,8 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         boolean ore = isOre(material);
         boolean deepSurvey = ore && plugin.getCharacterBuildModule().service()
                 .hasEntitlement(profile, "passive:deep-survey");
-        if (ore && !deepSurvey) return;
+        if (!CharacterBuildGameplayRules.shouldApplyGatheringYield(
+                naturalResource, silkTouch, ore, deepSurvey)) return;
         double multiplier = CharacterBuildGameplayRules.gatheringYieldMultiplier(
                 stats.valueOrBase("gathering_yield"), ore, deepSurvey);
         for (Item drop : event.getItems()) {
