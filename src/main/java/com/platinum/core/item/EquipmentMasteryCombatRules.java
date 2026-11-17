@@ -22,10 +22,15 @@ public final class EquipmentMasteryCombatRules {
         return hostileMonster || vanillaBoss || (rank != null && "boss".equalsIgnoreCase(rank.trim()));
     }
 
+    /** Clamps a non-negative configured effect and fails closed for non-finite values. */
+    public static double boundedNonNegative(double value, double maximum) {
+        if (!Double.isFinite(value) || !Double.isFinite(maximum)) return 0.0D;
+        return Math.min(Math.max(0.0D, maximum), Math.max(0.0D, value));
+    }
+
     /** Combines per-piece mitigation while keeping the configured aggregate finite and bounded. */
     public static double totalArmourReduction(double combined, double maximum) {
-        if (!Double.isFinite(combined) || !Double.isFinite(maximum)) return 0.0D;
-        return Math.min(Math.max(0.0D, maximum), Math.max(0.0D, combined));
+        return boundedNonNegative(combined, maximum);
     }
 
     public static long experienceForTarget(String rank, int level) {
