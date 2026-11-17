@@ -453,8 +453,9 @@ public final class QuestService implements Listener {
 
     /** Advances accepted quest progress without also advancing the challenge layer. */
     private boolean advanceQuestOnly(Player player,PlayerProfile profile,String objective){
+        String questId = QuestObjectiveRules.questIdForObjective(objective);
         for(Quest quest:QUESTS){
-            if(!quest.id().equals(objective)
+            if(!quest.id().equals(questId)
                     ||profile.longStatistic("quests."+quest.id()+".accepted")!=1
                     ||profile.longStatistic("quests."+quest.id()+".completed")==1)continue;
             long current=profile.longStatistic("quests."+quest.id()+".progress");
