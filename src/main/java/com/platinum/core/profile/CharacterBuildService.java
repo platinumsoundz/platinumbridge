@@ -177,6 +177,9 @@ public final class CharacterBuildService {
     public RespecResult respec(PlayerProfile profile, boolean confirmed) {
         Objects.requireNonNull(profile, "profile");
         if (!confirmed) return RespecResult.CONFIRMATION_REQUIRED;
+        boolean hasChoices = profile.longStatistic("build.specialisation") != 0L
+                || nodes.values().stream().anyMatch(node -> isUnlocked(profile, node.id()));
+        if (!hasChoices) return RespecResult.NO_CHANGES;
         for (Node node : nodes.values()) profile.setLongStatistic(NODE_PREFIX + node.id(), 0L);
         profile.setLongStatistic("build.specialisation", 0L);
         profile.addLongStatistic("build.respec-count", 1L);
@@ -264,7 +267,7 @@ public final class CharacterBuildService {
     }
 
     public enum PurchaseResult { UNLOCKED, ALREADY_UNLOCKED, PREREQUISITE_REQUIRED, INSUFFICIENT_POINTS }
-    public enum RespecResult { RESET, CONFIRMATION_REQUIRED }
+    public enum RespecResult { RESET, CONFIRMATION_REQUIRED, NO_CHANGES }
     public record Node(String id, int cost, String prerequisite, Set<String> additionalPrerequisites,
                        Map<String, Double> attributes, Set<String> unlocks) {
         public Node(String id, int cost, String prerequisite, Map<String, Double> attributes) {
