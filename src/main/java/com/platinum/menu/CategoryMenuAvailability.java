@@ -90,6 +90,8 @@ public final class CategoryMenuAvailability {
                     yield "The player marketplace is currently unavailable.";
                 if (slot == 14 && !state.moduleEnabled().test("forge"))
                     yield "The Platinum Forge is currently unavailable.";
+                if (slot == 18 && !state.moduleEnabled().test("adventure.pets"))
+                    yield "Companion services are currently unavailable.";
                 yield null;
             }
             case UTILITIES -> {
