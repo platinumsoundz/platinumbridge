@@ -2,6 +2,7 @@ package com.platinum.core.item;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Bukkit;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -57,6 +58,7 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey mobLevelKey;
     private final NamespacedKey contentIdentityKey;
     private final NamespacedKey mobEquipmentRankKey;
+    private boolean markerCleanupFailureLogged;
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -371,7 +373,23 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void clearNonNaturalBlockMarker(BlockBreakEvent event) {
-        event.getBlock().getChunk().getPersistentDataContainer().remove(placedBlockKey(event.getBlock()));
+        org.bukkit.block.Block block = event.getBlock();
+        var chunk = block.getChunk();
+        NamespacedKey markerKey = placedBlockKey(block);
+        try {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                // Keep the marker if another handler replaced the block before cleanup.
+                if (block.getType().isAir()) {
+                    chunk.getPersistentDataContainer().remove(markerKey);
+                }
+            });
+        } catch (RuntimeException | LinkageError failure) {
+            if (!markerCleanupFailureLogged) {
+                markerCleanupFailureLogged = true;
+                plugin.getLogger().warning("[Equipment Mastery] Could not schedule block-marker cleanup; "
+                        + "the marker is retained to prevent resource XP farming: " + failure.getMessage());
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
