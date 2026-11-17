@@ -871,6 +871,8 @@ core:
       foraging-block-xp: 1
       excavation-block-xp: 1
       archery-hit-xp: 2
+      # Persisted per-player cooldown; only successful living-target hits grant Archery XP.
+      archery-cooldown-seconds: 1
       defense-damage-xp: 1
       defense-cooldown-seconds: 5
       enchanting-item-xp: 5
