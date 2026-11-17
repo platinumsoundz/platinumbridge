@@ -14,6 +14,15 @@ class ProfessionRewardPolicyTest {
     }
 
     @Test
+    void alchemyPotionRewardsRequireAnActualPotionEffect() {
+        assertTrue(ProfessionRewardPolicy.shouldAwardAlchemyPotion(true, true, true, false));
+        assertTrue(ProfessionRewardPolicy.shouldAwardAlchemyPotion(true, true, false, true));
+        assertFalse(ProfessionRewardPolicy.shouldAwardAlchemyPotion(true, true, false, false));
+        assertFalse(ProfessionRewardPolicy.shouldAwardAlchemyPotion(true, false, true, false));
+        assertFalse(ProfessionRewardPolicy.shouldAwardAlchemyPotion(false, true, true, false));
+    }
+
+    @Test
     void cooldownPolicySurvivesClockRollbackAndUsesExactBoundary() {
         assertTrue(ProfessionRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(ProfessionRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
