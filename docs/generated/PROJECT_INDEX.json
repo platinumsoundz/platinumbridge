@@ -10217,11 +10217,11 @@
   "counts": {
     "configuration_entries": 1460,
     "github_workflows": 5,
-    "main_java_files": 471,
+    "main_java_files": 475,
     "main_resources": 4,
     "markdown_documents": 332,
     "reference_jars": 52,
-    "test_java_files": 293
+    "test_java_files": 297
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -11330,6 +11330,11 @@
       "file": "MovementAbilityModule",
       "package": "com.platinum.core.ability",
       "path": "src/main/java/com/platinum/core/ability/MovementAbilityModule.java"
+    },
+    {
+      "file": "TrailMarkTrackingRules",
+      "package": "com.platinum.core.ability",
+      "path": "src/main/java/com/platinum/core/ability/TrailMarkTrackingRules.java"
     },
     {
       "file": "AdminModule",
@@ -12662,9 +12667,19 @@
       "path": "src/main/java/com/platinum/core/profession/ProfessionModule.java"
     },
     {
+      "file": "ProfessionProgressionLabels",
+      "package": "com.platinum.core.profession",
+      "path": "src/main/java/com/platinum/core/profession/ProfessionProgressionLabels.java"
+    },
+    {
       "file": "ProfessionProgressionService",
       "package": "com.platinum.core.profession",
       "path": "src/main/java/com/platinum/core/profession/ProfessionProgressionService.java"
+    },
+    {
+      "file": "CharacterBuildDisplayLabels",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/CharacterBuildDisplayLabels.java"
     },
     {
       "file": "CharacterBuildModule",
@@ -12765,6 +12780,11 @@
       "file": "SkillProgressionService",
       "package": "com.platinum.core.profile",
       "path": "src/main/java/com/platinum/core/profile/SkillProgressionService.java"
+    },
+    {
+      "file": "SkillRewardSourceLabels",
+      "package": "com.platinum.core.profile",
+      "path": "src/main/java/com/platinum/core/profile/SkillRewardSourceLabels.java"
     },
     {
       "file": "ClaimProtectionRules",
@@ -13624,6 +13644,11 @@
       "path": "src/test/java/com/platinum/core/ability/AbilityDefinitionTest.java"
     },
     {
+      "file": "TrailMarkTrackingRulesTest",
+      "package": "com.platinum.core.ability",
+      "path": "src/test/java/com/platinum/core/ability/TrailMarkTrackingRulesTest.java"
+    },
+    {
       "file": "SettingDefinitionTest",
       "package": "com.platinum.core.admin",
       "path": "src/test/java/com/platinum/core/admin/SettingDefinitionTest.java"
@@ -14469,9 +14494,19 @@
       "path": "src/test/java/com/platinum/core/profession/ProfessionModuleTest.java"
     },
     {
+      "file": "ProfessionProgressionLabelsTest",
+      "package": "com.platinum.core.profession",
+      "path": "src/test/java/com/platinum/core/profession/ProfessionProgressionLabelsTest.java"
+    },
+    {
       "file": "ProfessionProgressionServiceTest",
       "package": "com.platinum.core.profession",
       "path": "src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java"
+    },
+    {
+      "file": "CharacterBuildDisplayLabelsTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/CharacterBuildDisplayLabelsTest.java"
     },
     {
       "file": "CharacterBuildServiceTest",
@@ -14522,6 +14557,11 @@
       "file": "SkillProgressionServiceTest",
       "package": "com.platinum.core.profile",
       "path": "src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java"
+    },
+    {
+      "file": "SkillRewardSourceLabelsTest",
+      "package": "com.platinum.core.profile",
+      "path": "src/test/java/com/platinum/core/profile/SkillRewardSourceLabelsTest.java"
     },
     {
       "file": "ClaimProtectionRulesTest",
