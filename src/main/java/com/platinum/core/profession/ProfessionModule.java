@@ -312,7 +312,8 @@ public final class ProfessionModule implements PlatinumModule {
 
         @EventHandler(ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
-            if (nonNaturalBlocks.remove(blockKey(event.getBlock()))) return;
+            boolean wasMarkedNonNatural = nonNaturalBlocks.remove(blockKey(event.getBlock()));
+            if (!ProfessionRewardPolicy.shouldAwardBlockBreak(wasMarkedNonNatural)) return;
             Material type = event.getBlock().getType();
             if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);
             else if (Tag.LOGS.isTagged(type) || type.name().endsWith("_LOG")
@@ -335,10 +336,11 @@ public final class ProfessionModule implements PlatinumModule {
 
         @EventHandler(ignoreCancelled = true)
         public void onMobDeath(EntityDeathEvent event) {
-            if (!(event.getEntity() instanceof Monster)
-                    || event.getEntity().getKiller() == null
-                    || event.getEntity().getPersistentDataContainer()
-                    .has(spawnerMobKey, PersistentDataType.BYTE)) return;
+            boolean monster = event.getEntity() instanceof Monster;
+            boolean playerKill = event.getEntity().getKiller() != null;
+            boolean spawnerSpawned = event.getEntity().getPersistentDataContainer()
+                    .has(spawnerMobKey, PersistentDataType.BYTE);
+            if (!ProfessionRewardPolicy.shouldAwardHostileKill(monster, playerKill, spawnerSpawned)) return;
             award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), null);
         }
 
