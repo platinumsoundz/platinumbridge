@@ -453,6 +453,9 @@ core:
       important-drops:
         enabled: true
         cooldown-seconds: 120
+        delay-seconds: 90
+        # Only listed mob-drop materials are watched; leave empty to disable watches.
+        materials: []
       world-events:
         enabled: true
         cooldown-seconds: 120
