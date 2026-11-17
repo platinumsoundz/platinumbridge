@@ -4600,6 +4600,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (result == com.platinum.core.profile.CharacterBuildService.RespecResult.RESET) {
             saveBuildProfile(player, profile, before);
             player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Your build has been reset. Platinum XP, inventory and manual unlocks are untouched.");
+        } else if (result == com.platinum.core.profile.CharacterBuildService.RespecResult.NO_CHANGES) {
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "There are no build choices to reset.");
         }
         openCharacterBuild(player);
     }
