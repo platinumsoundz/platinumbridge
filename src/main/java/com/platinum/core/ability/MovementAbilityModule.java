@@ -260,7 +260,41 @@ public final class MovementAbilityModule implements PlatinumModule {
                 && first.getBlockZ() == second.getBlockZ();
     }
 
+    private boolean hasTrailMarkEntitlement(Player player) {
+        try {
+            var profiles = plugin.getPlayerProfileModule().profiles();
+            var profile = profiles.get(player.getUniqueId()).orElse(null);
+            return profile != null && plugin.getCharacterBuildModule() != null
+                    && plugin.getCharacterBuildModule().service()
+                    .hasEntitlement(profile, "ability:trail-mark");
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     private final class TrailMarkLifecycleListener implements Listener {
+        @EventHandler(ignoreCancelled = true)
+        public void onTrailMarkInput(PlayerToggleSneakEvent event) {
+            Player player = event.getPlayer();
+            boolean unlocked = hasTrailMarkEntitlement(player);
+            boolean targetNearby = findTrailMarkTarget(player) != null;
+            if (!TrailMarkTrackingRules.shouldActivate(event.isSneaking(), isSurvivalPlayer(player),
+                    isGrounded(player), player.isSprinting(), unlocked,
+                    characterBuildGameplayEnabled(), targetNearby)) return;
+
+            AbilityResult result = abilities.activate(player, "trail_mark");
+            if (result == AbilityResult.ON_COOLDOWN) {
+                long seconds = Math.max(1L, (abilities.remainingCooldownMillis(player, "trail_mark") + 999L) / 1000L);
+                movementCue(player, "✦ TRAIL MARK", "Recharging • " + seconds + "s");
+            } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
+                movementCue(player, "✦ TRAIL MARK", "Need at least 8 stamina");
+            } else if (result == AbilityResult.LOCKED) {
+                movementCue(player, "✦ TRAIL MARK", "Unlock Wayfinder in Character • Skills & Build");
+            } else if (result == AbilityResult.EXECUTION_FAILED) {
+                movementCue(player, "✦ TRAIL MARK", "Could not establish tracking");
+            }
+        }
+
         @EventHandler
         public void onTrailMarkQuit(PlayerQuitEvent event) {
             stopTrailMark(event.getPlayer(), false);
