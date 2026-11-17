@@ -91,7 +91,7 @@ class CharacterBuildServiceTest {
 
     @Test void branchingNodesRequireEveryParentAndExposeUnlockEntitlements() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
-        profile.setLevel(21);
+        profile.setLevel(31);
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "endurance"));
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "fortitude"));
 
