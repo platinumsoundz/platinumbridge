@@ -508,7 +508,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case DIAGNOSTIC_DETAIL -> handleDiagnosticDetailClick(player, holder.pageIndex, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 26) openProfileSettings(player);
-                else if (slot == BACK_SLOT) openPlayerCategory(player);
+                else if (slot == BOTTOM_BACK_SLOT) openPlayerCategory(player);
             }
             case PROFILE_SETTINGS -> handleProfileSettingsClick(player, slot);
             case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
@@ -516,7 +516,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 if (slot == BOTTOM_BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openProgressionCategory(player); }
             }
             case SURVIVAL -> {
-                if (slot == BACK_SLOT) openPlayerCategory(player);
+                if (slot == BOTTOM_BACK_SLOT) openPlayerCategory(player);
             }
             case EMERGENCY_RESPAWN_CONFIRM -> handleEmergencyRespawnConfirmClick(player, slot);
             case TOMBSTONES -> handleTombstonesClick(player, holder.pageIndex, holder.payload, slot);
