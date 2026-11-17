@@ -19,7 +19,6 @@ class PlatinumDiagnosticPathTest {
     @Test
     void diagnosticReportNameSupportsPathsFromAnotherProvider() throws Exception {
         Path archive = temporaryDirectory.resolve("diagnostics.zip");
-        Files.createFile(archive);
 
         try (var zipFileSystem = FileSystems.newFileSystem(
                 URI.create("jar:" + archive.toUri()), Map.of("create", "true"))) {
