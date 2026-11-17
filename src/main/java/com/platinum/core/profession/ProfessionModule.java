@@ -388,7 +388,7 @@ public final class ProfessionModule implements PlatinumModule {
         @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionConsume(PlayerItemConsumeEvent event) {
             if (event.getItem().getType() == Material.POTION) {
-                award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy", "potion.throw");
+                award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy", "potion.consume");
             }
         }
 
