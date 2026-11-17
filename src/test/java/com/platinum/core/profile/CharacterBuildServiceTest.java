@@ -110,6 +110,26 @@ class CharacterBuildServiceTest {
         assertFalse(builds.hasEntitlement(profile, "ability:trail-mark"));
     }
 
+    @Test void builtInCombatPassivesContributeToTheSharedDerivedStatBreakdown() {
+        PlayerProfile defender = new PlayerProfile(UUID.randomUUID());
+        defender.setLevel(31);
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(defender, "endurance"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(defender, "fortitude"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(defender, "bulwark"));
+        var defensiveStats = builds.derivedAttributes(defender);
+        assertEquals(0.08D, defensiveStats.value("defence"), 0.0001D);
+        assertEquals(0.02D, defensiveStats.sourcesFor("defence").get("passive:unyielding"), 0.0001D);
+
+        PlayerProfile attacker = new PlayerProfile(UUID.randomUUID());
+        attacker.setLevel(31);
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(attacker, "precision"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(attacker, "trailblazer"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(attacker, "duelist"));
+        var offensiveStats = builds.derivedAttributes(attacker);
+        assertEquals(1.11D, offensiveStats.value("damage"), 0.0001D);
+        assertEquals(0.02D, offensiveStats.sourcesFor("damage").get("passive:measured-strike"), 0.0001D);
+    }
+
     @Test void configuredTreeCanDeclareMultiplePrerequisitesAndEntitlements() {
         org.bukkit.configuration.file.YamlConfiguration yaml =
                 new org.bukkit.configuration.file.YamlConfiguration();
