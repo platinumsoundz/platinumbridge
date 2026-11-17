@@ -40,13 +40,19 @@ public final class CharacterStatProvider {
                 throw new IllegalArgumentException("Character stat values must be finite.");
             }
             Map<String, Double> copiedSources = new LinkedHashMap<>();
+            double sourceTotal = 0.0D;
             Objects.requireNonNull(sources, "sources").forEach((source, amount) -> {
                 String sourceId = requireSourceId(source);
                 if (amount == null || !Double.isFinite(amount)) {
                     throw new IllegalArgumentException("Character stat source values must be finite.");
                 }
                 copiedSources.put(sourceId, amount);
+                sourceTotal += amount;
             });
+            if (!Double.isFinite(sourceTotal) || !approximatelyEqual(sourceTotal, bonus)
+                    || !approximatelyEqual(definition.baseValue() + bonus, value)) {
+                throw new IllegalArgumentException("Character stat value, bonus and source breakdown must reconcile.");
+            }
             sources = Collections.unmodifiableMap(copiedSources);
         }
 
@@ -131,6 +137,11 @@ public final class CharacterStatProvider {
         add(values, new Definition("defence", "Damage Defence", Unit.DAMAGE_REDUCTION_RATIO, 0.0D,
                 "A reduction ratio recommendation; combat consumers must define a bounded policy before applying it."));
         return Collections.unmodifiableMap(values);
+    }
+
+    private static boolean approximatelyEqual(double left, double right) {
+        double tolerance = Math.max(1.0E-9D, Math.max(Math.abs(left), Math.abs(right)) * 1.0E-9D);
+        return Math.abs(left - right) <= tolerance;
     }
 
     private static void add(Map<String, Definition> values, Definition definition) {
