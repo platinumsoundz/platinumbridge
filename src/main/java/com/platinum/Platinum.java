@@ -100,6 +100,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
     private DiagnosticService diagnosticService;
+    private com.platinum.core.announcement.WorldAnnouncementService announcementService;
     private com.platinum.core.setup.TestModeStorageScope storageScope;
     private volatile org.bukkit.configuration.file.FileConfiguration testModeConfigSnapshot;
     private RuntimeHealthMonitor runtimeHealthMonitor;
@@ -381,6 +382,7 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService, storageScope);
             configEngine.loadConfigurations();
+            announcementService = new com.platinum.core.announcement.WorldAnnouncementService(this);
 
             // Establish the single immutable storage scope before any legacy
             // gameplay bootstrap, provider recovery or world-provider setup.
@@ -889,6 +891,13 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public DiagnosticService getDiagnosticService() {
         return diagnosticService;
+    }
+
+    public com.platinum.core.announcement.WorldAnnouncementService getAnnouncementService() {
+        if (announcementService == null) {
+            throw new IllegalStateException("World announcements are not initialized.");
+        }
+        return announcementService;
     }
 
     public AdaptivePerformanceService getAdaptivePerformanceService() {
