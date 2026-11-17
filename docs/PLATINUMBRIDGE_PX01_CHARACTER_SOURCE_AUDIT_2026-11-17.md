@@ -33,23 +33,29 @@
 
 ## 3. First connected Character overview slice
 
-Two source-only updates were made in `PlatinumMenu`:
+The first connected Character overview and source-attribution slice is now source-implemented:
 
 - The Player & Profile category now calls the destination **Character**, describing level, skills, professions, attributes and build choices.
 - The Character screen now shows player level and total Platinum XP, available/spent build points, specialisation, prestige, active profession and skill count.
 - Skill and profession buttons show each configured track's current level and total XP in their item details, while still opening their existing detailed screens.
 - Derived attributes now show total value, base value and aggregate bonus separately, with a clear explanation that the bonus comes from skill levels, unlocked build nodes and specialisation.
+- `CharacterBuildService` now retains an immutable per-stat contribution map identifying the exact skill, build node and specialisation responsible for each bonus. `CharacterStatProvider.Value` exposes that breakdown, and the Character screen renders the individual source contributions.
+- Focused tests now assert that skill, build-node and specialisation contributions remain separately attributable and immutable. These tests are authored but have not been run in this session.
 - Direct links to Skills, Professions and Profile & Privacy were added without replacing existing command or category entry points.
 
 Source commits:
 - `624c9dea7c04070387651f7af3a292c3f767ccc6` — unify character overview with skills and profession entry points.
 - `43b2710081ad6823332c94f00ea8bc3cb75ff916` — show skill and profession progress on character overview.
+- `d280550542b92e6d31021dfd9bca35f1f5f1cb40` — retain exact stat contribution sources.
+- `016ebcc1e1723efa2fd3ade4721d34f92d7287b1` — expose contribution sources in stat snapshots.
+- `79b6127c0573cc0ecf205aa5357f7a71df7c241c` — display exact bonus sources on Character.
+- `0dbbd0aff94f3acd029316c37ff7257ffc5445c0`, `877e4ffb25d582ec024b2981f4e102b7df72d965`, `cd64f1011bdfeac292caebddfb330857cafec790` — add and strengthen contribution-source tests.
 
 These commits are on `feature/standalone-core`. They are not build-verified in this session.
 
 ## 4. Next implementation dependencies
 
-1. Create a stable Character overview/read model so menu rendering does not duplicate progression calculations or silently show unavailable services as real values.
+1. Create a stable Character overview/read model so menu rendering does not duplicate progression calculations or silently show unavailable services as real values. The current menu reads the existing services directly; this is a first connected slice, not yet a dedicated read model.
 2. Define configurable per-level skill-to-attribute contribution rules, preserving current default balance and legacy IDs. Add tests for config validation, caps, disabled features and stat explanations before connecting more gameplay consumers.
 3. Audit the current skill-tree model for branches, prerequisites, point costs, active/passive unlocks and respec safeguards. Keep build nodes distinct from the 11 skill XP tracks unless a deliberate unified design is approved.
 4. Decide and document the respec economic policy before any payment implementation. Until then, preserve the current confirmation-only respec.
