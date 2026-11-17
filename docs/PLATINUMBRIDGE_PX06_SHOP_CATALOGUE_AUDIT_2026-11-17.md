@@ -1,0 +1,96 @@
+# PX-06 — Shop catalogue audit and safe legacy-price support
+
+**Date:** 2026-11-17  
+**Branch:** `feature/standalone-core`  
+**Status:** Source audit completed; first compatibility fixes implemented; local verification pending.
+
+## 1. Evidence reviewed
+
+Reviewed the Library upload `EconomyShopGUI (1).zip` and the current native `src/main/resources/config.yml` on `feature/standalone-core`.
+
+The archive contains 28 shop YAML files and 28 section YAML files. Six root shop files are category-navigation pages with 16 navigation tiles; those are not priced products. The 1,580 priced product rows are in the remaining 22 product files.
+
+### Legacy catalogue counts
+
+| Category | Entries |
+|---|---:|
+| Building | 413 |
+| Everything Else | 348 |
+| Magic | 187 |
+| Mobs | 144 |
+| Combat | 132 |
+| Decoration | 125 |
+| Farming | 63 |
+| Miscellaneous | 62 |
+| Storage | 40 |
+| Resources | 36 |
+| Music | 30 |
+| **Total** | **1,580** |
+
+- 1,571 products have buying enabled; 9 are sell-only.
+- 1,452 products have selling enabled; 128 are buy-only.
+- 1,443 products have both directions enabled.
+- No product with both directions enabled has a sell price above its buy price in this export.
+- The export uses 1,334 distinct Bukkit material names. Thirty-one material types appear more than once, including 43 enchanted books, 39 spawners, 35 each of potion/splash-potion/lingering-potion, 34 tipped arrows and 8 goat horns.
+- Variant-specific source fields include 139 potion-type declarations, 43 enchantment declarations, 39 spawner types, 8 goat-horn instruments, 130 stack-size declarations and firework metadata fields.
+
+The legacy export's positive buy prices range from 0.01 to 999,999,999; positive sell prices range from 0.01 to 30,000. These are source values, not an approved balance target. They require economy/progression review before import.
+
+### Current native catalogue
+
+The current config contains 101 explicit product entries and automatically generates additional vanilla products for eligible materials not already represented. This is not equivalent to the 1,580-entry legacy catalogue. The generated count is Paper-material-version-dependent and is not treated as a fixed migration count.
+
+## 2. Compatibility findings and fixes
+
+### Independent buy/sell directions
+
+The previous loader required every product to have a positive buy price and required sell price to be no greater than buy price. That could not represent the export's 9 sell-only entries, and the negative `-1` values used by EconomyShopGUI to disable one direction would cause the row to be rejected.
+
+Added `ShopProductPricingRules` and integrated it into `ShopService.reload()`:
+
+- A legacy `-1.00` is accepted only as the disabled-direction sentinel and normalised to `0.00` in the native model.
+- Missing direction flags are inferred from whether that direction has a positive price.
+- Explicitly disabled directions may retain a zero price.
+- Enabled directions must have a positive price.
+- Negative values other than the exact legacy sentinel are rejected.
+- A sell price above the buy price is rejected only when both directions are enabled; sell-only products remain valid.
+- The existing upper price bound is enforced for both directions.
+
+This preserves sell-only heads, bee nests and other rare items without enabling their purchase, and preserves buy-only products without making them sellable.
+
+### Exact item identity for spawners
+
+The previous sale matcher compared a candidate against the unmodified product template. Purchased spawners receive a custom name, lore and persistent entity-type key, so the sale matcher could fail to recognise the exact spawner product.
+
+Added `ShopProductItemIdentity` as the shared canonical item factory/matcher. Purchase delivery, sale quoting and sale inventory selection now use the same spawner-aware item identity. Distinct spawner entity types cannot be substituted for each other.
+
+## 3. Variant migration boundary
+
+The native model already supports a serialized Bukkit `item-stack` template and a constrained `spawner-type` field. The export also contains potion effects/types, enchantment-book contents, goat-horn instruments and firework metadata. Those must be converted into validated, version-aware ItemStack templates; they must not be flattened to plain material identities.
+
+No legacy rows have been imported. No source prices have been changed. The uploaded export remains the immutable migration input.
+
+## 4. Existing Sell Items journey
+
+The current Sell Items page is a preview basket, not an item escrow container:
+
+- Drag and shift-click add preview copies into slots 9–44.
+- Original items stay in the player's inventory until confirmation.
+- Closing/cancelling clears previews; it does not need to return staged originals.
+- Confirmation groups the preview quantities by exact configured product and submits each product sale through the durable `ShopSaleLedger` and economy transaction path.
+- Unsellable items remain in the player's inventory.
+
+This avoids holding player items in a second container during an interrupted session. It is not an all-or-nothing multi-product sale: each product group commits independently and failures are reported individually. That behaviour must remain explicit in the UI and tests.
+
+## 5. Still required before a migration or balance release
+
+1. Build a deterministic importer/preview that accounts for all 1,580 product rows and reports imported, equivalent, unsupported, invalid and conflicting identities.
+2. Convert every variant field to a validated item template and prove round-trip identity on the target Paper API.
+3. Reconcile duplicate material variants without losing separate IDs, stack sizes, permissions or category placement.
+4. Produce a price review by rarity/tier, protection/damage, crafting/gathering effort, progression and inflation. Preserve source prices in the report; do not bulk-reprice without a reviewed mapping.
+5. Add menu/service integration tests for preview changes, stale previews, partial sale failures, exact metadata matching, disconnect/close behaviour and restart recovery.
+6. Verify the Sell Items experience in Java and Bedrock. No production configuration or EconomyShopGUI files are changed by this source work.
+
+## 6. Verification boundary
+
+Focused tests were added for independent price directions, disabled-price sentinel handling, invalid price rejection and canonical spawner identity. They have not been run locally. No Gradle build, Paper runtime, MineKeep/live-server, economy transaction, deployment, merge or release has been performed.
