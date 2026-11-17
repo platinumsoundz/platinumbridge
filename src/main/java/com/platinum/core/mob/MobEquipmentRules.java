@@ -60,6 +60,17 @@ public final class MobEquipmentRules {
         return new Loadout(armour, weapon, shield, enchantmentLevel, dropChance);
     }
 
+    /**
+     * Prevents player-controlled spawn sources from becoming repeatable equipment-drop farms.
+     * Invalid configuration values fail closed rather than increasing loot.
+     */
+    public static float dropChance(float baseChance, double multiplier, boolean suppressRewards) {
+        if (suppressRewards || !Float.isFinite(baseChance) || !Double.isFinite(multiplier)) return 0.0F;
+        double boundedBase = Math.max(0.0D, Math.min(1.0D, baseChance));
+        double boundedMultiplier = Math.max(0.0D, Math.min(1.0D, multiplier));
+        return (float) (boundedBase * boundedMultiplier);
+    }
+
     private static Material meleeMaterial(String tier, boolean axe) {
         return switch (tier) {
             case "veteran" -> axe ? Material.IRON_AXE : Material.IRON_SWORD;
