@@ -499,3 +499,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Each profession entry explains the activity that currently earns its XP, based on the implemented reward listeners and successful marketplace commerce hook. The descriptions do not advertise unimplemented routes.
 - Added regression tests covering every default profession and explicit fallback behaviour for unknown IDs.
 - Source-only. Tests/build and Java/Bedrock Paper menu acceptance remain outstanding.
+
+
+### PX-02 correction — mature planted crops and farming progression — 2026-11-17
+
+- Found a real progression gap during the reward-loop review: the shared resource provenance marker correctly excluded placed/formed resources, but it also blocked the intended player-grown farming loop. Mature planted crops were marked when placed and then rejected before Farming skill or Farmer profession XP could be awarded.
+- Both reward paths now allow a block through the provenance gate only when it is one of the supported fully mature farming crops. Immature crops remain ineligible; placed/formed ore, wood, leaves and excavation resources remain excluded. The shared crop classifier keeps skill and profession rules aligned.
+- The crop marker is still consumed through the existing deferred cleanup path, preserving the shared provenance lifecycle and natural-resource gathering-yield exclusion.
+- Added pure regression coverage for supported crop types, maturity boundaries, unsupported ageable blocks and the marked-resource exception.
+- Source-only. Gradle tests/build and Paper event-order/runtime acceptance remain outstanding.
