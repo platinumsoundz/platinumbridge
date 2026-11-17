@@ -71,7 +71,7 @@ Focused regression tests cover all-parent requirements, custom multi-parent conf
 Source commits:
 - `f5e95bd31bf127d81c90ad4cf4485ad050e9dcf8` — add branching prerequisite and unlock definitions.
 - `da70ac375b7a927b421821101327b1d510932a47`, `9cb54789ce565f4527bbed6769c7a28f09174161`, `1036790e57f99f67e371c2971f52fb5f51822e2f` — connect declared active ability entitlements to the central ability activation gate, rechecking after pre-activation events.
-- `102f12258bd2ab87ce3dbbde8a4862e726578627` — test the distinction between declared and earned entitlements.
+- `102f12258bd2ab87ce3dbbde8a4862e726578627`, `96864b2a97bab63e20931f82774e02bf13c0fe2c` — test the distinction between declared and earned entitlements and correct the point-budget fixture.
 - `8fa86e79265b86cd85e0d4e43aaf352a8d5ca551`, `a677b8c77b07d372441a3a7fb9baddcec94ce4ee`, `b7fcf5154ea69d44c7d9b65b546673a8e7a4af56` — evaluate all prerequisites and expose missing requirements/entitlements.
 - `ec1641770f0d9e13724ac56d0b897a566a61cae6` — show branch requirements and rewards in Character.
 - `de7d0b957d3dee59dbc81bc08600e3f95626cbf9`, `9d2158a43ae35d82606a1b73a70a417bb560536c`, `c7c56a5347534386b6c4c0eaae4c0a652c8a1ec4` — add and harden branching-tree regression tests/config validation.
