@@ -74,9 +74,10 @@ public final class CategoryMenuAvailability {
                 yield null;
             }
             case COMMUNITY -> {
-                if (slot == 10 && !state.moduleEnabled().test("community"))
+                if ((slot == 10 || slot == 12 || slot == 14 || slot == 30)
+                        && !state.moduleEnabled().test("community"))
                     yield "Community services are currently unavailable.";
-                if (slot == 12 || slot == 14)
+                if (slot == 16 || slot == 28)
                     yield state.tradingUnavailableReason();
                 yield null;
             }
