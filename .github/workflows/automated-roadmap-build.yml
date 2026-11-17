@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name 'PlatinumBridge-*.jar' -print -quit)"
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'platinum-core-v1-*.jar' -print -quit)"
           test -n "$JAR"
           jar tf "$JAR" | grep -Fxq 'plugin.yml'
           jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
@@ -70,8 +70,8 @@ jobs:
           name: platinumbridge-weekly-verification-${{ github.sha }}
           path: |
             weekly-build.log
-            build/libs/PlatinumBridge-*.jar
-            build/libs/PlatinumBridge-*.jar.sha256
+            build/libs/platinum-core-v1-*.jar
+            build/libs/platinum-core-v1-*.jar.sha256
             build/reports/tests/
             build/test-results/
             docs/generated/PROJECT_INDEX.md
