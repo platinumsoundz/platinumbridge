@@ -2490,3 +2490,7 @@ Added MenuNavigationLayout with tested bottom-centre slot rules and migrated the
 
 
 Compact community navigation also migrated to shared bottom-centre back controls: Community Groups, Party Travel, Towns & Nations, faction/settlement confirmations and 36-slot Treasury History. The Handbook's existing back control is preserved because its centre-bottom slot contains Village Services.
+
+## 2026-11-17 — Character gameplay integration, first pass
+
+Wayfinder's Trail Mark is now registered as a real profile-entitlement-gated ability: nearest hostile compass mark, 8 stamina, 30-second cooldown, 8-second temporary target with safe conditional restoration. Bulwark's Unyielding and Duelist's Measured Strike now contribute source-labelled +0.02 defence and +0.02 damage through the canonical stat projection and bounded PvE combat adapter. Added CharacterBuildService regression coverage. Deep Survey remains a declared but unimplemented passive; mining speed and gathering yield are still projection-only. Source-only; no tests/build/runtime verification. See the PX-01 audit and V2 player-experience workstream documents.
