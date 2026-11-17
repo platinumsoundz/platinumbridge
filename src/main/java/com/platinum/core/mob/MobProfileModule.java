@@ -141,8 +141,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 return;
             }
         }
-        if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(
-                event.getSpawnReason().name())) {
+        if (MobEquipmentRules.suppressesDropsForSpawnReason(event.getSpawnReason().name())) {
             monster.getPersistentDataContainer().set(noMobEquipmentDropsKey, PersistentDataType.BYTE, (byte) 1);
         }
         ensureProfile(monster);
