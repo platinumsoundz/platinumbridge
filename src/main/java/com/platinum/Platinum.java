@@ -754,6 +754,11 @@ public class Platinum extends JavaPlugin implements Listener {
         }
     }
 
+    static String diagnosticReportName(java.nio.file.Path report) {
+        java.nio.file.Path fileName = java.util.Objects.requireNonNull(report, "report").getFileName();
+        return fileName == null ? report.toString() : fileName.toString();
+    }
+
     private void writeDiagnosticReport() {
         if (diagnosticService == null) {
             return;
@@ -763,9 +768,9 @@ public class Platinum extends JavaPlugin implements Listener {
             if (storageScope != null && storageScope.isTest()) {
                 getLogger().info("Test Mode diagnostic report updated in isolated session storage.");
             } else {
-                getLogger().info("Diagnostic report written to " + getDataFolder().toPath().relativize(report));
+                getLogger().info("Diagnostic report written: " + diagnosticReportName(report));
             }
-        } catch (IOException failure) {
+        } catch (IOException | RuntimeException failure) {
             if (storageScope != null && storageScope.isTest()) {
                 diagnosticService.record(DiagnosticSeverity.ERROR, "diagnostics",
                         DiagnosticPhase.RUNTIME,
