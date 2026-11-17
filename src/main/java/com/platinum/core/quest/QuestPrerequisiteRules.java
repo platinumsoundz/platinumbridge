@@ -12,7 +12,20 @@ public final class QuestPrerequisiteRules {
             "treasure_hunter", Set.of("archaeology"),
             "complete_dungeon", Set.of("treasure_hunter"));
 
+    private static final Map<String, String> DISPLAY_NAMES = Map.of(
+            "explore_biome", "Far and Wide",
+            "archaeology", "Careful Excavation",
+            "treasure_hunter", "Buried Secrets",
+            "complete_dungeon", "Dungeon Delver");
+
     private QuestPrerequisiteRules() { }
+
+    public static String displayName(String questId) {
+        if (questId == null || questId.isBlank()) return "Unknown quest";
+        String normalized = questId.trim().toLowerCase(java.util.Locale.ROOT);
+        return DISPLAY_NAMES.getOrDefault(normalized,
+                normalized.replace('_', ' ').replace('-', ' '));
+    }
 
     public static List<String> prerequisites(String questId) {
         if (questId == null) return List.of();
