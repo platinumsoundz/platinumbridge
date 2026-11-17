@@ -517,3 +517,12 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Tracking errors fail safely and attempt to restore the prior compass target. Added pure rules/tests for activation conditions, tracking continuation, compass ownership and bounded duration.
 - Character build menus now use consistent readable names for built-in nodes, specialisations, attributes and unlocks; internal entitlement IDs are no longer presented as player-facing titles.
 - Source-only. Gradle tests/build and live Paper input/compass acceptance remain outstanding.
+
+
+### PX-02 follow-through — menu clarity and challenge availability — 2026-11-17
+
+- Trail Mark refresh now restores the original compass target before starting a replacement session, avoiding a stale marker becoming the next session's saved compass target.
+- Character and Skills menus render attribute names consistently; Jobs & Professions and the Activity Board show the player's active profession using its player-facing title. Profession XP and payout notifications now use the same titles.
+- Quest-chain prerequisite names are presented as readable quest titles rather than internal IDs.
+- Rotating challenge availability now checks the relevant optional feature gates, including `vehicles.racing.enabled`; unsupported custom objective IDs are hidden rather than advertised as activities that cannot progress.
+- Added regression coverage for readable prerequisite titles and optional challenge availability. Source-only; Gradle tests/build and Paper gameplay acceptance remain outstanding.
