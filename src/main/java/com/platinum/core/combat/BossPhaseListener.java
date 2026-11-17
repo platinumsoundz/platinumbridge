@@ -145,16 +145,37 @@ public final class BossPhaseListener implements Listener {
                 || plugin.getModuleRegistry().stateOf("skills")
                 != com.platinum.core.module.ModuleState.ENABLED
                 || plugin.getSkillProgressionModule() == null) return;
-        var skillService = plugin.getSkillProgressionModule().service();
+
+        final com.platinum.core.profile.SkillProgressionService skillService;
+        final RewardTransactionLedger rewards;
+        try {
+            skillService = plugin.getSkillProgressionModule().service();
+            rewards = plugin.getRewardsManager().ledger();
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("[Combat] Boss Fighting rewards are unavailable; contribution awards were skipped: "
+                    + unavailable.getMessage());
+            return;
+        }
         if (!skillService.contains("fighting")
                 || !skillService.definition("fighting").acceptsRewardSource("boss.contribution")) return;
-        double total = contributions.values().stream().mapToDouble(Double::doubleValue).sum();
+        double total = contributions.values().stream()
+                .filter(value -> value != null && Double.isFinite(value) && value > 0.0D)
+                .mapToDouble(Double::doubleValue).sum();
         if (!Double.isFinite(total) || total <= 0.0D) return;
+
         for (Map.Entry<UUID, Double> entry : contributions.entrySet()) {
+            Double contribution = entry.getValue();
+            if (contribution == null || !Double.isFinite(contribution) || contribution <= 0.0D) continue;
             Player player = plugin.getServer().getPlayer(entry.getKey());
             String transactionId = "encounter:" + boss.getUniqueId() + ":" + entry.getKey() + ":fighting";
-            RewardTransactionLedger rewards = plugin.getRewardsManager().ledger();
-            RewardTransactionLedger.BeginResult begin = rewards.begin(transactionId);
+            RewardTransactionLedger.BeginResult begin;
+            try {
+                begin = rewards.begin(transactionId);
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("[Combat] Could not begin boss contribution reward for "
+                        + entry.getKey() + ": " + failure.getMessage());
+                continue;
+            }
             if (begin != RewardTransactionLedger.BeginResult.STARTED) continue;
             PlayerProfile profile = null;
             long previousXp = 0L;
@@ -167,7 +188,7 @@ public final class BossPhaseListener implements Listener {
                 }
                 previousXp = profile.longStatistic("skills.fighting.experience");
                 previousLevel = profile.longStatistic("skills.fighting.level");
-                long xp = BossPhaseRules.contributionExperience(entry.getValue(), total);
+                long xp = BossPhaseRules.contributionExperience(contribution, total);
                 if (xp <= 0L) {
                     rewards.complete(transactionId);
                     continue;

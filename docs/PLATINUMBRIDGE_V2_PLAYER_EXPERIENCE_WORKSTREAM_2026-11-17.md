@@ -334,3 +334,10 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Mining Speed is applied through Paper's native player block-break-speed attribute using one stable, transient Platinum modifier. The modifier is refreshed on join and every second, removed when the feature is disabled, and cleaned up on module shutdown.
 - Gathering Yield applies a bounded bonus chance to eligible natural ore, mature crop and wood/leaf drops. It checks the shared persistent provenance service first, so player-placed or formed resources do not receive the bonus. Per-item stack sizes remain within their normal maximum.
 - Added pure bounded-rule tests for mining multiplier caps, yield probability boundaries and invalid inputs. Source-only; local Gradle and live Paper behaviour still need verification.
+
+
+### Reward-path and Character consumer hardening — 2026-11-17
+
+- Hardened boss-contribution reward setup and per-player ledger start handling so unavailable reward services or malformed contribution entries are skipped safely rather than escaping the death listener.
+- Documented the /platinum skills give command as an administrative override; it is permission-gated and intentionally bypasses gameplay reward-source allow-lists.
+- Mining Speed's transient attribute modifier is now only replaced when its value actually changes, avoiding unnecessary per-second attribute churn. Gathering Yield is limited to crop and wood/leaf drops by default; mining progression affects mining speed, not unrelated resource-yield bonuses.

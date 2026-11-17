@@ -45,13 +45,25 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
     private void refresh(Player player) {
         AttributeInstance attribute = player.getAttribute(Attribute.BLOCK_BREAK_SPEED);
         if (attribute == null) return;
-        attribute.removeModifier(miningModifierKey);
-        if (!featureEnabled()) return;
+        if (!featureEnabled()) {
+            attribute.removeModifier(miningModifierKey);
+            return;
+        }
         CharacterStatProvider.Snapshot stats = stats(player);
-        if (stats == null) return;
+        if (stats == null) {
+            attribute.removeModifier(miningModifierKey);
+            return;
+        }
         double multiplier = CharacterBuildGameplayRules.miningSpeedMultiplier(stats.valueOrBase("mining_speed"));
         double bonus = multiplier - 1.0D;
-        if (bonus <= 0.0D) return;
+        if (bonus <= 0.0D) {
+            attribute.removeModifier(miningModifierKey);
+            return;
+        }
+        AttributeModifier current = attribute.getModifier(miningModifierKey);
+        if (current != null && current.getOperation() == AttributeModifier.Operation.ADD_SCALAR
+                && Math.abs(current.getAmount() - bonus) < 1.0E-9D) return;
+        attribute.removeModifier(miningModifierKey);
         try {
             attribute.addTransientModifier(new AttributeModifier(
                     miningModifierKey, bonus, AttributeModifier.Operation.ADD_SCALAR));
@@ -110,9 +122,6 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
 
     private static boolean isYieldEligible(Material material, org.bukkit.block.data.BlockData data) {
         String name = material.name();
-        if (name.endsWith("_ORE") || material == Material.ANCIENT_DEBRIS
-                || material == Material.RAW_IRON_BLOCK || material == Material.RAW_GOLD_BLOCK
-                || material == Material.RAW_COPPER_BLOCK) return true;
         if (name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
                 || name.endsWith("_HYPHAE") || name.endsWith("_LEAVES")
                 || name.equals("BAMBOO") || name.equals("BAMBOO_BLOCK")) return true;

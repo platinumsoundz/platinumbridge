@@ -3482,6 +3482,7 @@ public final class PlatinumCommand implements CommandExecutor, TabCompleter, Lis
             }
             if (args.length != 5) {
                 sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum skills give <online-player> <skill> <xp>");
+                sender.sendMessage(LEGACY_GRAY + "Staff XP grants are administrative overrides and bypass normal gameplay reward-source checks.");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
