@@ -22,7 +22,7 @@
 ## 2. Confirmed gaps and risks
 
 1. **Fragmented Character journey:** Profile, Character Build, Skills, Progression and Professions were separate menu destinations. The player had to understand the internal menu categories rather than one joined-up character experience.
-2. **Skill links are not a fully configurable stat contract:** `SkillDefinition.linkedAttributes` is validated metadata. Actual skill-to-stat contributions are currently hard-coded in `CharacterBuildService.derivedAttributes` for defence, agility, mining, farming and foraging. Custom linked attributes do not automatically create gameplay bonuses.
+2. **Skill links are now an explicit configurable stat contract at the source-projection layer:** `SkillDefinition` carries validated per-level attribute bonus values; `SkillDefinitionCatalog` reads `attribute-bonuses-per-level`; `CharacterBuildService` now consumes the configured skill catalogue rather than hard-coding the five shipped mappings. The shipped values remain unchanged. Gameplay consumers still need explicit verification because `CharacterStatProvider` remains a read-only projection.
 3. **Stat projection is read-only:** `CharacterStatProvider` reports values and aggregate bonuses; gameplay consumers must explicitly opt in. It does not itself change health, combat, mining or survival behaviour.
 4. **Build respec has no configured economic cost:** it requires confirmation and resets only build-owned choices. No payment or cooldown policy is currently attached. Do not add a charge until the owner approves a cost and the economy transaction path is designed.
 5. **Profession/skill overlap needs careful ownership:** both progression modules have event bridges. Existing profession comments deliberately avoid awarding a linked skill where a native skill event already owns that action; preserve this anti-duplication rule.
@@ -56,7 +56,7 @@ These commits are on `feature/standalone-core`. They are not build-verified in t
 ## 4. Next implementation dependencies
 
 1. Create a stable Character overview/read model so menu rendering does not duplicate progression calculations or silently show unavailable services as real values. The current menu reads the existing services directly; this is a first connected slice, not yet a dedicated read model.
-2. Define configurable per-level skill-to-attribute contribution rules, preserving current default balance and legacy IDs. Add tests for config validation, caps, disabled features and stat explanations before connecting more gameplay consumers.
+2. Validate the new configurable per-level skill-to-attribute contract with Termux tests and verify each stat consumer before treating those values as live gameplay effects. Default balance and legacy skill IDs are preserved.
 3. Audit the current skill-tree model for branches, prerequisites, point costs, active/passive unlocks and respec safeguards. Keep build nodes distinct from the 11 skill XP tracks unless a deliberate unified design is approved.
 4. Decide and document the respec economic policy before any payment implementation. Until then, preserve the current confirmation-only respec.
 5. Flatten menu journeys incrementally, preserving permissions, click safety, session identity and existing command entry points.
