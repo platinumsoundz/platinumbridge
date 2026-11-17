@@ -22,7 +22,8 @@ class DungeonScopedStorageTest {
         TestModeStorageScope secondScope = TestModeStorageScope.test(UUID.randomUUID());
 
         DungeonRunCoordinator coordinator = new DungeonRunCoordinator();
-        var run = coordinator.create("run-one", "forgotten-crypt", owner, 3,
+        String runId = "dungeon-" + UUID.randomUUID().toString().replace("-", "");
+        var run = coordinator.create(runId, "forgotten-crypt", owner, 3,
                 1_800_000_000_000L, 120_000L);
         assertNotNull(run);
         DungeonRunStore liveRuns = new DungeonRunStore(directory);
