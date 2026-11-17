@@ -1,7 +1,5 @@
 package com.platinum.core.shop;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
@@ -95,17 +93,22 @@ public final class ShopService implements Listener {
                     if (amount < 1 || amount > material.getMaxStackSize()) {
                         throw new IllegalArgumentException("Amount must be within the material stack limit.");
                     }
-                    BigDecimal price = new BigDecimal(item.getString("price", "0"))
+                    BigDecimal configuredBuyPrice = new BigDecimal(item.getString("price", "0"))
                             .setScale(2, RoundingMode.UNNECESSARY);
-                    BigDecimal sellPrice = new BigDecimal(item.getString("sell-price", "0"))
+                    BigDecimal configuredSellPrice = new BigDecimal(item.getString("sell-price", "0"))
                             .setScale(2, RoundingMode.UNNECESSARY);
-                    if (price.signum() <= 0 || price.compareTo(new BigDecimal("1000000000000.00")) > 0
-                            || sellPrice.signum() < 0 || sellPrice.compareTo(price) > 0) {
-                        throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
-                    }
+                    Boolean configuredBuyEnabled = item.contains("buy-enabled")
+                            ? item.getBoolean("buy-enabled") : null;
+                    Boolean configuredSellEnabled = item.contains("sell-enabled")
+                            ? item.getBoolean("sell-enabled") : null;
+                    ShopProductPricingRules.ResolvedPrices pricing = ShopProductPricingRules.resolve(
+                            configuredBuyPrice, configuredSellPrice,
+                            configuredBuyEnabled, configuredSellEnabled);
+                    BigDecimal price = pricing.buyPrice();
+                    BigDecimal sellPrice = pricing.sellPrice();
+                    boolean buyEnabled = pricing.buyEnabled();
+                    boolean sellEnabled = pricing.sellEnabled();
                     String name = item.getString("name", material.name().replace('_', ' '));
-                    boolean buyEnabled = item.getBoolean("buy-enabled", true);
-                    boolean sellEnabled = item.getBoolean("sell-enabled", sellPrice.signum() > 0);
                     String permission = item.getString("permission", "").trim();
                     boolean hasConfiguredTemplate = item.contains("item-stack");
                     ItemStack configuredTemplate = item.getItemStack("item-stack");
@@ -224,7 +227,7 @@ public final class ShopService implements Listener {
         for (ShopProduct product : products.values()) {
             if (product.sellEnabled() && product.sellPrice().signum() > 0
                     && hasProductPermission(player, product)
-                    && stack.isSimilar(product.createItem())) {
+                    && ShopProductItemIdentity.matches(stack, product)) {
                 return product;
             }
         }
@@ -293,7 +296,7 @@ public final class ShopService implements Listener {
         for (int slot = 0; slot < inventory.getStorageContents().length && remaining > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack == null || stack.getType() != product.material()
-                    || !stack.isSimilar(product.createItem())) continue;
+                    || !ShopProductItemIdentity.matches(stack, product)) continue;
             int take = Math.min(remaining, stack.getAmount());
             lines.add(new ShopSaleLedger.Line(slot, stack.clone(), take));
             remaining -= take;
@@ -380,7 +383,7 @@ public final class ShopService implements Listener {
         if (!hasProductPermission(player, product)) {
             return new PurchaseResult(Status.PAYMENT_FAILED, product, "You do not have permission to purchase this item.");
         }
-        ItemStack delivery = createItem(product);
+        ItemStack delivery = ShopProductItemIdentity.create(product);
         if (!canFit(player.getInventory(), delivery)) {
             return new PurchaseResult(Status.INVENTORY_FULL, product, "Make room in your inventory first.");
         }
@@ -730,26 +733,6 @@ public final class ShopService implements Listener {
                     + " state " + state + ": " + failure.getMessage());
             return false;
         }
-    }
-
-    private static Component legacyComponent(String text) {
-        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
-    }
-
-    private ItemStack createItem(ShopProduct product) {
-        ItemStack item = product.createItem();
-        if (!product.spawnerType().isBlank()) {
-            var meta = item.getItemMeta();
-            meta.customName(legacyComponent("§6" + product.name()));
-            meta.lore(List.of(legacyComponent("§7Native Platinum mob spawner"),
-                    legacyComponent("§7Mob: §f" + product.spawnerType()),
-                    legacyComponent("§8Place to configure the spawner")));
-            meta.getPersistentDataContainer().set(
-                    com.platinum.core.persistence.PersistentDataKeys.key("spawner_type"),
-                    org.bukkit.persistence.PersistentDataType.STRING, product.spawnerType());
-            item.setItemMeta(meta);
-        }
-        return item;
     }
 
     private boolean canFit(Inventory inventory, ItemStack item) {
