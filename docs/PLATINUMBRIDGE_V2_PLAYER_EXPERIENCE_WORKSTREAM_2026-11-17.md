@@ -382,3 +382,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Archery XP now requires a successful arrow hit on a living target and uses a persisted per-player cooldown, separate from the Fighting and Platinum kill cooldowns.
 - Added `core.skills.rewards.archery-cooldown-seconds` (default 1 second). The cooldown timestamp is only advanced after the skill allow-list accepts and the XP award succeeds.
 - Source-only change; local Gradle and Paper/Bedrock verification remain pending.
+
+
+### Character combat boss exclusion consistency — 2026-11-17
+
+- Character-build PvE damage modifiers now read the shared persistent `mob_rank=boss` marker directly rather than relying on the Mob Profile module's runtime state. Custom bosses therefore keep their boss damage exclusions even if that optional module is unavailable.
+- Added normalized boss-rank policy tests. Vanilla boss exclusions, PvP exclusions and the existing damage caps remain unchanged.
