@@ -151,7 +151,7 @@ The same bottom-centre rule now supports compact inventory sizes. Community Grou
 
 Source commits:
 - eef3775d04f406398b9f05584ffb4e28500a5d5c — compact community menu navigation.
-- fd c827d952ffff4855c7a663c71a8b5fa2879f50 — explicit Back controls on leave confirmations.
+- fdc827d952ffff4855c7a663c71a8b5fa2879f50 — explicit Back controls on leave confirmations.
 - 5498b3acd14c5a5fa19b1507bbb8dd6e972a6702 — expand Treasury History to preserve entries with the shared footer.
 - 30859d392fec3dc234eb5cde70e849d1e86e9602 — align Party Travel footer.
 - 0d5940596ac233a0c2a3c1cd410952b42b4103ff — preserve Handbook Village Services content.
