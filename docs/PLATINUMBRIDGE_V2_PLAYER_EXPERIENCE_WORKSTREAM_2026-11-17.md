@@ -282,3 +282,13 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Explorer profession cooldowns now use the persisted per-profession last-award timestamp instead of a session-only map. The cooldown is enforced across relogs/restarts and a backwards system-clock adjustment cannot shorten it; deterministic boundary tests cover the policy.
 - Important limitation: the profession placed-block marker is in-memory and bounded, so it does not survive a server restart and very old entries can be evicted. It is an additional session-level anti-farm layer, not durable provenance. A persistent block-provenance design remains necessary before claiming restart-proof placed-block protection.
 - Source-only. Gradle tests/build and Paper runtime behaviour have not been run in this environment. No MineKeep, live configuration, deployment, merge or release changes.
+
+
+### PX-02 continuation — quest and Guild objective anti-farm pass — 2026-11-17
+
+- QuestService now marks spawner-created hostile mobs and excludes them from the Monster Hunter quest, rotating challenge and downstream Guild Monster Hunt progress.
+- QuestService tracks placed resource blocks and ore-like block formations for the current session. Breaking a marked block does not advance Gather Wood or Mine Ore objectives, so the same protection applies to linked rotating and Guild objectives.
+- Consolidated the Gather Wood and Mine Ore block-break routing so one block event consumes one provenance marker and cannot accidentally pass through two separate listeners.
+- Added pure eligibility policy tests for hostile-mob and block objective provenance.
+- Limitation: as with the native skill/profession trackers, quest block provenance is currently bounded in-memory state and does not survive restart. Durable world/block provenance remains open; do not claim restart-proof protection.
+- Source-only. Gradle tests/build, Paper runtime and Guild challenge acceptance remain unverified. No live server, deployment, merge or release changes.
