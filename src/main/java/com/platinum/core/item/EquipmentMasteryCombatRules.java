@@ -22,6 +22,12 @@ public final class EquipmentMasteryCombatRules {
         return hostileMonster || vanillaBoss || (rank != null && "boss".equalsIgnoreCase(rank.trim()));
     }
 
+    /** Combines per-piece mitigation while keeping the configured aggregate finite and bounded. */
+    public static double totalArmourReduction(double combined, double maximum) {
+        if (!Double.isFinite(combined) || !Double.isFinite(maximum)) return 0.0D;
+        return Math.min(Math.max(0.0D, maximum), Math.max(0.0D, combined));
+    }
+
     public static long experienceForTarget(String rank, int level) {
         String safeRank = rank == null ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
         long base = switch (safeRank) {
