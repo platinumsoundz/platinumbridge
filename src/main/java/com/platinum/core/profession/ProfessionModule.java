@@ -319,8 +319,12 @@ public final class ProfessionModule implements PlatinumModule {
         public void onBlockBreak(BlockBreakEvent event) {
             var provenance = plugin.getResourceBlockProvenanceService();
             boolean wasMarkedNonNatural = provenance.isMarked(event.getBlock());
+            boolean matureCrop = matureCrop(event.getBlock());
+            if (!ProfessionRewardPolicy.shouldAwardBlockBreak(wasMarkedNonNatural, matureCrop)) {
+                if (wasMarkedNonNatural) provenance.consumeNextTick(event.getBlock());
+                return;
+            }
             if (wasMarkedNonNatural) provenance.consumeNextTick(event.getBlock());
-            if (!ProfessionRewardPolicy.shouldAwardBlockBreak(wasMarkedNonNatural)) return;
             Material type = event.getBlock().getType();
             if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);
             else if (Tag.LOGS.isTagged(type) || type.name().endsWith("_LOG")
