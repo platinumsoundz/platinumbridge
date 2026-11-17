@@ -436,7 +436,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR)
         public void onHostileMobDeath(EntityDeathEvent event) {
-            if (!(event.getEntity() instanceof Monster monster) || isBossMonster(monster)) {
+            if (!(event.getEntity() instanceof Monster monster)
+                    || !SkillRewardPolicy.shouldAwardOrdinaryHostileKill(true, isBossMonster(monster))) {
                 return;
             }
             Player killer = monster.getKiller();
