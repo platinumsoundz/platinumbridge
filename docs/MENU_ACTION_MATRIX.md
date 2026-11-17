@@ -54,11 +54,11 @@ The current menu enum contains **83 pages**. All 83 enum pages are covered by th
 | LEADERBOARDS | `handleLeaderboardsClick` |
 | PROGRESSION | Back navigation only |
 | SURVIVAL | Back navigation only |
-| SKILLS | `handleSkillsClick` |
+| SKILLS | `handleSkillsClick` (skill details and slot 25 Equipment Mastery entry) |
 | PROFESSIONS | `handleProfessionsClick` |
 | PROFESSION_JOB_CONFIRM | `handleProfessionJobConfirmClick` |
-| EQUIPMENT_MASTERY | Back navigation to Skills |
-| SKILL_DETAIL | Back navigation only |
+| EQUIPMENT_MASTERY | Equipped-item inspection; supported items open permanent milestone reward choices; back navigation to Skills |
+| SKILL_DETAIL | Skill progression details; back navigation to Skills |
 | CHARACTER_BUILD | `handleCharacterBuildClick` (slot 26 claims the non-destructive maximum-level prestige milestone; save failure rolls back) |
 | CHARACTER_BUILD_RESPEC_CONFIRM | `handleCharacterBuildRespecClick` |
 | FORGE | `handleForgeClick` |
