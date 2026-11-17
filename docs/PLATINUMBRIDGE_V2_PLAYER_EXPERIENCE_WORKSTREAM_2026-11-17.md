@@ -198,3 +198,11 @@ No step implies the next. The Owner retains approval over live MineKeep changes,
 ## 8. Initial status
 
 All PX batches are **APPROVED / PLANNED**, not implemented by this planning document. PX-01 is the first execution batch. The current source branch remains `feature/standalone-core`; V1 remains frozen; V2 continues from its existing architecture.
+
+
+### Latest continuation — 2026-11-17
+
+- Character skills and professions now preserve the Character overview as their return destination, including skill details, Equipment Mastery and active-job confirmation.
+- Skill detail screens explain configured per-level stat bonuses and supported reward-source IDs; skill list display/click order is aligned.
+- Community category entry points are flattened into Friends, Groups & Guilds, Mailbox, Player Trading, Trade Requests and Community Tools, with click-time guards and updated regression tests.
+- Source-only; local Gradle verification and in-game acceptance are still required. No live server, economy, deployment, merge, release or Test Mode changes.
