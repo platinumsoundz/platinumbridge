@@ -56,12 +56,32 @@ public final class SkillDefinitionCatalog {
             Set<String> attributes = section == null || !section.contains("linked-attributes")
                     ? defaults.linkedAttributes()
                     : new LinkedHashSet<>(section.getStringList("linked-attributes"));
+            Map<String, Double> attributeBonuses = defaults.attributeBonusesPerLevel();
+            if (section != null && section.contains("attribute-bonuses-per-level")) {
+                ConfigurationSection bonusSection = section.getConfigurationSection("attribute-bonuses-per-level");
+                if (bonusSection == null) {
+                    throw new IllegalArgumentException("Skill attribute-bonuses-per-level must be a section for " + id + ".");
+                }
+                attributeBonuses = new LinkedHashMap<>();
+                for (String attribute : bonusSection.getKeys(false)) {
+                    Object raw = bonusSection.get(attribute);
+                    if (!(raw instanceof Number number)) {
+                        throw new IllegalArgumentException("Skill attribute bonus must be numeric: " + id + "." + attribute);
+                    }
+                    attributeBonuses.put(attribute, number.doubleValue());
+                }
+            } else {
+                // Preserve the shipped balance while allowing an owner to narrow
+                // linked attributes without leaving stale default bonuses behind.
+                attributeBonuses.entrySet().removeIf(entry -> !attributes.contains(entry.getKey()));
+            }
             Set<String> rewardSources = section == null || !section.contains("reward-sources")
                     ? defaults.rewardSourceIds()
                     : new LinkedHashSet<>(section.getStringList("reward-sources"));
 
             SkillDefinition definition = new SkillDefinition(
-                    id, displayName, category, base, increment, maximum, attributes, rewardSources);
+                    id, displayName, category, base, increment, maximum,
+                    attributes, attributeBonuses, rewardSources);
             definitions.put(id, definition);
         }
         if (definitions.isEmpty()) throw new IllegalArgumentException("The skill catalogue must not be empty.");
