@@ -83,6 +83,11 @@ class CharacterStatProviderTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new CharacterStatProvider.Snapshot(true,
                         java.util.Map.of("unknown", new CharacterStatProvider.Value(unknown, 1.0D, 0.0D)), 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new CharacterStatProvider.Snapshot(true, java.util.Map.of("health", value), 0));
+        assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
+                health, 22.0D, 2.0D,
+                java.util.Map.of("BUILD:ENDURANCE", 1.0D, "build:endurance", 1.0D)));
     }
 
 }
