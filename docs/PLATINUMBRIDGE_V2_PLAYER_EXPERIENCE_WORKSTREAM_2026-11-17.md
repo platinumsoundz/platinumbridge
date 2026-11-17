@@ -435,3 +435,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Ordinary gameplay rewards are now suppressed for standard spawners, spawn eggs, dispenser-spawned eggs and trial spawners. Previously, some systems only excluded the standard SPAWNER reason.
 - Natural, chunk-generation and reinforcement spawn reasons remain eligible under their other existing rules.
 - Added pure regression tests for the excluded and retained spawn reasons. These tests are authored but not run; Paper spawn-event coverage remains part of runtime acceptance.
+
+### Alchemy reward attribution and water-bottle farming — 2026-11-17
+
+- Brewing-stand owner attribution is now consumed by the first completed brew batch. A player who merely opened a stand can no longer receive repeated Alchemy XP from unattended hopper-fed batches.
+- Potion consumption and splash/lingering throws now require a potion item with a base effect or custom effects; plain water bottles no longer count as Alchemy actions.
+- Added deterministic tests for effect-potion eligibility. Brewing owner consumption and actual Paper potion metadata/event behaviour still require runtime acceptance.
