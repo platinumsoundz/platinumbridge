@@ -27,7 +27,8 @@ public record SkillDefinition(
     private static final Set<String> SUPPORTED_REWARD_SOURCES = Set.of(
             "projectile.hit", "mob-kill.hostile", "boss.contribution", "damage.defended", "block-break.farming",
             "block-break.foraging", "block-break.mining", "fishing.catch",
-            "block-break.excavation", "movement.milestone", "potion.brew", "potion.throw", "item.enchant");
+            "block-break.excavation", "movement.milestone", "potion.brew", "potion.throw",
+            "potion.consume", "item.enchant");
 
     /** Compatibility constructor for existing definitions using Platinum's default per-level effects. */
     public SkillDefinition(String id, String displayName, Category category,
@@ -85,7 +86,7 @@ public record SkillDefinition(
             case "fishing" -> Set.of("fishing.catch");
             case "excavation" -> Set.of("block-break.excavation");
             case "agility" -> Set.of("movement.milestone");
-            case "alchemy" -> Set.of("potion.brew", "potion.throw");
+            case "alchemy" -> Set.of("potion.brew", "potion.throw", "potion.consume");
             case "enchanting" -> Set.of("item.enchant");
             default -> Set.of();
         };
