@@ -72,6 +72,11 @@ class CharacterStatProviderTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new CharacterStatProvider.Value(health, 22.0D, 2.0D,
                         java.util.Map.of("x".repeat(97), 2.0D)));
+        var unknown = new CharacterStatProvider.Definition("unknown", "Unknown",
+                CharacterStatProvider.Unit.MULTIPLIER, 1.0D, "base");
+        assertThrows(IllegalArgumentException.class,
+                () -> new CharacterStatProvider.Snapshot(true,
+                        java.util.Map.of("unknown", new CharacterStatProvider.Value(unknown, 1.0D, 0.0D)), 0));
     }
 
 }
