@@ -414,3 +414,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 
 - Equipment mastery marker cleanup is now deferred until the next server tick and removes a marker only if the block position is still air. If a replacement block appears, its non-natural marker is retained; scheduler failure also keeps the marker fail-closed and logs once.
+
+### Defence skill reward source hardening — 2026-11-17
+
+- Defence XP now requires damage from a player or hostile mob, directly or through a projectile. Environmental damage (falling, fire, drowning, cactus, void and similar sources) no longer grants Defence XP.
+- The existing persisted cooldown remains in place as a second anti-farm layer. The source check is deliberately independent of the cooldown.
+- Added deterministic policy tests for combat-source eligibility. This remains source-only until the local Gradle suite and Paper event behaviour are verified.
