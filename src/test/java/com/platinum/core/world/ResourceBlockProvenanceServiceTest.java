@@ -9,6 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ResourceBlockProvenanceServiceTest {
     @Test
+    void cleanupOnlyConsumesMarkersAfterTheBlockWasRemoved() {
+        assertTrue(ResourceBlockProvenanceService.shouldConsumeMarker(true));
+        assertFalse(ResourceBlockProvenanceService.shouldConsumeMarker(false));
+    }
+
+    @Test
     void packsLocalCoordinatesAndNegativeAndPositiveWorldHeights() {
         int belowZero = ResourceBlockProvenanceService.pack(15, -64, 2);
         int aboveZero = ResourceBlockProvenanceService.pack(0, 320, 15);
