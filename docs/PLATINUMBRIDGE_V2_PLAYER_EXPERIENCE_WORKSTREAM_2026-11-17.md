@@ -279,7 +279,7 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added a pure reward policy and regression tests for hostile-kill eligibility, spawner exclusion and placed-block exclusion.
 
 - Profession XP listeners now evaluate cancellable gameplay events at Bukkit MONITOR priority with ignore-cancelled enabled, preventing rewards from being granted before protection or other plugins make their final cancellation decision.
-- Explorer profession cooldowns now use the persisted per-profession last-award timestamp instead of a session-only map. The cooldown is enforced across relogs/restarts and a backwards system-clock adjustment cannot shorten it; deterministic boundary tests cover the policy.
+- Explorer profession cooldowns now use the profile-backed per-profession last-award timestamp instead of a session-only map. The cooldown survives normal profile save/reload and a backwards system-clock adjustment cannot shorten it; deterministic boundary tests cover the policy. As with ordinary skill/profession XP, an abrupt crash before the next profile autosave can still lose recent state.
 - Important limitation: the profession placed-block marker is in-memory and bounded, so it does not survive a server restart and very old entries can be evicted. It is an additional session-level anti-farm layer, not durable provenance. A persistent block-provenance design remains necessary before claiming restart-proof placed-block protection.
 - Source-only. Gradle tests/build and Paper runtime behaviour have not been run in this environment. No MineKeep, live configuration, deployment, merge or release changes.
 
