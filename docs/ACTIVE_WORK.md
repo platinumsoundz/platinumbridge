@@ -2510,3 +2510,7 @@ The sidebar now keeps Thirst/Stamina and adds a fixed temperature meter using th
 ## 2026-11-17 — Visibility-aware mob tracker
 
 Boss bars now require actual line of sight, a 3-second spotted-memory window, or a 6-second combat-engagement window. Engagement is recorded from targeting and damage events, including projectile shooters. Higher encounter ranks take priority, then engaged mobs within a rank, then distance. Per-viewer opt-in and scan budgets remain. Pure policy tests added; source-only and runtime verification pending. See the PX-01 audit and V2 player-experience workstream.
+
+## 2026-11-17 — Companion marketplace navigation integration
+
+Added a feature-gated Companions & Stable entry to Economy & Trading, routed to the existing owner-scoped catalogue and marketplace services. Category visibility and click-time availability use the actual Adventure companion feature readiness. Purchase history now distinguishes an unavailable marketplace journal from a valid empty history. Added CategoryMenuAvailability regression coverage. Marketplace prices remain unset/disabled until an approved balance is supplied; no prices or live settings were changed. Source-only; tests/build and Paper/Bedrock menu acceptance remain pending.
