@@ -2,12 +2,12 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **475**
-- Test Java files: **297**
-- Markdown documents: **332**
+- Main Java files: **505**
+- Test Java files: **334**
+- Markdown documents: **390**
 - Main resources: **4**
 - GitHub workflows: **5**
-- Configuration entries: **1460**
+- Configuration entries: **1312**
 - Reference JARs (not build dependencies): **52**
 
 ## Main source map
@@ -28,6 +28,7 @@
 | com.platinum.command | PlatinumCommand | [src/main/java/com/platinum/command/PlatinumCommand.java](../../src/main/java/com/platinum/command/PlatinumCommand.java) |
 | com.platinum.commands | CommandHandler | [src/main/java/com/platinum/commands/CommandHandler.java](../../src/main/java/com/platinum/commands/CommandHandler.java) |
 | com.platinum.config | AtomicConfigStore | [src/main/java/com/platinum/config/AtomicConfigStore.java](../../src/main/java/com/platinum/config/AtomicConfigStore.java) |
+| com.platinum.config | ConfigReloadParticipant | [src/main/java/com/platinum/config/ConfigReloadParticipant.java](../../src/main/java/com/platinum/config/ConfigReloadParticipant.java) |
 | com.platinum.config | ConfigReloadPolicyRules | [src/main/java/com/platinum/config/ConfigReloadPolicyRules.java](../../src/main/java/com/platinum/config/ConfigReloadPolicyRules.java) |
 | com.platinum.config | ConfigSaveTransaction | [src/main/java/com/platinum/config/ConfigSaveTransaction.java](../../src/main/java/com/platinum/config/ConfigSaveTransaction.java) |
 | com.platinum.config | ConfigSchema | [src/main/java/com/platinum/config/ConfigSchema.java](../../src/main/java/com/platinum/config/ConfigSchema.java) |
@@ -56,6 +57,7 @@
 | com.platinum.core.adventure | CompanionCatalogueEntry | [src/main/java/com/platinum/core/adventure/CompanionCatalogueEntry.java](../../src/main/java/com/platinum/core/adventure/CompanionCatalogueEntry.java) |
 | com.platinum.core.adventure | CompanionCatalogueMenu | [src/main/java/com/platinum/core/adventure/CompanionCatalogueMenu.java](../../src/main/java/com/platinum/core/adventure/CompanionCatalogueMenu.java) |
 | com.platinum.core.adventure | CompanionManagementRules | [src/main/java/com/platinum/core/adventure/CompanionManagementRules.java](../../src/main/java/com/platinum/core/adventure/CompanionManagementRules.java) |
+| com.platinum.core.adventure | CompanionMarketplacePricingRules | [src/main/java/com/platinum/core/adventure/CompanionMarketplacePricingRules.java](../../src/main/java/com/platinum/core/adventure/CompanionMarketplacePricingRules.java) |
 | com.platinum.core.adventure | CompanionMarketplaceService | [src/main/java/com/platinum/core/adventure/CompanionMarketplaceService.java](../../src/main/java/com/platinum/core/adventure/CompanionMarketplaceService.java) |
 | com.platinum.core.adventure | CompanionPurchaseJournal | [src/main/java/com/platinum/core/adventure/CompanionPurchaseJournal.java](../../src/main/java/com/platinum/core/adventure/CompanionPurchaseJournal.java) |
 | com.platinum.core.adventure | CompanionPurchaseRecord | [src/main/java/com/platinum/core/adventure/CompanionPurchaseRecord.java](../../src/main/java/com/platinum/core/adventure/CompanionPurchaseRecord.java) |
@@ -67,6 +69,10 @@
 | com.platinum.core.adventure | CompanionRosterSummary | [src/main/java/com/platinum/core/adventure/CompanionRosterSummary.java](../../src/main/java/com/platinum/core/adventure/CompanionRosterSummary.java) |
 | com.platinum.core.adventure | CompanionStance | [src/main/java/com/platinum/core/adventure/CompanionStance.java](../../src/main/java/com/platinum/core/adventure/CompanionStance.java) |
 | com.platinum.core.adventure | ProfileCompanionAcquisitionVerifier | [src/main/java/com/platinum/core/adventure/ProfileCompanionAcquisitionVerifier.java](../../src/main/java/com/platinum/core/adventure/ProfileCompanionAcquisitionVerifier.java) |
+| com.platinum.core.announcement | AnnouncementRules | [src/main/java/com/platinum/core/announcement/AnnouncementRules.java](../../src/main/java/com/platinum/core/announcement/AnnouncementRules.java) |
+| com.platinum.core.announcement | ImportantDropRules | [src/main/java/com/platinum/core/announcement/ImportantDropRules.java](../../src/main/java/com/platinum/core/announcement/ImportantDropRules.java) |
+| com.platinum.core.announcement | ImportantDropWatcher | [src/main/java/com/platinum/core/announcement/ImportantDropWatcher.java](../../src/main/java/com/platinum/core/announcement/ImportantDropWatcher.java) |
+| com.platinum.core.announcement | WorldAnnouncementService | [src/main/java/com/platinum/core/announcement/WorldAnnouncementService.java](../../src/main/java/com/platinum/core/announcement/WorldAnnouncementService.java) |
 | com.platinum.core.audit | AuditLogService | [src/main/java/com/platinum/core/audit/AuditLogService.java](../../src/main/java/com/platinum/core/audit/AuditLogService.java) |
 | com.platinum.core.audit | AuditLogStorage | [src/main/java/com/platinum/core/audit/AuditLogStorage.java](../../src/main/java/com/platinum/core/audit/AuditLogStorage.java) |
 | com.platinum.core.audit | AuditModule | [src/main/java/com/platinum/core/audit/AuditModule.java](../../src/main/java/com/platinum/core/audit/AuditModule.java) |
@@ -216,10 +222,12 @@
 | com.platinum.core.integration | PluginLookup | [src/main/java/com/platinum/core/integration/PluginLookup.java](../../src/main/java/com/platinum/core/integration/PluginLookup.java) |
 | com.platinum.core.integration | PluginMetadata | [src/main/java/com/platinum/core/integration/PluginMetadata.java](../../src/main/java/com/platinum/core/integration/PluginMetadata.java) |
 | com.platinum.core.integration | ViaVersionAdapter | [src/main/java/com/platinum/core/integration/ViaVersionAdapter.java](../../src/main/java/com/platinum/core/integration/ViaVersionAdapter.java) |
+| com.platinum.core.item | EquipmentMasteryCombatRules | [src/main/java/com/platinum/core/item/EquipmentMasteryCombatRules.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryCombatRules.java) |
 | com.platinum.core.item | EquipmentMasteryModule | [src/main/java/com/platinum/core/item/EquipmentMasteryModule.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryModule.java) |
 | com.platinum.core.item | EquipmentMasteryService | [src/main/java/com/platinum/core/item/EquipmentMasteryService.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryService.java) |
 | com.platinum.core.item | ItemIdentityService | [src/main/java/com/platinum/core/item/ItemIdentityService.java](../../src/main/java/com/platinum/core/item/ItemIdentityService.java) |
 | com.platinum.core.item | ItemModule | [src/main/java/com/platinum/core/item/ItemModule.java](../../src/main/java/com/platinum/core/item/ItemModule.java) |
+| com.platinum.core.item | ItemRarityRules | [src/main/java/com/platinum/core/item/ItemRarityRules.java](../../src/main/java/com/platinum/core/item/ItemRarityRules.java) |
 | com.platinum.core.item | PlatinumItemFactory | [src/main/java/com/platinum/core/item/PlatinumItemFactory.java](../../src/main/java/com/platinum/core/item/PlatinumItemFactory.java) |
 | com.platinum.core.marketplace | MarketplaceLedger | [src/main/java/com/platinum/core/marketplace/MarketplaceLedger.java](../../src/main/java/com/platinum/core/marketplace/MarketplaceLedger.java) |
 | com.platinum.core.marketplace | MarketplaceModule | [src/main/java/com/platinum/core/marketplace/MarketplaceModule.java](../../src/main/java/com/platinum/core/marketplace/MarketplaceModule.java) |
@@ -228,9 +236,11 @@
 | com.platinum.core.mob | MobArchetypeRules | [src/main/java/com/platinum/core/mob/MobArchetypeRules.java](../../src/main/java/com/platinum/core/mob/MobArchetypeRules.java) |
 | com.platinum.core.mob | MobBehaviourModule | [src/main/java/com/platinum/core/mob/MobBehaviourModule.java](../../src/main/java/com/platinum/core/mob/MobBehaviourModule.java) |
 | com.platinum.core.mob | MobDifficultyRules | [src/main/java/com/platinum/core/mob/MobDifficultyRules.java](../../src/main/java/com/platinum/core/mob/MobDifficultyRules.java) |
+| com.platinum.core.mob | MobEquipmentRules | [src/main/java/com/platinum/core/mob/MobEquipmentRules.java](../../src/main/java/com/platinum/core/mob/MobEquipmentRules.java) |
 | com.platinum.core.mob | MobProfileModule | [src/main/java/com/platinum/core/mob/MobProfileModule.java](../../src/main/java/com/platinum/core/mob/MobProfileModule.java) |
 | com.platinum.core.mob | MobRankChanceRules | [src/main/java/com/platinum/core/mob/MobRankChanceRules.java](../../src/main/java/com/platinum/core/mob/MobRankChanceRules.java) |
 | com.platinum.core.mob | MobSpawnBudget | [src/main/java/com/platinum/core/mob/MobSpawnBudget.java](../../src/main/java/com/platinum/core/mob/MobSpawnBudget.java) |
+| com.platinum.core.mob | MobTrackerRules | [src/main/java/com/platinum/core/mob/MobTrackerRules.java](../../src/main/java/com/platinum/core/mob/MobTrackerRules.java) |
 | com.platinum.core.module | FeatureRegistry | [src/main/java/com/platinum/core/module/FeatureRegistry.java](../../src/main/java/com/platinum/core/module/FeatureRegistry.java) |
 | com.platinum.core.module | ModuleContext | [src/main/java/com/platinum/core/module/ModuleContext.java](../../src/main/java/com/platinum/core/module/ModuleContext.java) |
 | com.platinum.core.module | ModuleRegistry | [src/main/java/com/platinum/core/module/ModuleRegistry.java](../../src/main/java/com/platinum/core/module/ModuleRegistry.java) |
@@ -309,10 +319,15 @@
 | com.platinum.core.profession | ProfessionModule | [src/main/java/com/platinum/core/profession/ProfessionModule.java](../../src/main/java/com/platinum/core/profession/ProfessionModule.java) |
 | com.platinum.core.profession | ProfessionProgressionLabels | [src/main/java/com/platinum/core/profession/ProfessionProgressionLabels.java](../../src/main/java/com/platinum/core/profession/ProfessionProgressionLabels.java) |
 | com.platinum.core.profession | ProfessionProgressionService | [src/main/java/com/platinum/core/profession/ProfessionProgressionService.java](../../src/main/java/com/platinum/core/profession/ProfessionProgressionService.java) |
+| com.platinum.core.profession | ProfessionRewardPolicy | [src/main/java/com/platinum/core/profession/ProfessionRewardPolicy.java](../../src/main/java/com/platinum/core/profession/ProfessionRewardPolicy.java) |
+| com.platinum.core.profile | CharacterBuildCatalog | [src/main/java/com/platinum/core/profile/CharacterBuildCatalog.java](../../src/main/java/com/platinum/core/profile/CharacterBuildCatalog.java) |
 | com.platinum.core.profile | CharacterBuildDisplayLabels | [src/main/java/com/platinum/core/profile/CharacterBuildDisplayLabels.java](../../src/main/java/com/platinum/core/profile/CharacterBuildDisplayLabels.java) |
+| com.platinum.core.profile | CharacterBuildGameplayEffects | [src/main/java/com/platinum/core/profile/CharacterBuildGameplayEffects.java](../../src/main/java/com/platinum/core/profile/CharacterBuildGameplayEffects.java) |
+| com.platinum.core.profile | CharacterBuildGameplayRules | [src/main/java/com/platinum/core/profile/CharacterBuildGameplayRules.java](../../src/main/java/com/platinum/core/profile/CharacterBuildGameplayRules.java) |
 | com.platinum.core.profile | CharacterBuildModule | [src/main/java/com/platinum/core/profile/CharacterBuildModule.java](../../src/main/java/com/platinum/core/profile/CharacterBuildModule.java) |
 | com.platinum.core.profile | CharacterBuildService | [src/main/java/com/platinum/core/profile/CharacterBuildService.java](../../src/main/java/com/platinum/core/profile/CharacterBuildService.java) |
 | com.platinum.core.profile | CharacterStatProvider | [src/main/java/com/platinum/core/profile/CharacterStatProvider.java](../../src/main/java/com/platinum/core/profile/CharacterStatProvider.java) |
+| com.platinum.core.profile | DefenceRewardRules | [src/main/java/com/platinum/core/profile/DefenceRewardRules.java](../../src/main/java/com/platinum/core/profile/DefenceRewardRules.java) |
 | com.platinum.core.profile | InterfaceProfile | [src/main/java/com/platinum/core/profile/InterfaceProfile.java](../../src/main/java/com/platinum/core/profile/InterfaceProfile.java) |
 | com.platinum.core.profile | LeaderboardService | [src/main/java/com/platinum/core/profile/LeaderboardService.java](../../src/main/java/com/platinum/core/profile/LeaderboardService.java) |
 | com.platinum.core.profile | OwnerIdentityService | [src/main/java/com/platinum/core/profile/OwnerIdentityService.java](../../src/main/java/com/platinum/core/profile/OwnerIdentityService.java) |
@@ -330,9 +345,11 @@
 | com.platinum.core.profile | SkillDefinitionCatalog | [src/main/java/com/platinum/core/profile/SkillDefinitionCatalog.java](../../src/main/java/com/platinum/core/profile/SkillDefinitionCatalog.java) |
 | com.platinum.core.profile | SkillProgressionModule | [src/main/java/com/platinum/core/profile/SkillProgressionModule.java](../../src/main/java/com/platinum/core/profile/SkillProgressionModule.java) |
 | com.platinum.core.profile | SkillProgressionService | [src/main/java/com/platinum/core/profile/SkillProgressionService.java](../../src/main/java/com/platinum/core/profile/SkillProgressionService.java) |
+| com.platinum.core.profile | SkillRewardPolicy | [src/main/java/com/platinum/core/profile/SkillRewardPolicy.java](../../src/main/java/com/platinum/core/profile/SkillRewardPolicy.java) |
 | com.platinum.core.profile | SkillRewardSourceLabels | [src/main/java/com/platinum/core/profile/SkillRewardSourceLabels.java](../../src/main/java/com/platinum/core/profile/SkillRewardSourceLabels.java) |
 | com.platinum.core.property | ClaimProtectionRules | [src/main/java/com/platinum/core/property/ClaimProtectionRules.java](../../src/main/java/com/platinum/core/property/ClaimProtectionRules.java) |
 | com.platinum.core.property | PropertyDataStore | [src/main/java/com/platinum/core/property/PropertyDataStore.java](../../src/main/java/com/platinum/core/property/PropertyDataStore.java) |
+| com.platinum.core.property | PropertyIdentity | [src/main/java/com/platinum/core/property/PropertyIdentity.java](../../src/main/java/com/platinum/core/property/PropertyIdentity.java) |
 | com.platinum.core.property | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
 | com.platinum.core.property | PropertyService | [src/main/java/com/platinum/core/property/PropertyService.java](../../src/main/java/com/platinum/core/property/PropertyService.java) |
 | com.platinum.core.property | SiegePresenceRules | [src/main/java/com/platinum/core/property/SiegePresenceRules.java](../../src/main/java/com/platinum/core/property/SiegePresenceRules.java) |
@@ -349,6 +366,7 @@
 | com.platinum.core.quest | QuestModule | [src/main/java/com/platinum/core/quest/QuestModule.java](../../src/main/java/com/platinum/core/quest/QuestModule.java) |
 | com.platinum.core.quest | QuestObjectiveRules | [src/main/java/com/platinum/core/quest/QuestObjectiveRules.java](../../src/main/java/com/platinum/core/quest/QuestObjectiveRules.java) |
 | com.platinum.core.quest | QuestPrerequisiteRules | [src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java](../../src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java) |
+| com.platinum.core.quest | QuestRewardPolicy | [src/main/java/com/platinum/core/quest/QuestRewardPolicy.java](../../src/main/java/com/platinum/core/quest/QuestRewardPolicy.java) |
 | com.platinum.core.quest | QuestService | [src/main/java/com/platinum/core/quest/QuestService.java](../../src/main/java/com/platinum/core/quest/QuestService.java) |
 | com.platinum.core.quest | VanillaStructureDiscoveryRules | [src/main/java/com/platinum/core/quest/VanillaStructureDiscoveryRules.java](../../src/main/java/com/platinum/core/quest/VanillaStructureDiscoveryRules.java) |
 | com.platinum.core.quest | WitherEndgameService | [src/main/java/com/platinum/core/quest/WitherEndgameService.java](../../src/main/java/com/platinum/core/quest/WitherEndgameService.java) |
@@ -367,6 +385,7 @@
 | com.platinum.core.setup | ServerSetupConfigBackupStore | [src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java) |
 | com.platinum.core.setup | ServerSetupConfigCapture | [src/main/java/com/platinum/core/setup/ServerSetupConfigCapture.java](../../src/main/java/com/platinum/core/setup/ServerSetupConfigCapture.java) |
 | com.platinum.core.setup | ServerSetupConfigurationWriter | [src/main/java/com/platinum/core/setup/ServerSetupConfigurationWriter.java](../../src/main/java/com/platinum/core/setup/ServerSetupConfigurationWriter.java) |
+| com.platinum.core.setup | ServerSetupControlCatalogue | [src/main/java/com/platinum/core/setup/ServerSetupControlCatalogue.java](../../src/main/java/com/platinum/core/setup/ServerSetupControlCatalogue.java) |
 | com.platinum.core.setup | ServerSetupDurableConfigWriter | [src/main/java/com/platinum/core/setup/ServerSetupDurableConfigWriter.java](../../src/main/java/com/platinum/core/setup/ServerSetupDurableConfigWriter.java) |
 | com.platinum.core.setup | ServerSetupFinalExecutionGate | [src/main/java/com/platinum/core/setup/ServerSetupFinalExecutionGate.java](../../src/main/java/com/platinum/core/setup/ServerSetupFinalExecutionGate.java) |
 | com.platinum.core.setup | ServerSetupOwnerIdentity | [src/main/java/com/platinum/core/setup/ServerSetupOwnerIdentity.java](../../src/main/java/com/platinum/core/setup/ServerSetupOwnerIdentity.java) |
@@ -375,6 +394,7 @@
 | com.platinum.core.setup | ServerSetupPlanReadiness | [src/main/java/com/platinum/core/setup/ServerSetupPlanReadiness.java](../../src/main/java/com/platinum/core/setup/ServerSetupPlanReadiness.java) |
 | com.platinum.core.setup | ServerSetupPostSaveVerifier | [src/main/java/com/platinum/core/setup/ServerSetupPostSaveVerifier.java](../../src/main/java/com/platinum/core/setup/ServerSetupPostSaveVerifier.java) |
 | com.platinum.core.setup | ServerSetupProfile | [src/main/java/com/platinum/core/setup/ServerSetupProfile.java](../../src/main/java/com/platinum/core/setup/ServerSetupProfile.java) |
+| com.platinum.core.setup | ServerSetupQuestionnaire | [src/main/java/com/platinum/core/setup/ServerSetupQuestionnaire.java](../../src/main/java/com/platinum/core/setup/ServerSetupQuestionnaire.java) |
 | com.platinum.core.setup | ServerSetupRollbackRecovery | [src/main/java/com/platinum/core/setup/ServerSetupRollbackRecovery.java](../../src/main/java/com/platinum/core/setup/ServerSetupRollbackRecovery.java) |
 | com.platinum.core.setup | ServerSetupSnapshot | [src/main/java/com/platinum/core/setup/ServerSetupSnapshot.java](../../src/main/java/com/platinum/core/setup/ServerSetupSnapshot.java) |
 | com.platinum.core.setup | ServerSetupSnapshotReader | [src/main/java/com/platinum/core/setup/ServerSetupSnapshotReader.java](../../src/main/java/com/platinum/core/setup/ServerSetupSnapshotReader.java) |
@@ -386,7 +406,12 @@
 | com.platinum.core.setup | ServerSetupTransactionPreflight | [src/main/java/com/platinum/core/setup/ServerSetupTransactionPreflight.java](../../src/main/java/com/platinum/core/setup/ServerSetupTransactionPreflight.java) |
 | com.platinum.core.setup | ServerSetupTransactionReconciler | [src/main/java/com/platinum/core/setup/ServerSetupTransactionReconciler.java](../../src/main/java/com/platinum/core/setup/ServerSetupTransactionReconciler.java) |
 | com.platinum.core.setup | ServerSetupWizardSession | [src/main/java/com/platinum/core/setup/ServerSetupWizardSession.java](../../src/main/java/com/platinum/core/setup/ServerSetupWizardSession.java) |
+| com.platinum.core.setup | ServerSetupWizardSessionStore | [src/main/java/com/platinum/core/setup/ServerSetupWizardSessionStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupWizardSessionStore.java) |
 | com.platinum.core.setup | ServerSetupYamlCodec | [src/main/java/com/platinum/core/setup/ServerSetupYamlCodec.java](../../src/main/java/com/platinum/core/setup/ServerSetupYamlCodec.java) |
+| com.platinum.core.setup | TestModeCommandPolicy | [src/main/java/com/platinum/core/setup/TestModeCommandPolicy.java](../../src/main/java/com/platinum/core/setup/TestModeCommandPolicy.java) |
+| com.platinum.core.setup | TestModeIsolationRegistry | [src/main/java/com/platinum/core/setup/TestModeIsolationRegistry.java](../../src/main/java/com/platinum/core/setup/TestModeIsolationRegistry.java) |
+| com.platinum.core.setup | TestModeStoragePaths | [src/main/java/com/platinum/core/setup/TestModeStoragePaths.java](../../src/main/java/com/platinum/core/setup/TestModeStoragePaths.java) |
+| com.platinum.core.setup | TestModeStorageScope | [src/main/java/com/platinum/core/setup/TestModeStorageScope.java](../../src/main/java/com/platinum/core/setup/TestModeStorageScope.java) |
 | com.platinum.core.shop | AutoSellChestPlacementRules | [src/main/java/com/platinum/core/shop/AutoSellChestPlacementRules.java](../../src/main/java/com/platinum/core/shop/AutoSellChestPlacementRules.java) |
 | com.platinum.core.shop | AutoSellChestService | [src/main/java/com/platinum/core/shop/AutoSellChestService.java](../../src/main/java/com/platinum/core/shop/AutoSellChestService.java) |
 | com.platinum.core.shop | AutoSellSaleIdentity | [src/main/java/com/platinum/core/shop/AutoSellSaleIdentity.java](../../src/main/java/com/platinum/core/shop/AutoSellSaleIdentity.java) |
@@ -395,6 +420,8 @@
 | com.platinum.core.shop | ShopLedgerPersistence | [src/main/java/com/platinum/core/shop/ShopLedgerPersistence.java](../../src/main/java/com/platinum/core/shop/ShopLedgerPersistence.java) |
 | com.platinum.core.shop | ShopModule | [src/main/java/com/platinum/core/shop/ShopModule.java](../../src/main/java/com/platinum/core/shop/ShopModule.java) |
 | com.platinum.core.shop | ShopOrderLedger | [src/main/java/com/platinum/core/shop/ShopOrderLedger.java](../../src/main/java/com/platinum/core/shop/ShopOrderLedger.java) |
+| com.platinum.core.shop | ShopProductItemIdentity | [src/main/java/com/platinum/core/shop/ShopProductItemIdentity.java](../../src/main/java/com/platinum/core/shop/ShopProductItemIdentity.java) |
+| com.platinum.core.shop | ShopProductPricingRules | [src/main/java/com/platinum/core/shop/ShopProductPricingRules.java](../../src/main/java/com/platinum/core/shop/ShopProductPricingRules.java) |
 | com.platinum.core.shop | ShopSaleLedger | [src/main/java/com/platinum/core/shop/ShopSaleLedger.java](../../src/main/java/com/platinum/core/shop/ShopSaleLedger.java) |
 | com.platinum.core.shop | ShopService | [src/main/java/com/platinum/core/shop/ShopService.java](../../src/main/java/com/platinum/core/shop/ShopService.java) |
 | com.platinum.core.sleep | MajoritySleepModule | [src/main/java/com/platinum/core/sleep/MajoritySleepModule.java](../../src/main/java/com/platinum/core/sleep/MajoritySleepModule.java) |
@@ -463,6 +490,8 @@
 | com.platinum.core.world | FeatureProvider | [src/main/java/com/platinum/core/world/FeatureProvider.java](../../src/main/java/com/platinum/core/world/FeatureProvider.java) |
 | com.platinum.core.world | FeatureScope | [src/main/java/com/platinum/core/world/FeatureScope.java](../../src/main/java/com/platinum/core/world/FeatureScope.java) |
 | com.platinum.core.world | ManagedWorldPathRules | [src/main/java/com/platinum/core/world/ManagedWorldPathRules.java](../../src/main/java/com/platinum/core/world/ManagedWorldPathRules.java) |
+| com.platinum.core.world | MobSpawnRewardPolicy | [src/main/java/com/platinum/core/world/MobSpawnRewardPolicy.java](../../src/main/java/com/platinum/core/world/MobSpawnRewardPolicy.java) |
+| com.platinum.core.world | ResourceBlockProvenanceService | [src/main/java/com/platinum/core/world/ResourceBlockProvenanceService.java](../../src/main/java/com/platinum/core/world/ResourceBlockProvenanceService.java) |
 | com.platinum.core.world | WorldLifecyclePreviewService | [src/main/java/com/platinum/core/world/WorldLifecyclePreviewService.java](../../src/main/java/com/platinum/core/world/WorldLifecyclePreviewService.java) |
 | com.platinum.core.world | WorldLifecycleRules | [src/main/java/com/platinum/core/world/WorldLifecycleRules.java](../../src/main/java/com/platinum/core/world/WorldLifecycleRules.java) |
 | com.platinum.core.world | WorldProfile | [src/main/java/com/platinum/core/world/WorldProfile.java](../../src/main/java/com/platinum/core/world/WorldProfile.java) |
@@ -485,6 +514,7 @@
 | com.platinum.mechanics | StepCounterHandler | [src/main/java/com/platinum/mechanics/StepCounterHandler.java](../../src/main/java/com/platinum/mechanics/StepCounterHandler.java) |
 | com.platinum.menu | CategoryMenuAvailability | [src/main/java/com/platinum/menu/CategoryMenuAvailability.java](../../src/main/java/com/platinum/menu/CategoryMenuAvailability.java) |
 | com.platinum.menu | MenuItemSafetyRules | [src/main/java/com/platinum/menu/MenuItemSafetyRules.java](../../src/main/java/com/platinum/menu/MenuItemSafetyRules.java) |
+| com.platinum.menu | MenuNavigationLayout | [src/main/java/com/platinum/menu/MenuNavigationLayout.java](../../src/main/java/com/platinum/menu/MenuNavigationLayout.java) |
 | com.platinum.menu | PlatinumMenu | [src/main/java/com/platinum/menu/PlatinumMenu.java](../../src/main/java/com/platinum/menu/PlatinumMenu.java) |
 | com.platinum | Platinum | [src/main/java/com/platinum/Platinum.java](../../src/main/java/com/platinum/Platinum.java) |
 | com.platinum.registry | DataCache | [src/main/java/com/platinum/registry/DataCache.java](../../src/main/java/com/platinum/registry/DataCache.java) |
@@ -499,10 +529,12 @@
 | com.platinum.api | PlatinumApiContractTest | [src/test/java/com/platinum/api/PlatinumApiContractTest.java](../../src/test/java/com/platinum/api/PlatinumApiContractTest.java) |
 | com.platinum.command | CommandSuggestionRulesTest | [src/test/java/com/platinum/command/CommandSuggestionRulesTest.java](../../src/test/java/com/platinum/command/CommandSuggestionRulesTest.java) |
 | com.platinum.config | AtomicConfigStoreTest | [src/test/java/com/platinum/config/AtomicConfigStoreTest.java](../../src/test/java/com/platinum/config/AtomicConfigStoreTest.java) |
+| com.platinum.config | ConfigReloadParticipantContractTest | [src/test/java/com/platinum/config/ConfigReloadParticipantContractTest.java](../../src/test/java/com/platinum/config/ConfigReloadParticipantContractTest.java) |
 | com.platinum.config | ConfigReloadPolicyRulesTest | [src/test/java/com/platinum/config/ConfigReloadPolicyRulesTest.java](../../src/test/java/com/platinum/config/ConfigReloadPolicyRulesTest.java) |
 | com.platinum.config | ConfigSaveTransactionTest | [src/test/java/com/platinum/config/ConfigSaveTransactionTest.java](../../src/test/java/com/platinum/config/ConfigSaveTransactionTest.java) |
 | com.platinum.config | ConfigSchemaTest | [src/test/java/com/platinum/config/ConfigSchemaTest.java](../../src/test/java/com/platinum/config/ConfigSchemaTest.java) |
 | com.platinum.config | ConfigurationEngineContractTest | [src/test/java/com/platinum/config/ConfigurationEngineContractTest.java](../../src/test/java/com/platinum/config/ConfigurationEngineContractTest.java) |
+| com.platinum.config | ConfigurationEngineScopePolicyTest | [src/test/java/com/platinum/config/ConfigurationEngineScopePolicyTest.java](../../src/test/java/com/platinum/config/ConfigurationEngineScopePolicyTest.java) |
 | com.platinum.config | FeatureTogglePolicyTest | [src/test/java/com/platinum/config/FeatureTogglePolicyTest.java](../../src/test/java/com/platinum/config/FeatureTogglePolicyTest.java) |
 | com.platinum.config | ModuleConfigurationTest | [src/test/java/com/platinum/config/ModuleConfigurationTest.java](../../src/test/java/com/platinum/config/ModuleConfigurationTest.java) |
 | com.platinum.core.ability | AbilityCooldownMathTest | [src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java](../../src/test/java/com/platinum/core/ability/AbilityCooldownMathTest.java) |
@@ -515,6 +547,7 @@
 | com.platinum.core.adventure | CompanionAttackRulesTest | [src/test/java/com/platinum/core/adventure/CompanionAttackRulesTest.java](../../src/test/java/com/platinum/core/adventure/CompanionAttackRulesTest.java) |
 | com.platinum.core.adventure | CompanionManagementRulesTest | [src/test/java/com/platinum/core/adventure/CompanionManagementRulesTest.java](../../src/test/java/com/platinum/core/adventure/CompanionManagementRulesTest.java) |
 | com.platinum.core.adventure | CompanionMarketplaceHistoryTest | [src/test/java/com/platinum/core/adventure/CompanionMarketplaceHistoryTest.java](../../src/test/java/com/platinum/core/adventure/CompanionMarketplaceHistoryTest.java) |
+| com.platinum.core.adventure | CompanionMarketplacePricingRulesTest | [src/test/java/com/platinum/core/adventure/CompanionMarketplacePricingRulesTest.java](../../src/test/java/com/platinum/core/adventure/CompanionMarketplacePricingRulesTest.java) |
 | com.platinum.core.adventure | CompanionMarketplaceRosterTest | [src/test/java/com/platinum/core/adventure/CompanionMarketplaceRosterTest.java](../../src/test/java/com/platinum/core/adventure/CompanionMarketplaceRosterTest.java) |
 | com.platinum.core.adventure | CompanionPurchaseJournalTest | [src/test/java/com/platinum/core/adventure/CompanionPurchaseJournalTest.java](../../src/test/java/com/platinum/core/adventure/CompanionPurchaseJournalTest.java) |
 | com.platinum.core.adventure | CompanionPurchaseRecordTest | [src/test/java/com/platinum/core/adventure/CompanionPurchaseRecordTest.java](../../src/test/java/com/platinum/core/adventure/CompanionPurchaseRecordTest.java) |
@@ -526,6 +559,8 @@
 | com.platinum.core.adventure | CompanionRosterTest | [src/test/java/com/platinum/core/adventure/CompanionRosterTest.java](../../src/test/java/com/platinum/core/adventure/CompanionRosterTest.java) |
 | com.platinum.core.adventure | CompanionStanceTest | [src/test/java/com/platinum/core/adventure/CompanionStanceTest.java](../../src/test/java/com/platinum/core/adventure/CompanionStanceTest.java) |
 | com.platinum.core.adventure | ProfileCompanionAcquisitionVerifierTest | [src/test/java/com/platinum/core/adventure/ProfileCompanionAcquisitionVerifierTest.java](../../src/test/java/com/platinum/core/adventure/ProfileCompanionAcquisitionVerifierTest.java) |
+| com.platinum.core.announcement | AnnouncementRulesTest | [src/test/java/com/platinum/core/announcement/AnnouncementRulesTest.java](../../src/test/java/com/platinum/core/announcement/AnnouncementRulesTest.java) |
+| com.platinum.core.announcement | ImportantDropRulesTest | [src/test/java/com/platinum/core/announcement/ImportantDropRulesTest.java](../../src/test/java/com/platinum/core/announcement/ImportantDropRulesTest.java) |
 | com.platinum.core.audit | AuditLogStorageTest | [src/test/java/com/platinum/core/audit/AuditLogStorageTest.java](../../src/test/java/com/platinum/core/audit/AuditLogStorageTest.java) |
 | com.platinum.core.audit | AuditRecordTest | [src/test/java/com/platinum/core/audit/AuditRecordTest.java](../../src/test/java/com/platinum/core/audit/AuditRecordTest.java) |
 | com.platinum.core.audit | PostCommitAuditTest | [src/test/java/com/platinum/core/audit/PostCommitAuditTest.java](../../src/test/java/com/platinum/core/audit/PostCommitAuditTest.java) |
@@ -573,6 +608,7 @@
 | com.platinum.core.death | TombstoneRecordRecoveryTest | [src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java](../../src/test/java/com/platinum/core/death/TombstoneRecordRecoveryTest.java) |
 | com.platinum.core.death | TombstoneServiceLoadSaveTest | [src/test/java/com/platinum/core/death/TombstoneServiceLoadSaveTest.java](../../src/test/java/com/platinum/core/death/TombstoneServiceLoadSaveTest.java) |
 | com.platinum.core.death | TombstoneStoragePathsTest | [src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java](../../src/test/java/com/platinum/core/death/TombstoneStoragePathsTest.java) |
+| com.platinum.core.death | TombstoneTestModeGuardTest | [src/test/java/com/platinum/core/death/TombstoneTestModeGuardTest.java](../../src/test/java/com/platinum/core/death/TombstoneTestModeGuardTest.java) |
 | com.platinum.core.diagnostics | BootstrapStageRunnerTest | [src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java](../../src/test/java/com/platinum/core/diagnostics/BootstrapStageRunnerTest.java) |
 | com.platinum.core.diagnostics | DiagnosticServiceTest | [src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java](../../src/test/java/com/platinum/core/diagnostics/DiagnosticServiceTest.java) |
 | com.platinum.core.diagnostics | GuardedEventRegistrarTest | [src/test/java/com/platinum/core/diagnostics/GuardedEventRegistrarTest.java](../../src/test/java/com/platinum/core/diagnostics/GuardedEventRegistrarTest.java) |
@@ -586,6 +622,7 @@
 | com.platinum.core.dungeon | DungeonRevivalRulesTest | [src/test/java/com/platinum/core/dungeon/DungeonRevivalRulesTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRevivalRulesTest.java) |
 | com.platinum.core.dungeon | DungeonRunCoordinatorTest | [src/test/java/com/platinum/core/dungeon/DungeonRunCoordinatorTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRunCoordinatorTest.java) |
 | com.platinum.core.dungeon | DungeonRunStoreTest | [src/test/java/com/platinum/core/dungeon/DungeonRunStoreTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonRunStoreTest.java) |
+| com.platinum.core.dungeon | DungeonScopedStorageTest | [src/test/java/com/platinum/core/dungeon/DungeonScopedStorageTest.java](../../src/test/java/com/platinum/core/dungeon/DungeonScopedStorageTest.java) |
 | com.platinum.core.economy | EconomyJournalReconciliationTest | [src/test/java/com/platinum/core/economy/EconomyJournalReconciliationTest.java](../../src/test/java/com/platinum/core/economy/EconomyJournalReconciliationTest.java) |
 | com.platinum.core.economy | EconomyJournalTest | [src/test/java/com/platinum/core/economy/EconomyJournalTest.java](../../src/test/java/com/platinum/core/economy/EconomyJournalTest.java) |
 | com.platinum.core.economy | EconomyReceiptHistoryTest | [src/test/java/com/platinum/core/economy/EconomyReceiptHistoryTest.java](../../src/test/java/com/platinum/core/economy/EconomyReceiptHistoryTest.java) |
@@ -622,14 +659,18 @@
 | com.platinum.core.identity | NetworkStateEnvelopeTest | [src/test/java/com/platinum/core/identity/NetworkStateEnvelopeTest.java](../../src/test/java/com/platinum/core/identity/NetworkStateEnvelopeTest.java) |
 | com.platinum.core.integration | LegacyIntegrationRegistryTest | [src/test/java/com/platinum/core/integration/LegacyIntegrationRegistryTest.java](../../src/test/java/com/platinum/core/integration/LegacyIntegrationRegistryTest.java) |
 | com.platinum.core.integration | PluginInventoryEntryTest | [src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java](../../src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java) |
+| com.platinum.core.item | EquipmentMasteryCombatRulesTest | [src/test/java/com/platinum/core/item/EquipmentMasteryCombatRulesTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryCombatRulesTest.java) |
 | com.platinum.core.item | EquipmentMasteryServiceTest | [src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java) |
 | com.platinum.core.item | ItemIdentityServiceTest | [src/test/java/com/platinum/core/item/ItemIdentityServiceTest.java](../../src/test/java/com/platinum/core/item/ItemIdentityServiceTest.java) |
+| com.platinum.core.item | ItemRarityRulesTest | [src/test/java/com/platinum/core/item/ItemRarityRulesTest.java](../../src/test/java/com/platinum/core/item/ItemRarityRulesTest.java) |
 | com.platinum.core.marketplace | MarketplaceLedgerTest | [src/test/java/com/platinum/core/marketplace/MarketplaceLedgerTest.java](../../src/test/java/com/platinum/core/marketplace/MarketplaceLedgerTest.java) |
 | com.platinum.core.marketplace | MarketplaceSettlementRulesTest | [src/test/java/com/platinum/core/marketplace/MarketplaceSettlementRulesTest.java](../../src/test/java/com/platinum/core/marketplace/MarketplaceSettlementRulesTest.java) |
 | com.platinum.core.mob | MobArchetypeRulesTest | [src/test/java/com/platinum/core/mob/MobArchetypeRulesTest.java](../../src/test/java/com/platinum/core/mob/MobArchetypeRulesTest.java) |
 | com.platinum.core.mob | MobDifficultyRulesTest | [src/test/java/com/platinum/core/mob/MobDifficultyRulesTest.java](../../src/test/java/com/platinum/core/mob/MobDifficultyRulesTest.java) |
+| com.platinum.core.mob | MobEquipmentRulesTest | [src/test/java/com/platinum/core/mob/MobEquipmentRulesTest.java](../../src/test/java/com/platinum/core/mob/MobEquipmentRulesTest.java) |
 | com.platinum.core.mob | MobRankChanceRulesTest | [src/test/java/com/platinum/core/mob/MobRankChanceRulesTest.java](../../src/test/java/com/platinum/core/mob/MobRankChanceRulesTest.java) |
 | com.platinum.core.mob | MobSpawnBudgetTest | [src/test/java/com/platinum/core/mob/MobSpawnBudgetTest.java](../../src/test/java/com/platinum/core/mob/MobSpawnBudgetTest.java) |
+| com.platinum.core.mob | MobTrackerRulesTest | [src/test/java/com/platinum/core/mob/MobTrackerRulesTest.java](../../src/test/java/com/platinum/core/mob/MobTrackerRulesTest.java) |
 | com.platinum.core.module | FeatureRegistryTest | [src/test/java/com/platinum/core/module/FeatureRegistryTest.java](../../src/test/java/com/platinum/core/module/FeatureRegistryTest.java) |
 | com.platinum.core.module | ModuleContextTaskLifecycleTest | [src/test/java/com/platinum/core/module/ModuleContextTaskLifecycleTest.java](../../src/test/java/com/platinum/core/module/ModuleContextTaskLifecycleTest.java) |
 | com.platinum.core.module | ModuleRegistryDependencyTest | [src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java](../../src/test/java/com/platinum/core/module/ModuleRegistryDependencyTest.java) |
@@ -679,9 +720,13 @@
 | com.platinum.core.profession | ProfessionModuleTest | [src/test/java/com/platinum/core/profession/ProfessionModuleTest.java](../../src/test/java/com/platinum/core/profession/ProfessionModuleTest.java) |
 | com.platinum.core.profession | ProfessionProgressionLabelsTest | [src/test/java/com/platinum/core/profession/ProfessionProgressionLabelsTest.java](../../src/test/java/com/platinum/core/profession/ProfessionProgressionLabelsTest.java) |
 | com.platinum.core.profession | ProfessionProgressionServiceTest | [src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java](../../src/test/java/com/platinum/core/profession/ProfessionProgressionServiceTest.java) |
+| com.platinum.core.profession | ProfessionRewardPolicyTest | [src/test/java/com/platinum/core/profession/ProfessionRewardPolicyTest.java](../../src/test/java/com/platinum/core/profession/ProfessionRewardPolicyTest.java) |
+| com.platinum.core.profile | CharacterBuildCatalogMalformedConfigTest | [src/test/java/com/platinum/core/profile/CharacterBuildCatalogMalformedConfigTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildCatalogMalformedConfigTest.java) |
 | com.platinum.core.profile | CharacterBuildDisplayLabelsTest | [src/test/java/com/platinum/core/profile/CharacterBuildDisplayLabelsTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildDisplayLabelsTest.java) |
+| com.platinum.core.profile | CharacterBuildGameplayRulesTest | [src/test/java/com/platinum/core/profile/CharacterBuildGameplayRulesTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildGameplayRulesTest.java) |
 | com.platinum.core.profile | CharacterBuildServiceTest | [src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java](../../src/test/java/com/platinum/core/profile/CharacterBuildServiceTest.java) |
 | com.platinum.core.profile | CharacterStatProviderTest | [src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java](../../src/test/java/com/platinum/core/profile/CharacterStatProviderTest.java) |
+| com.platinum.core.profile | DefenceRewardRulesTest | [src/test/java/com/platinum/core/profile/DefenceRewardRulesTest.java](../../src/test/java/com/platinum/core/profile/DefenceRewardRulesTest.java) |
 | com.platinum.core.profile | LeaderboardServiceTest | [src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java](../../src/test/java/com/platinum/core/profile/LeaderboardServiceTest.java) |
 | com.platinum.core.profile | OwnerIdentityServiceTest | [src/test/java/com/platinum/core/profile/OwnerIdentityServiceTest.java](../../src/test/java/com/platinum/core/profile/OwnerIdentityServiceTest.java) |
 | com.platinum.core.profile | PlayerOnboardingServiceTest | [src/test/java/com/platinum/core/profile/PlayerOnboardingServiceTest.java](../../src/test/java/com/platinum/core/profile/PlayerOnboardingServiceTest.java) |
@@ -690,9 +735,11 @@
 | com.platinum.core.profile | ProgressionServiceTest | [src/test/java/com/platinum/core/profile/ProgressionServiceTest.java](../../src/test/java/com/platinum/core/profile/ProgressionServiceTest.java) |
 | com.platinum.core.profile | SkillDefinitionCatalogTest | [src/test/java/com/platinum/core/profile/SkillDefinitionCatalogTest.java](../../src/test/java/com/platinum/core/profile/SkillDefinitionCatalogTest.java) |
 | com.platinum.core.profile | SkillProgressionServiceTest | [src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java](../../src/test/java/com/platinum/core/profile/SkillProgressionServiceTest.java) |
+| com.platinum.core.profile | SkillRewardPolicyTest | [src/test/java/com/platinum/core/profile/SkillRewardPolicyTest.java](../../src/test/java/com/platinum/core/profile/SkillRewardPolicyTest.java) |
 | com.platinum.core.profile | SkillRewardSourceLabelsTest | [src/test/java/com/platinum/core/profile/SkillRewardSourceLabelsTest.java](../../src/test/java/com/platinum/core/profile/SkillRewardSourceLabelsTest.java) |
 | com.platinum.core.property | ClaimProtectionRulesTest | [src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java](../../src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java) |
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
+| com.platinum.core.property | PropertyIdentityTest | [src/test/java/com/platinum/core/property/PropertyIdentityTest.java](../../src/test/java/com/platinum/core/property/PropertyIdentityTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
 | com.platinum.core.quest | ChallengePeriodsTest | [src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java](../../src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java) |
 | com.platinum.core.quest | DialogueChoiceRulesTest | [src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java](../../src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java) |
@@ -701,6 +748,7 @@
 | com.platinum.core.quest | ProfileRewardTransactionTest | [src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java](../../src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java) |
 | com.platinum.core.quest | QuestObjectiveRulesTest | [src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java) |
 | com.platinum.core.quest | QuestPrerequisiteRulesTest | [src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java) |
+| com.platinum.core.quest | QuestRewardPolicyTest | [src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java](../../src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java) |
 | com.platinum.core.quest | VanillaStructureDiscoveryRulesTest | [src/test/java/com/platinum/core/quest/VanillaStructureDiscoveryRulesTest.java](../../src/test/java/com/platinum/core/quest/VanillaStructureDiscoveryRulesTest.java) |
 | com.platinum.core.quest | WitherStewardshipLedgerTest | [src/test/java/com/platinum/core/quest/WitherStewardshipLedgerTest.java](../../src/test/java/com/platinum/core/quest/WitherStewardshipLedgerTest.java) |
 | com.platinum.core.recovery | RecoveryReceiptPolicyTest | [src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java](../../src/test/java/com/platinum/core/recovery/RecoveryReceiptPolicyTest.java) |
@@ -714,6 +762,7 @@
 | com.platinum.core.setup | ServerSetupConfigBackupStoreTest | [src/test/java/com/platinum/core/setup/ServerSetupConfigBackupStoreTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupConfigBackupStoreTest.java) |
 | com.platinum.core.setup | ServerSetupConfigCaptureTest | [src/test/java/com/platinum/core/setup/ServerSetupConfigCaptureTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupConfigCaptureTest.java) |
 | com.platinum.core.setup | ServerSetupConfigurationWriterTest | [src/test/java/com/platinum/core/setup/ServerSetupConfigurationWriterTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupConfigurationWriterTest.java) |
+| com.platinum.core.setup | ServerSetupControlCatalogueTest | [src/test/java/com/platinum/core/setup/ServerSetupControlCatalogueTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupControlCatalogueTest.java) |
 | com.platinum.core.setup | ServerSetupDurableConfigWriterTest | [src/test/java/com/platinum/core/setup/ServerSetupDurableConfigWriterTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupDurableConfigWriterTest.java) |
 | com.platinum.core.setup | ServerSetupFinalExecutionGateTest | [src/test/java/com/platinum/core/setup/ServerSetupFinalExecutionGateTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupFinalExecutionGateTest.java) |
 | com.platinum.core.setup | ServerSetupOwnerIdentityTest | [src/test/java/com/platinum/core/setup/ServerSetupOwnerIdentityTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupOwnerIdentityTest.java) |
@@ -722,23 +771,33 @@
 | com.platinum.core.setup | ServerSetupPlanTest | [src/test/java/com/platinum/core/setup/ServerSetupPlanTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupPlanTest.java) |
 | com.platinum.core.setup | ServerSetupPostSaveVerifierTest | [src/test/java/com/platinum/core/setup/ServerSetupPostSaveVerifierTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupPostSaveVerifierTest.java) |
 | com.platinum.core.setup | ServerSetupProfileTest | [src/test/java/com/platinum/core/setup/ServerSetupProfileTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupProfileTest.java) |
+| com.platinum.core.setup | ServerSetupQuestionnaireTest | [src/test/java/com/platinum/core/setup/ServerSetupQuestionnaireTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupQuestionnaireTest.java) |
 | com.platinum.core.setup | ServerSetupRollbackRecoveryTest | [src/test/java/com/platinum/core/setup/ServerSetupRollbackRecoveryTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupRollbackRecoveryTest.java) |
 | com.platinum.core.setup | ServerSetupSnapshotReaderTest | [src/test/java/com/platinum/core/setup/ServerSetupSnapshotReaderTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupSnapshotReaderTest.java) |
 | com.platinum.core.setup | ServerSetupSnapshotTest | [src/test/java/com/platinum/core/setup/ServerSetupSnapshotTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupSnapshotTest.java) |
 | com.platinum.core.setup | ServerSetupSpawnValidatorTest | [src/test/java/com/platinum/core/setup/ServerSetupSpawnValidatorTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupSpawnValidatorTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionAuditorTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionAuditorTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionAuditorTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionCoordinatorTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionCoordinatorTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionCoordinatorTest.java) |
+| com.platinum.core.setup | ServerSetupTransactionExecutorScopeTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionExecutorScopeTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionExecutorScopeTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionIntegrationTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionIntegrationTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionIntegrationTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionJournalTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionJournalTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionJournalTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionPreflightTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionPreflightTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionPreflightTest.java) |
 | com.platinum.core.setup | ServerSetupTransactionReconcilerTest | [src/test/java/com/platinum/core/setup/ServerSetupTransactionReconcilerTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupTransactionReconcilerTest.java) |
+| com.platinum.core.setup | ServerSetupWizardSessionStoreTest | [src/test/java/com/platinum/core/setup/ServerSetupWizardSessionStoreTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupWizardSessionStoreTest.java) |
 | com.platinum.core.setup | ServerSetupWizardSessionTest | [src/test/java/com/platinum/core/setup/ServerSetupWizardSessionTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupWizardSessionTest.java) |
 | com.platinum.core.setup | ServerSetupYamlCodecTest | [src/test/java/com/platinum/core/setup/ServerSetupYamlCodecTest.java](../../src/test/java/com/platinum/core/setup/ServerSetupYamlCodecTest.java) |
+| com.platinum.core.setup | TestModeCommandPolicyTest | [src/test/java/com/platinum/core/setup/TestModeCommandPolicyTest.java](../../src/test/java/com/platinum/core/setup/TestModeCommandPolicyTest.java) |
+| com.platinum.core.setup | TestModeIsolationRegistryTest | [src/test/java/com/platinum/core/setup/TestModeIsolationRegistryTest.java](../../src/test/java/com/platinum/core/setup/TestModeIsolationRegistryTest.java) |
+| com.platinum.core.setup | TestModeStoragePathsTest | [src/test/java/com/platinum/core/setup/TestModeStoragePathsTest.java](../../src/test/java/com/platinum/core/setup/TestModeStoragePathsTest.java) |
+| com.platinum.core.setup | TestModeStorageScopeTest | [src/test/java/com/platinum/core/setup/TestModeStorageScopeTest.java](../../src/test/java/com/platinum/core/setup/TestModeStorageScopeTest.java) |
 | com.platinum.core.shop | AutoSellChestPlacementRulesTest | [src/test/java/com/platinum/core/shop/AutoSellChestPlacementRulesTest.java](../../src/test/java/com/platinum/core/shop/AutoSellChestPlacementRulesTest.java) |
 | com.platinum.core.shop | AutoSellSaleIdentityTest | [src/test/java/com/platinum/core/shop/AutoSellSaleIdentityTest.java](../../src/test/java/com/platinum/core/shop/AutoSellSaleIdentityTest.java) |
 | com.platinum.core.shop | MarketplaceCatalogueTest | [src/test/java/com/platinum/core/shop/MarketplaceCatalogueTest.java](../../src/test/java/com/platinum/core/shop/MarketplaceCatalogueTest.java) |
 | com.platinum.core.shop | ShopCatalogueDefaultsTest | [src/test/java/com/platinum/core/shop/ShopCatalogueDefaultsTest.java](../../src/test/java/com/platinum/core/shop/ShopCatalogueDefaultsTest.java) |
 | com.platinum.core.shop | ShopLedgerPersistenceTest | [src/test/java/com/platinum/core/shop/ShopLedgerPersistenceTest.java](../../src/test/java/com/platinum/core/shop/ShopLedgerPersistenceTest.java) |
+| com.platinum.core.shop | ShopProductItemIdentityTest | [src/test/java/com/platinum/core/shop/ShopProductItemIdentityTest.java](../../src/test/java/com/platinum/core/shop/ShopProductItemIdentityTest.java) |
+| com.platinum.core.shop | ShopProductPricingRulesTest | [src/test/java/com/platinum/core/shop/ShopProductPricingRulesTest.java](../../src/test/java/com/platinum/core/shop/ShopProductPricingRulesTest.java) |
+| com.platinum.core.shop | ShopScopedLedgerTest | [src/test/java/com/platinum/core/shop/ShopScopedLedgerTest.java](../../src/test/java/com/platinum/core/shop/ShopScopedLedgerTest.java) |
 | com.platinum.core.shop | ShopTransactionRecoveryTest | [src/test/java/com/platinum/core/shop/ShopTransactionRecoveryTest.java](../../src/test/java/com/platinum/core/shop/ShopTransactionRecoveryTest.java) |
 | com.platinum.core.sleeve | SleeveLoadoutServiceTest | [src/test/java/com/platinum/core/sleeve/SleeveLoadoutServiceTest.java](../../src/test/java/com/platinum/core/sleeve/SleeveLoadoutServiceTest.java) |
 | com.platinum.core.sleeve | SleevePrototypeCatalogTest | [src/test/java/com/platinum/core/sleeve/SleevePrototypeCatalogTest.java](../../src/test/java/com/platinum/core/sleeve/SleevePrototypeCatalogTest.java) |
@@ -748,6 +807,7 @@
 | com.platinum.core.spawn | SpawnVillageBlueprintStorageTest | [src/test/java/com/platinum/core/spawn/SpawnVillageBlueprintStorageTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageBlueprintStorageTest.java) |
 | com.platinum.core.spawn | SpawnVillageRegionRulesTest | [src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageRegionRulesTest.java) |
 | com.platinum.core.spawn | SpawnVillageSafetyRulesTest | [src/test/java/com/platinum/core/spawn/SpawnVillageSafetyRulesTest.java](../../src/test/java/com/platinum/core/spawn/SpawnVillageSafetyRulesTest.java) |
+| com.platinum.core.survival | EventDirectorScopedStorageTest | [src/test/java/com/platinum/core/survival/EventDirectorScopedStorageTest.java](../../src/test/java/com/platinum/core/survival/EventDirectorScopedStorageTest.java) |
 | com.platinum.core.survival | EventDirectorServiceTest | [src/test/java/com/platinum/core/survival/EventDirectorServiceTest.java](../../src/test/java/com/platinum/core/survival/EventDirectorServiceTest.java) |
 | com.platinum.core.survival | EventDirectorStoreTest | [src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java](../../src/test/java/com/platinum/core/survival/EventDirectorStoreTest.java) |
 | com.platinum.core.survival | PlayerVitalityMathTest | [src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java](../../src/test/java/com/platinum/core/survival/PlayerVitalityMathTest.java) |
@@ -759,12 +819,14 @@
 | com.platinum.core.survival | SurvivalTickMathTest | [src/test/java/com/platinum/core/survival/SurvivalTickMathTest.java](../../src/test/java/com/platinum/core/survival/SurvivalTickMathTest.java) |
 | com.platinum.core.survival | ToxicFogRulesTest | [src/test/java/com/platinum/core/survival/ToxicFogRulesTest.java](../../src/test/java/com/platinum/core/survival/ToxicFogRulesTest.java) |
 | com.platinum.core.survival | WaterSafetyTest | [src/test/java/com/platinum/core/survival/WaterSafetyTest.java](../../src/test/java/com/platinum/core/survival/WaterSafetyTest.java) |
+| com.platinum.core.teleport | TeleportCountdownTestModeGuardTest | [src/test/java/com/platinum/core/teleport/TeleportCountdownTestModeGuardTest.java](../../src/test/java/com/platinum/core/teleport/TeleportCountdownTestModeGuardTest.java) |
 | com.platinum.core.teleport | TeleportSafetyRulesTest | [src/test/java/com/platinum/core/teleport/TeleportSafetyRulesTest.java](../../src/test/java/com/platinum/core/teleport/TeleportSafetyRulesTest.java) |
 | com.platinum.core.text | MessageCatalogTest | [src/test/java/com/platinum/core/text/MessageCatalogTest.java](../../src/test/java/com/platinum/core/text/MessageCatalogTest.java) |
 | com.platinum.core.tombstone | TombstoneDirectoryTest | [src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java) |
 | com.platinum.core.tombstone | TombstonePlacementPlanTest | [src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java](../../src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java) |
 | com.platinum.core.tombstone | TombstoneRecordTest | [src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java) |
 | com.platinum.core.tombstone | TombstoneRepositoryTest | [src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java) |
+| com.platinum.core.tombstone | TombstoneScopedStorageTest | [src/test/java/com/platinum/core/tombstone/TombstoneScopedStorageTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneScopedStorageTest.java) |
 | com.platinum.core.tombstone | TombstoneTransactionJournalTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java) |
 | com.platinum.core.tombstone | TombstoneTransactionTest | [src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java](../../src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java) |
 | com.platinum.core.trade | PlayerTradeConfigTest | [src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java](../../src/test/java/com/platinum/core/trade/PlayerTradeConfigTest.java) |
@@ -781,6 +843,8 @@
 | com.platinum.core.world | FeatureOwnershipRegistryTest | [src/test/java/com/platinum/core/world/FeatureOwnershipRegistryTest.java](../../src/test/java/com/platinum/core/world/FeatureOwnershipRegistryTest.java) |
 | com.platinum.core.world | FeatureOwnershipServiceTest | [src/test/java/com/platinum/core/world/FeatureOwnershipServiceTest.java](../../src/test/java/com/platinum/core/world/FeatureOwnershipServiceTest.java) |
 | com.platinum.core.world | ManagedWorldPathRulesTest | [src/test/java/com/platinum/core/world/ManagedWorldPathRulesTest.java](../../src/test/java/com/platinum/core/world/ManagedWorldPathRulesTest.java) |
+| com.platinum.core.world | MobSpawnRewardPolicyTest | [src/test/java/com/platinum/core/world/MobSpawnRewardPolicyTest.java](../../src/test/java/com/platinum/core/world/MobSpawnRewardPolicyTest.java) |
+| com.platinum.core.world | ResourceBlockProvenanceServiceTest | [src/test/java/com/platinum/core/world/ResourceBlockProvenanceServiceTest.java](../../src/test/java/com/platinum/core/world/ResourceBlockProvenanceServiceTest.java) |
 | com.platinum.core.world | WorldLifecyclePreviewServiceTest | [src/test/java/com/platinum/core/world/WorldLifecyclePreviewServiceTest.java](../../src/test/java/com/platinum/core/world/WorldLifecyclePreviewServiceTest.java) |
 | com.platinum.core.world | WorldLifecycleRulesTest | [src/test/java/com/platinum/core/world/WorldLifecycleRulesTest.java](../../src/test/java/com/platinum/core/world/WorldLifecycleRulesTest.java) |
 | com.platinum.core.world | WorldProfileConfigurationTest | [src/test/java/com/platinum/core/world/WorldProfileConfigurationTest.java](../../src/test/java/com/platinum/core/world/WorldProfileConfigurationTest.java) |
@@ -790,6 +854,9 @@
 | com.platinum.manager | RewardTransactionLedgerTest | [src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java](../../src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java) |
 | com.platinum.menu | CategoryMenuAvailabilityTest | [src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java](../../src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java) |
 | com.platinum.menu | MenuItemSafetyRulesTest | [src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java](../../src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java) |
+| com.platinum.menu | MenuNavigationLayoutTest | [src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java](../../src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java) |
+| com.platinum | PlatinumConfigResourceGuardTest | [src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java](../../src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java) |
+| com.platinum | PlatinumDiagnosticPathTest | [src/test/java/com/platinum/PlatinumDiagnosticPathTest.java](../../src/test/java/com/platinum/PlatinumDiagnosticPathTest.java) |
 | com.platinum.test | MockBukkitExtension | [src/test/java/com/platinum/test/MockBukkitExtension.java](../../src/test/java/com/platinum/test/MockBukkitExtension.java) |
 
 ## Module candidates
@@ -851,6 +918,7 @@
 | CompanionAcquisitionService | [src/main/java/com/platinum/core/adventure/CompanionAcquisitionService.java](../../src/main/java/com/platinum/core/adventure/CompanionAcquisitionService.java) |
 | CompanionMarketplaceService | [src/main/java/com/platinum/core/adventure/CompanionMarketplaceService.java](../../src/main/java/com/platinum/core/adventure/CompanionMarketplaceService.java) |
 | CompanionRescueEncounterService | [src/main/java/com/platinum/core/adventure/CompanionRescueEncounterService.java](../../src/main/java/com/platinum/core/adventure/CompanionRescueEncounterService.java) |
+| WorldAnnouncementService | [src/main/java/com/platinum/core/announcement/WorldAnnouncementService.java](../../src/main/java/com/platinum/core/announcement/WorldAnnouncementService.java) |
 | AuditLogService | [src/main/java/com/platinum/core/audit/AuditLogService.java](../../src/main/java/com/platinum/core/audit/AuditLogService.java) |
 | CombatService | [src/main/java/com/platinum/core/combat/CombatService.java](../../src/main/java/com/platinum/core/combat/CombatService.java) |
 | CombatTagService | [src/main/java/com/platinum/core/combat/CombatTagService.java](../../src/main/java/com/platinum/core/combat/CombatTagService.java) |
@@ -927,6 +995,8 @@
 | ServerSetupApprovalStore | [src/main/java/com/platinum/core/setup/ServerSetupApprovalStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupApprovalStore.java) |
 | ServerSetupAuditStore | [src/main/java/com/platinum/core/setup/ServerSetupAuditStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupAuditStore.java) |
 | ServerSetupConfigBackupStore | [src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java) |
+| ServerSetupWizardSessionStore | [src/main/java/com/platinum/core/setup/ServerSetupWizardSessionStore.java](../../src/main/java/com/platinum/core/setup/ServerSetupWizardSessionStore.java) |
+| TestModeIsolationRegistry | [src/main/java/com/platinum/core/setup/TestModeIsolationRegistry.java](../../src/main/java/com/platinum/core/setup/TestModeIsolationRegistry.java) |
 | AutoSellChestService | [src/main/java/com/platinum/core/shop/AutoSellChestService.java](../../src/main/java/com/platinum/core/shop/AutoSellChestService.java) |
 | NativeSpawnerService | [src/main/java/com/platinum/core/shop/NativeSpawnerService.java](../../src/main/java/com/platinum/core/shop/NativeSpawnerService.java) |
 | ShopService | [src/main/java/com/platinum/core/shop/ShopService.java](../../src/main/java/com/platinum/core/shop/ShopService.java) |
@@ -945,6 +1015,7 @@
 | FeatureOwnershipRegistry | [src/main/java/com/platinum/core/world/FeatureOwnershipRegistry.java](../../src/main/java/com/platinum/core/world/FeatureOwnershipRegistry.java) |
 | FeatureOwnershipService | [src/main/java/com/platinum/core/world/FeatureOwnershipService.java](../../src/main/java/com/platinum/core/world/FeatureOwnershipService.java) |
 | FeatureProvider | [src/main/java/com/platinum/core/world/FeatureProvider.java](../../src/main/java/com/platinum/core/world/FeatureProvider.java) |
+| ResourceBlockProvenanceService | [src/main/java/com/platinum/core/world/ResourceBlockProvenanceService.java](../../src/main/java/com/platinum/core/world/ResourceBlockProvenanceService.java) |
 | WorldLifecyclePreviewService | [src/main/java/com/platinum/core/world/WorldLifecyclePreviewService.java](../../src/main/java/com/platinum/core/world/WorldLifecyclePreviewService.java) |
 | WorldProfileRegistry | [src/main/java/com/platinum/core/world/WorldProfileRegistry.java](../../src/main/java/com/platinum/core/world/WorldProfileRegistry.java) |
 
@@ -953,7 +1024,7 @@
 | File | Key | Default / configured value |
 |---|---|---|
 | src/main/resources/config.yml | core.network.server-id | standalone |
-| src/main/resources/config.yml | core.vitality.enabled | false |
+| src/main/resources/config.yml | core.vitality.enabled | true |
 | src/main/resources/config.yml | core.vitality.start-level | 1 |
 | src/main/resources/config.yml | core.vitality.cap-level | 100 |
 | src/main/resources/config.yml | core.vitality.health.start | 100.0 |
@@ -979,19 +1050,19 @@
 | src/main/resources/config.yml | core.starter-kit.items.water-bottle.enabled | true |
 | src/main/resources/config.yml | core.starter-kit.items.water-bottle.material | POTION |
 | src/main/resources/config.yml | core.tester.enabled | true |
-| src/main/resources/config.yml | core.death-recovery.enabled | false |
-| src/main/resources/config.yml | core.death-recovery.emergency-respawn.enabled | false |
-| src/main/resources/config.yml | core.death-recovery.tombstones.enabled | false |
+| src/main/resources/config.yml | core.death-recovery.enabled | true |
+| src/main/resources/config.yml | core.death-recovery.emergency-respawn.enabled | true |
+| src/main/resources/config.yml | core.death-recovery.tombstones.enabled | true |
 | src/main/resources/config.yml | core.vip.ender-chest.enabled | true |
-| src/main/resources/config.yml | core.atlas.landmarks.enabled | false |
+| src/main/resources/config.yml | core.atlas.landmarks.enabled | true |
 | src/main/resources/config.yml | core.atlas.landmarks.reward-points-per-discovery | 1 |
 | src/main/resources/config.yml | core.atlas.landmarks.landmarks | [] |
-| src/main/resources/config.yml | core.explorer.scope.enabled | false |
+| src/main/resources/config.yml | core.explorer.scope.enabled | true |
 | src/main/resources/config.yml | core.explorer.scope.maximum-range | 24.0 |
 | src/main/resources/config.yml | core.explorer.scope.cooldown-ms | 1200 |
-| src/main/resources/config.yml | core.adventure.enabled | false |
-| src/main/resources/config.yml | core.adventure.bestiary.enabled | false |
-| src/main/resources/config.yml | core.adventure.pets.enabled | false |
+| src/main/resources/config.yml | core.adventure.enabled | true |
+| src/main/resources/config.yml | core.adventure.bestiary.enabled | true |
+| src/main/resources/config.yml | core.adventure.pets.enabled | true |
 | src/main/resources/config.yml | core.adventure.pets.maximum-per-player | 1 |
 | src/main/resources/config.yml | core.adventure.pets.recovery-delay-seconds | 60 |
 | src/main/resources/config.yml | core.adventure.pets.marketplace.enabled | false |
@@ -999,20 +1070,20 @@
 | src/main/resources/config.yml | core.adventure.pets.marketplace.prices.cat | -1 |
 | src/main/resources/config.yml | core.adventure.pets.marketplace.prices.horse | -1 |
 | src/main/resources/config.yml | core.adventure.pets.marketplace.prices.parrot | -1 |
-| src/main/resources/config.yml | core.adventure.pets.progression.enabled | false |
+| src/main/resources/config.yml | core.adventure.pets.progression.enabled | true |
 | src/main/resources/config.yml | core.adventure.pets.progression.xp-per-kill | 5 |
 | src/main/resources/config.yml | core.adventure.pets.progression.experience-per-level | 100 |
 | src/main/resources/config.yml | core.adventure.pets.progression.maximum-level | 20 |
 | src/main/resources/config.yml | core.adventure.pets.progression.range-blocks | 12 |
-| src/main/resources/config.yml | core.adventure.pets.stable.enabled | false |
-| src/main/resources/config.yml | core.adventure.exploration.enabled | false |
+| src/main/resources/config.yml | core.adventure.pets.stable.enabled | true |
+| src/main/resources/config.yml | core.adventure.exploration.enabled | true |
 | src/main/resources/config.yml | core.adventure.exploration.maximum-biomes | 256 |
-| src/main/resources/config.yml | core.adventure.activities.enabled | false |
+| src/main/resources/config.yml | core.adventure.activities.enabled | true |
 | src/main/resources/config.yml | core.adventure.activities.interval-minutes | 60 |
 | src/main/resources/config.yml | core.adventure.activities.duration-minutes | 20 |
 | src/main/resources/config.yml | core.adventure.activities.kills-to-complete | 10 |
 | src/main/resources/config.yml | core.adventure.activities.reward-xp | 50 |
-| src/main/resources/config.yml | core.population.enabled | false |
+| src/main/resources/config.yml | core.population.enabled | true |
 | src/main/resources/config.yml | core.population.respawn-delay-seconds | 60 |
 | src/main/resources/config.yml | core.population.maximum-npcs-per-world | 250 |
 | src/main/resources/config.yml | core.population.maximum-npcs-per-chunk | 4 |
@@ -1020,13 +1091,13 @@
 | src/main/resources/config.yml | core.population.spawn-search-radius | 8 |
 | src/main/resources/config.yml | core.population.gathering-cooldown-ticks | 100 |
 | src/main/resources/config.yml | core.population.movement-speed | 0.15 |
-| src/main/resources/config.yml | core.population.features.spawning | false |
-| src/main/resources/config.yml | core.population.features.roaming | false |
-| src/main/resources/config.yml | core.population.features.combat | false |
-| src/main/resources/config.yml | core.population.features.respawning | false |
-| src/main/resources/config.yml | core.population.features.gathering | false |
-| src/main/resources/config.yml | core.population.features.interactions | false |
-| src/main/resources/config.yml | core.population.features.companions | false |
+| src/main/resources/config.yml | core.population.features.spawning | true |
+| src/main/resources/config.yml | core.population.features.roaming | true |
+| src/main/resources/config.yml | core.population.features.combat | true |
+| src/main/resources/config.yml | core.population.features.respawning | true |
+| src/main/resources/config.yml | core.population.features.gathering | true |
+| src/main/resources/config.yml | core.population.features.interactions | true |
+| src/main/resources/config.yml | core.population.features.companions | true |
 | src/main/resources/config.yml | core.vehicles.enabled | false |
 | src/main/resources/config.yml | core.vehicles.garage.enabled | false |
 | src/main/resources/config.yml | core.vehicles.racing.enabled | false |
@@ -1054,19 +1125,19 @@
 | src/main/resources/config.yml | core.spawn-village.apply-blocks-per-tick | 100 |
 | src/main/resources/config.yml | core.spawn-village.edit-idle-timeout-seconds | 600 |
 | src/main/resources/config.yml | core.quests.enabled | true |
-| src/main/resources/config.yml | core.dungeons.enabled | false |
+| src/main/resources/config.yml | core.dungeons.enabled | true |
 | src/main/resources/config.yml | core.dungeons.instances.enabled | false |
 | src/main/resources/config.yml | core.dungeons.instances.maximum-active | 4 |
 | src/main/resources/config.yml | core.dungeons.instances.approved-templates | [] |
 | src/main/resources/config.yml | core.dungeons.instances.template-crypt | "" |
 | src/main/resources/config.yml | core.dungeons.instances.template-arena | "" |
-| src/main/resources/config.yml | core.dungeons.arena.enabled | false |
-| src/main/resources/config.yml | core.dungeons.parkour.enabled | false |
+| src/main/resources/config.yml | core.dungeons.arena.enabled | true |
+| src/main/resources/config.yml | core.dungeons.parkour.enabled | true |
 | src/main/resources/config.yml | core.dungeons.parkour.courses | [] |
-| src/main/resources/config.yml | core.dungeons.puzzles.enabled | false |
+| src/main/resources/config.yml | core.dungeons.puzzles.enabled | true |
 | src/main/resources/config.yml | core.dungeons.puzzles.courses | [] |
-| src/main/resources/config.yml | core.endgame.dragon.enabled | false |
-| src/main/resources/config.yml | core.endgame.wither.enabled | false |
+| src/main/resources/config.yml | core.endgame.dragon.enabled | true |
+| src/main/resources/config.yml | core.endgame.wither.enabled | true |
 | src/main/resources/config.yml | core.community.enabled | true |
 | src/main/resources/config.yml | core.community.maximum-party-size | 5 |
 | src/main/resources/config.yml | core.community.maximum-guild-size | 50 |
@@ -1137,7 +1208,7 @@
 | src/main/resources/config.yml | core.equipment.mastery.maximum-armour-reduction-total | 0.08 |
 | src/main/resources/config.yml | core.equipment.mastery.durability-save-chance-per-level | 0.02 |
 | src/main/resources/config.yml | core.equipment.mastery.maximum-durability-save-chance | 0.50 |
-| src/main/resources/config.yml | core.equipment.armor-set-bonuses.enabled | false |
+| src/main/resources/config.yml | core.equipment.armor-set-bonuses.enabled | true |
 | src/main/resources/config.yml | core.equipment.armor-set-bonuses.full-set-damage-reduction | 0.02 |
 | src/main/resources/config.yml | core.professions.enabled | true |
 | src/main/resources/config.yml | core.professions.base-xp-per-level | 100 |
@@ -1238,7 +1309,7 @@
 | src/main/resources/config.yml | core.feature-ownership | {} |
 | src/main/resources/config.yml | core.hud.enabled | true |
 | src/main/resources/config.yml | core.hud.update-interval-ticks | 20 |
-| src/main/resources/config.yml | core.hud.health.players-below-name | false |
+| src/main/resources/config.yml | core.hud.health.players-below-name | true |
 | src/main/resources/config.yml | core.hud.health.mobs | true |
 | src/main/resources/config.yml | core.hud.combat-feedback.mob-abilities | true |
 | src/main/resources/config.yml | core.hud.combat-feedback.movement-abilities | true |
@@ -1250,7 +1321,7 @@
 | src/main/resources/config.yml | core.hud.sidebar.rotate-seconds | 10 |
 | src/main/resources/config.yml | core.hud.nameplates.players | true |
 | src/main/resources/config.yml | core.hud.nameplates.mobs | true |
-| src/main/resources/config.yml | core.hud.nameplates.common-mobs-visible | false |
+| src/main/resources/config.yml | core.hud.nameplates.common-mobs-visible | true |
 | src/main/resources/config.yml | core.hud.boss-bars.enabled | true |
 | src/main/resources/config.yml | core.hud.boss-bars.arbitration | true |
 | src/main/resources/config.yml | core.hud.boss-bars.show-events | true |
@@ -1260,14 +1331,14 @@
 | src/main/resources/config.yml | core.hud.titles.enabled | true |
 | src/main/resources/config.yml | core.movement.enabled | true |
 | src/main/resources/config.yml | core.movement.freerunning.enabled | true |
-| src/main/resources/config.yml | core.movement.freerunning.wall-running | false |
+| src/main/resources/config.yml | core.movement.freerunning.wall-running | true |
 | src/main/resources/config.yml | core.movement.freerunning.wall-jumping | true |
-| src/main/resources/config.yml | core.movement.freerunning.vaulting | false |
+| src/main/resources/config.yml | core.movement.freerunning.vaulting | true |
 | src/main/resources/config.yml | core.movement.freerunning.sliding | true |
 | src/main/resources/config.yml | core.movement.freerunning.rolling | true |
 | src/main/resources/config.yml | core.movement.freerunning.double-jump | true |
 | src/main/resources/config.yml | core.movement.freerunning.air-dash | true |
-| src/main/resources/config.yml | core.movement.freerunning.ledge-grab | false |
+| src/main/resources/config.yml | core.movement.freerunning.ledge-grab | true |
 | src/main/resources/config.yml | core.movement.freerunning.combat-roll | true |
 | src/main/resources/config.yml | core.movement.costs.double-jump | 5.0 |
 | src/main/resources/config.yml | core.movement.costs.air-dash | 12.0 |
@@ -1289,43 +1360,43 @@
 | src/main/resources/config.yml | core.movement.unlocks.floor-slide | 10 |
 | src/main/resources/config.yml | core.movement.unlocks.air-dash | 20 |
 | src/main/resources/config.yml | core.movement.unlocks.wall-jump | 20 |
-| src/main/resources/config.yml | core.movement.mountaineering.enabled | false |
-| src/main/resources/config.yml | core.movement.mountaineering.climbing | false |
-| src/main/resources/config.yml | core.movement.mountaineering.ledge-traversal | false |
-| src/main/resources/config.yml | core.movement.mountaineering.controlled-descent | false |
-| src/main/resources/config.yml | core.movement.mountaineering.rope-traversal | false |
-| src/main/resources/config.yml | core.movement.traversal.enabled | false |
-| src/main/resources/config.yml | core.movement.traversal.grappling | false |
-| src/main/resources/config.yml | core.movement.traversal.ziplines | false |
-| src/main/resources/config.yml | core.movement.traversal.rope-swinging | false |
-| src/main/resources/config.yml | core.movement.traversal.ceiling-hanging | false |
-| src/main/resources/config.yml | core.movement.traversal.gliding | false |
-| src/main/resources/config.yml | core.movement.aquatic.enabled | false |
-| src/main/resources/config.yml | core.movement.aquatic.underwater-dash | false |
-| src/main/resources/config.yml | core.movement.aquatic.currents | false |
-| src/main/resources/config.yml | core.flight.enabled | false |
-| src/main/resources/config.yml | core.flight.elytra.enhanced-control | false |
+| src/main/resources/config.yml | core.movement.mountaineering.enabled | true |
+| src/main/resources/config.yml | core.movement.mountaineering.climbing | true |
+| src/main/resources/config.yml | core.movement.mountaineering.ledge-traversal | true |
+| src/main/resources/config.yml | core.movement.mountaineering.controlled-descent | true |
+| src/main/resources/config.yml | core.movement.mountaineering.rope-traversal | true |
+| src/main/resources/config.yml | core.movement.traversal.enabled | true |
+| src/main/resources/config.yml | core.movement.traversal.grappling | true |
+| src/main/resources/config.yml | core.movement.traversal.ziplines | true |
+| src/main/resources/config.yml | core.movement.traversal.rope-swinging | true |
+| src/main/resources/config.yml | core.movement.traversal.ceiling-hanging | true |
+| src/main/resources/config.yml | core.movement.traversal.gliding | true |
+| src/main/resources/config.yml | core.movement.aquatic.enabled | true |
+| src/main/resources/config.yml | core.movement.aquatic.underwater-dash | true |
+| src/main/resources/config.yml | core.movement.aquatic.currents | true |
+| src/main/resources/config.yml | core.flight.enabled | true |
+| src/main/resources/config.yml | core.flight.elytra.enhanced-control | true |
 | src/main/resources/config.yml | core.flight.elytra.stamina-cost | 2.0 |
 | src/main/resources/config.yml | core.flight.elytra.stamina-interval-ms | 1000 |
-| src/main/resources/config.yml | core.flight.elytra.dive-and-pull-up | false |
-| src/main/resources/config.yml | core.flight.elytra.braking | false |
-| src/main/resources/config.yml | core.flight.elytra.emergency-landing | false |
-| src/main/resources/config.yml | core.flight.gliders.parachutes | false |
-| src/main/resources/config.yml | core.flight.gliders.hang-gliders | false |
-| src/main/resources/config.yml | core.flight.gliders.launch-boosts | false |
-| src/main/resources/config.yml | core.flight.gliders.air-dash | false |
-| src/main/resources/config.yml | core.flight.weather.wind | false |
-| src/main/resources/config.yml | core.flight.weather.thermals | false |
-| src/main/resources/config.yml | core.flight.weather.storm-effects | false |
-| src/main/resources/config.yml | core.mobs.enabled | false |
+| src/main/resources/config.yml | core.flight.elytra.dive-and-pull-up | true |
+| src/main/resources/config.yml | core.flight.elytra.braking | true |
+| src/main/resources/config.yml | core.flight.elytra.emergency-landing | true |
+| src/main/resources/config.yml | core.flight.gliders.parachutes | true |
+| src/main/resources/config.yml | core.flight.gliders.hang-gliders | true |
+| src/main/resources/config.yml | core.flight.gliders.launch-boosts | true |
+| src/main/resources/config.yml | core.flight.gliders.air-dash | true |
+| src/main/resources/config.yml | core.flight.weather.wind | true |
+| src/main/resources/config.yml | core.flight.weather.thermals | true |
+| src/main/resources/config.yml | core.flight.weather.storm-effects | true |
+| src/main/resources/config.yml | core.mobs.enabled | true |
 | src/main/resources/config.yml | core.mobs.difficulty-preset | standard |
 | src/main/resources/config.yml | core.mobs.default-level | 1 |
 | src/main/resources/config.yml | core.mobs.max-level | 30 |
-| src/main/resources/config.yml | core.mobs.ranks.hardened | false |
-| src/main/resources/config.yml | core.mobs.ranks.veteran | false |
-| src/main/resources/config.yml | core.mobs.ranks.elite | false |
-| src/main/resources/config.yml | core.mobs.ranks.champion | false |
-| src/main/resources/config.yml | core.mobs.ranks.boss | false |
+| src/main/resources/config.yml | core.mobs.ranks.hardened | true |
+| src/main/resources/config.yml | core.mobs.ranks.veteran | true |
+| src/main/resources/config.yml | core.mobs.ranks.elite | true |
+| src/main/resources/config.yml | core.mobs.ranks.champion | true |
+| src/main/resources/config.yml | core.mobs.ranks.boss | true |
 | src/main/resources/config.yml | core.mobs.ranks.chances.boss | 0.25 |
 | src/main/resources/config.yml | core.mobs.ranks.chances.hardened | 15.0 |
 | src/main/resources/config.yml | core.mobs.ranks.chances.veteran | 8.0 |
@@ -1337,28 +1408,30 @@
 | src/main/resources/config.yml | core.mobs.ranks.multipliers.elite | { health: 1.7, damage: 1.3 } |
 | src/main/resources/config.yml | core.mobs.ranks.multipliers.champion | { health: 2.2, damage: 1.5 } |
 | src/main/resources/config.yml | core.mobs.ranks.multipliers.boss | { health: 3.0, damage: 1.75 } |
-| src/main/resources/config.yml | core.mobs.rank-scaling.enabled | false |
+| src/main/resources/config.yml | core.mobs.rank-scaling.enabled | true |
 | src/main/resources/config.yml | core.mobs.rank-scaling.health-per-level | 0.01 |
 | src/main/resources/config.yml | core.mobs.rank-scaling.maximum-level-multiplier | 1.25 |
-| src/main/resources/config.yml | core.mobs.elite-templates.enabled | false |
+| src/main/resources/config.yml | core.mobs.elite-templates.enabled | true |
 | src/main/resources/config.yml | core.mobs.elite-templates.ability-cooldown-ms | 14000 |
-| src/main/resources/config.yml | core.mobs.packs.enabled | false |
+| src/main/resources/config.yml | core.mobs.equipment.enabled | true |
+| src/main/resources/config.yml | core.mobs.equipment.drop-chance-multiplier | 1.0 |
+| src/main/resources/config.yml | core.mobs.packs.enabled | true |
 | src/main/resources/config.yml | core.mobs.packs.radius | 12 |
 | src/main/resources/config.yml | core.mobs.packs.maximum-size | 5 |
-| src/main/resources/config.yml | core.mobs.spawn-pressure.enabled | false |
+| src/main/resources/config.yml | core.mobs.spawn-pressure.enabled | true |
 | src/main/resources/config.yml | core.mobs.spawn-pressure.radius | 24 |
 | src/main/resources/config.yml | core.mobs.spawn-pressure.maximum-nearby-hostiles | 36 |
-| src/main/resources/config.yml | core.mobs.level-scaling.enabled | false |
+| src/main/resources/config.yml | core.mobs.level-scaling.enabled | true |
 | src/main/resources/config.yml | core.mobs.level-scaling.blocks-from-world-spawn-per-level | 500 |
 | src/main/resources/config.yml | core.mobs.level-scaling.depth-blocks-per-level | 24 |
-| src/main/resources/config.yml | core.mobs.movement.enabled | false |
-| src/main/resources/config.yml | core.mobs.movement.ground-hunter | false |
-| src/main/resources/config.yml | core.mobs.movement.agile-skirmisher | false |
-| src/main/resources/config.yml | core.mobs.movement.climbing | false |
-| src/main/resources/config.yml | core.mobs.movement.aerial-hunter | false |
-| src/main/resources/config.yml | core.mobs.movement.aquatic-hunter | false |
-| src/main/resources/config.yml | core.mobs.movement.crawler | false |
-| src/main/resources/config.yml | core.mobs.movement.ceiling-traversal | false |
+| src/main/resources/config.yml | core.mobs.movement.enabled | true |
+| src/main/resources/config.yml | core.mobs.movement.ground-hunter | true |
+| src/main/resources/config.yml | core.mobs.movement.agile-skirmisher | true |
+| src/main/resources/config.yml | core.mobs.movement.climbing | true |
+| src/main/resources/config.yml | core.mobs.movement.aerial-hunter | true |
+| src/main/resources/config.yml | core.mobs.movement.aquatic-hunter | true |
+| src/main/resources/config.yml | core.mobs.movement.crawler | true |
+| src/main/resources/config.yml | core.mobs.movement.ceiling-traversal | true |
 | src/main/resources/config.yml | core.mobs.movement.crawler-min-range | 2.5 |
 | src/main/resources/config.yml | core.mobs.movement.crawler-max-range | 13.0 |
 | src/main/resources/config.yml | core.mobs.movement.crawler-cooldown-ms | 5500 |
@@ -1380,14 +1453,14 @@
 | src/main/resources/config.yml | core.mobs.movement.aquatic-hunter-max-range | 20.0 |
 | src/main/resources/config.yml | core.mobs.movement.aquatic-hunter-cooldown-ms | 6000 |
 | src/main/resources/config.yml | core.mobs.movement.aquatic-hunter-force | 0.30 |
-| src/main/resources/config.yml | core.mobs.scaling.by-world | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-biome | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-depth | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-distance | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-events | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-player-progression | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-party-size | false |
-| src/main/resources/config.yml | core.mobs.scaling.by-mob-type | false |
+| src/main/resources/config.yml | core.mobs.scaling.by-world | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-biome | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-depth | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-distance | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-events | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-player-progression | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-party-size | true |
+| src/main/resources/config.yml | core.mobs.scaling.by-mob-type | true |
 | src/main/resources/config.yml | core.mobs.scaling.mob-type-multipliers | {} |
 | src/main/resources/config.yml | core.mobs.scaling.event-multiplier | 1.0 |
 | src/main/resources/config.yml | core.mobs.scaling.event-multipliers | {} |
@@ -1459,24 +1532,48 @@
 | src/main/resources/config.yml | core.survival.events.acid-rain-duration-minutes | 3 |
 | src/main/resources/config.yml | core.survival.events.blood-moon-chance-per-check | 0.002 |
 | src/main/resources/config.yml | core.survival.events.blood-moon-duration-minutes | 5 |
-| src/main/resources/config.yml | core.survival.event-director.enabled | false |
+| src/main/resources/config.yml | core.survival.event-director.enabled | true |
 | src/main/resources/config.yml | core.survival.event-director.max-scheduled-events | 32 |
 | src/main/resources/config.yml | core.survival.event-director.maximum-region-blocks | 65536 |
 | src/main/resources/config.yml | core.survival.event-director.action-cooldown-ms | 2000 |
 | src/main/resources/config.yml | core.survival.event-director.minimum-reward-contribution | 10.0 |
 | src/main/resources/config.yml | core.survival.event-director.reward-xp | 50 |
-| src/main/resources/config.yml | core.survival.event-types.zombie-horde | false |
-| src/main/resources/config.yml | core.survival.event-types.supply-drop | false |
-| src/main/resources/config.yml | core.survival.event-types.blizzard | false |
-| src/main/resources/config.yml | core.survival.event-types.heatwave | false |
-| src/main/resources/config.yml | core.survival.event-types.toxic-fog | false |
-| src/main/resources/config.yml | core.survival.event-types.drought | false |
-| src/main/resources/config.yml | core.survival.event-types.flood | false |
-| src/main/resources/config.yml | core.survival.event-types.meteor-shower | false |
+| src/main/resources/config.yml | core.survival.event-types.zombie-horde | true |
+| src/main/resources/config.yml | core.survival.event-types.supply-drop | true |
+| src/main/resources/config.yml | core.survival.event-types.blizzard | true |
+| src/main/resources/config.yml | core.survival.event-types.heatwave | true |
+| src/main/resources/config.yml | core.survival.event-types.toxic-fog | true |
+| src/main/resources/config.yml | core.survival.event-types.drought | true |
+| src/main/resources/config.yml | core.survival.event-types.flood | true |
+| src/main/resources/config.yml | core.survival.event-types.meteor-shower | true |
 | src/main/resources/config.yml | core.progression.base-xp-per-level | 100 |
 | src/main/resources/config.yml | core.progression.increment-per-level | 50 |
 | src/main/resources/config.yml | core.progression.maximum-level | 1000000 |
-| src/main/resources/config.yml | core.progression.character-build-gameplay.enabled | false |
+| src/main/resources/config.yml | core.progression.build.levels-per-point | 5 |
+| src/main/resources/config.yml | core.progression.build.nodes.endurance.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.endurance.attributes.health | 2.0 |
+| src/main/resources/config.yml | core.progression.build.nodes.endurance.attributes.stamina | 5.0 |
+| src/main/resources/config.yml | core.progression.build.nodes.fortitude.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.fortitude.prerequisite | endurance |
+| src/main/resources/config.yml | core.progression.build.nodes.fortitude.attributes.health | 2.0 |
+| src/main/resources/config.yml | core.progression.build.nodes.fortitude.attributes.defence | 0.02 |
+| src/main/resources/config.yml | core.progression.build.nodes.precision.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.precision.attributes.damage | 0.03 |
+| src/main/resources/config.yml | core.progression.build.nodes.efficient_miner.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.efficient_miner.attributes.mining_speed | 0.05 |
+| src/main/resources/config.yml | core.progression.build.nodes.resourcefulness.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.resourcefulness.attributes.gathering_yield | 0.03 |
+| src/main/resources/config.yml | core.progression.build.nodes.trailblazer.cost | 1 |
+| src/main/resources/config.yml | core.progression.build.nodes.trailblazer.prerequisite | precision |
+| src/main/resources/config.yml | core.progression.build.nodes.trailblazer.attributes.stamina | 10.0 |
+| src/main/resources/config.yml | core.progression.build.nodes.trailblazer.attributes.damage | 0.02 |
+| src/main/resources/config.yml | core.progression.build.specialisations.vanguard.attributes.health | 4.0 |
+| src/main/resources/config.yml | core.progression.build.specialisations.vanguard.attributes.defence | 0.03 |
+| src/main/resources/config.yml | core.progression.build.specialisations.scout.attributes.stamina | 15.0 |
+| src/main/resources/config.yml | core.progression.build.specialisations.scout.attributes.damage | 0.02 |
+| src/main/resources/config.yml | core.progression.build.specialisations.artisan.attributes.gathering_yield | 0.05 |
+| src/main/resources/config.yml | core.progression.build.specialisations.artisan.attributes.mining_speed | 0.03 |
+| src/main/resources/config.yml | core.progression.character-build-gameplay.enabled | true |
 | src/main/resources/config.yml | core.progression.ability-unlocks.double_jump | 5 |
 | src/main/resources/config.yml | core.progression.ability-unlocks.combat_roll | 10 |
 | src/main/resources/config.yml | core.progression.ability-unlocks.floor_slide | 10 |
@@ -1493,9 +1590,11 @@
 | src/main/resources/config.yml | core.skills.rewards.farming-harvest-xp | 2 |
 | src/main/resources/config.yml | core.skills.rewards.fishing-catch-xp | 5 |
 | src/main/resources/config.yml | core.skills.rewards.fighting-kill-xp | 3 |
+| src/main/resources/config.yml | core.skills.rewards.fighting-kill-cooldown-seconds | 3 |
 | src/main/resources/config.yml | core.skills.rewards.foraging-block-xp | 1 |
 | src/main/resources/config.yml | core.skills.rewards.excavation-block-xp | 1 |
 | src/main/resources/config.yml | core.skills.rewards.archery-hit-xp | 2 |
+| src/main/resources/config.yml | core.skills.rewards.archery-cooldown-seconds | 1 |
 | src/main/resources/config.yml | core.skills.rewards.defense-damage-xp | 1 |
 | src/main/resources/config.yml | core.skills.rewards.defense-cooldown-seconds | 5 |
 | src/main/resources/config.yml | core.skills.rewards.enchanting-item-xp | 5 |
@@ -1542,6 +1641,27 @@
 | src/main/resources/config.yml | core.forge.upgrades.wooden_pickaxe_reinforcement.enabled | false |
 | src/main/resources/config.yml | core.forge.upgrades.wooden_pickaxe_reinforcement.ingredients.IRON_NUGGET | 8 |
 | src/main/resources/config.yml | core.forge.upgrades.wooden_pickaxe_reinforcement.ingredients.STICK | 2 |
+| src/main/resources/config.yml | core.announcements.enabled | false |
+| src/main/resources/config.yml | core.announcements.minimum-importance | NORMAL |
+| src/main/resources/config.yml | core.announcements.categories.boss-defeats.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.boss-defeats.cooldown-seconds | 30 |
+| src/main/resources/config.yml | core.announcements.categories.elite-defeats.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.elite-defeats.cooldown-seconds | 30 |
+| src/main/resources/config.yml | core.announcements.categories.rare-drops.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.rare-drops.cooldown-seconds | 60 |
+| src/main/resources/config.yml | core.announcements.categories.rare-drops.materials | [] |
+| src/main/resources/config.yml | core.announcements.categories.important-drops.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.important-drops.cooldown-seconds | 120 |
+| src/main/resources/config.yml | core.announcements.categories.important-drops.delay-seconds | 90 |
+| src/main/resources/config.yml | core.announcements.categories.important-drops.materials | [] |
+| src/main/resources/config.yml | core.announcements.categories.world-events.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.world-events.cooldown-seconds | 120 |
+| src/main/resources/config.yml | core.announcements.categories.weather.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.weather.cooldown-seconds | 300 |
+| src/main/resources/config.yml | core.announcements.categories.supply-drops.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.supply-drops.cooldown-seconds | 120 |
+| src/main/resources/config.yml | core.announcements.categories.community.enabled | true |
+| src/main/resources/config.yml | core.announcements.categories.community.cooldown-seconds | 30 |
 | src/main/resources/config.yml | core.shop.auto-sell-chest.enabled | true |
 | src/main/resources/config.yml | core.shop.auto-sell-chest.interval-seconds | 60 |
 | src/main/resources/config.yml | core.shop.spawners.enabled | true |
@@ -2166,12 +2286,12 @@
 | src/main/resources/config.yml | core.shop.products.elytra.price | '5000.00' |
 | src/main/resources/config.yml | core.shop.products.elytra.sell-price | '1250.00' |
 | src/main/resources/config.yml | core.shop.products.elytra.name | Elytra |
-| src/main/resources/config.yml | scoreboard.enabled | false |
+| src/main/resources/config.yml | scoreboard.enabled | true |
 | src/main/resources/config.yml | scoreboard.update-interval | 20 |
 | src/main/resources/config.yml | scoreboard.title | "&b&lPLATINUMRPG" |
-| src/main/resources/config.yml | nametags.enabled | false |
+| src/main/resources/config.yml | nametags.enabled | true |
 | src/main/resources/config.yml | bossbar.rotation-interval | 3000 |
-| src/main/resources/config.yml | bossbar.compass.enabled | false |
+| src/main/resources/config.yml | bossbar.compass.enabled | true |
 | src/main/resources/config.yml | bossbar.compass.display-window | 24 |
 | src/main/resources/config.yml | bossbar.compass.marker | "◆" |
 | src/main/resources/config.yml | bossbar.compass.separator | "│" |
@@ -2215,202 +2335,6 @@
 | src/main/resources/messages/en_us.yml | messages.onboarding.progression.description | "Review skills, professions and progression." |
 | src/main/resources/messages/en_us.yml | messages.onboarding.safety.title | "Review safety and recovery" |
 | src/main/resources/messages/en_us.yml | messages.onboarding.safety.description | "Learn about claims, reports and permanent tombstones." |
-| src/main/resources/plugin.yml | name | platinum-core |
-| src/main/resources/plugin.yml | version | "0.1.0-test" |
-| src/main/resources/plugin.yml | main | com.platinum.Platinum |
-| src/main/resources/plugin.yml | api-version | "26.1" |
-| src/main/resources/plugin.yml | description | "Platinum Core V1: standalone survival, gameplay, and server systems." |
-| src/main/resources/plugin.yml | permissions.platinum.explorer.atlas.description | Access the personal World Atlas and waypoint commands. |
-| src/main/resources/plugin.yml | permissions.platinum.explorer.atlas.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.vip.description | VIP cosmetics and reward eligibility only; grants no staff capabilities. |
-| src/main/resources/plugin.yml | permissions.platinum.vip.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.admin.description | Access Platinum administration tools. |
-| src/main/resources/plugin.yml | permissions.platinum.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.feedback.review.description | Review recent player feedback submissions. |
-| src/main/resources/plugin.yml | permissions.platinum.feedback.review.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.developer.description | Access validated Platinum developer tools. |
-| src/main/resources/plugin.yml | permissions.platinum.developer.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.performance.notify.description | Receive Platinum adaptive performance and server-wide adjustment notices. |
-| src/main/resources/plugin.yml | permissions.platinum.performance.notify.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.view.description | View registered Living Population NPC information. |
-| src/main/resources/plugin.yml | permissions.platinum.population.view.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.tombstone.admin.description | Review interrupted permanent tombstone claims without replaying them. |
-| src/main/resources/plugin.yml | permissions.platinum.tombstone.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.dungeons.instance.bypass.description | Staff-only bypass for managed dungeon instance teleport boundaries. |
-| src/main/resources/plugin.yml | permissions.platinum.dungeons.instance.bypass.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.interact.description | Interact with enabled Living Population services. |
-| src/main/resources/plugin.yml | permissions.platinum.population.interact.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.manage.description | Manage Living Population identities and behaviour. |
-| src/main/resources/plugin.yml | permissions.platinum.population.manage.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.spawn.description | Spawn registered Living Population NPCs. |
-| src/main/resources/plugin.yml | permissions.platinum.population.spawn.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.remove.description | Remove registered Living Population NPCs. |
-| src/main/resources/plugin.yml | permissions.platinum.population.remove.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.debug.description | View read-only Living Population diagnostics. |
-| src/main/resources/plugin.yml | permissions.platinum.population.debug.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.admin.description | Administer Living Population systems. |
-| src/main/resources/plugin.yml | permissions.platinum.population.admin.default | op |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.welcome.description | Use the read-only friendly guide welcome service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.welcome.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.quests.description | Use the read-only friendly guide quest service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.quests.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.exploration.description | Use the read-only friendly guide exploration service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.exploration.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.dungeons.description | Use the read-only friendly guide expedition service. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.guide.dungeons.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.wolf.description | Recruit a wolf companion from a trusted friendly inhabitant. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.horse.description | Recruit a horse companion from a trusted friendly inhabitant. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.recruit.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.board.description | View the friendly NPC quest board. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.board.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.banker.balance.description | View a read-only Platinum account balance at a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.banker.balance.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.gather_wood.description | Accept the gather wood quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.gather_wood.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.monster_hunter.description | Accept the monster hunter quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.monster_hunter.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.angler.description | Accept the angler quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.angler.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.mine_ore.description | Accept the mine ore quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.mine_ore.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.craft_item.description | Accept the craft item quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.craft_item.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.explore_biome.description | Accept the explore biome quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.explore_biome.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.complete_dungeon.description | Accept the complete dungeon quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.complete_dungeon.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.event_participant.description | Accept the event participant quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.event_participant.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.interact_npc.description | Accept the interact npc quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.interact_npc.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.survive_night.description | Accept the survive night quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.survive_night.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.archaeology.description | Accept the archaeology quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.archaeology.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.treasure_hunter.description | Accept the treasure hunter quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.treasure_hunter.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.deliver_item.description | Accept the deliver item quest from a friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.quest.accept.deliver_item.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.wolf.description | Begin a wolf companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.wolf.description | Claim a wolf companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.wolf.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.cat.description | Begin a cat companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.cat.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.cat.description | Claim a cat companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.cat.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.horse.description | Begin a horse companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.horse.description | Claim a horse companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.horse.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.parrot.description | Begin a parrot companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.begin.parrot.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.parrot.description | Claim a parrot companion rescue from a trusted friendly NPC. |
-| src/main/resources/plugin.yml | permissions.platinum.population.action.companion.rescue.claim.parrot.default | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.description | Platinum Moderator role; grants only the listed moderation capabilities. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.reports | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.warn | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.mute | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.kick | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.children.platinum.moderator.tempban | true |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.reports.description | Review and resolve player reports without administrator or developer access. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.reports.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.warn.description | Issue and record player warnings. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.warn.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.mute.description | Apply and remove time-limited chat mutes. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.mute.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.kick.description | Kick players with a recorded reason. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.kick.default | false |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.description | Apply and remove time-limited player bans. |
-| src/main/resources/plugin.yml | permissions.platinum.moderator.tempban.default | false |
-| src/main/resources/plugin.yml | commands.platinum.description | Platinum Core player menu and command root; use /platinum admin for staff controls. |
-| src/main/resources/plugin.yml | commands.platinum.usage | /platinum help | /balance | /pay | /skills | /market | /trade | /admin |
-| src/main/resources/plugin.yml | commands.menu.description | Opens the Platinum Core main menu. |
-| src/main/resources/plugin.yml | commands.menu.usage | /menu |
-| src/main/resources/plugin.yml | commands.population.description | Manages Living Population NPCs and read-only diagnostics. |
-| src/main/resources/plugin.yml | commands.population.usage | /population [status|create|spawn] |
-| src/main/resources/plugin.yml | commands.grave.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.grave.usage | /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
-| src/main/resources/plugin.yml | commands.tombstones.description | View and recover permanent death tombstones. |
-| src/main/resources/plugin.yml | commands.tombstones.usage | /tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]] |
-| src/main/resources/plugin.yml | commands.atlas.description | Opens your World Atlas and manages personal waypoints. |
-| src/main/resources/plugin.yml | commands.atlas.usage | /atlas [list|waypoint] |
-| src/main/resources/plugin.yml | commands.feedback.description | Submit positive or negative feedback to the Platinum team. |
-| src/main/resources/plugin.yml | commands.feedback.usage | /feedback [good|bad <message>|review] |
-| src/main/resources/plugin.yml | commands.vitals.description | View your current Platinum survival status. |
-| src/main/resources/plugin.yml | commands.vitals.usage | /vitals |
-| src/main/resources/plugin.yml | commands.balance.description | "View your Platinum account balance and transaction history." |
-| src/main/resources/plugin.yml | commands.balance.usage | "/balance [player] | history [1-50]" |
-| src/main/resources/plugin.yml | commands.pay.description | "Send Platinum currency to another online player." |
-| src/main/resources/plugin.yml | commands.pay.usage | "/pay <player> <amount>" |
-| src/main/resources/plugin.yml | commands.market.description | "Browse and manage the player marketplace." |
-| src/main/resources/plugin.yml | commands.market.usage | "/market [help|...]" |
-| src/main/resources/plugin.yml | commands.guildbank.description | "Manage your guild treasury." |
-| src/main/resources/plugin.yml | commands.guildbank.usage | "/guildbank balance|deposit|withdraw|status|new" |
-| src/main/resources/plugin.yml | commands.trade.description | "Request and manage player trades." |
-| src/main/resources/plugin.yml | commands.trade.usage | "/trade <player>|accept|deny|cancel" |
-| src/main/resources/plugin.yml | commands.companions.description | "Manage your companion roster." |
-| src/main/resources/plugin.yml | commands.companions.usage | "/companions [roster|inspect|summon|stable]" |
-| src/main/resources/plugin.yml | commands.progress.description | "View Platinum progression." |
-| src/main/resources/plugin.yml | commands.progress.usage | "/progress" |
-| src/main/resources/plugin.yml | commands.xp.description | "View or administer Platinum experience." |
-| src/main/resources/plugin.yml | commands.xp.usage | "/xp" |
-| src/main/resources/plugin.yml | commands.level.description | "View Platinum level." |
-| src/main/resources/plugin.yml | commands.level.usage | "/level" |
-| src/main/resources/plugin.yml | commands.skills.description | "View skills or administer skill XP." |
-| src/main/resources/plugin.yml | commands.skills.usage | "/skills [give|...]" |
-| src/main/resources/plugin.yml | commands.abilities.description | "View unlocked abilities." |
-| src/main/resources/plugin.yml | commands.abilities.usage | "/abilities" |
-| src/main/resources/plugin.yml | commands.ability.description | "Use or inspect an ability." |
-| src/main/resources/plugin.yml | commands.ability.usage | "/ability <...>" |
-| src/main/resources/plugin.yml | commands.survival.description | "View and manage survival systems." |
-| src/main/resources/plugin.yml | commands.survival.usage | "/survival [status|...]" |
-| src/main/resources/plugin.yml | commands.event.description | "View or manage Platinum events." |
-| src/main/resources/plugin.yml | commands.event.usage | "/event [status|...]" |
-| src/main/resources/plugin.yml | commands.moderate.description | "Use permission-gated moderation tools." |
-| src/main/resources/plugin.yml | commands.moderate.usage | "/moderate [reports|warn|mute|kick|tempban]" |
-| src/main/resources/plugin.yml | commands.admin.description | "Open the Platinum staff control panel." |
-| src/main/resources/plugin.yml | commands.admin.usage | "/admin" |
-| src/main/resources/plugin.yml | commands.diagnostics.description | "View Platinum diagnostic reports." |
-| src/main/resources/plugin.yml | commands.diagnostics.usage | "/diagnostics [search|...]" |
-| src/main/resources/plugin.yml | commands.health.description | "View Platinum health diagnostics." |
-| src/main/resources/plugin.yml | commands.health.usage | "/health" |
-| src/main/resources/plugin.yml | commands.modules.description | "View Platinum module readiness." |
-| src/main/resources/plugin.yml | commands.modules.usage | "/modules" |
-| src/main/resources/plugin.yml | commands.platform.description | "View platform diagnostics." |
-| src/main/resources/plugin.yml | commands.platform.usage | "/platform" |
-| src/main/resources/plugin.yml | commands.config.description | "Preview and manage Platinum configuration." |
-| src/main/resources/plugin.yml | commands.config.usage | "/config [preview|...]" |
-| src/main/resources/plugin.yml | commands.setup.description | "Preview and manage server setup." |
-| src/main/resources/plugin.yml | commands.setup.usage | "/setup [preview|wizard|...]" |
-| src/main/resources/plugin.yml | commands.rewards.description | "View reward diagnostics." |
-| src/main/resources/plugin.yml | commands.rewards.usage | "/rewards" |
-| src/main/resources/plugin.yml | commands.money.description | "Administer Platinum balances." |
-| src/main/resources/plugin.yml | commands.money.usage | "/money <player> <add|take> <amount>" |
-| src/main/resources/plugin.yml | commands.economy.description | "Inspect and reconcile the Platinum economy." |
-| src/main/resources/plugin.yml | commands.economy.usage | "/economy [status|reconcile|...]" |
-| src/main/resources/plugin.yml | commands.plugins.description | "Inspect the plugin inventory." |
-| src/main/resources/plugin.yml | commands.plugins.usage | "/plugins" |
-| src/main/resources/plugin.yml | commands.debug.description | "Open Platinum developer diagnostics." |
-| src/main/resources/plugin.yml | commands.debug.usage | "/debug" |
-| src/main/resources/plugin.yml | commands.performance.description | "View adaptive performance diagnostics." |
-| src/main/resources/plugin.yml | commands.performance.usage | "/performance" |
-| src/main/resources/plugin.yml | commands.onboarding.description | "Review or resume optional player onboarding." |
-| src/main/resources/plugin.yml | commands.onboarding.usage | "/onboarding [status|complete|skip|resume]" |
-| src/main/resources/plugin.yml | commands.profile.description | "Export or import a same-UUID player profile." |
-| src/main/resources/plugin.yml | commands.profile.usage | "/profile export|import <uuid>" |
-| src/main/resources/plugin.yml | commands.challenge.description | "Submit or moderate player challenges." |
-| src/main/resources/plugin.yml | commands.challenge.usage | "/challenge [help|...]" |
-| src/main/resources/plugin.yml | commands.recovery.description | "Inspect or reconcile recovery records." |
-| src/main/resources/plugin.yml | commands.recovery.usage | "/recovery [help|...]" |
-| src/main/resources/plugin.yml | commands.dungeon-recovery.description | "Review managed dungeon recovery state." |
-| src/main/resources/plugin.yml | commands.dungeon-recovery.usage | "/dungeon-recovery [help|...]" |
-| src/main/resources/plugin.yml | commands.world.description | "Preview managed world lifecycle state." |
-| src/main/resources/plugin.yml | commands.world.usage | "/world [help|...]" |
-| src/main/resources/plugin.yml | commands.tester.description | "Reset the owner tester profile and balance." |
-| src/main/resources/plugin.yml | commands.tester.usage | "/tester reset" |
 
 ## Documentation
 
@@ -2465,6 +2389,45 @@
 - [ENVIRONMENT_CONTROLLER_V1_ROADMAP_2026-11-14.md](../ENVIRONMENT_CONTROLLER_V1_ROADMAP_2026-11-14.md)
 - [EQUIPMENT_MASTERY_AND_GATHERING.md](../EQUIPMENT_MASTERY_AND_GATHERING.md)
 - [EXTENSION_DEVELOPER_GUIDE.md](../EXTENSION_DEVELOPER_GUIDE.md)
+- [FND-04AA_PLATINUM_MENU_TASK_LIFECYCLE_2026-11-16.md](../FND-04AA_PLATINUM_MENU_TASK_LIFECYCLE_2026-11-16.md)
+- [FND-04AB_FEEDBACK_CENTRE_TASK_OWNERSHIP_2026-11-16.md](../FND-04AB_FEEDBACK_CENTRE_TASK_OWNERSHIP_2026-11-16.md)
+- [FND-04AD_LEGACY_MECHANICS_LISTENER_LIFECYCLE_2026-11-16.md](../FND-04AD_LEGACY_MECHANICS_LISTENER_LIFECYCLE_2026-11-16.md)
+- [FND-04AE_REWARD_MANAGER_LIVE_SCOPE_2026-11-16.md](../FND-04AE_REWARD_MANAGER_LIVE_SCOPE_2026-11-16.md)
+- [FND-04AF_PROGRESSION_GAMEPLAY_SCOPE_GUARD_2026-11-16.md](../FND-04AF_PROGRESSION_GAMEPLAY_SCOPE_GUARD_2026-11-16.md)
+- [FND-04AG_PLUGIN_INVENTORY_TASK_OWNERSHIP_2026-11-16.md](../FND-04AG_PLUGIN_INVENTORY_TASK_OWNERSHIP_2026-11-16.md)
+- [FND-04AH_ADAPTIVE_PERFORMANCE_TASK_OWNERSHIP_2026-11-16.md](../FND-04AH_ADAPTIVE_PERFORMANCE_TASK_OWNERSHIP_2026-11-16.md)
+- [FND-04AI_ADAPTIVE_PERFORMANCE_LIVE_SCOPE_2026-11-16.md](../FND-04AI_ADAPTIVE_PERFORMANCE_LIVE_SCOPE_2026-11-16.md)
+- [FND-04AJ_UI_TASK_RACE_HARDENING_2026-11-16.md](../FND-04AJ_UI_TASK_RACE_HARDENING_2026-11-16.md)
+- [FND-04AK_TEST_MODE_COMMAND_LISTENER_GUARD_2026-11-16.md](../FND-04AK_TEST_MODE_COMMAND_LISTENER_GUARD_2026-11-16.md)
+- [FND-04AL_PUBLIC_API_TEST_MODE_GUARD_2026-11-16.md](../FND-04AL_PUBLIC_API_TEST_MODE_GUARD_2026-11-16.md)
+- [FND-04AM_DIAGNOSTIC_REPORT_SESSION_SCOPING_2026-11-16.md](../FND-04AM_DIAGNOSTIC_REPORT_SESSION_SCOPING_2026-11-16.md)
+- [FND-04AN_SETUP_WIZARD_DRAFT_SESSION_SCOPING_2026-11-16.md](../FND-04AN_SETUP_WIZARD_DRAFT_SESSION_SCOPING_2026-11-16.md)
+- [FND-04AO_SHARED_STORAGE_SCOPE_INVARIANT_2026-11-16.md](../FND-04AO_SHARED_STORAGE_SCOPE_INVARIANT_2026-11-16.md)
+- [FND-04AP_TEST_MODE_SETUP_COMMAND_GRAMMAR_2026-11-16.md](../FND-04AP_TEST_MODE_SETUP_COMMAND_GRAMMAR_2026-11-16.md)
+- [FND-04AQ_TEST_MODE_TAB_COMPLETION_PRIVACY_2026-11-16.md](../FND-04AQ_TEST_MODE_TAB_COMPLETION_PRIVACY_2026-11-16.md)
+- [FND-04AR_EXPANDED_TEST_MODE_ISOLATION_INVENTORY_2026-11-16.md](../FND-04AR_EXPANDED_TEST_MODE_ISOLATION_INVENTORY_2026-11-16.md)
+- [FND-04AS_SERVER_CONFIGURATION_SETUP_RECOVERY_GUARD_2026-11-16.md](../FND-04AS_SERVER_CONFIGURATION_SETUP_RECOVERY_GUARD_2026-11-16.md)
+- [FND-04AT_DIRECT_CONFIG_WRITER_AUDIT_2026-11-16.md](../FND-04AT_DIRECT_CONFIG_WRITER_AUDIT_2026-11-16.md)
+- [FND-04AU_INHERITED_BUKKIT_CONFIG_API_GUARD_2026-11-16.md](../FND-04AU_INHERITED_BUKKIT_CONFIG_API_GUARD_2026-11-16.md)
+- [FND-04AV_CONTENT_DEFINITION_NAMESPACE_2026-11-16.md](../FND-04AV_CONTENT_DEFINITION_NAMESPACE_2026-11-16.md)
+- [FND-04AW_FIRST_PARTY_MODULE_TEST_MODE_GATES_2026-11-16.md](../FND-04AW_FIRST_PARTY_MODULE_TEST_MODE_GATES_2026-11-16.md)
+- [FND-04AX_TEST_SESSION_DIAGNOSTIC_LOG_CONTAINMENT_2026-11-16.md](../FND-04AX_TEST_SESSION_DIAGNOSTIC_LOG_CONTAINMENT_2026-11-16.md)
+- [FND-04AY_ISOLATION_REGISTRY_AND_MODULE_BLOCK_CONTRACT_2026-11-16.md](../FND-04AY_ISOLATION_REGISTRY_AND_MODULE_BLOCK_CONTRACT_2026-11-16.md)
+- [FND-04BA_BLOCK_UNSCOPED_BUKKIT_RESOURCE_COPIES_2026-11-16.md](../FND-04BA_BLOCK_UNSCOPED_BUKKIT_RESOURCE_COPIES_2026-11-16.md)
+- [FND-04BB_CORE_DIAGNOSTIC_SCOPE_FALLBACKS_2026-11-16.md](../FND-04BB_CORE_DIAGNOSTIC_SCOPE_FALLBACKS_2026-11-16.md)
+- [FND-04BC_TEST_MODE_SHUTDOWN_CONFIG_GUARD_2026-11-16.md](../FND-04BC_TEST_MODE_SHUTDOWN_CONFIG_GUARD_2026-11-16.md)
+- [FND-04BD_FIRST_PARTY_GAMEPLAY_ISOLATION_BOUNDARIES_2026-11-16.md](../FND-04BD_FIRST_PARTY_GAMEPLAY_ISOLATION_BOUNDARIES_2026-11-16.md)
+- [FND-04BE_DETACHED_TEST_CONFIG_SNAPSHOT_TEST_2026-11-16.md](../FND-04BE_DETACHED_TEST_CONFIG_SNAPSHOT_TEST_2026-11-16.md)
+- [FND-04BF_SETUP_DRAFT_FAILURE_LOG_CONTAINMENT_2026-11-16.md](../FND-04BF_SETUP_DRAFT_FAILURE_LOG_CONTAINMENT_2026-11-16.md)
+- [FND-04BG_DIAGNOSTIC_REPORT_FAILURE_CONTAINMENT_2026-11-16.md](../FND-04BG_DIAGNOSTIC_REPORT_FAILURE_CONTAINMENT_2026-11-16.md)
+- [FND-04BH_TEST_MODE_READINESS_CATALOGUE_ENTRY_2026-11-16.md](../FND-04BH_TEST_MODE_READINESS_CATALOGUE_ENTRY_2026-11-16.md)
+- [FND-04BI_SCOPE_AWARE_CONVENIENCE_CONSTRUCTORS_2026-11-16.md](../FND-04BI_SCOPE_AWARE_CONVENIENCE_CONSTRUCTORS_2026-11-16.md)
+- [FND-04BJ_DIRECT_PLAYER_API_CONSTRUCTOR_GUARDS_2026-11-16.md](../FND-04BJ_DIRECT_PLAYER_API_CONSTRUCTOR_GUARDS_2026-11-16.md)
+- [FND-04BK_SCOPE_INHERITANCE_CONVENIENCE_CONSTRUCTORS_2026-11-16.md](../FND-04BK_SCOPE_INHERITANCE_CONVENIENCE_CONSTRUCTORS_2026-11-16.md)
+- [FND-04F_NATIVE_AND_CROSS_CUTTING_TEST_MODE_BOUNDARY_AUDIT_2026-11-16.md](../FND-04F_NATIVE_AND_CROSS_CUTTING_TEST_MODE_BOUNDARY_AUDIT_2026-11-16.md)
+- [FND-04X_TEST_MODE_COMMAND_CONTROL_PLANE_2026-11-16.md](../FND-04X_TEST_MODE_COMMAND_CONTROL_PLANE_2026-11-16.md)
+- [FND-04Y_GLOBAL_BOOTSTRAP_SCOPE_GUARDS_2026-11-16.md](../FND-04Y_GLOBAL_BOOTSTRAP_SCOPE_GUARDS_2026-11-16.md)
+- [FND-04Z_PLAYER_QOL_TASK_OWNERSHIP_2026-11-16.md](../FND-04Z_PLAYER_QOL_TASK_OWNERSHIP_2026-11-16.md)
 - [FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md](../FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md)
 - [GAMEPLAY_FEATURE_AND_MODULE_MAP.md](../GAMEPLAY_FEATURE_AND_MODULE_MAP.md)
 - [GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md](../GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md)
@@ -2499,11 +2462,21 @@
 - [PLATINUM_SURVIVAL_SYSTEM.md](../PLATINUM_SURVIVAL_SYSTEM.md)
 - [PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md](../PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md)
 - [PLATINUMBRIDGE_BLUEPRINT.md](../PLATINUMBRIDGE_BLUEPRINT.md)
+- [PLATINUMBRIDGE_COMPILE_REPAIR_2026-11-15.md](../PLATINUMBRIDGE_COMPILE_REPAIR_2026-11-15.md)
 - [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](../PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)
+- [PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md](../PLATINUMBRIDGE_FINALIZED_V2_POSITION_AND_NEXT_WORK_2026-11-16.md)
 - [PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md](../PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md)
+- [PLATINUMBRIDGE_MARKETPLACE_RESTORE_COMPILE_FIX_2026-11-15.md](../PLATINUMBRIDGE_MARKETPLACE_RESTORE_COMPILE_FIX_2026-11-15.md)
 - [PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md)
+- [PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md](../PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md)
 - [PLATINUMBRIDGE_PUBLIC_API_V1.md](../PLATINUMBRIDGE_PUBLIC_API_V1.md)
+- [PLATINUMBRIDGE_PX01_CHARACTER_SOURCE_AUDIT_2026-11-17.md](../PLATINUMBRIDGE_PX01_CHARACTER_SOURCE_AUDIT_2026-11-17.md)
+- [PLATINUMBRIDGE_PX06_SHOP_CATALOGUE_AUDIT_2026-11-17.md](../PLATINUMBRIDGE_PX06_SHOP_CATALOGUE_AUDIT_2026-11-17.md)
+- [PLATINUMBRIDGE_PX07_WORLD_ANNOUNCEMENTS_2026-11-17.md](../PLATINUMBRIDGE_PX07_WORLD_ANNOUNCEMENTS_2026-11-17.md)
 - [PLATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md](../PLATINUMBRIDGE_SHARED_FRAMEWORK_REGISTER_2026-11-13.md)
+- [PLATINUMBRIDGE_TEST_FAILURE_DIAGNOSIS_2026-11-15.md](../PLATINUMBRIDGE_TEST_FAILURE_DIAGNOSIS_2026-11-15.md)
+- [PLATINUMBRIDGE_TEST_SOURCE_COMPILE_FIX_2026-11-15.md](../PLATINUMBRIDGE_TEST_SOURCE_COMPILE_FIX_2026-11-15.md)
+- [PLATINUMBRIDGE_V1_6_DIAGNOSTIC_REPORT_FIX_2026-11-17.md](../PLATINUMBRIDGE_V1_6_DIAGNOSTIC_REPORT_FIX_2026-11-17.md)
 - [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md](../PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md)
@@ -2553,6 +2526,8 @@
 - [PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_04C_EXPLORER_SCOPE_SERVICE_RELOAD_2026-11-16.md](../PLATINUMBRIDGE_V2_04C_EXPLORER_SCOPE_SERVICE_RELOAD_2026-11-16.md)
+- [PLATINUMBRIDGE_V2_04E2_SERVICE_OWNED_CONFIG_RELOAD_2026-11-15.md](../PLATINUMBRIDGE_V2_04E2_SERVICE_OWNED_CONFIG_RELOAD_2026-11-15.md)
+- [PLATINUMBRIDGE_V2_04G_COMMAND_AUTHORIZATION_CONVERGENCE_2026-11-15.md](../PLATINUMBRIDGE_V2_04G_COMMAND_AUTHORIZATION_CONVERGENCE_2026-11-15.md)
 - [PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_B_PROFILE_LIFECYCLE_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_C_ONBOARDING_PROGRESS_2026-11-12.md)
@@ -2560,14 +2535,13 @@
 - [PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md)
@@ -2578,9 +2552,10 @@
 - [PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md)
@@ -2588,6 +2563,8 @@
 - [PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B7_PER_SETTING_APPROVAL_MODEL_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B8_SPAWN_PREVIEW_VALIDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B9_APPROVAL_READINESS_GATE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07B22_TRANSACTION_SAFE_ONBOARDING_2026-11-15.md](../PLATINUMBRIDGE_V2_07B22_TRANSACTION_SAFE_ONBOARDING_2026-11-15.md)
+- [PLATINUMBRIDGE_V2_07B23_PLAYER_HELP_DIRECTORY_2026-11-15.md](../PLATINUMBRIDGE_V2_07B23_PLAYER_HELP_DIRECTORY_2026-11-15.md)
 - [PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B21_TRANSACTION_STATE_MACHINE_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md)
@@ -2614,6 +2591,7 @@
 - [PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_P2_02_CHARACTER_STAT_PROVIDER_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md](../PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_08_P2_04_CONFIGURABLE_CHARACTER_BUILD_CATALOGUE_2026-11-15.md](../PLATINUMBRIDGE_V2_08_P2_04_CONFIGURABLE_CHARACTER_BUILD_CATALOGUE_2026-11-15.md)
 - [PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md](../PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md)
@@ -2621,8 +2599,8 @@
 - [PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md)
@@ -2657,7 +2635,6 @@
 - [PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md](../PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md)
@@ -2665,6 +2642,7 @@
 - [PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md)
@@ -2697,8 +2675,10 @@
 - [PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_ARCHIVE_REVIEW_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md](../PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_FEATURE_REGISTER.md](../PLATINUMBRIDGE_V2_FEATURE_REGISTER.md)
+- [PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md](../PLATINUMBRIDGE_V2_FOUNDING_SETUP_TEST_MODE_AND_BEDROCK_FIRST_PLAN_2026-11-16.md)
 - [PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md](../PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md)
 - [PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md](../PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md)
+- [PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md](../PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md)
 - [PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md](../PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md](../PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md](../PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md)
@@ -2744,7 +2724,9 @@
 - [V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md](../V1_PLAYER_QUALITY_OF_LIFE_AND_FEEDBACK_SPEC_2026-11-14.md)
 - [V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md](../V1_PLAYER_VITALITY_PROGRESSION_SPEC_2026-11-14.md)
 - [V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md](../V1_TOMBSTONE_BATCH_PROGRESS_2026-11-13.md)
+- [V1_TOMBSTONE_CLAIM_RECOVERY_HARNESS_2026-11-15.md](../V1_TOMBSTONE_CLAIM_RECOVERY_HARNESS_2026-11-15.md)
 - [V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md](../V1_TOMBSTONE_SOURCE_AUDIT_2026-11-14.md)
+- [V1_TRADE_ESCROW_DURABLE_FILE_HARDENING_2026-11-15.md](../V1_TRADE_ESCROW_DURABLE_FILE_HARDENING_2026-11-15.md)
 - [V2_08_PROGRESS.md](../V2_08_PROGRESS.md)
 
 ## Resources and workflows
