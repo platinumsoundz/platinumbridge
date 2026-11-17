@@ -1124,11 +1124,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void openCommunityCategory(Player player) {
         openCategoryMenu(player, MenuPage.COMMUNITY_HUB, "Community",
                 new CategoryEntry(10, moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                        "Community Hub", "Friends, parties, guilds and mailbox."),
-                new CategoryEntry(12, tradingEnabled() ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                        "Friends", "View friends and manage requests."),
+                new CategoryEntry(12, moduleEnabled("community") ? Material.SHIELD : Material.GRAY_STAINED_GLASS_PANE,
+                        "Groups & Guilds", "Open your party, guild, faction and settlement controls."),
+                new CategoryEntry(14, moduleEnabled("community") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Mailbox", "Read community mail and notifications."),
+                new CategoryEntry(16, tradingEnabled() ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
                         "Player Trading", "Browse online players and send secure trade requests."),
-                new CategoryEntry(14, tradingEnabled() ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                        "Trade Requests", "Review incoming player trade invitations."));
+                new CategoryEntry(28, tradingEnabled() ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Trade Requests", "Review incoming player trade invitations."),
+                new CategoryEntry(30, moduleEnabled("community") ? Material.BARRIER : Material.GRAY_STAINED_GLASS_PANE,
+                        "Community Tools", "Blocks, teleport requests and community settings."));
     }
 
     private void openEconomyCategory(Player player) {
@@ -1240,14 +1246,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 }
             }
             case COMMUNITY_HUB -> {
-                if (slot == 10) openCommunity(player);
-                else if (slot == 12) {
+                if (slot == 10) openCommunityPlayers(player, "friends");
+                else if (slot == 12) openCommunityGroups(player);
+                else if (slot == 14) openCommunityMail(player);
+                else if (slot == 16) {
                     if (tradingEnabled()) openTradePlayers(player, 0);
                     else unavailable(player, tradingUnavailableReason());
-                } else if (slot == 14) {
+                } else if (slot == 28) {
                     if (tradingEnabled()) openTradeRequests(player, 0);
                     else unavailable(player, tradingUnavailableReason());
-                }
+                } else if (slot == 30) openCommunity(player);
             }
             case ECONOMY_HUB -> {
                 if (slot == 10) { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
