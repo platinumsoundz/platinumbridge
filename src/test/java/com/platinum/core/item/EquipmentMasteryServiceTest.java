@@ -52,6 +52,19 @@ class EquipmentMasteryServiceTest {
     }
 
     @Test
+    void experienceThresholdsBoundAllPublicRuleInputs() {
+        assertEquals(0L, EquipmentMasteryService.totalXpForLevel(1, -10L, -20L, 200));
+        assertEquals(1L, EquipmentMasteryService.totalXpForLevel(2, -10L, -20L, 200));
+        assertEquals(1, EquipmentMasteryService.levelForExperience(0L, -10L, -20L, 200));
+        assertEquals(1, EquipmentMasteryService.levelForExperience(0L, Long.MAX_VALUE,
+                Long.MAX_VALUE, Integer.MAX_VALUE));
+        assertEquals(100, EquipmentMasteryService.levelForExperience(Long.MAX_VALUE,
+                1L, 0L, Integer.MAX_VALUE));
+        assertTrue(EquipmentMasteryService.totalXpForLevel(100, Long.MAX_VALUE,
+                Long.MAX_VALUE, Integer.MAX_VALUE) > 0L);
+    }
+
+    @Test
     void masteryStatBonusesRespectCapsAndIgnoreInvalidValues() {
         assertEquals(0.0D, EquipmentMasteryService.boundedBonus(-2, 0.01D, 0.20D));
         assertEquals(0.05D, EquipmentMasteryService.boundedBonus(5, 0.01D, 0.20D), 0.000001D);
