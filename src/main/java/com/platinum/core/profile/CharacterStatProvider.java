@@ -47,7 +47,9 @@ public final class CharacterStatProvider {
                 if (amount == null || !Double.isFinite(amount)) {
                     throw new IllegalArgumentException("Character stat source values must be finite.");
                 }
-                copiedSources.put(sourceId, amount);
+                if (copiedSources.putIfAbsent(sourceId, amount) != null) {
+                    throw new IllegalArgumentException("Duplicate character stat source ID: " + sourceId);
+                }
                 sourceTotal += amount;
             }
             if (!Double.isFinite(sourceTotal) || !approximatelyEqual(sourceTotal, bonus)
@@ -76,6 +78,9 @@ public final class CharacterStatProvider {
                 }
                 copiedValues.put(id, value);
             });
+            if (enabled && !copiedValues.keySet().equals(DEFINITIONS.keySet())) {
+                throw new IllegalArgumentException("Enabled character stat snapshots must contain every canonical stat.");
+            }
             values = Collections.unmodifiableMap(copiedValues);
             if (!enabled && !values.isEmpty()) {
                 throw new IllegalArgumentException("Disabled character stats cannot expose active values.");
@@ -152,8 +157,8 @@ public final class CharacterStatProvider {
     }
 
     private static String requireSourceId(String value) {
-        String id = requireText(value, "sourceId");
-        if (id.length() > 96 || !id.matches("[a-zA-Z0-9][a-zA-Z0-9._:-]{0,95}")) {
+        String id = requireText(value, "sourceId").toLowerCase(java.util.Locale.ROOT);
+        if (id.length() > 96 || !id.matches("[a-z0-9][a-z0-9._:-]{0,95}")) {
             throw new IllegalArgumentException("Invalid character stat source ID.");
         }
         return id;
