@@ -4455,7 +4455,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         ? "Unselected" : com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(service.specialisation(profile))),
                 legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige"),
                 legacy(NamedTextColor.GRAY, "") + "Tracked skills: " + skillCount,
-                legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None" : activeProfession)));
+                legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None"
+                        : com.platinum.core.profession.ProfessionProgressionLabels.displayName(activeProfession))));
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
         int index = 0;
         for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
@@ -4463,7 +4464,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             boolean unlocked = service.isUnlocked(profile, node.id());
             boolean canUnlock = service.canUnlock(profile, node.id());
             List<String> lore = new ArrayList<>();
-            lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost() + " build point");
+            lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost()
+                    + (node.cost() == 1 ? " build point" : " build points"));
             if (!node.prerequisites().isEmpty()) {
                 lore.add(legacy(NamedTextColor.GRAY, "") + "Requires all: "
                         + node.prerequisites().stream().sorted().map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName).collect(java.util.stream.Collectors.joining(", ")));
