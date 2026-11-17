@@ -8,6 +8,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentMasteryCombatRulesTest {
     @Test
+    void rewardsMoreMasteryForStrongerAndHigherLevelHostiles() {
+        assertEquals(2L, EquipmentMasteryCombatRules.experienceForTarget("common", 1));
+        assertEquals(4L, EquipmentMasteryCombatRules.experienceForTarget("veteran", 1));
+        assertEquals(11L, EquipmentMasteryCombatRules.experienceForTarget("elite", 30));
+        assertEquals(20L, EquipmentMasteryCombatRules.experienceForTarget("boss", 100));
+        assertEquals(2L, EquipmentMasteryCombatRules.experienceForTarget("unknown", 1));
+    }
+
+    @Test
     void allowsOneClaimForAnItemAgainstEachTarget() {
         UUID player = UUID.randomUUID();
         String item = UUID.randomUUID().toString();
