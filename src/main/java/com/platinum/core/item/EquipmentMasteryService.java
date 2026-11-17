@@ -217,38 +217,38 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     public double weaponDamageBonus(ItemStack item, Progress progress) {
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D));
-        return Math.min(maximum, weaponDamageBonus(progress)
-                * itemUpgradeMultiplier(item, "mastery.damage_multiplier"));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D);
+        return EquipmentMasteryCombatRules.boundedNonNegative(weaponDamageBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.damage_multiplier"), maximum);
     }
 
     public double projectileDamageBonus(ItemStack item, Progress progress) {
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
-        return Math.min(maximum, projectileDamageBonus(progress)
-                * itemUpgradeMultiplier(item, "mastery.projectile_multiplier"));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D);
+        return EquipmentMasteryCombatRules.boundedNonNegative(projectileDamageBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.projectile_multiplier"), maximum);
     }
 
     public double armourDamageReduction(ItemStack item, Progress progress) {
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D));
-        return Math.min(maximum, armourDamageReduction(progress)
-                * itemUpgradeMultiplier(item, "mastery.defence_multiplier"));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D);
+        return EquipmentMasteryCombatRules.boundedNonNegative(armourDamageReduction(progress)
+                * itemUpgradeMultiplier(item, "mastery.defence_multiplier"), maximum);
     }
 
     public double miningExperienceBonus(ItemStack item, Progress progress) {
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-mining-experience-bonus", 0.20D));
-        return Math.min(maximum, miningExperienceBonus(progress)
-                * itemUpgradeMultiplier(item, "mastery.mining_multiplier"));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-mining-experience-bonus", 0.20D);
+        return EquipmentMasteryCombatRules.boundedNonNegative(miningExperienceBonus(progress)
+                * itemUpgradeMultiplier(item, "mastery.mining_multiplier"), maximum);
     }
 
     public double durabilitySaveChance(ItemStack item, Progress progress) {
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-durability-save-chance", 0.50D));
-        return Math.min(maximum, durabilitySaveChance(progress)
-                * itemUpgradeMultiplier(item, "mastery.durability_multiplier"));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-durability-save-chance", 0.50D);
+        return EquipmentMasteryCombatRules.boundedNonNegative(durabilitySaveChance(progress)
+                * itemUpgradeMultiplier(item, "mastery.durability_multiplier"), maximum);
     }
 
     private double itemUpgradeMultiplier(ItemStack item, String attributeKey) {
@@ -488,9 +488,10 @@ public final class EquipmentMasteryService implements Listener {
         Double bonus = projectile.getPersistentDataContainer().get(
                 projectileDamageBonusKey, PersistentDataType.DOUBLE);
         if (bonus == null || !Double.isFinite(bonus) || bonus <= 0.0D) return;
-        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
-        event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
+        double maximum = plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D);
+        double boundedBonus = EquipmentMasteryCombatRules.boundedNonNegative(bonus, maximum);
+        if (boundedBonus > 0.0D) event.setDamage(event.getDamage() * (1.0D + boundedBonus));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
