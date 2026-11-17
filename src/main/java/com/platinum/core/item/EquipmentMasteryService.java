@@ -556,7 +556,7 @@ public final class EquipmentMasteryService implements Listener {
     public void markSpawnerMobs(CreatureSpawnEvent event) {
         if (!(event.getEntity() instanceof Monster)) return;
         String reason = event.getSpawnReason().name();
-        if (Set.of("SPAWNER", "SPAWNER_EGG", "DISPENSE_EGG", "TRIAL_SPAWNER").contains(reason)) {
+        if (com.platinum.core.world.MobSpawnRewardPolicy.suppressGameplayRewards(reason)) {
             event.getEntity().getPersistentDataContainer()
                     .set(noMasteryXpKey, PersistentDataType.BYTE, (byte) 1);
         }
