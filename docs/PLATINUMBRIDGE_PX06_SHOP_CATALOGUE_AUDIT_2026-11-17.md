@@ -30,6 +30,7 @@ The archive contains 28 shop YAML files and 28 section YAML files. Six root shop
 - 1,571 products have buying enabled; 9 are sell-only.
 - 1,452 products have selling enabled; 128 are buy-only.
 - 1,443 products have both directions enabled.
+- The 9 sell-only rows are Bee Nest, Wither Skeleton Skull, Skeleton Skull, Creeper Head, Zombie Head, Dragon Head, Enchanted Golden Apple, Poisonous Potato and Wet Sponge.
 - No product with both directions enabled has a sell price above its buy price in this export.
 - The export uses 1,334 distinct Bukkit material names. Thirty-one material types appear more than once, including 43 enchanted books, 39 spawners, 35 each of potion/splash-potion/lingering-potion, 34 tipped arrows and 8 goat horns.
 - Variant-specific source fields include 139 potion-type declarations, 43 enchantment declarations, 39 spawner types, 8 goat-horn instruments, 130 stack-size declarations and firework metadata fields.
