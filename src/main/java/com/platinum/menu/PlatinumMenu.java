@@ -5033,12 +5033,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + definition.maximumLevel());
         if (!definition.linkedAttributes().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
-                    + definition.linkedAttributes().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
+                    + definition.linkedAttributes().stream().sorted()
+                        .map(com.platinum.core.profile.CharacterBuildDisplayLabels::attributeName)
+                        .collect(java.util.stream.Collectors.joining(", ")));
         }
         if (!definition.attributeBonusesPerLevel().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Character bonuses earned per level after level 1:");
             definition.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
-                    .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + entry.getKey().replace('_', ' ')
+                    .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(entry.getKey())
                             + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
         }
         if (!definition.rewardSourceIds().isEmpty()) {
@@ -5078,7 +5080,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         boolean requireActiveJob = plugin.getConfig().getBoolean("core.professions.require-active-job", false);
         inventory.setItem(4, button(Material.ANVIL,
                 legacy(NamedTextColor.GREEN, "") + "Your Active Job: " + (service.activeJob(profile).isEmpty()
-                        ? "None" : service.activeJob(profile)),
+                        ? "None" : com.platinum.core.profession.ProfessionProgressionLabels.displayName(service.activeJob(profile))),
                 requireActiveJob ? "Cash rewards require your selected active job."
                         : "Cash rewards are automatic; you do not need to select a job.",
                 "Selecting one job gives it a 25% profession XP bonus.",
@@ -5108,7 +5110,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Clear Active Job",
                 service.activeJob(profile).isEmpty() ? "No active job is selected."
-                        : "Current: " + service.activeJob(profile),
+                        : "Current: " + com.platinum.core.profession.ProfessionProgressionLabels.displayName(service.activeJob(profile)),
                 "Requires confirmation; profession XP is kept."));
         inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 returnTarget == 2 ? "Return to Character." : "Return to Skills & Progression."));
