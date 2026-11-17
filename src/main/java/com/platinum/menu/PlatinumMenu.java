@@ -4499,9 +4499,29 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var value = snapshot.values().get(id);
         double total = value == null ? definition.baseValue() : value.value();
         double bonus = value == null ? 0.0D : value.bonus();
-        return definition.displayName() + ": " + String.format(java.util.Locale.ROOT, "%.2f", total)
+        String summary = definition.displayName() + ": " + String.format(java.util.Locale.ROOT, "%.2f", total)
                 + " (base " + String.format(java.util.Locale.ROOT, "%.2f", definition.baseValue())
                 + ", bonus +" + String.format(java.util.Locale.ROOT, "%.2f", bonus) + ")";
+        if (value == null || value.sources().isEmpty()) return summary + " • no active source bonus";
+        String sources = value.sources().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> characterStatSourceLabel(entry.getKey()) + " +"
+                        + String.format(java.util.Locale.ROOT, "%.2f", entry.getValue()))
+                .collect(java.util.stream.Collectors.joining(", "));
+        return summary + " • " + sources;
+    }
+
+    private String characterStatSourceLabel(String sourceId) {
+        if (sourceId.startsWith("skill:")) {
+            return sourceId.substring("skill:".length()).replace('_', ' ') + " skill";
+        }
+        if (sourceId.startsWith("build:")) {
+            return sourceId.substring("build:".length()).replace('_', ' ') + " node";
+        }
+        if (sourceId.startsWith("specialisation:")) {
+            return sourceId.substring("specialisation:".length()).replace('_', ' ') + " specialisation";
+        }
+        return sourceId;
     }
 
     private void handleCharacterBuildClick(Player player, int slot) {
