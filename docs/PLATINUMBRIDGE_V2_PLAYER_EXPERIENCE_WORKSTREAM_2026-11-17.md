@@ -206,3 +206,11 @@ All PX batches are **APPROVED / PLANNED**, not implemented by this planning docu
 - Skill detail screens explain configured per-level stat bonuses and supported reward-source IDs; skill list display/click order is aligned.
 - Community category entry points are flattened into Friends, Groups & Guilds, Mailbox, Player Trading, Trade Requests and Community Tools, with click-time guards and updated regression tests.
 - Source-only; local Gradle verification and in-game acceptance are still required. No live server, economy, deployment, merge, release or Test Mode changes.
+
+
+### Shared menu navigation foundation — 2026-11-17
+
+- Added reusable bottom-centre navigation slot calculation and unit tests for 9–54 slot inventories.
+- Migrated category roots, Character/Profile/Survival/Progression/Skills/Professions/Equipment Mastery/skill details/Forge and shop/market back controls to the shared bottom-centre slot.
+- Category roots use a back arrow to close; Emergency Respawn now sits at the bottom-left of Player & Profile and its confirmation back control is bottom-centre.
+- Reset/destructive actions remain separate and explicitly confirmed. Local build/test and in-game acceptance are pending.
