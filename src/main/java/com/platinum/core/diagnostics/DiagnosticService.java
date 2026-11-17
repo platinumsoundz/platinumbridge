@@ -207,31 +207,31 @@ public final class DiagnosticService {
         long errors = actionable.stream().filter(e -> e.severity() == DiagnosticSeverity.ERROR).count();
         long critical = actionable.stream().filter(e -> e.severity() == DiagnosticSeverity.CRITICAL).count();
         StringBuilder report = new StringBuilder(512);
-        report.append("PlatinumBridge Diagnostic Report\\n")
-                .append("Generated: ").append(generatedAt).append('\\n')
-                .append("Actionable conditions: ").append(actionable.size()).append('\\n')
+        report.append("PlatinumBridge Diagnostic Report\n")
+                .append("Generated: ").append(generatedAt).append('\n')
+                .append("Actionable conditions: ").append(actionable.size()).append('\n')
                 .append("WARNING: ").append(warnings).append(" | ERROR: ").append(errors)
-                .append(" | CRITICAL: ").append(critical).append('\\n')
-                .append("Routine informational entries omitted: ").append(info).append('\\n')
+                .append(" | CRITICAL: ").append(critical).append('\n')
+                .append("Routine informational entries omitted: ").append(info).append('\n')
                 .append("Entries omitted because the bounded collector was full: ").append(dropped)
-                .append("\\n\\n");
+                .append("\n\n");
         for (DiagnosticEntry entry : actionable) {
             report.append(entry.id()).append(" [").append(entry.severity()).append("] ")
-                    .append(entry.phase()).append(" / ").append(entry.system()).append('\\n')
-                    .append("  First seen: ").append(entry.firstSeen()).append('\\n')
-                    .append("  Last seen: ").append(entry.lastSeen()).append('\\n')
-                    .append("  Occurrences: ").append(entry.occurrences()).append('\\n')
-                    .append("  Message: ").append(entry.message()).append('\\n');
+                    .append(entry.phase()).append(" / ").append(entry.system()).append('\n')
+                    .append("  First seen: ").append(entry.firstSeen()).append('\n')
+                    .append("  Last seen: ").append(entry.lastSeen()).append('\n')
+                    .append("  Occurrences: ").append(entry.occurrences()).append('\n')
+                    .append("  Message: ").append(entry.message()).append('\n');
             if (!entry.exceptionType().isBlank()) {
-                report.append("  Exception: ").append(entry.exceptionType()).append('\\n');
+                report.append("  Exception: ").append(entry.exceptionType()).append('\n');
             }
             if (entry.recovered()) {
-                report.append("  Recovery: ").append(entry.recoveryMessage()).append('\\n');
+                report.append("  Recovery: ").append(entry.recoveryMessage()).append('\n');
             }
-            report.append('\\n');
+            report.append('\n');
         }
         if (actionable.isEmpty()) {
-            report.append("No warnings, errors, or critical diagnostics were recorded.\\n");
+            report.append("No warnings, errors, or critical diagnostics were recorded.\n");
         }
         return report.toString();
     }
