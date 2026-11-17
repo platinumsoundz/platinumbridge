@@ -19,6 +19,15 @@ class QuestPrerequisiteRulesTest {
         assertTrue(QuestPrerequisiteRules.isAvailable("complete_dungeon", completed::contains));
     }
 
+    @Test void prerequisiteIdsHavePlayerFacingQuestTitles() {
+        assertEquals("Far and Wide", QuestPrerequisiteRules.displayName("explore_biome"));
+        assertEquals("Careful Excavation", QuestPrerequisiteRules.displayName("archaeology"));
+        assertEquals("Buried Secrets", QuestPrerequisiteRules.displayName("treasure_hunter"));
+        assertEquals("Dungeon Delver", QuestPrerequisiteRules.displayName("complete_dungeon"));
+        assertEquals("unlisted quest", QuestPrerequisiteRules.displayName("unlisted_quest"));
+        assertEquals("Unknown quest", QuestPrerequisiteRules.displayName(" "));
+    }
+
     @Test void unknownQuestsHaveNoPrerequisitesAndNullInputsFailClosed() {
         assertTrue(QuestPrerequisiteRules.prerequisites("unlisted").isEmpty());
         assertFalse(QuestPrerequisiteRules.isAvailable(null, Set.of()::contains));
