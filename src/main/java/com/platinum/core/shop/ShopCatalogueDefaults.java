@@ -5,6 +5,8 @@ import org.bukkit.Material;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Set;
+import java.util.HashSet;
+import java.util.Collection;
 
 /**
  * Deterministic fallback pricing for vanilla items not explicitly configured
@@ -26,6 +28,20 @@ public final class ShopCatalogueDefaults {
     public static boolean isEligible(Material material) {
         return material != null && material.isItem() && !material.isAir()
                 && !NEVER_SELL_AS_VANILLA.contains(material.name());
+    }
+
+    /**
+     * Materials already represented by a generic vanilla product. Metadata
+     * variants do not suppress the generated plain-material entry.
+     */
+    static Set<Material> genericProductMaterials(Collection<ShopService.ShopProduct> products) {
+        Set<Material> materials = new HashSet<>();
+        for (ShopService.ShopProduct product : products) {
+            if (product.itemTemplate() == null && product.spawnerType().isBlank()) {
+                materials.add(product.material());
+            }
+        }
+        return Set.copyOf(materials);
     }
 
     public static String category(Material material) {
