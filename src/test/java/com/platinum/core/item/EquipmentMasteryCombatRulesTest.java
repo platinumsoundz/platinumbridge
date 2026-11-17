@@ -8,6 +8,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentMasteryCombatRulesTest {
     @Test
+    void vanillaBossesReceiveBossRankMasteryExperienceEvenWithoutCustomRankData() {
+        assertEquals("boss", EquipmentMasteryCombatRules.rankForTarget(null, true));
+        assertEquals("boss", EquipmentMasteryCombatRules.rankForTarget("elite", true));
+        assertEquals("elite", EquipmentMasteryCombatRules.rankForTarget(" ELITE ", false));
+        assertEquals("common", EquipmentMasteryCombatRules.rankForTarget(null, false));
+    }
+
+    @Test
     void acceptsHostileMobsAndExplicitBossTargetsButNotOrdinaryPassiveEntities() {
         assertTrue(EquipmentMasteryCombatRules.isEligibleTarget(true, false, null));
         assertTrue(EquipmentMasteryCombatRules.isEligibleTarget(false, true, null));
