@@ -237,6 +237,10 @@ public final class TombstoneTransactionJournal {
         if (!safePath(path)) throw new IOException("Unsafe tombstone journal path: " + path);
     }
 
+    private void requireLoaded() {
+        if (!loaded) throw new IllegalStateException("Tombstone transaction journal must load before use.");
+    }
+
     private Path primary() { return directory.resolve("transactions.yml"); }
     private Path backup() { return directory.resolve("transactions.yml.bak"); }
     private Path temporary() { return directory.resolve("transactions.yml.tmp"); }

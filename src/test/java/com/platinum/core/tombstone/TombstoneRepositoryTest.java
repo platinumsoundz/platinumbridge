@@ -1,6 +1,10 @@
 package com.platinum.core.tombstone;
 
+import com.platinum.test.MockBukkitExtension;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
@@ -11,6 +15,7 @@ import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockBukkitExtension.class)
 class TombstoneRepositoryTest {
     @TempDir Path directory;
 
@@ -18,9 +23,9 @@ class TombstoneRepositoryTest {
     void savesAndReloadsPermanentRecords() throws Exception {
         TombstoneRepository repository = new TombstoneRepository(directory, Logger.getLogger("tombstone-test"));
         UUID id = UUID.randomUUID();
-        TombstoneRecord record = new TombstoneRecord(id, UUID.randomUUID(), "Player",
+        TombstoneRecord record = TombstoneRecord.fromItems(id, UUID.randomUUID(), "Player",
                 UUID.randomUUID(), "minecraft:overworld", 12, 65, -8,
-                1_800_000_000_000L, "Killed by Zombie", new byte[]{1, 2, 3}, false);
+                1_800_000_000_000L, "Killed by Zombie", List.of(new ItemStack(Material.STONE)));
 
         repository.saveAll(List.of(record));
         Map<UUID, TombstoneRecord> loaded = repository.loadAll();
