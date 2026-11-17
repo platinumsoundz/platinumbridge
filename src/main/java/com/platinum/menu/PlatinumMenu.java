@@ -73,6 +73,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private static final int CATEGORY_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(MENU_SIZE);
     private static final int SMALL_BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(27);
+    private static final int MEDIUM_BOTTOM_BACK_SLOT = MenuNavigationLayout.bottomCenterSlot(36);
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
     private static final int SELL_FIRST_SLOT = 9;
     private static final int SELL_LAST_SLOT = 44;
@@ -484,7 +485,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
-            case TREASURY_HISTORY -> { if (slot == SMALL_BOTTOM_BACK_SLOT) openTownNationHub(player); }
+            case TREASURY_HISTORY -> { if (slot == MEDIUM_BOTTOM_BACK_SLOT) openTownNationHub(player); }
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
             case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.pageIndex, holder.payload, slot);
             case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
@@ -2284,7 +2285,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         entries.sort(java.util.Comparator.comparingLong(
                 com.platinum.core.community.CommunityDiplomacyService.TreasuryHistoryEntry::createdAt).reversed());
         Inventory inventory = createInventory(MenuPage.TREASURY_HISTORY, 0,
-                legacy(NamedTextColor.DARK_GREEN, "") + "Settlement Treasury History", 27);
+                legacy(NamedTextColor.DARK_GREEN, "") + "Settlement Treasury History", 36);
         inventory.setItem(4, button(Material.BOOK,
                 legacy(NamedTextColor.GOLD, "") + "Recent Treasury Activity",
                 "Showing up to 17 recent entries across your town and nation.",
@@ -2304,7 +2305,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (entries.isEmpty()) inventory.setItem(13, button(Material.PAPER,
                 legacy(NamedTextColor.GRAY, "") + "No treasury activity yet",
                 "Deposits and withdrawals will appear here."));
-        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(MEDIUM_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
