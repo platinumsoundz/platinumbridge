@@ -22,6 +22,14 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void defendedDamageRequiresAPlayerOrHostileCombatSource() {
+        assertTrue(SkillRewardPolicy.shouldAwardDefendedDamage(true, true));
+        assertFalse(SkillRewardPolicy.shouldAwardDefendedDamage(false, true));
+        assertFalse(SkillRewardPolicy.shouldAwardDefendedDamage(true, false));
+        assertFalse(SkillRewardPolicy.shouldAwardDefendedDamage(false, false));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
