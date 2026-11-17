@@ -185,7 +185,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         boolean suppressDrops = monster.getPersistentDataContainer()
                 .has(noMobEquipmentDropsKey, PersistentDataType.BYTE);
         if (suppressDrops) {
-            float noDropChance = MobEquipmentRules.existingEquipmentDropChance(0.0F, true);
+            float noDropChance = MobEquipmentRules.existingEquipmentDropChance(1.0F, true);
             equipment.setHelmetDropChance(noDropChance);
             equipment.setChestplateDropChance(noDropChance);
             equipment.setLeggingsDropChance(noDropChance);
