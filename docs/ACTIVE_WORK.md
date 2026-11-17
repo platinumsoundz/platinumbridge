@@ -2523,3 +2523,6 @@ Tightened the fail-closed Test Mode command policy for the read-only setup catal
 ## 2026-11-17 — Test Mode storage symlink containment
 
 Hardened `TestModeStoragePaths` beyond lexical traversal checks. Resolution now canonicalises the nearest existing filesystem ancestor (including symlinks) and rejects a TEST session root or nested path that resolves outside its selected scope. Missing descendant paths remain supported without creating directories, and symlinks that remain within the same TEST session remain valid. Added regression coverage for an escaping session-root link, an escaping nested link with a not-yet-created target, and an in-scope link. The check is explicitly resolution-time only; it does not claim to prevent a hostile filesystem race between path resolution and a later file open. Tests/build and filesystem portability checks have not been run.
+
+
+The Test Mode isolation register now names `SCOPED_PLUGIN_STORAGE_PATHS_AND_SYMLINKS` as its own explicit boundary. It deliberately remains UNVERIFIED: the new helper hardens paths that call it, but the complete inventory of persistence adapters and their actual use of scoped resolution has not been proven. Test Mode activation remains blocked.
