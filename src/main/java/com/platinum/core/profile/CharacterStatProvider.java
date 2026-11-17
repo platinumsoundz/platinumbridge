@@ -32,12 +32,22 @@ public final class CharacterStatProvider {
         }
     }
 
-    public record Value(Definition definition, double value, double bonus) {
+    public record Value(Definition definition, double value, double bonus,
+                        Map<String, Double> sources) {
         public Value {
             definition = Objects.requireNonNull(definition, "definition");
             if (!Double.isFinite(value) || !Double.isFinite(bonus)) {
                 throw new IllegalArgumentException("Character stat values must be finite.");
             }
+            sources = Collections.unmodifiableMap(new LinkedHashMap<>(
+                    Objects.requireNonNull(sources, "sources")));
+            if (sources.values().stream().anyMatch(amount -> amount == null || !Double.isFinite(amount))) {
+                throw new IllegalArgumentException("Character stat source values must be finite.");
+            }
+        }
+
+        public Value(Definition definition, double value, double bonus) {
+            this(definition, value, bonus, Map.of());
         }
     }
 
@@ -84,7 +94,8 @@ public final class CharacterStatProvider {
         Map<String, Value> values = new LinkedHashMap<>();
         for (Definition definition : DEFINITIONS.values()) {
             double value = derived.value(definition.id());
-            values.put(definition.id(), new Value(definition, value, value - definition.baseValue()));
+            values.put(definition.id(), new Value(definition, value, value - definition.baseValue(),
+                    derived.sourcesFor(definition.id())));
         }
         return new Snapshot(true, values, derived.prestige());
     }
