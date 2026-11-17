@@ -58,6 +58,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     private static final String KILLS_STATISTIC = "combat.hostile_mobs_killed";
     private static final String LAST_KILL_XP_AT_STATISTIC = "progression.mob_kill.last_award_at";
+    private static final String LAST_FIGHTING_KILL_AT_STATISTIC = "skills.fighting.last_kill_award_at";
     private static final String MOVEMENT_MILESTONE_STATISTIC = "progression.movement.claimed_milestone";
 
     private final Platinum plugin;
@@ -66,6 +67,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private NamespacedKey mobRankKey;
     private long mobKillXp;
     private long mobKillCooldownMillis;
+    private long fightingKillCooldownMillis;
     private long movementXp;
     private double movementDistancePerMilestone;
     private long miningSkillXp;
@@ -82,6 +84,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long defenseCooldownMillis;
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
     private boolean rewardLedgerUnavailableLogged;
+    private boolean fightingRewardUnavailableLogged;
     private final Set<String> disabledSkillHooks = new HashSet<>();
     private final Set<String> ignoredSkillSources = new HashSet<>();
 
@@ -114,6 +117,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         long cooldownSeconds = Math.max(0L, plugin.getConfig().getLong(
                 "core.progression.rewards.mob-kill-cooldown-seconds", 3L));
         mobKillCooldownMillis = Math.min(cooldownSeconds, 86_400L) * 1_000L;
+        long fightingCooldownSeconds = Math.max(0L, plugin.getConfig().getLong(
+                "core.skills.rewards.fighting-kill-cooldown-seconds", 3L));
+        fightingKillCooldownMillis = Math.min(fightingCooldownSeconds, 86_400L) * 1_000L;
         movementXp = Math.max(0L, plugin.getConfig().getLong(
                 "core.progression.rewards.movement-xp-per-milestone", 10L));
         movementDistancePerMilestone = plugin.getConfig().getDouble(
@@ -446,9 +452,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 return;
             }
             Player killer = monster.getKiller();
-            if (killer == null) {
-                return;
-            }
+            if (killer == null) return;
 
             PlayerProfileService profiles;
             PlayerProfile profile;
@@ -460,21 +464,23 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         + killer.getUniqueId() + ": " + unavailable.getMessage());
                 return;
             }
-            if (profile == null) {
-                return;
-            }
+            if (profile == null) return;
 
             boolean spawnerMob = monster.getPersistentDataContainer()
                     .has(spawnerMobKey, PersistentDataType.BYTE);
             long now = System.currentTimeMillis();
             long previousAwardAt = (long) profile.statistic(LAST_KILL_XP_AT_STATISTIC);
-            boolean awardXp = mobKillXp > 0L && !spawnerMob
-                    && (mobKillCooldownMillis == 0L
-                    || now - previousAwardAt >= mobKillCooldownMillis);
+            long previousFightingAwardAt = profile.longStatistic(LAST_FIGHTING_KILL_AT_STATISTIC);
+            boolean awardPlatinumXp = !spawnerMob && mobKillXp > 0L
+                    && SkillRewardPolicy.cooldownElapsed(previousAwardAt, now, mobKillCooldownMillis);
+            boolean fightingSourceAllowed = fightingSkillXp > 0L && fightingRewardAvailable();
+            boolean awardFightingXp = SkillRewardPolicy.shouldAwardFightingKill(
+                    !spawnerMob, fightingSkillXp, fightingSourceAllowed,
+                    previousFightingAwardAt, now, fightingKillCooldownMillis);
 
-            // Statistics still record real kills, but cooldown/spawner kills do
-            // not cause synchronous disk or ledger writes on every mob death.
-            if (!awardXp) {
+            // Platinum XP and Fighting XP are separate reward channels. A disabled
+            // Platinum XP reward or its cooldown must not silently disable Fighting.
+            if (!awardPlatinumXp && !awardFightingXp) {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
                 return;
             }
@@ -491,9 +497,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         + invalidId.getMessage());
                 return;
             }
-            if (begin != RewardTransactionLedger.BeginResult.STARTED) {
-                return;
-            }
+            if (begin != RewardTransactionLedger.BeginResult.STARTED) return;
 
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
@@ -505,24 +509,24 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
-                if (fightingSkillXp > 0L && plugin.getModuleRegistry() != null
-                        && plugin.getModuleRegistry().stateOf("skills")
-                        == com.platinum.core.module.ModuleState.ENABLED) {
+                if (awardFightingXp) {
                     SkillProgressionService skillService = plugin.getSkillProgressionModule().service();
-                    if (skillService.contains("fighting")
-                            && skillService.definition("fighting").acceptsRewardSource("mob-kill.hostile")) {
-                        fightingChange = skillService.addExperience(profile, "fighting", fightingSkillXp);
-                    }
+                    fightingChange = skillService.addExperience(profile, "fighting", fightingSkillXp);
+                    profile.setLongStatistic(LAST_FIGHTING_KILL_AT_STATISTIC, now);
                 }
-                ProgressionService.ProgressionChange change =
-                        progression.addExperience(profile, mobKillXp);
-                profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
-                newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
+
+                ProgressionService.ProgressionChange change = null;
+                if (awardPlatinumXp) {
+                    change = progression.addExperience(profile, mobKillXp);
+                    profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
+                    newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
+                }
 
                 profiles.save(killer.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
                     rollbackSkill(profile, "fighting", previousFightingXp, previousFightingLevel);
+                    profile.setLongStatistic(LAST_FIGHTING_KILL_AT_STATISTIC, previousFightingAwardAt);
                     newlyUnlocked.forEach(profile::removeAbilityUnlock);
                     try {
                         profiles.save(killer.getUniqueId());
@@ -535,24 +539,31 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     return;
                 }
 
-                killer.sendMessage(Component.text("+" + mobKillXp + " Platinum XP • Hostile mob defeated",
-                        NamedTextColor.GREEN));
-                notifyUnlocks(killer, newlyUnlocked);
-                if (fightingChange != null && fightingChange.levelChanged()) {
-                    killer.sendMessage(Component.text("Fighting Level Up! ", NamedTextColor.GOLD)
-                            .append(Component.text(fightingChange.before().level(), NamedTextColor.YELLOW))
-                            .append(Component.text(" → ", NamedTextColor.GRAY))
-                            .append(Component.text(fightingChange.after().level(), NamedTextColor.GREEN)));
+                if (awardPlatinumXp && change != null) {
+                    killer.sendMessage(Component.text("+" + mobKillXp + " Platinum XP • Hostile mob defeated",
+                            NamedTextColor.GREEN));
+                    notifyUnlocks(killer, newlyUnlocked);
+                    if (change.levelChanged()) {
+                        killer.sendMessage(Component.text("Platinum Level Up! ", NamedTextColor.GOLD)
+                                .append(Component.text(change.previousLevel(), NamedTextColor.YELLOW))
+                                .append(Component.text(" → ", NamedTextColor.GRAY))
+                                .append(Component.text(change.level(), NamedTextColor.GREEN)));
+                    }
                 }
-                if (change.levelChanged()) {
-                    killer.sendMessage(Component.text("Platinum Level Up! ", NamedTextColor.GOLD)
-                            .append(Component.text(change.previousLevel(), NamedTextColor.YELLOW))
-                            .append(Component.text(" → ", NamedTextColor.GRAY))
-                            .append(Component.text(change.level(), NamedTextColor.GREEN)));
+                if (awardFightingXp) {
+                    killer.sendMessage(Component.text("+" + fightingSkillXp + " Fighting XP • Hostile mob defeated",
+                            NamedTextColor.GREEN));
+                    if (fightingChange != null && fightingChange.levelChanged()) {
+                        killer.sendMessage(Component.text("Fighting Level Up! ", NamedTextColor.GOLD)
+                                .append(Component.text(fightingChange.before().level(), NamedTextColor.YELLOW))
+                                .append(Component.text(" → ", NamedTextColor.GRAY))
+                                .append(Component.text(fightingChange.after().level(), NamedTextColor.GREEN)));
+                    }
                 }
             } catch (Exception failure) {
                 rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
                 rollbackSkill(profile, "fighting", previousFightingXp, previousFightingLevel);
+                profile.setLongStatistic(LAST_FIGHTING_KILL_AT_STATISTIC, previousFightingAwardAt);
                 newlyUnlocked.forEach(profile::removeAbilityUnlock);
                 try {
                     profiles.save(killer.getUniqueId());
@@ -564,6 +575,24 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getLogger().severe("[Progression] Mob-kill progression failed for "
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
+        }
+    }
+
+    private boolean fightingRewardAvailable() {
+        var registry = plugin.getModuleRegistry();
+        if (registry == null || registry.stateOf("skills") != com.platinum.core.module.ModuleState.ENABLED
+                || plugin.getSkillProgressionModule() == null) return false;
+        try {
+            SkillProgressionService skills = plugin.getSkillProgressionModule().service();
+            return skills.contains("fighting")
+                    && skills.definition("fighting").acceptsRewardSource("mob-kill.hostile");
+        } catch (RuntimeException unavailable) {
+            if (!fightingRewardUnavailableLogged) {
+                fightingRewardUnavailableLogged = true;
+                plugin.getLogger().warning("[Skills] Fighting kill rewards are unavailable and remain disabled: "
+                        + unavailable.getMessage());
+            }
+            return false;
         }
     }
 
