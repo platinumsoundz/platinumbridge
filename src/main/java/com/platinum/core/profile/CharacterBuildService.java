@@ -129,6 +129,12 @@ public final class CharacterBuildService {
         return Set.copyOf(result);
     }
 
+    public boolean declaresEntitlement(String entitlementId) {
+        Objects.requireNonNull(entitlementId, "entitlementId");
+        String normalized = entitlementId.trim().toLowerCase(java.util.Locale.ROOT);
+        return nodes.values().stream().anyMatch(node -> node.unlocks().contains(normalized));
+    }
+
     public boolean hasEntitlement(PlayerProfile profile, String entitlementId) {
         Objects.requireNonNull(entitlementId, "entitlementId");
         return unlockedEntitlements(profile).contains(entitlementId.trim().toLowerCase(java.util.Locale.ROOT));
