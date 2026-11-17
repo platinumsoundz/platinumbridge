@@ -51,12 +51,13 @@ public final class EquipmentMasteryCombatRules {
         if (!isUuid(itemInstanceId)) {
             return new ClaimResult(false, current == null ? "" : current);
         }
+        String canonicalItemId = itemInstanceId.toLowerCase(java.util.Locale.ROOT);
         int maximum = Math.max(1, Math.min(64, maximumClaims));
         Set<String> claims = parse(current, maximum);
-        if (claims.contains(itemInstanceId) || claims.size() >= maximum) {
+        if (claims.contains(canonicalItemId) || claims.size() >= maximum) {
             return new ClaimResult(false, current == null ? "" : current);
         }
-        claims.add(itemInstanceId);
+        claims.add(canonicalItemId);
         return new ClaimResult(true, String.join(";", claims));
     }
 
