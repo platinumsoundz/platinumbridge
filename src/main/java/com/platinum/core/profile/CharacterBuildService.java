@@ -217,6 +217,16 @@ public final class CharacterBuildService {
                         values, sources, key, "build:" + node.id(), amount));
             }
         }
+        // These two built-in passives have live consumers in the bounded PvE
+        // damage adapter. Keep them in the shared stat projection so the HUD,
+        // Character breakdown and combat calculation agree on their source.
+        Set<String> entitlements = unlockedEntitlements(profile);
+        if (entitlements.contains("passive:unyielding")) {
+            addContribution(values, sources, "defence", "passive:unyielding", 0.02D);
+        }
+        if (entitlements.contains("passive:measured-strike")) {
+            addContribution(values, sources, "damage", "passive:measured-strike", 0.02D);
+        }
         String selectedSpecialisation = specialisation(profile);
         Map<String, Double> specialisation = specialisationBonuses.get(selectedSpecialisation);
         if (specialisation != null) {
