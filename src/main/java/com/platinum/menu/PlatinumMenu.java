@@ -4452,7 +4452,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 legacy(NamedTextColor.GRAY, "") + "Available build points: " + service.availablePoints(profile),
                 legacy(NamedTextColor.GRAY, "") + "Spent build points: " + service.spentPoints(profile),
                 legacy(NamedTextColor.GRAY, "") + "Specialisation: " + (service.specialisation(profile).isEmpty()
-                        ? "Unselected" : service.specialisation(profile)),
+                        ? "Unselected" : com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(service.specialisation(profile))),
                 legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige"),
                 legacy(NamedTextColor.GRAY, "") + "Tracked skills: " + skillCount,
                 legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None" : activeProfession)));
@@ -4466,15 +4466,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost() + " build point");
             if (!node.prerequisites().isEmpty()) {
                 lore.add(legacy(NamedTextColor.GRAY, "") + "Requires all: "
-                        + node.prerequisites().stream().sorted().collect(java.util.stream.Collectors.joining(", ")));
+                        + node.prerequisites().stream().sorted().map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName).collect(java.util.stream.Collectors.joining(", ")));
                 if (!unlocked && !service.missingPrerequisites(profile, node.id()).isEmpty()) {
                     lore.add(legacy(NamedTextColor.RED, "") + "Still needed: "
                             + service.missingPrerequisites(profile, node.id()).stream().sorted()
+                            .map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName)
                             .collect(java.util.stream.Collectors.joining(", ")));
                 }
             }
             node.attributes().forEach((key, value) ->
-                    lore.add(legacy(NamedTextColor.GRAY, "") + key.replace('_', ' ') + ": +" + value));
+                    lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
             node.unlocks().stream().sorted().forEach(id -> {
                 lore.add(legacy(NamedTextColor.AQUA, "") + "Unlock entitlement: " + id);
                 lore.add(legacy(NamedTextColor.GRAY, "") + characterBuildEntitlementDescription(id));
@@ -4486,7 +4487,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     : legacy(NamedTextColor.RED, "") + "Locked • prerequisites incomplete");
             inventory.setItem(slots[index++], button(unlocked ? Material.ENCHANTED_BOOK
                     : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.GOLD, "") + node.id().replace('_', ' '), lore.toArray(String[]::new)));
+                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(node.id()), lore.toArray(String[]::new)));
         }
         int[] specialisationSlots = {28, 29, 30, 31, 32, 33};
         Material[] specialisationIcons = {Material.SHIELD, Material.FEATHER, Material.ANVIL,
@@ -4501,7 +4502,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     ? legacy(NamedTextColor.GREEN, "") + "Currently selected"
                     : legacy(NamedTextColor.YELLOW, "") + "Click to select");
             inventory.setItem(specialisationSlots[i], button(specialisationIcons[i],
-                    legacy(NamedTextColor.GOLD, "") + id.replace('_', ' '), lore.toArray(String[]::new)));
+                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(id), lore.toArray(String[]::new)));
         }
         boolean buildGameplayEnabled = plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
@@ -4589,10 +4590,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return sourceId.substring("skill:".length()).replace('_', ' ') + " skill";
         }
         if (sourceId.startsWith("build:")) {
-            return sourceId.substring("build:".length()).replace('_', ' ') + " node";
+            return com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(
+                    sourceId.substring("build:".length())) + " node";
         }
         if (sourceId.startsWith("specialisation:")) {
-            return sourceId.substring("specialisation:".length()).replace('_', ' ') + " specialisation";
+            return com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(
+                    sourceId.substring("specialisation:".length())) + " specialisation";
         }
         return sourceId;
     }
