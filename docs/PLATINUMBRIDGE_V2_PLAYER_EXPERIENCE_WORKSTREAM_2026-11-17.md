@@ -292,3 +292,14 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 - Added pure eligibility policy tests for hostile-mob and block objective provenance.
 - Limitation: as with the native skill/profession trackers, quest block provenance is currently bounded in-memory state and does not survive restart. Durable world/block provenance remains open; do not claim restart-proof protection.
 - Source-only. Gradle tests/build, Paper runtime and Guild challenge acceptance remain unverified. No live server, deployment, merge or release changes.
+
+
+### PX-02 continuation — reward-source ownership and Character stat consistency — 2026-11-17
+
+- Skill definitions now act as an actual allow-list for gameplay XP sources. Native event rewards check the declared source before adding XP; hostile-kill Fighting and movement Agility use the same check even though those rewards are applied inside their larger progression transactions.
+- Alchemy distinguishes brewing-stand progression (`potion.brew`) from Alchemist potion-use progression (`potion.throw`). Both are declared by the default Alchemy definition, and a server owner can disable either path by removing its source from that skill's configured allow-list. Profession-linked skill XP now respects that allow-list too.
+- Defensive skill XP cooldowns now use the profile-backed `skills.defense.last_award_at` timestamp rather than a session-only map. The deterministic policy rejects a backwards clock adjustment and is covered at the cooldown boundary. The timestamp follows normal profile autosave durability; an abrupt crash before autosave can still lose the most recent cooldown update.
+- Character build bonuses now derive skill levels from the canonical cumulative XP and that skill's configured curve, rather than trusting a cached `skills.<id>.level` field. This keeps Character attributes aligned with the Skills screen's XP-derived level even when the cached level field is missing or stale.
+- Character stat values now validate that `base + bonus = total` and that the sum of named source contributions equals the bonus. The Character overview can therefore rely on a consistent source breakdown instead of presenting a mismatched explanation.
+- Added/expanded regression coverage for source allow-lists, potion-use Alchemy, persisted cooldown policy, XP-derived Character bonuses, and stat-source reconciliation.
+- Source-only. Gradle tests/build and Paper runtime verification have not been run in this environment. No MineKeep, deployment, merge or release changes.
