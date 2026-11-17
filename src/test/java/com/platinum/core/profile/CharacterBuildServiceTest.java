@@ -106,6 +106,8 @@ class CharacterBuildServiceTest {
         assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "duelist"));
         assertTrue(builds.declaresEntitlement("passive:measured-strike"));
         assertTrue(builds.declaresEntitlement("ability:trail-mark"));
+        assertTrue(builds.declaresEntitlement(
+                com.platinum.core.ability.AbilityEntitlementRules.characterBuildEntitlementId("trail_mark")));
         assertTrue(builds.hasEntitlement(profile, "passive:measured-strike"));
         assertFalse(builds.hasEntitlement(profile, "ability:trail-mark"));
     }
