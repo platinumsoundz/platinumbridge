@@ -48,17 +48,19 @@ class CharacterBuildServiceTest {
 
     @Test void derivedAttributesRetainExactSkillNodeAndSpecialisationSources() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
-        profile.setLevel(6);
+        profile.setLevel(11);
         profile.setLongStatistic("skills.defense.level", 11L);
-        builds.unlock(profile, "endurance");
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "endurance"));
+        assertEquals(CharacterBuildService.PurchaseResult.UNLOCKED, builds.unlock(profile, "fortitude"));
         builds.selectSpecialisation(profile, "vanguard");
 
         var derived = builds.derivedAttributes(profile);
 
         assertEquals(0.10D, derived.sourcesFor("defence").get("skill:defense"), 0.0001D);
-        assertEquals(0.02D, derived.sourcesFor("defence").get("build:fortitude") == null
-                ? 0.0D : derived.sourcesFor("defence").get("build:fortitude"), 0.0001D);
+        assertEquals(0.02D, derived.sourcesFor("defence").get("build:fortitude"), 0.0001D);
+        assertEquals(0.03D, derived.sourcesFor("defence").get("specialisation:vanguard"), 0.0001D);
         assertEquals(2.0D, derived.sourcesFor("health").get("build:endurance"), 0.0001D);
+        assertEquals(2.0D, derived.sourcesFor("health").get("build:fortitude"), 0.0001D);
         assertEquals(4.0D, derived.sourcesFor("health").get("specialisation:vanguard"), 0.0001D);
         assertThrows(UnsupportedOperationException.class,
                 () -> derived.sourcesFor("health").put("manual", 1.0D));
