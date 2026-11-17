@@ -458,3 +458,9 @@ PX-04 — Character gameplay integration, first pass — 2026-11-17
 
 - Fixed a buried-treasure quest progression gap: the discovery event advanced the shared `discover_structure` activity objective, but the one-time quest is identified as `treasure_hunter`. The shared objective policy now maps that activity to the correct quest ID while retaining the same objective for rotating challenges.
 - Added regression coverage for the mapping and normal same-ID quest objectives. This closes the missing quest progress path in source; end-to-end treasure chest interaction and reward persistence still need Paper acceptance.
+
+### Boss-sourced Defence progression — 2026-11-17
+
+- Extended combat-only Defence XP eligibility to vanilla bosses and custom entities marked `mob_rank=boss`, including boss-fired projectiles. Player attacks and hostile mob attacks remain eligible; environmental damage and non-hostile entity damage remain excluded.
+- Projectile shooter eligibility is resolved against the originating entity, so a dispenser or other non-entity projectile source cannot manufacture Defence XP.
+- The existing persisted per-player cooldown remains the rate limit. Event-level Paper acceptance is still required.
