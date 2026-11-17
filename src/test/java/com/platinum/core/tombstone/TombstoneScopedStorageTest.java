@@ -3,8 +3,11 @@ package com.platinum.core.tombstone;
 import com.platinum.core.setup.TestModeStorageScope;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +18,18 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TombstoneScopedStorageTest {
+    @BeforeEach
+    void setUp() {
+        MockBukkit.mock();
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (MockBukkit.isMocked()) {
+            MockBukkit.unmock();
+        }
+    }
+
     @TempDir Path directory;
 
     @Test
