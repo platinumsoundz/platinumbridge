@@ -6,6 +6,8 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Monster;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -407,8 +409,8 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWeaponDamage(EntityDamageByEntityEvent event) {
-        if (!enabled() || !(event.getEntity() instanceof Monster)
-                || !(event.getDamager() instanceof Player player)) return;
+        if (!enabled() || !(event.getEntity() instanceof LivingEntity target)
+                || !isMasteryTarget(target) || !(event.getDamager() instanceof Player player)) return;
         ItemStack weapon = player.getInventory().getItemInMainHand();
         Category category = category(weapon);
         if (category != Category.SWORD && category != Category.AXE) return;
@@ -420,7 +422,7 @@ public final class EquipmentMasteryService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMeleeHit(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D
-                || !(event.getEntity() instanceof Monster target)
+                || !(event.getEntity() instanceof LivingEntity target) || !isMasteryTarget(target)
                 || !(event.getDamager() instanceof Player player)) return;
         ItemStack weapon = player.getInventory().getItemInMainHand();
         Category category = category(weapon);
@@ -457,7 +459,7 @@ public final class EquipmentMasteryService implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void applyProjectileDamageBonus(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D
-                || !(event.getEntity() instanceof Monster)
+                || !(event.getEntity() instanceof LivingEntity target) || !isMasteryTarget(target)
                 || !(event.getDamager() instanceof Projectile projectile)) return;
         Double bonus = projectile.getPersistentDataContainer().get(
                 projectileDamageBonusKey, PersistentDataType.DOUBLE);
@@ -470,7 +472,7 @@ public final class EquipmentMasteryService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void awardProjectileMastery(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D
-                || !(event.getEntity() instanceof Monster target)
+                || !(event.getEntity() instanceof LivingEntity target) || !isMasteryTarget(target)
                 || !(event.getDamager() instanceof Projectile projectile)
                 || projectile.getPersistentDataContainer().getOrDefault(
                         projectileAwardedKey, PersistentDataType.BYTE, (byte) 0) != 0
@@ -537,7 +539,7 @@ public final class EquipmentMasteryService implements Listener {
         }
     }
 
-    private long combatExperience(Monster target) {
+    private long combatExperience(LivingEntity target) {
         if (target == null) return 2L;
         var data = target.getPersistentDataContainer();
         String rank = data.get(mobRankKey, PersistentDataType.STRING);
@@ -545,7 +547,7 @@ public final class EquipmentMasteryService implements Listener {
         return EquipmentMasteryCombatRules.experienceForTarget(rank, level == null ? 1 : level);
     }
 
-    private boolean claimCombatExperience(Monster target, Player player, ItemStack item) {
+    private boolean claimCombatExperience(LivingEntity target, Player player, ItemStack item) {
         if (target == null || player == null || item == null
                 || target.getPersistentDataContainer().has(noMasteryXpKey, PersistentDataType.BYTE)) return false;
         String instanceId = ensureInstanceId(item);
@@ -594,12 +596,22 @@ public final class EquipmentMasteryService implements Listener {
         return null;
     }
 
-    private Monster hostileMobDamager(org.bukkit.entity.Entity damager) {
-        if (damager instanceof Monster monster) return monster;
-        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Monster monster) {
-            return monster;
+    private LivingEntity hostileMobDamager(org.bukkit.entity.Entity damager) {
+        if (damager instanceof LivingEntity living && isMasteryTarget(living)) return living;
+        if (damager instanceof Projectile projectile
+                && projectile.getShooter() instanceof LivingEntity living && isMasteryTarget(living)) {
+            return living;
         }
         return null;
+    }
+
+    private boolean isMasteryTarget(LivingEntity target) {
+        if (target instanceof Monster) return true;
+        EntityType type = target.getType();
+        if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER
+                || type == EntityType.WARDEN || type == EntityType.ELDER_GUARDIAN) return true;
+        String rank = target.getPersistentDataContainer().get(mobRankKey, PersistentDataType.STRING);
+        return "boss".equalsIgnoreCase(rank);
     }
 
     private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
