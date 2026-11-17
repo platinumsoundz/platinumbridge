@@ -73,6 +73,14 @@ class MobDifficultyRulesTest {
     }
 
     @Test
+    void onlyLivingSurvivalAndAdventurePlayersInfluenceNearbyMobDifficulty() {
+        assertTrue(MobDifficultyRules.isEligibleDifficultyPlayer(true, false, false));
+        assertFalse(MobDifficultyRules.isEligibleDifficultyPlayer(false, false, false));
+        assertFalse(MobDifficultyRules.isEligibleDifficultyPlayer(true, true, false));
+        assertFalse(MobDifficultyRules.isEligibleDifficultyPlayer(true, false, true));
+    }
+
+    @Test
     void perMobOverridesAreBoundedAndCannotExceedFinalCaps() {
         var base = new MobDifficultyRules.Multipliers(6.0D, 4.0D);
         var adjusted = MobDifficultyRules.applyMobTypeOverrides(base, 2.0D, 2.0D);
