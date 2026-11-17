@@ -103,8 +103,7 @@ public final class EquipmentMasteryService implements Listener {
         if (item == null || item.getAmount() != 1 || (milestone != 5 && milestone != 10)) return false;
         Progress progress = progress(item);
         if (progress == null || progress.level() < milestone) return false;
-        return !item.getItemMeta().getPersistentDataContainer()
-                .has(rewardKey(milestone), PersistentDataType.STRING);
+        return selectedReward(item, milestone) == null;
     }
 
     public List<RewardChoice> rewardChoices(ItemStack item, int milestone) {
@@ -145,8 +144,22 @@ public final class EquipmentMasteryService implements Listener {
 
     public String selectedReward(ItemStack item, int milestone) {
         if (item == null || !item.hasItemMeta() || (milestone != 5 && milestone != 10)) return null;
-        return item.getItemMeta().getPersistentDataContainer()
+        String stored = item.getItemMeta().getPersistentDataContainer()
                 .get(rewardKey(milestone), PersistentDataType.STRING);
+        if (stored != null) return stored;
+        // Preserve items that earned the former automatic milestone enchantments
+        // before the choice-based reward system was introduced.
+        String legacy = milestone == 10 ? "unbreaking" : switch (category(item)) {
+            case PICKAXE, AXE, SHOVEL, HOE -> "efficiency";
+            case SWORD -> "sharpness";
+            case BOW -> "power";
+            case CROSSBOW -> "quick_charge";
+            case ARMOUR -> "protection";
+            default -> null;
+        };
+        if (legacy == null) return null;
+        return item.getEnchantments().keySet().stream()
+                .anyMatch(enchantment -> enchantment.getKey().getKey().equals(legacy)) ? legacy : null;
     }
 
     public static List<String> rewardOptionIds(Category category, Material material, int milestone) {
