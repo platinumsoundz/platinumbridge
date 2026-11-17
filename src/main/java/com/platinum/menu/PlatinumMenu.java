@@ -1603,7 +1603,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         state.completed() ? "Already completed"
                                 : state.accepted() ? "Click to abandon"
                                 : state.available() ? "Click to accept"
-                                : "Complete first: " + String.join(", ", service.prerequisites(quest.id()))));
+                                : "Complete first: " + service.prerequisites(quest.id()).stream()
+                                        .map(com.platinum.core.quest.QuestPrerequisiteRules::displayName)
+                                        .collect(java.util.stream.Collectors.joining(", "))));
             }
         } catch (RuntimeException failure) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your quest data could not be loaded.");
@@ -1631,7 +1633,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             String job = plugin.getProfessionModule().service().activeJob(profile);
             if (!job.isBlank()) {
                 var profession = plugin.getProfessionModule().service().snapshot(profile, job);
-                activeProfession = job + " • Level " + profession.level();
+                activeProfession = com.platinum.core.profession.ProfessionProgressionLabels.displayName(job)
+                        + " • Level " + profession.level();
             }
         } catch (Exception ignored) { }
         inventory.setItem(40, button(Material.COMPASS, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Activity Overview",
