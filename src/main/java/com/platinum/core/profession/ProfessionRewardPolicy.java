@@ -10,7 +10,16 @@ public final class ProfessionRewardPolicy {
     }
 
     public static boolean shouldAwardBlockBreak(boolean markedNonNatural) {
-        return !markedNonNatural;
+        return shouldAwardBlockBreak(markedNonNatural, false);
+    }
+
+    /**
+     * Placed/formed resource blocks remain excluded, but a fully grown crop is a
+     * legitimate farming harvest even when provenance records that it was planted.
+     * Immature crops and every other marked resource remain ineligible.
+     */
+    public static boolean shouldAwardBlockBreak(boolean markedNonNatural, boolean matureCrop) {
+        return !markedNonNatural || matureCrop;
     }
 
     /** Water bottles are not an alchemy action; custom-effect potions remain eligible. */
