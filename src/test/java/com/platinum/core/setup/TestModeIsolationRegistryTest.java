@@ -71,6 +71,8 @@ class TestModeIsolationRegistryTest {
                 TestModeIsolationRegistry.Subsystem.PLACEHOLDER_PLAYER_DATA_EXPOSURE));
         assertTrue(registry.blockers().contains(
                 TestModeIsolationRegistry.Subsystem.PLUGIN_DATA_MIGRATION_AND_SHUTDOWN_WRITERS));
+        assertTrue(registry.blockers().contains(
+                TestModeIsolationRegistry.Subsystem.SCOPED_PLUGIN_STORAGE_PATHS_AND_SYMLINKS));
     }
 
     @Test
