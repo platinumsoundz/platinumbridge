@@ -1310,6 +1310,22 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onThunderstormChange(org.bukkit.event.weather.ThunderChangeEvent event) {
+        World world = event.getWorld();
+        if (event.toThunderState()) {
+            ((com.platinum.Platinum) moduleContext.plugin()).getAnnouncementService().announceWorld(
+                    "weather", "thunderstorm-started",
+                    com.platinum.core.announcement.WorldAnnouncementService.Importance.NORMAL,
+                    "A thunderstorm is building over " + world.getName() + ".", world);
+        } else {
+            ((com.platinum.Platinum) moduleContext.plugin()).getAnnouncementService().announceWorld(
+                    "weather", "thunderstorm-ended",
+                    com.platinum.core.announcement.WorldAnnouncementService.Importance.LOW,
+                    "The thunderstorm has passed over " + world.getName() + ".", world);
+        }
+    }
+
     private void tickEvents(ModuleContext context) {
         if (!isFeatureEnabled("world-events")) {
             cleanupAllEventMobs();
