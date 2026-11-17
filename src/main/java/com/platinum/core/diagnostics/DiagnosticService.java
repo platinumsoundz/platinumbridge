@@ -242,19 +242,23 @@ public final class DiagnosticService {
     }
 
     static String renderReport(List<DiagnosticEntry> snapshot, long dropped, Instant generatedAt) {
-        long info = snapshot.stream().filter(e -> e.severity() == DiagnosticSeverity.INFO).count();
-        long warnings = snapshot.stream().filter(e -> e.severity() == DiagnosticSeverity.WARNING).count();
-        long errors = snapshot.stream().filter(e -> e.severity() == DiagnosticSeverity.ERROR).count();
-        long critical = snapshot.stream().filter(e -> e.severity() == DiagnosticSeverity.CRITICAL).count();
+        List<DiagnosticEntry> actionable = snapshot.stream()
+                .filter(entry -> entry.severity() != DiagnosticSeverity.INFO)
+                .toList();
+        long info = snapshot.size() - actionable.size();
+        long warnings = actionable.stream().filter(e -> e.severity() == DiagnosticSeverity.WARNING).count();
+        long errors = actionable.stream().filter(e -> e.severity() == DiagnosticSeverity.ERROR).count();
+        long critical = actionable.stream().filter(e -> e.severity() == DiagnosticSeverity.CRITICAL).count();
         StringBuilder report = new StringBuilder(512);
         report.append("PlatinumBridge Diagnostic Report\n")
                 .append("Generated: ").append(generatedAt).append('\n')
-                .append("Unique conditions: ").append(snapshot.size()).append('\n')
-                .append("INFO: ").append(info).append(" | WARNING: ").append(warnings)
-                .append(" | ERROR: ").append(errors).append(" | CRITICAL: ").append(critical).append('\n')
+                .append("Actionable conditions: ").append(actionable.size()).append('\n')
+                .append("WARNING: ").append(warnings).append(" | ERROR: ").append(errors)
+                .append(" | CRITICAL: ").append(critical).append('\n')
+                .append("Routine informational entries omitted: ").append(info).append('\n')
                 .append("Entries omitted because the bounded collector was full: ").append(dropped)
                 .append("\n\n");
-        for (DiagnosticEntry entry : snapshot) {
+        for (DiagnosticEntry entry : actionable) {
             report.append(entry.id()).append(" [").append(entry.severity()).append("] ")
                     .append(entry.phase()).append(" / ").append(entry.system()).append('\n')
                     .append("  First seen: ").append(entry.firstSeen()).append('\n')
@@ -269,8 +273,8 @@ public final class DiagnosticService {
             }
             report.append('\n');
         }
-        if (snapshot.isEmpty()) {
-            report.append("No diagnostics were recorded.\n");
+        if (actionable.isEmpty()) {
+            report.append("No warnings, errors, or critical diagnostics were recorded.\n");
         }
         return report.toString();
     }
