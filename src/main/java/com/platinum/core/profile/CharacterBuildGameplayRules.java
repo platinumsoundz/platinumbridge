@@ -33,8 +33,9 @@ public final class CharacterBuildGameplayRules {
     /** Applies fractional yield as whole items plus a probability for one extra item. */
     public static int increasedDropAmount(int baseAmount, double configuredMultiplier,
                                           double roll, int maximumStackSize) {
-        if (baseAmount <= 0 || maximumStackSize <= 0 || !Double.isFinite(roll)) return Math.max(0, baseAmount);
+        if (baseAmount <= 0 || maximumStackSize <= 0) return 0;
         int base = Math.min(baseAmount, maximumStackSize);
+        if (!Double.isFinite(roll)) return base;
         double multiplier = Double.isFinite(configuredMultiplier)
                 ? Math.max(1.0D, Math.min(MAX_GATHERING_YIELD_MULTIPLIER, configuredMultiplier)) : 1.0D;
         double extra = base * (multiplier - 1.0D);

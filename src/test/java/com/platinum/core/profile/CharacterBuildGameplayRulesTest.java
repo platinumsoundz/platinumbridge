@@ -44,5 +44,7 @@ class CharacterBuildGameplayRulesTest {
         assertEquals(64, CharacterBuildGameplayRules.increasedDropAmount(64, 1.25D, 0.0D, 64));
         assertEquals(0, CharacterBuildGameplayRules.increasedDropAmount(0, 1.25D, 0.0D, 64));
         assertEquals(5, CharacterBuildGameplayRules.increasedDropAmount(5, Double.POSITIVE_INFINITY, 0.0D, 64));
+        assertEquals(5, CharacterBuildGameplayRules.increasedDropAmount(5, 1.25D, Double.NaN, 64));
+        assertEquals(0, CharacterBuildGameplayRules.increasedDropAmount(5, 1.25D, 0.0D, 0));
     }
 }
