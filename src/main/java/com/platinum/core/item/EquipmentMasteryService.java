@@ -584,7 +584,7 @@ public final class EquipmentMasteryService implements Listener {
         if (instanceId == null) return false;
         var data = target.getPersistentDataContainer();
         EquipmentMasteryCombatRules.ClaimResult claim = EquipmentMasteryCombatRules.claim(
-                data.get(combatClaimsKey, PersistentDataType.STRING), player.getUniqueId(), instanceId, 24);
+                data.get(combatClaimsKey, PersistentDataType.STRING), instanceId, 24);
         if (!claim.accepted()) return false;
         data.set(combatClaimsKey, PersistentDataType.STRING, claim.encodedClaims());
         return true;
