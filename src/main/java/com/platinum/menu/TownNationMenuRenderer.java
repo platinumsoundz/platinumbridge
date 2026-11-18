@@ -86,6 +86,10 @@ public final class TownNationMenuRenderer {
         if (snapshot.canInviteTownMembers()) inventory.setItem(12, context.button(Material.PLAYER_HEAD,
                 context.legacy(NamedTextColor.YELLOW, "") + "Invite Town Members",
                 "Invite an online player who is not already in a town."));
+        if (snapshot.townCanManagePolicy()) inventory.setItem(19, context.button(Material.GOLDEN_HELMET,
+                context.legacy(NamedTextColor.GOLD, "") + "Town Member Ranks",
+                "Promote or demote an online town member as an Officer.",
+                "Only the current mayor can change town ranks."));
         inventory.setItem(14, context.button(Material.WRITABLE_BOOK,
                 context.legacy(NamedTextColor.GOLD, "") + snapshot.townElectionTitle(),
                 snapshot.townJoined() ? "Mayor elections last five minutes." : "Join a town first.",
