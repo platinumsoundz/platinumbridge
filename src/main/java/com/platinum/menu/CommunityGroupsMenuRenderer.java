@@ -49,6 +49,12 @@ public final class CommunityGroupsMenuRenderer {
                         context.legacy(NamedTextColor.GOLD, "") + "Manage Faction Ranks",
                         "Choose an online faction member to promote or demote as Officer."));
             }
+            if (snapshot.factionOwner()) {
+                inventory.setItem(23, context.button(Material.CROWN,
+                        context.legacy(NamedTextColor.LIGHT_PURPLE, "") + "Transfer Faction Leadership",
+                        "Choose an online faction member as the new owner.",
+                        "You will become an Officer."));
+            }
             inventory.setItem(18, context.button(Material.BARRIER,
                     context.legacy(NamedTextColor.RED, "") + "Leave Faction",
                     "Leadership passes to an officer or member.",
