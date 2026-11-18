@@ -27,6 +27,17 @@ No live MineKeep server changes, player-data migrations, real economy operations
 
 ## Implementation batches
 
+### PP-00 — Menu modularisation foundation
+
+The central `PlatinumMenu.java` is 6,512 lines on the selected source baseline. Before expanding the player-facing pillars, establish a small menu coordinator and extract cohesive feature modules in staged, behaviour-preserving changes. The separate OpenHands branch contains a 4,463-line version but is substantially diverged; do not merge or copy it wholesale. The detailed audit and extraction sequence is in [PLATINUMMENU_MODULARISATION_AUDIT_AND_PLAN_2026-11-18.md](PLATINUMMENU_MODULARISATION_AUDIT_AND_PLAN_2026-11-18.md).
+
+- Trace menu event entry points, page/payload contracts, feature method groups and cross-module dependencies.
+- Define a narrow shared menu context/navigation API; keep permission, transaction, persistence and reward authority in existing core services.
+- Extract Character & Skills first, then RPG and Survival, so the refactor directly supports the approved gameplay priorities.
+- Preserve current layouts and behaviour; add focused tests after each extraction before deleting old paths.
+
+Acceptance: the coordinator delegates to independently testable feature modules, with no circular dependencies or behaviour regressions.
+
 ### PP-01 — Character & Skills completion
 
 - Map every character/build attribute to its actual gameplay consumer and document the calculation path.
