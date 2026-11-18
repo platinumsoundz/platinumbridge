@@ -140,7 +140,8 @@ public final class FactionService {
     public synchronized boolean invite(Player inviter, UUID target) {
         requirePrimaryThread();
         if (inviter == null || target == null || target.equals(inviter.getUniqueId())
-                || factionInfo(target) != null) return false;
+                || factionInfo(target) != null
+                || !plugin.getCommunityModule().service().mayInteract(inviter.getUniqueId(), target)) return false;
         FactionInfo faction = factionInfo(inviter.getUniqueId());
         if (faction == null || !GuildRoleRules.canInvite(faction.role())
                 || faction.memberCount() >= MAXIMUM_MEMBERS) return false;
@@ -166,7 +167,8 @@ public final class FactionService {
 
     public synchronized boolean acceptInvite(Player actor, UUID factionId) {
         requirePrimaryThread();
-        if (actor == null || factionId == null || factionInfo(actor.getUniqueId()) != null) return false;
+        if (actor == null || factionId == null || factionInfo(actor.getUniqueId()) != null
+                || !plugin.getCommunityModule().service().mayInteract(actor.getUniqueId(), ownerId(factionId))) return false;
         YamlConfiguration yaml = copy();
         String invitesPath = "invites." + actor.getUniqueId();
         List<String> invites = new ArrayList<>(yaml.getStringList(invitesPath));
