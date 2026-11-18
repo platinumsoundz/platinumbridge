@@ -617,13 +617,20 @@ public final class CommunityService implements Listener {
         return save(y,actor,"community.party.join",leader.toString());
     }
     public synchronized boolean leaveParty(Player actor){
-        YamlConfiguration y=copy();UUID leader=partyLeader(actor.getUniqueId());if(leader==null)return false;
-        String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
-        members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
-        partyChatEnabled.remove(actor.getUniqueId());
+        return actor != null && leaveParty(actor, partyLeader(actor.getUniqueId()));
+    }
+    public synchronized boolean leaveParty(Player actor,UUID expectedPartyLeader){
+        if(actor==null||expectedPartyLeader==null)return false;
+        UUID leader=partyLeader(actor.getUniqueId());
+        if(!expectedPartyLeader.equals(leader))return false;
+        YamlConfiguration y=copy();
+        String path="parties."+leader;
+        List<String> members=new ArrayList<>(y.getStringList(path+".members"));
+        if(!members.remove(actor.getUniqueId().toString()))return false;
+        y.set(path+".roles."+actor.getUniqueId(),null);
         if(members.isEmpty()){
             y.set(path,null);
-        } else {
+        }else{
             if(leader.equals(actor.getUniqueId())){
                 String next=members.remove(0);
                 List<String> remaining=new ArrayList<>(members);remaining.add(next);
@@ -637,7 +644,9 @@ public final class CommunityService implements Listener {
                 y.set(path,null);
             }else y.set(path+".members",members);
         }
-        return save(y,actor,"community.party.leave",leader.toString());
+        boolean saved=save(y,actor,"community.party.leave",leader.toString());
+        if(saved)partyChatEnabled.remove(actor.getUniqueId());
+        return saved;
     }
     public synchronized boolean transferPartyLeadership(Player owner,UUID target) {
         if(owner==null||target==null)return false;
