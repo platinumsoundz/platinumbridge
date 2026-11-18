@@ -100,7 +100,7 @@ public final class CommunityDiplomacyService {
     }
 
     public synchronized List<GroupRef> pendingAllianceProposals(GroupRef receivingGroup) {
-        if (receivingGroup == null) return List.of();
+        if (receivingGroup == null || !exists(receivingGroup)) return List.of();
         List<GroupRef> result = new ArrayList<>();
         YamlConfiguration yaml = load();
         var proposals = yaml.getConfigurationSection("proposals");
@@ -108,7 +108,10 @@ public final class CommunityDiplomacyService {
         for (String key : proposals.getKeys(false)) {
             if (!receivingGroup.key().equals(yaml.getString("proposals." + key + ".to", ""))) continue;
             GroupRef from = parseGroupKey(yaml.getString("proposals." + key + ".from", ""));
-            if (from != null && exists(from)) result.add(from);
+            if (from != null && exists(from) && validPair(receivingGroup, from)
+                    && relation(receivingGroup, from) != Relation.ALLIANCE
+                    && relation(receivingGroup, from) != Relation.WAR
+                    && !sharesMembers(receivingGroup, from)) result.add(from);
         }
         return List.copyOf(result);
     }
@@ -144,7 +147,8 @@ public final class CommunityDiplomacyService {
     }
 
     public synchronized RelationDetails relationDetails(GroupRef first, GroupRef second) {
-        if (!validPair(first, second) || !exists(first) || !exists(second)) return null;
+        if (!validPair(first, second) || !exists(first) || !exists(second)
+                || sharesMembers(first, second)) return null;
         YamlConfiguration yaml = load();
         String key = pairKey(first, second);
         String proposalPath = "proposals." + key;
@@ -168,10 +172,12 @@ public final class CommunityDiplomacyService {
     public synchronized boolean proposeAlliance(Player actor, GroupRef source, GroupRef target) {
         requirePrimaryThread();
         if (actor == null || !validPair(source, target) || !isLeader(actor.getUniqueId(), source)
-                || !exists(source) || !exists(target) || relation(source, target) == Relation.ALLIANCE
+                || !exists(source) || !exists(target) || sharesMembers(source, target)
+                || relation(source, target) == Relation.ALLIANCE
                 || relation(source, target) == Relation.WAR) return false;
         YamlConfiguration yaml = copy();
         String path = "proposals." + pairKey(source, target);
+        if (yaml.contains(path)) return false;
         yaml.set(path + ".from", source.key());
         yaml.set(path + ".to", target.key());
         yaml.set(path + ".created-at", System.currentTimeMillis());
@@ -182,6 +188,7 @@ public final class CommunityDiplomacyService {
         requirePrimaryThread();
         if (actor == null || !validPair(receivingGroup, requestingGroup)
                 || !exists(receivingGroup) || !exists(requestingGroup)
+                || sharesMembers(receivingGroup, requestingGroup)
                 || !isLeader(actor.getUniqueId(), receivingGroup)
                 || relation(receivingGroup, requestingGroup) == Relation.WAR) return false;
         YamlConfiguration yaml = copy();
@@ -211,7 +218,8 @@ public final class CommunityDiplomacyService {
 
     public synchronized boolean makePeace(Player actor, GroupRef first, GroupRef second) {
         requirePrimaryThread();
-        if (actor == null || !validPair(first, second) || relation(first, second) != Relation.WAR
+        if (actor == null || !validPair(first, second) || !exists(first) || !exists(second)
+                || relation(first, second) != Relation.WAR
                 || (!isLeader(actor.getUniqueId(), first) && !isLeader(actor.getUniqueId(), second))) return false;
         YamlConfiguration yaml = copy();
         String path = "relations." + pairKey(first, second);
