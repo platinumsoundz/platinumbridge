@@ -10,7 +10,7 @@ public final class CommunityPlayerListMenuRenderer{
  private CommunityPlayerListMenuRenderer(){}
  public static NamedTextColor titleColor(String action){return switch(action){
   case "block"->NamedTextColor.RED;case "unblock"->NamedTextColor.YELLOW;
-  case "officer","party-officer","party-transfer","guild-transfer"->NamedTextColor.GOLD;
+  case "officer","party-officer","party-transfer","guild-transfer","faction-invite","town-invite","town-vote","nation-vote","nation-invite-town"->NamedTextColor.GOLD;
   case "visit","teleport"->NamedTextColor.GREEN;case "moderate"->NamedTextColor.DARK_RED;default->NamedTextColor.DARK_AQUA;};}
  public static String title(String action){return switch(action){
   case "block"->"Block an Online Player";case "unblock"->"Blocked Players";case "friends"->"Your Friends";
