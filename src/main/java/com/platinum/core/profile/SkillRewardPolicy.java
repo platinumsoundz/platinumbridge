@@ -61,6 +61,12 @@ public final class SkillRewardPolicy {
                 && cooldownElapsed(previousAwardAt, now, cooldownMillis);
     }
 
+    /** A temporary player attribution is valid only within its bounded lifetime. */
+    public static boolean isAttributionFresh(long attributedAt, long now, long maximumAgeMillis) {
+        if (attributedAt <= 0L || now < attributedAt) return false;
+        return now - attributedAt <= Math.max(0L, maximumAgeMillis);
+    }
+
     /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
