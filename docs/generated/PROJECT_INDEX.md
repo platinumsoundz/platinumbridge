@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **548**
-- Test Java files: **374**
+- Main Java files: **550**
+- Test Java files: **376**
 - Markdown documents: **392**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -355,6 +355,7 @@
 | com.platinum.core.property | PropertyIdentity | [src/main/java/com/platinum/core/property/PropertyIdentity.java](../../src/main/java/com/platinum/core/property/PropertyIdentity.java) |
 | com.platinum.core.property | PropertyModule | [src/main/java/com/platinum/core/property/PropertyModule.java](../../src/main/java/com/platinum/core/property/PropertyModule.java) |
 | com.platinum.core.property | PropertyService | [src/main/java/com/platinum/core/property/PropertyService.java](../../src/main/java/com/platinum/core/property/PropertyService.java) |
+| com.platinum.core.property | PropertyUnclaimConfirmationRules | [src/main/java/com/platinum/core/property/PropertyUnclaimConfirmationRules.java](../../src/main/java/com/platinum/core/property/PropertyUnclaimConfirmationRules.java) |
 | com.platinum.core.property | SiegePresenceRules | [src/main/java/com/platinum/core/property/SiegePresenceRules.java](../../src/main/java/com/platinum/core/property/SiegePresenceRules.java) |
 | com.platinum.core.quest | BossStewardshipLedger | [src/main/java/com/platinum/core/quest/BossStewardshipLedger.java](../../src/main/java/com/platinum/core/quest/BossStewardshipLedger.java) |
 | com.platinum.core.quest | ChallengePeriods | [src/main/java/com/platinum/core/quest/ChallengePeriods.java](../../src/main/java/com/platinum/core/quest/ChallengePeriods.java) |
@@ -549,6 +550,7 @@
 | com.platinum.menu | ProgressionSummaryMenuRenderer | [src/main/java/com/platinum/menu/ProgressionSummaryMenuRenderer.java](../../src/main/java/com/platinum/menu/ProgressionSummaryMenuRenderer.java) |
 | com.platinum.menu | PropertyFurnitureMenuRenderer | [src/main/java/com/platinum/menu/PropertyFurnitureMenuRenderer.java](../../src/main/java/com/platinum/menu/PropertyFurnitureMenuRenderer.java) |
 | com.platinum.menu | PropertyMenuRenderer | [src/main/java/com/platinum/menu/PropertyMenuRenderer.java](../../src/main/java/com/platinum/menu/PropertyMenuRenderer.java) |
+| com.platinum.menu | PropertyUnclaimMenuRenderer | [src/main/java/com/platinum/menu/PropertyUnclaimMenuRenderer.java](../../src/main/java/com/platinum/menu/PropertyUnclaimMenuRenderer.java) |
 | com.platinum.menu | QuestBoardMenuRenderer | [src/main/java/com/platinum/menu/QuestBoardMenuRenderer.java](../../src/main/java/com/platinum/menu/QuestBoardMenuRenderer.java) |
 | com.platinum.menu | RpgSettingsMenuRenderer | [src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java](../../src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java) |
 | com.platinum.menu | SellInventoryMenuRenderer | [src/main/java/com/platinum/menu/SellInventoryMenuRenderer.java](../../src/main/java/com/platinum/menu/SellInventoryMenuRenderer.java) |
@@ -786,6 +788,7 @@
 | com.platinum.core.property | ClaimProtectionRulesTest | [src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java](../../src/test/java/com/platinum/core/property/ClaimProtectionRulesTest.java) |
 | com.platinum.core.property | PropertyDataStoreTest | [src/test/java/com/platinum/core/property/PropertyDataStoreTest.java](../../src/test/java/com/platinum/core/property/PropertyDataStoreTest.java) |
 | com.platinum.core.property | PropertyIdentityTest | [src/test/java/com/platinum/core/property/PropertyIdentityTest.java](../../src/test/java/com/platinum/core/property/PropertyIdentityTest.java) |
+| com.platinum.core.property | PropertyUnclaimConfirmationRulesTest | [src/test/java/com/platinum/core/property/PropertyUnclaimConfirmationRulesTest.java](../../src/test/java/com/platinum/core/property/PropertyUnclaimConfirmationRulesTest.java) |
 | com.platinum.core.property | SiegePresenceRulesTest | [src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java](../../src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java) |
 | com.platinum.core.quest | ChallengePeriodsTest | [src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java](../../src/test/java/com/platinum/core/quest/ChallengePeriodsTest.java) |
 | com.platinum.core.quest | DialogueChoiceRulesTest | [src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java](../../src/test/java/com/platinum/core/quest/DialogueChoiceRulesTest.java) |
@@ -927,6 +930,7 @@
 | com.platinum.menu | ProgressionSummaryMenuRendererTest | [src/test/java/com/platinum/menu/ProgressionSummaryMenuRendererTest.java](../../src/test/java/com/platinum/menu/ProgressionSummaryMenuRendererTest.java) |
 | com.platinum.menu | PropertyFurnitureMenuRendererTest | [src/test/java/com/platinum/menu/PropertyFurnitureMenuRendererTest.java](../../src/test/java/com/platinum/menu/PropertyFurnitureMenuRendererTest.java) |
 | com.platinum.menu | PropertyMenuRendererTest | [src/test/java/com/platinum/menu/PropertyMenuRendererTest.java](../../src/test/java/com/platinum/menu/PropertyMenuRendererTest.java) |
+| com.platinum.menu | PropertyUnclaimMenuRendererTest | [src/test/java/com/platinum/menu/PropertyUnclaimMenuRendererTest.java](../../src/test/java/com/platinum/menu/PropertyUnclaimMenuRendererTest.java) |
 | com.platinum.menu | QuestBoardMenuRendererTest | [src/test/java/com/platinum/menu/QuestBoardMenuRendererTest.java](../../src/test/java/com/platinum/menu/QuestBoardMenuRendererTest.java) |
 | com.platinum.menu | RpgSettingsMenuRendererTest | [src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java](../../src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java) |
 | com.platinum.menu | SellInventoryMenuRendererTest | [src/test/java/com/platinum/menu/SellInventoryMenuRendererTest.java](../../src/test/java/com/platinum/menu/SellInventoryMenuRendererTest.java) |
