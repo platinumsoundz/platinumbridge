@@ -26,11 +26,11 @@ public final class MarketplaceMenuRenderer {
             if (meta != null) {
                 List<Component> lore = meta.lore() == null
                         ? new ArrayList<>() : new ArrayList<>(meta.lore());
-                lore.add(Component.text(context.legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price()));
-                lore.add(Component.text(context.legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName()));
-                lore.add(Component.text(context.legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category()));
-                lore.add(Component.text(context.legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id()));
-                lore.add(Component.text(context.legacy(NamedTextColor.YELLOW, "") + "Click to review purchase"));
+                lore.add(context.component(context.legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price()));
+                lore.add(context.component(context.legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName()));
+                lore.add(context.component(context.legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category()));
+                lore.add(context.component(context.legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id()));
+                lore.add(context.component(context.legacy(NamedTextColor.YELLOW, "") + "Click to review purchase"));
                 meta.lore(lore);
                 display.setItemMeta(meta);
             }
@@ -106,5 +106,6 @@ public final class MarketplaceMenuRenderer {
     public interface Context {
         ItemStack button(Material material, String title, String... lore);
         String legacy(NamedTextColor color, String text);
+        Component component(String legacyText);
     }
 }
