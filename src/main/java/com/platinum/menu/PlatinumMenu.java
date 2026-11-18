@@ -490,6 +490,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case DIPLOMACY_HUB -> handleDiplomacyHubClick(player, holder.pageIndex, holder.payload, slot);
             case DIPLOMACY_ACTIONS -> handleDiplomacyActionsClick(player, holder.payload, slot);
             case DIPLOMACY_TARGETS -> handleDiplomacyTargetsClick(player, holder.pageIndex, holder.payload, slot);
+            case DIPLOMACY_RELATION -> handleDiplomacyRelationClick(player, holder.payload, slot);
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
@@ -2457,6 +2458,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case 12 -> "war";
             case 14 -> "peace";
             case 16 -> "accept";
+            case 22 -> "view";
             default -> null;
         };
         if (action != null) openDiplomacyTargets(player, source, action);
@@ -2470,12 +2472,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void openDiplomacyTargets(Player player,
             com.platinum.core.community.CommunityDiplomacyService.GroupRef source, String action, int page) {
         var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (source == null || !diplomacy.ledGroups(player.getUniqueId()).contains(source)) {
+            openDiplomacyHub(player);
+            return;
+        }
         List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> targets =
                 "accept".equals(action) ? diplomacy.pendingAllianceProposals(source)
                         : diplomacy.allGroups().stream().filter(group -> !group.equals(source))
                         .filter(group -> {
                             var relation = diplomacy.relation(source, group);
                             return switch (action) {
+                                case "view" -> true;
                                 case "propose", "war" -> relation != com.platinum.core.community.CommunityDiplomacyService.Relation.ALLIANCE
                                         && relation != com.platinum.core.community.CommunityDiplomacyService.Relation.WAR;
                                 case "peace" -> relation == com.platinum.core.community.CommunityDiplomacyService.Relation.WAR;
@@ -2539,6 +2546,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var target = parseDiplomacyGroup(targets.get(index));
         if (source == null || target == null) { openDiplomacyHub(player); return; }
         var service = plugin.getCommunityModule().diplomacy();
+        if ("view".equals(parts[0])) {
+            openDiplomacyRelationDetail(player, source, target);
+            return;
+        }
         boolean changed = switch (parts[0]) {
             case "propose" -> service.proposeAlliance(player, source, target);
             case "accept" -> service.acceptAlliance(player, source, target);
@@ -2549,6 +2560,58 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Diplomacy action saved."
                 : legacy(NamedTextColor.RED, "") + "That diplomacy action could not be completed.");
         openDiplomacyActions(player, source);
+    }
+
+    private void openDiplomacyRelationDetail(Player player,
+            com.platinum.core.community.CommunityDiplomacyService.GroupRef source,
+            com.platinum.core.community.CommunityDiplomacyService.GroupRef target) {
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (source == null || target == null || !diplomacy.ledGroups(player.getUniqueId()).contains(source)
+                || !diplomacy.allGroups().contains(target)) {
+            openDiplomacyHub(player);
+            return;
+        }
+        var details = diplomacy.relationDetails(source, target);
+        if (details == null) {
+            openDiplomacyTargets(player, source, "view");
+            return;
+        }
+        String proposalStatus = details.outgoingProposal() ? "OUTGOING"
+                : details.incomingProposal() ? "INCOMING" : "NONE";
+        String payload = source.key() + "|" + target.key();
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_RELATION, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Relation • " + diplomacy.groupName(target),
+                27, payload);
+        DiplomacyRelationMenuRenderer.render(inventory,
+                new DiplomacyRelationMenuRenderer.Snapshot(
+                        diplomacy.groupName(source), source.type().name(),
+                        diplomacy.groupName(target), target.type().name(), details.relation().name(),
+                        proposalStatus, details.proposalCreatedAt(), details.startedAt(), details.updatedAt()),
+                diplomacyRelationRendererContext());
+        player.openInventory(inventory);
+    }
+
+    private DiplomacyRelationMenuRenderer.Context diplomacyRelationRendererContext() {
+        return new DiplomacyRelationMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
+    }
+
+    private void handleDiplomacyRelationClick(Player player, String payload, int slot) {
+        if (slot != 26 || payload == null || payload.isBlank()) return;
+        String[] parts = payload.split("\\\\|", 2);
+        if (parts.length != 2) { openDiplomacyHub(player); return; }
+        var source = parseDiplomacyGroup(parts[0]);
+        if (source == null) { openDiplomacyHub(player); return; }
+        openDiplomacyTargets(player, source, "view");
     }
 
     private static com.platinum.core.community.CommunityDiplomacyService.GroupRef parseDiplomacyGroup(String key) {
@@ -5834,7 +5897,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
