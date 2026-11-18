@@ -2203,44 +2203,53 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void openSettlementTreasuryHistory(Player player) {
         var settlements = plugin.getCommunityModule().settlements();
         var diplomacy = plugin.getCommunityModule().diplomacy();
-        var town = settlements.townInfo(player.getUniqueId());
-        var nation = settlements.nationInfo(player.getUniqueId());
+        UUID playerId = player.getUniqueId();
+        var town = settlements.townInfo(playerId);
+        var nation = settlements.nationInfo(playerId);
         List<com.platinum.core.community.CommunityDiplomacyService.TreasuryHistoryEntry> entries = new ArrayList<>();
         if (town != null) {
             var group = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
-            entries.addAll(diplomacy.treasuryHistory(player.getUniqueId(), group));
+            entries.addAll(diplomacy.treasuryHistory(playerId, group));
         }
         if (nation != null) {
             var group = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
-            entries.addAll(diplomacy.treasuryHistory(player.getUniqueId(), group));
+            entries.addAll(diplomacy.treasuryHistory(playerId, group));
         }
         entries.sort(java.util.Comparator.comparingLong(
                 com.platinum.core.community.CommunityDiplomacyService.TreasuryHistoryEntry::createdAt).reversed());
+        List<TreasuryHistoryMenuRenderer.HistoryItem> displayEntries = entries.stream().limit(17)
+                .map(entry -> {
+                    String receipt = !entry.receiptLookupSupported() ? "Receipt: unsupported"
+                            : !entry.receiptLookupCompleted() ? "Receipt: lookup failed"
+                            : entry.receiptFound() ? "Receipt: FOUND" : "Receipt: not found";
+                    String groupName = entry.group().type().name() + " "
+                            + entry.group().id().toString().substring(0, 8);
+                    return new TreasuryHistoryMenuRenderer.HistoryItem(
+                            entry.action(), entry.amount().toPlainString(), groupName,
+                            entry.status(), receipt, entry.transactionId());
+                }).toList();
         Inventory inventory = createInventory(MenuPage.TREASURY_HISTORY, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Settlement Treasury History", 36);
-        inventory.setItem(4, button(Material.BOOK,
-                legacy(NamedTextColor.GOLD, "") + "Recent Treasury Activity",
-                "Showing up to 17 recent entries across your town and nation.",
-                "A payment receipt confirms the economy transfer only."));
-        int slot = 9;
-        for (var entry : entries.stream().limit(17).toList()) {
-            String receipt = !entry.receiptLookupSupported() ? "Receipt: unsupported"
-                    : !entry.receiptLookupCompleted() ? "Receipt: lookup failed"
-                    : entry.receiptFound() ? "Receipt: FOUND" : "Receipt: not found";
-            String groupName = entry.group().type().name() + " " + entry.group().id().toString().substring(0, 8);
-            inventory.setItem(slot++, button(Material.GOLD_NUGGET,
-                    legacy(NamedTextColor.YELLOW, "") + entry.action() + " " + entry.amount().toPlainString(),
-                    groupName + " • " + entry.status(),
-                    receipt,
-                    "Transaction: " + entry.transactionId()));
-        }
-        if (entries.isEmpty()) inventory.setItem(13, button(Material.PAPER,
-                legacy(NamedTextColor.GRAY, "") + "No treasury activity yet",
-                "Deposits and withdrawals will appear here."));
-        inventory.setItem(MEDIUM_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        TreasuryHistoryMenuRenderer.render(inventory,
+                new TreasuryHistoryMenuRenderer.Snapshot(displayEntries, MEDIUM_BOTTOM_BACK_SLOT),
+                treasuryHistoryRendererContext());
         player.openInventory(inventory);
+    }
+
+    private TreasuryHistoryMenuRenderer.Context treasuryHistoryRendererContext() {
+        return new TreasuryHistoryMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleTownNationHubClick(Player player, int slot) {
