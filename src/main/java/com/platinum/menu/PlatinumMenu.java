@@ -3058,11 +3058,6 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Player unblocked.":legacy(NamedTextColor.RED, "")+"Could not remove that block.");
             openCommunityPlayers(player,"unblock");return;
         }
-        if("friends".equals(action)){
-            boolean removed=plugin.getCommunityModule().service().removeFriend(player,targetId);
-            player.sendMessage(removed?legacy(NamedTextColor.YELLOW, "")+"Friend removed.":legacy(NamedTextColor.RED, "")+"Friend could not be removed.");
-            openCommunityPlayers(player,"friends");return;
-        }
         if("untrust".equals(action)){
             boolean removed=plugin.getPropertyModule().service().untrust(player,targetId);
             player.sendMessage(removed?legacy(NamedTextColor.YELLOW, "")+"Property access revoked.":legacy(NamedTextColor.RED, "")+"Could not revoke property access.");
