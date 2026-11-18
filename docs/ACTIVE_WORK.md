@@ -1,3 +1,9 @@
+## Faction leadership transfer workflow
+
+- Exposed the existing faction leadership-transfer service action through the Groups menu, with a dedicated online-member chooser and an explicit confirmation screen.
+- The confirmation stores the exact faction UUID and selected successor. The handler rechecks current faction identity, ownership, target membership and online status; FactionService also provides an expected-faction overload and repeats the owner/membership checks before saving.
+- Added focused stale-faction identity regression tests and chooser presentation coverage.
+
 ## Community invitation privacy and block enforcement
 
 - Exposed CommunityService.mayInteract as the shared social permission check so faction and settlement services can apply the same two-way block rules as friends, party and guild invitations.
