@@ -44,6 +44,11 @@ public final class CommunityGroupsMenuRenderer {
                     context.legacy(NamedTextColor.YELLOW, "") + "Invite to Faction",
                     "Invite an online player who is not already in a faction.",
                     "Faction owner/officers can invite."));
+            if (snapshot.factionOwner()) {
+                inventory.setItem(22, context.button(Material.GOLDEN_HELMET,
+                        context.legacy(NamedTextColor.GOLD, "") + "Manage Faction Ranks",
+                        "Choose an online faction member to promote or demote as Officer."));
+            }
             inventory.setItem(18, context.button(Material.BARRIER,
                     context.legacy(NamedTextColor.RED, "") + "Leave Faction",
                     "Leadership passes to an officer or member.",
@@ -102,11 +107,14 @@ public final class CommunityGroupsMenuRenderer {
     }
 
     public record GroupsSnapshot(boolean guildJoined, String guildLine, String factionLine,
-                                 boolean hasFaction, String factionTitle,
+                                 boolean hasFaction, boolean factionOwner, String factionTitle,
                                  String factionActionLine, String factionDetailLine) {
         public GroupsSnapshot {
             requireText(guildLine, "guildLine");
             requireText(factionLine, "factionLine");
+            if (factionOwner && !hasFaction) {
+                throw new IllegalArgumentException("faction owner controls require faction membership");
+            }
             requireText(factionTitle, "factionTitle");
             requireText(factionActionLine, "factionActionLine");
             requireText(factionDetailLine, "factionDetailLine");
