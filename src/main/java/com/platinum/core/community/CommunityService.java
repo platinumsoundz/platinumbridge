@@ -419,6 +419,11 @@ public final class CommunityService implements Listener {
         return save(y, actor, "community.unblock", target.toString());
     }
 
+    /** Shared social permission check for other community services before inviting or joining. */
+    public synchronized boolean mayInteract(UUID actor, UUID target) {
+        return interactionAllowed(actor, target);
+    }
+
     private boolean interactionAllowed(UUID actor, UUID target) {
         if (actor == null || target == null || actor.equals(target)) return false;
         YamlConfiguration y = load();
