@@ -2401,6 +2401,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         if (slot == 16 && town != null) { openCommunityPlayers(player, "town-vote"); return; }
         if (slot == 18 && town != null && town.mayor().equals(player.getUniqueId())) {
+            if (town.nationId() != null && nation == null) {
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Your town's nation record is invalid; no nation action is available.");
+                openTownNationHub(player);
+                return;
+            }
             if (nation != null) openSettlementLeaveConfirm(player, "nation");
             else {
                 pendingSettlementName.put(player.getUniqueId(), "nation");
