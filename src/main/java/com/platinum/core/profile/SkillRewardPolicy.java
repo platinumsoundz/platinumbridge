@@ -41,6 +41,13 @@ public final class SkillRewardPolicy {
     }
 
     /** Clock rollback never shortens a persisted cooldown. */
+    /** Alchemy actions must be eligible, configured and outside their persisted anti-farm cooldown. */
+    public static boolean shouldAwardAlchemyAction(boolean eligibleAction, long rewardAmount,
+                                                    long previousAwardAt, long now, long cooldownMillis) {
+        return eligibleAction && rewardAmount > 0L
+                && cooldownElapsed(previousAwardAt, now, cooldownMillis);
+    }
+
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
         return now >= previousAwardAt && now - previousAwardAt >= Math.max(0L, cooldownMillis);
