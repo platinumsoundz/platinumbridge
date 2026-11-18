@@ -5750,43 +5750,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 .toList();
         int pageCount = Math.max(1, (matches.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        int start = safePage * MARKET_PRODUCT_SLOTS.length;
+        List<ShopProductListMenuRenderer.ProductEntry> entries = matches.stream().skip(start)
+                .limit(MARKET_PRODUCT_SLOTS.length).map(product -> shopProductEntry(product)).toList();
         Inventory inventory = createInventory(MenuPage.SHOP_SEARCH_RESULTS, safePage,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Shop Search • " + query
                         + " • " + (safePage + 1) + "/" + pageCount, 54, query);
-        inventory.setItem(4, button(Material.COMPASS,
-                legacy(NamedTextColor.AQUA, "") + "Search: " + query,
-                matches.size() + " matching product(s).",
-                "Search includes item names, materials and categories."));
-        int start = safePage * MARKET_PRODUCT_SLOTS.length;
-        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < matches.size(); index++) {
-            var product = matches.get(start + index);
-            inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
-                    legacy(NamedTextColor.GREEN, "") + product.name(),
-                    legacy(NamedTextColor.GRAY, "") + "Category: " + marketCategoryName(product.category()),
-                    product.buyEnabled()
-                            ? legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString()
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Buying disabled",
-                    product.sellEnabled()
-                            ? legacy(NamedTextColor.GRAY, "") + "Sell bundle: " + product.sellPrice().toPlainString()
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
-                    product.buyEnabled()
-                            ? legacy(NamedTextColor.YELLOW, "") + "Left-click: buy"
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Left-click unavailable",
-                    product.sellEnabled()
-                            ? legacy(NamedTextColor.YELLOW, "") + "Right-click: sell one bundle"
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Right-click unavailable"));
-        }
-        if (matches.isEmpty()) {
-            inventory.setItem(22, button(Material.BARRIER,
-                    legacy(NamedTextColor.YELLOW, "") + "No matching items",
-                    "Try a shorter name or a material name."));
-        }
-        if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
-                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
-                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back to Shop Categories"));
+        ShopProductListMenuRenderer.render(inventory, new ShopProductListMenuRenderer.Snapshot(
+                query, true, safePage, pageCount, matches.size(), entries, MARKET_PRODUCT_SLOTS,
+                MARKET_PREVIOUS_SLOT, MARKET_NEXT_SLOT, MARKET_BACK_SLOT, "Back to Shop Categories"),
+                shopProductListRendererContext());
         player.openInventory(inventory);
     }
 
@@ -5857,33 +5830,38 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 .toList();
         int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
-        Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex * 1000 + safePage,
-                legacy(NamedTextColor.DARK_GREEN, "") + marketCategoryName(category) + " • " + (safePage + 1) + "/" + pageCount, 54);
         int start = safePage * MARKET_PRODUCT_SLOTS.length;
-        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < products.size(); index++) {
-            var product = products.get(start + index);
-            inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
-                    legacy(NamedTextColor.GREEN, "") + product.name(),
-                    product.buyEnabled()
-                            ? legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString()
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Buying disabled",
-                    product.sellEnabled()
-                            ? legacy(NamedTextColor.GRAY, "") + "Sell: " + product.sellPrice().toPlainString()
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
-                    product.buyEnabled()
-                            ? legacy(NamedTextColor.YELLOW, "") + "Left-click: buy"
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Left-click unavailable",
-                    product.sellEnabled()
-                            ? legacy(NamedTextColor.YELLOW, "") + "Right-click: sell"
-                            : legacy(NamedTextColor.DARK_GRAY, "") + "Right-click unavailable",
-                    legacy(NamedTextColor.DARK_GRAY, "") + "Bundle: " + product.amount()));
-        }
-        if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
-                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
-                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Categories"));
+        List<ShopProductListMenuRenderer.ProductEntry> entries = products.stream().skip(start)
+                .limit(MARKET_PRODUCT_SLOTS.length).map(product -> shopProductEntry(product)).toList();
+        Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex * 1000 + safePage,
+                legacy(NamedTextColor.DARK_GREEN, "") + ShopCategoryMenuRenderer.categoryName(category)
+                        + " • " + (safePage + 1) + "/" + pageCount, 54);
+        ShopProductListMenuRenderer.render(inventory, new ShopProductListMenuRenderer.Snapshot(
+                ShopCategoryMenuRenderer.categoryName(category), false, safePage, pageCount, products.size(),
+                entries, MARKET_PRODUCT_SLOTS, MARKET_PREVIOUS_SLOT, MARKET_NEXT_SLOT,
+                MARKET_BACK_SLOT, "Categories"), shopProductListRendererContext());
         player.openInventory(inventory);
+    }
+
+    private ShopProductListMenuRenderer.ProductEntry shopProductEntry(
+            com.platinum.core.shop.ShopService.ShopProduct product) {
+        return new ShopProductListMenuRenderer.ProductEntry(product.material(), product.name(),
+                ShopCategoryMenuRenderer.categoryName(product.category()), product.price().toPlainString(),
+                product.sellPrice().toPlainString(), product.amount(), product.buyEnabled(), product.sellEnabled());
+    }
+
+    private ShopProductListMenuRenderer.Context shopProductListRendererContext() {
+        return new ShopProductListMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleShopProductClick(Player player, int pageState, int slot, boolean sell) {
