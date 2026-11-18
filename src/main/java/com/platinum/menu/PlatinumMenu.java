@@ -2120,123 +2120,84 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void openTownNationHub(Player player) {
         var service = plugin.getCommunityModule().settlements();
-        var town = service.townInfo(player.getUniqueId());
-        var nation = service.nationInfo(player.getUniqueId());
-        var townInvites = service.pendingTownInvites(player.getUniqueId());
-        var nationInvites = service.pendingNationInvites(player.getUniqueId());
-        long townElection = service.townElectionEndsAt(player.getUniqueId());
-        long nationElection = service.nationElectionEndsAt(player.getUniqueId());
+        UUID playerId = player.getUniqueId();
+        var town = service.townInfo(playerId);
+        var nation = service.nationInfo(playerId);
+        var townInvites = service.pendingTownInvites(playerId);
+        var nationInvites = service.pendingNationInvites(playerId);
+        long townElection = service.townElectionEndsAt(playerId);
+        long nationElection = service.nationElectionEndsAt(playerId);
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+
+        String townLine = town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role();
+        String nationLine = nation == null ? "Nation: not joined"
+                : "Nation: " + nation.name() + " • " + nation.townCount() + " towns";
+        boolean townMayor = town != null && town.mayor().equals(playerId);
+        boolean nationLeader = nation != null && nation.leader();
+        var townRef = town == null ? null : new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
+        var nationRef = nation == null ? null : new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
+        var townTreasury = townRef == null ? null : diplomacy.treasuryBalance(townRef);
+        var nationTreasury = nationRef == null ? null : diplomacy.treasuryBalance(nationRef);
+        String townElectionTitle = townElection == 0L ? "Start Town Election"
+                : townElection > System.currentTimeMillis() ? "Town Election Active" : "Finalize Town Election";
+        String townElectionDetail = townElection > System.currentTimeMillis()
+                ? "Voting closes at " + townElection : "One vote per town member.";
+        String nationElectionTitle = nationElection == 0L ? "Start Nation Election"
+                : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election";
+        boolean showNationMembershipAction = townMayor;
+        String nationMembershipTitle = nation == null ? "Create a Nation" : "Leave Nation";
+        boolean acceptNationInvite = townMayor && nation == null && !nationInvites.isEmpty();
+        boolean showNationInviteAction = (town != null && nation != null && nationLeader) || acceptNationInvite;
+        String nationInviteTitle = acceptNationInvite ? "Accept Nation Invite" : "Invite a Town to Nation";
+        String nationInviteDetail = acceptNationInvite
+                ? "Pending invitations: " + nationInvites.size()
+                : "Invite the mayor of an independent town.";
+
+        var snapshot = new TownNationMenuRenderer.Snapshot(
+                townLine, nationLine, town != null || nation != null,
+                town != null, townTreasury == null ? "Town Treasury: Unavailable"
+                        : "Town Treasury: " + townTreasury.toPlainString(),
+                townMayor, townMayor,
+                townMayor ? "Town Tax: " + (diplomacy.taxRateBasisPoints(townRef) / 100.0) + "%" : null,
+                townMayor ? "Town Upkeep: " + diplomacy.monthlyUpkeep(townRef).toPlainString() : null,
+                townMayor && diplomacy.upkeepDelinquent(townRef),
+                nation != null, nationTreasury == null ? "Nation Treasury: Unavailable"
+                        : "Nation Treasury: " + nationTreasury.toPlainString(),
+                nationLeader, nationLeader,
+                nationLeader ? "Nation Tax: " + (diplomacy.taxRateBasisPoints(nationRef) / 100.0) + "%" : null,
+                nationLeader ? "Nation Upkeep: " + diplomacy.monthlyUpkeep(nationRef).toPlainString() : null,
+                nationLeader && diplomacy.upkeepDelinquent(nationRef),
+                townMayor, nationLeader, plugin.getPropertyModule().service().canSiegeCurrentTerritory(player),
+                town == null ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town",
+                town == null ? (townInvites.isEmpty() ? "Start a new settlement."
+                        : "Pending invitations: " + townInvites.size())
+                        : "Leadership passes to an officer or another member.",
+                town != null && com.platinum.core.community.GuildRoleRules.canInvite(town.role()),
+                townElectionTitle, townElectionDetail, town != null && townElection > 0L,
+                showNationMembershipAction, nationMembershipTitle,
+                showNationInviteAction, acceptNationInvite, nationInviteTitle, nationInviteDetail,
+                nation != null && nationElection > 0L && townMayor, SMALL_BOTTOM_BACK_SLOT);
+
         Inventory inventory = createInventory(MenuPage.TOWN_NATION_HUB, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Towns & Nations", 27);
-        inventory.setItem(4, button(Material.MAP,
-                legacy(NamedTextColor.GOLD, "") + "Settlement Overview",
-                town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role(),
-                nation == null ? "Nation: not joined" : "Nation: " + nation.name() + " • " + nation.townCount() + " towns"));
-        var diplomacy = plugin.getCommunityModule().diplomacy();
-        if (town != null || nation != null) inventory.setItem(17, button(Material.WRITABLE_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Treasury History",
-                "View recent town and nation deposits/withdrawals.",
-                "Includes exact payment receipt evidence where supported."));
-        if (town != null) {
-            var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
-                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
-            var treasury = diplomacy.treasuryBalance(townRef);
-            inventory.setItem(3, button(Material.CHEST,
-                    legacy(NamedTextColor.GOLD, "") + "Town Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
-                    "Click to deposit funds into your town treasury.",
-                    town.mayor().equals(player.getUniqueId()) ? "Use the withdrawal control to take funds out." : "Only the mayor can withdraw funds."));
-            if(town.mayor().equals(player.getUniqueId()))inventory.setItem(11,button(Material.GOLD_INGOT,
-                    legacy(NamedTextColor.YELLOW, "")+"Withdraw from Town Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
-            if(town.mayor().equals(player.getUniqueId())){
-                int tax = diplomacy.taxRateBasisPoints(townRef);
-                var upkeep = diplomacy.monthlyUpkeep(townRef);
-                inventory.setItem(6, button(Material.GOLD_INGOT,
-                        legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
-                        "Cycle the monthly tax rate on member wallet balances.",
-                        "A zero rate disables town tax."));
-                inventory.setItem(8, button(Material.CLOCK,
-                        legacy(NamedTextColor.YELLOW, "") + "Town Upkeep: " + upkeep.toPlainString(),
-                        "Cycle the monthly amount paid from the town treasury.",
-                        "A zero amount disables town upkeep.",
-                        diplomacy.upkeepDelinquent(townRef) ? "Status: upkeep overdue" : "Status: up to date"));
-            }
-        }
-        if (nation != null) {
-            var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
-                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
-            var treasury = diplomacy.treasuryBalance(nationRef);
-            inventory.setItem(5, button(Material.CHEST,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
-                    "Click to deposit funds into your nation treasury.",
-                    nation.leader() ? "Use the withdrawal control to take funds out." : "Only the nation leader can withdraw funds."));
-            if(nation.leader())inventory.setItem(13,button(Material.GOLD_INGOT,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "")+"Withdraw from Nation Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
-            if(nation.leader()){
-                int tax = diplomacy.taxRateBasisPoints(nationRef);
-                var upkeep = diplomacy.monthlyUpkeep(nationRef);
-                inventory.setItem(0, button(Material.GOLD_INGOT,
-                        legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
-                        "Cycle the monthly tax rate on member wallet balances.",
-                        "A zero rate disables nation tax."));
-                inventory.setItem(2, button(Material.CLOCK,
-                        legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Upkeep: " + upkeep.toPlainString(),
-                        "Cycle the monthly amount paid from the nation treasury.",
-                        "A zero amount disables nation upkeep.",
-                        diplomacy.upkeepDelinquent(nationRef) ? "Status: upkeep overdue" : "Status: up to date"));
-            }
-        }
-        if(town!=null&&town.mayor().equals(player.getUniqueId()))inventory.setItem(7,button(Material.MAP,
-                legacy(NamedTextColor.GREEN, "")+"Claim Town Territory","Claim the current unclaimed chunk for your town.","Uses the existing protected property claim system."));
-        if(nation!=null&&nation.leader())inventory.setItem(1,button(Material.FILLED_MAP,
-                legacy(NamedTextColor.LIGHT_PURPLE, "")+"Claim Nation Territory","Claim the current unclaimed chunk for your nation.","Uses the existing protected property claim system."));
-        if(plugin.getPropertyModule().service().canSiegeCurrentTerritory(player))
-            inventory.setItem(15,button(Material.IRON_SWORD,legacy(NamedTextColor.RED, "")+"Siege Enemy Territory",
-                    "Start a five-minute siege or complete it when the timer ends.",
-                    "Online defenders in the chunk contest the capture."));
-        inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
-                legacy(NamedTextColor.AQUA, "") + (town == null
-                        ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town"),
-                town == null ? (townInvites.isEmpty() ? "Start a new settlement." : "Pending invitations: " + townInvites.size())
-                        : "Leadership passes to an officer or another member."));
-        if (town != null && com.platinum.core.community.GuildRoleRules.canInvite(town.role()))
-            inventory.setItem(12, button(Material.PLAYER_HEAD,
-                    legacy(NamedTextColor.YELLOW, "") + "Invite Town Members",
-                    "Invite an online player who is not already in a town."));
-        inventory.setItem(14, button(Material.WRITABLE_BOOK,
-                legacy(NamedTextColor.GOLD, "") + (townElection == 0L ? "Start Town Election"
-                        : townElection > System.currentTimeMillis() ? "Town Election Active" : "Finalize Town Election"),
-                town == null ? "Join a town first." : "Mayor elections last five minutes.",
-                townElection > System.currentTimeMillis() ? "Voting closes at " + townElection : "One vote per town member."));
-        if (town != null && townElection > 0L)
-            inventory.setItem(16, button(Material.BOOK,
-                    legacy(NamedTextColor.AQUA, "") + "Vote for Town Mayor",
-                    "Choose an online town member."));
-        if (town != null && (nation == null ? town.mayor().equals(player.getUniqueId())
-                : town.mayor().equals(player.getUniqueId()))) {
-            inventory.setItem(18, button(nation == null ? Material.BEACON : Material.BARRIER,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + (nation == null ? "Create a Nation" : "Leave Nation"),
-                    nation == null ? "A town mayor can found a nation." : "Your town will leave its current nation."));
-        }
-        if (town != null && nation != null && nation.leader())
-            inventory.setItem(20, button(Material.WHITE_BANNER,
-                    legacy(NamedTextColor.YELLOW, "") + "Invite a Town to Nation",
-                    "Invite the mayor of an independent town."));
-        else if (town != null && town.mayor().equals(player.getUniqueId()) && !nationInvites.isEmpty())
-            inventory.setItem(20, button(Material.LIME_DYE,
-                    legacy(NamedTextColor.GREEN, "") + "Accept Nation Invite",
-                    "Pending invitations: " + nationInvites.size()));
-        if (nation != null) {
-            inventory.setItem(23, button(Material.WRITABLE_BOOK,
-                    legacy(NamedTextColor.GOLD, "") + (nationElection == 0L ? "Start Nation Election"
-                            : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election"),
-                    "Nation leadership is elected by member-town mayors."));
-            if (nationElection > 0L && town != null && town.mayor().equals(player.getUniqueId()))
-                inventory.setItem(24, button(Material.BOOK,
-                        legacy(NamedTextColor.AQUA, "") + "Vote for Nation Leader",
-                        "Choose an online mayor of a member town."));
-        }
-        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        TownNationMenuRenderer.render(inventory, snapshot, townNationRendererContext());
         player.openInventory(inventory);
+    }
+
+    private TownNationMenuRenderer.Context townNationRendererContext() {
+        return new TownNationMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void openSettlementTreasuryHistory(Player player) {
