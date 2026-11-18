@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **547**
-- Test Java files: **372**
+- Main Java files: **548**
+- Test Java files: **374**
 - Markdown documents: **392**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -533,6 +533,7 @@
 | com.platinum.menu | DiagnosticsMenuRenderer | [src/main/java/com/platinum/menu/DiagnosticsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiagnosticsMenuRenderer.java) |
 | com.platinum.menu | DiplomacyActionsMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyActionsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyActionsMenuRenderer.java) |
 | com.platinum.menu | DiplomacyHubMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyHubMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyHubMenuRenderer.java) |
+| com.platinum.menu | DiplomacyRelationMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyRelationMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyRelationMenuRenderer.java) |
 | com.platinum.menu | DiplomacyTargetsMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyTargetsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyTargetsMenuRenderer.java) |
 | com.platinum.menu | DungeonLobbyMenuRenderer | [src/main/java/com/platinum/menu/DungeonLobbyMenuRenderer.java](../../src/main/java/com/platinum/menu/DungeonLobbyMenuRenderer.java) |
 | com.platinum.menu | EquipmentMasteryMenuRenderer | [src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java](../../src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java) |
@@ -561,7 +562,6 @@
 | com.platinum | Platinum | [src/main/java/com/platinum/Platinum.java](../../src/main/java/com/platinum/Platinum.java) |
 | com.platinum.registry | DataCache | [src/main/java/com/platinum/registry/DataCache.java](../../src/main/java/com/platinum/registry/DataCache.java) |
 | com.platinum.skills | SkillsAPI | [src/main/java/com/platinum/skills/SkillsAPI.java](../../src/main/java/com/platinum/skills/SkillsAPI.java) |
-
 ## Automated tests
 
 | Package | File | Path |
@@ -613,6 +613,7 @@
 | com.platinum.core.combat | CombatSafeZoneTest | [src/test/java/com/platinum/core/combat/CombatSafeZoneTest.java](../../src/test/java/com/platinum/core/combat/CombatSafeZoneTest.java) |
 | com.platinum.core.combat | CombatTagRulesTest | [src/test/java/com/platinum/core/combat/CombatTagRulesTest.java](../../src/test/java/com/platinum/core/combat/CombatTagRulesTest.java) |
 | com.platinum.core.combat | CombatTagServiceTest | [src/test/java/com/platinum/core/combat/CombatTagServiceTest.java](../../src/test/java/com/platinum/core/combat/CombatTagServiceTest.java) |
+| com.platinum.core.community | CommunityDiplomacyRelationDetailsTest | [src/test/java/com/platinum/core/community/CommunityDiplomacyRelationDetailsTest.java](../../src/test/java/com/platinum/core/community/CommunityDiplomacyRelationDetailsTest.java) |
 | com.platinum.core.community | CommunityElectionRulesTest | [src/test/java/com/platinum/core/community/CommunityElectionRulesTest.java](../../src/test/java/com/platinum/core/community/CommunityElectionRulesTest.java) |
 | com.platinum.core.community | CommunityInviteExpiryRulesTest | [src/test/java/com/platinum/core/community/CommunityInviteExpiryRulesTest.java](../../src/test/java/com/platinum/core/community/CommunityInviteExpiryRulesTest.java) |
 | com.platinum.core.community | CommunitySettlementEconomyRulesTest | [src/test/java/com/platinum/core/community/CommunitySettlementEconomyRulesTest.java](../../src/test/java/com/platinum/core/community/CommunitySettlementEconomyRulesTest.java) |
@@ -912,6 +913,7 @@
 | com.platinum.menu | DiagnosticsMenuRendererTest | [src/test/java/com/platinum/menu/DiagnosticsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiagnosticsMenuRendererTest.java) |
 | com.platinum.menu | DiplomacyActionsMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyActionsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyActionsMenuRendererTest.java) |
 | com.platinum.menu | DiplomacyHubMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyHubMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyHubMenuRendererTest.java) |
+| com.platinum.menu | DiplomacyRelationMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyRelationMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyRelationMenuRendererTest.java) |
 | com.platinum.menu | DiplomacyTargetsMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyTargetsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyTargetsMenuRendererTest.java) |
 | com.platinum.menu | DungeonLobbyMenuRendererTest | [src/test/java/com/platinum/menu/DungeonLobbyMenuRendererTest.java](../../src/test/java/com/platinum/menu/DungeonLobbyMenuRendererTest.java) |
 | com.platinum.menu | ForgeMenuRendererTest | [src/test/java/com/platinum/menu/ForgeMenuRendererTest.java](../../src/test/java/com/platinum/menu/ForgeMenuRendererTest.java) |
@@ -938,7 +940,6 @@
 | com.platinum | PlatinumConfigResourceGuardTest | [src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java](../../src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java) |
 | com.platinum | PlatinumDiagnosticPathTest | [src/test/java/com/platinum/PlatinumDiagnosticPathTest.java](../../src/test/java/com/platinum/PlatinumDiagnosticPathTest.java) |
 | com.platinum.test | MockBukkitExtension | [src/test/java/com/platinum/test/MockBukkitExtension.java](../../src/test/java/com/platinum/test/MockBukkitExtension.java) |
-
 ## Module candidates
 
 > Filename-based candidates only; verify registration and runtime readiness in source.
