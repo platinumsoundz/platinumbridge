@@ -1,5 +1,6 @@
 package com.platinum.menu;
 
+import com.platinum.core.profile.CharacterBuildService;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillDefinition;
 import com.platinum.core.profile.SkillProgressionService;
