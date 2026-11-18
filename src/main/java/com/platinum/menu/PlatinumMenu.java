@@ -3055,7 +3055,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         Inventory inventory = createInventory(MenuPage.GUILD_TRANSFER_CONFIRM, 0,
-                legacy(NamedTextColor.DARK_RED, "") + "Confirm Guild Transfer", 27, targetId.toString());
+                legacy(NamedTextColor.DARK_RED, "") + "Confirm Guild Transfer", 27,
+                ownerGuild.id() + "|" + targetId);
         inventory.setItem(4, button(Material.GOLDEN_HELMET,
                 legacy(NamedTextColor.GOLD, "") + "Transfer Guild Ownership?",
                 "Guild: " + ownerGuild.name(),
@@ -3077,9 +3078,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         if (slot != 11 || payload == null) return;
-        final UUID targetId;
+        String[] parts = payload.split("\\|", 2);
+        if (parts.length != 2) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "") + "That transfer selection is invalid.");
+            openCommunity(owner);
+            return;
+        }
+        final UUID expectedGuildId, targetId;
         try {
-            targetId = UUID.fromString(payload);
+            expectedGuildId = UUID.fromString(parts[0]);
+            targetId = UUID.fromString(parts[1]);
         } catch (IllegalArgumentException invalid) {
             owner.sendMessage(legacy(NamedTextColor.RED, "") + "That transfer selection is invalid.");
             openCommunity(owner);
@@ -3088,14 +3096,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var service = plugin.getCommunityModule().service();
         var ownerGuild = service.guildInfo(owner.getUniqueId());
         Player target = Bukkit.getPlayer(targetId);
-        if (ownerGuild == null || !"owner".equals(ownerGuild.role())
+        UUID currentGuildId = service.guildId(owner.getUniqueId());
+        if (!CommunityGuildTransferConfirmationRules.matches(expectedGuildId, currentGuildId)
+                || ownerGuild == null || !expectedGuildId.equals(ownerGuild.id())
+                || !"owner".equals(ownerGuild.role())
                 || target == null || !service.guildMembers(owner.getUniqueId()).contains(targetId)) {
             owner.sendMessage(legacy(NamedTextColor.RED, "")
-                    + "Transfer cancelled: you must still own the guild and the selected player must still be a member online.");
+                    + "Transfer cancelled: you must still own the same guild and the selected player must still be a member online.");
             openCommunity(owner);
             return;
         }
-        boolean transferred = service.transferGuildLeadership(owner, targetId);
+        boolean transferred = service.transferGuildLeadership(owner, targetId, expectedGuildId);
         if (transferred) {
             owner.sendMessage(legacy(NamedTextColor.GREEN, "")
                     + "Guild leadership transferred to " + target.getName() + ". You are now an Officer.");
