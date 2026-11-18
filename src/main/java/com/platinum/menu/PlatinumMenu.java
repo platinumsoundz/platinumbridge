@@ -2777,19 +2777,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var service=plugin.getCommunityModule().service();var guild=service.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
         Inventory inventory=createInventory(MenuPage.GUILD_CHALLENGES,0,legacy(NamedTextColor.DARK_PURPLE, "")+"Guild Challenges",54);
-        inventory.setItem(4,button(Material.WHITE_BANNER,legacy(NamedTextColor.GOLD, "")+guild.name()+" • Level "+guild.level(),
-                "Shared Guild XP: "+guild.xp()+"/"+guild.nextLevelXp()));
-        var states=service.guildChallengeStates(player);
-        int[] slots={20,24};
-        for(int i=0;i<states.size()&&i<slots.length;i++){
-            var state=states.get(i);var challenge=state.challenge();
-            inventory.setItem(slots[i],button(state.completed()?Material.LIME_DYE:Material.NETHER_STAR,
-                    legacy(NamedTextColor.AQUA, "")+challenge.title(),challenge.description(),
-                    "Shared progress: "+state.progress()+"/"+challenge.target(),
-                    "Completion reward: "+challenge.rewardXp()+" Guild XP",
-                    state.completed()?"COMPLETED":"ACTIVE"));
-        }
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        List<GuildChallengesMenuRenderer.ChallengeEntry> challenges=service.guildChallengeStates(player).stream()
+                .limit(2).map(state -> new GuildChallengesMenuRenderer.ChallengeEntry(
+                        state.challenge().title(),state.challenge().description(),state.progress(),
+                        state.challenge().target(),state.challenge().rewardXp(),state.completed())).toList();
+        GuildChallengesMenuRenderer.render(inventory,new GuildChallengesMenuRenderer.Snapshot(
+                guild.name(),guild.level(),guild.xp(),guild.nextLevelXp(),challenges),guildChallengesRendererContext());
+        player.openInventory(inventory);
     }
 
     private void handleCommunityClick(Player player,int slot){
@@ -3107,12 +3101,41 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         else openCommunity(player);
     }
 
+    private CommunityMailMenuRenderer.Context communityMailRendererContext(){
+        return new CommunityMailMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
+    private GuildChallengesMenuRenderer.Context guildChallengesRendererContext(){
+        return new GuildChallengesMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
+    private PropertyFurnitureMenuRenderer.Context propertyFurnitureRendererContext(){
+        return new PropertyFurnitureMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
+    private StaffRecordsMenuRenderer.Context staffRecordsRendererContext(){
+        return new StaffRecordsMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     private void openCommunityMail(Player player){openCommunityMail(player,0);}
     private void openCommunityMail(Player player,int page){
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
         int pageCount=com.platinum.core.community.MailboxPageRules.pageCount(messages.size());
         int safePage=com.platinum.core.community.MailboxPageRules.clampPage(page,messages.size());
         Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,safePage,legacy(NamedTextColor.DARK_AQUA, "")+"Mailbox",54);
+        List<CommunityMailMenuRenderer.MessageEntry> visible=new ArrayList<>();
         for(int i=0;i<36;i++){
             int messageIndex=com.platinum.core.community.MailboxPageRules.messageIndex(safePage,i,messages.size());
             if(messageIndex<0)break;
@@ -3120,14 +3143,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             String sender=mail.from();
             try { String cachedName=Bukkit.getOfflinePlayer(java.util.UUID.fromString(mail.from())).getName();if(cachedName!=null)sender=cachedName; }
             catch(IllegalArgumentException ignored) { }
-            inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
-                    legacy(NamedTextColor.YELLOW, "")+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
+            visible.add(new CommunityMailMenuRenderer.MessageEntry(mail.subject(),sender,mail.body(),mail.read()));
         }
-        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Newer messages"));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
-        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Older messages"));
-        inventory.setItem(4,button(Material.PAPER,legacy(NamedTextColor.AQUA, "")+"Page "+(safePage+1)+"/"+pageCount,
-                messages.size()+" messages in your mailbox."));
+        CommunityMailMenuRenderer.render(inventory,new CommunityMailMenuRenderer.Snapshot(
+                safePage,pageCount,messages.size(),visible),communityMailRendererContext());
         player.openInventory(inventory);
     }
     private void handleCommunityMailClick(Player player,int page,int slot){
@@ -3189,11 +3208,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
     private void openPropertyFurniture(Player player){
         Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,legacy(NamedTextColor.DARK_GREEN, "")+"Property Furniture");
-        inventory.setItem(10,button(Material.OAK_STAIRS,legacy(NamedTextColor.GREEN, "")+"Wooden Chair","Consumes one Oak Stairs item.","Select this, close the menu, then right-click a block inside your property."));
-        inventory.setItem(12,button(Material.OAK_SLAB,legacy(NamedTextColor.GREEN, "")+"Wooden Table","Consumes one Oak Slab item.","Select this, close the menu, then right-click a block inside your property."));
-        inventory.setItem(14,button(Material.LANTERN,legacy(NamedTextColor.GREEN, "")+"Lantern","Consumes one Lantern item.","Select this, close the menu, then right-click a block inside your property."));
-        inventory.setItem(16,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        PropertyFurnitureMenuRenderer.render(inventory,propertyFurnitureRendererContext());
+        player.openInventory(inventory);
     }
     private void handlePropertyFurnitureClick(Player player, int slot) {
         if (slot == 26) { openProperty(player, 0); return; }
@@ -3377,19 +3393,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var entries=service.moderationHistory(player,safePage*36,36);
         Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,safePage,
                 legacy(NamedTextColor.DARK_RED, "")+"Staff Activity History • "+(safePage+1)+"/"+pageCount,54);
-        for(int i=0;i<entries.size();i++){
-            var entry=entries.get(i);Material icon=switch(entry.action()){
-                case "WARN"->Material.PAPER;case "MUTE"->Material.BARRIER;case "UNMUTE"->Material.LIME_DYE;
-                case "KICK"->Material.IRON_BOOTS;case "TEMPBAN"->Material.REDSTONE_BLOCK;case "UNBAN"->Material.GREEN_DYE;default->Material.BOOK;};
-            String expiry=entry.expiresAt()>0?"Expires: "+java.time.Instant.ofEpochMilli(entry.expiresAt()):"No expiry";
-            inventory.setItem(9+i,button(icon,legacy(NamedTextColor.RED, "")+entry.action()+" • "+offlineName(entry.target()),
-                    "Staff: "+offlineName(entry.actor()),entry.reason(),
-                    "Recorded: "+java.time.Instant.ofEpochMilli(entry.createdAt()),expiry));
-        }
-        if(entries.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Moderation Actions Recorded"));
-        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Previous Page"));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
-        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Next Page"));
+        List<StaffRecordsMenuRenderer.HistoryEntry> visible=entries.stream().map(entry ->
+                new StaffRecordsMenuRenderer.HistoryEntry(entry.action(),offlineName(entry.target()),
+                        offlineName(entry.actor()),entry.reason(),
+                        java.time.Instant.ofEpochMilli(entry.createdAt()).toString(),
+                        entry.expiresAt()>0?"Expires: "+java.time.Instant.ofEpochMilli(entry.expiresAt()):"No expiry"))
+                .toList();
+        StaffRecordsMenuRenderer.renderHistory(inventory,new StaffRecordsMenuRenderer.PageSnapshot(
+                safePage,pageCount,visible,List.of()),staffRecordsRendererContext());
         player.openInventory(inventory);
     }
 
@@ -3414,17 +3425,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory=createInventory(MenuPage.REPORTS,safePage,
                 legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports • "+(safePage+1)+"/"+pageCount,
                 54,String.join(",",ids));
-        for(int i=0;i<visible.size();i++){
-            var report=visible.get(i);
-            String reporter=offlineName(report.reporter()),target=offlineName(report.target());
-            inventory.setItem(9+i,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
-                    report.reason(),"Submitted: "+java.time.Instant.ofEpochMilli(report.createdAt()),
-                    "Click to mark reviewed/resolved."));
-        }
-        if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Open Reports"));
-        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Previous Page"));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
-        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Next Page"));
+        List<StaffRecordsMenuRenderer.ReportEntry> reportEntries=visible.stream().map(report ->
+                new StaffRecordsMenuRenderer.ReportEntry(offlineName(report.target()),offlineName(report.reporter()),
+                        report.reason(),java.time.Instant.ofEpochMilli(report.createdAt()).toString())).toList();
+        StaffRecordsMenuRenderer.renderReports(inventory,new StaffRecordsMenuRenderer.PageSnapshot(
+                safePage,pageCount,List.of(),reportEntries),staffRecordsRendererContext());
         player.openInventory(inventory);
     }
 
