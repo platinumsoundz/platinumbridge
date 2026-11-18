@@ -216,10 +216,14 @@ public final class FactionService {
     }
 
     public synchronized boolean leave(Player actor) {
+        return actor != null && leave(actor, factionId(actor.getUniqueId()));
+    }
+
+    public synchronized boolean leave(Player actor, UUID expectedFactionId) {
         requirePrimaryThread();
-        if (actor == null) return false;
+        if (actor == null || expectedFactionId == null) return false;
         FactionInfo faction = factionInfo(actor.getUniqueId());
-        if (faction == null) return false;
+        if (faction == null || !expectedFactionId.equals(faction.id())) return false;
         YamlConfiguration yaml = copy();
         String root = "factions." + faction.id();
         List<String> members = new ArrayList<>(yaml.getStringList(root + ".members"));
