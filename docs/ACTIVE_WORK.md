@@ -1,3 +1,9 @@
+## Faction rank controls
+
+- Added an owner-only Manage Faction Ranks action to the Groups menu, backed by the existing FactionService.setOfficer permission and membership checks.
+- The player chooser includes only other online faction members; the service revalidates ownership and membership when the rank change is applied.
+- Added faction-owner state validation to the Groups renderer snapshot and presentation coverage for the faction officer chooser.
+
 ## Community action lifecycle continuation — party and faction safeguards
 
 - Added a party-leave confirmation page carrying the exact party leader UUID; confirmation rechecks current membership before acting.
