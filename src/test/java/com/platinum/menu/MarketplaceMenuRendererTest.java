@@ -2,13 +2,26 @@ package com.platinum.menu;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MarketplaceMenuRendererTest {
+    @BeforeAll
+    static void startMockServer() {
+        MockBukkit.mock();
+    }
+
+    @AfterAll
+    static void stopMockServer() {
+        MockBukkit.unmock();
+    }
+
     private MarketplaceMenuRenderer.ListingEntry listing() {
         return new MarketplaceMenuRenderer.ListingEntry("listing-1",
                 new ItemStack(Material.DIAMOND, 3), "125.00", "Seller", "Valuables");
