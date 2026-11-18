@@ -207,13 +207,17 @@ public final class BossPhaseListener implements Listener {
                     rewards.complete(transactionId);
                     continue;
                 }
-                skillService.addExperience(profile, "fighting", xp);
+                var skillChange = skillService.addExperience(profile, "fighting", xp);
                 plugin.getPlayerProfileModule().profiles().save(entry.getKey());
                 if (!rewards.complete(transactionId)) {
                     throw new IllegalStateException("Reward ledger could not complete encounter contribution.");
                 }
                 if (player != null && player.isOnline()) {
                     player.sendMessage("§6Boss contribution: §e+" + xp + " Fighting XP§6.");
+                    if (skillChange.levelChanged()) {
+                        player.sendMessage("§6Fighting Level Up! §e" + skillChange.before().level()
+                                + " §7→ §a" + skillChange.after().level());
+                    }
                 }
             } catch (Exception failure) {
                 if (profile != null) {
