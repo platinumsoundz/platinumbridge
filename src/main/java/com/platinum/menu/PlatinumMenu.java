@@ -942,6 +942,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false);
     }
 
+    private DeathRecoveryMenuRenderer.Context deathRecoveryRendererContext(){
+        return new DeathRecoveryMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     private void openTombstones(Player player, int page, boolean publicList) {
         if (!tombstoneFeatureEnabled()) {
             unavailable(player, "Permanent tombstone recovery is currently disabled.");
@@ -965,47 +972,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 legacy(NamedTextColor.DARK_RED, "") + "Tombstone Recovery • "
                         + (publicList ? "Public" : "My Records") + " • "
                         + (safePage + 1) + "/" + pages, 54, publicList ? "public" : "owned");
-        inventory.setItem(4, button(Material.CHEST,
-                legacy(NamedTextColor.GOLD, "") + (publicList ? "Public Tombstones" : "Your Tombstones"),
-                "Permanent recovery records never expire automatically.",
-                "Your records are owner-only for the first 10 minutes.",
-                "Public records can be opened after that protection window.",
-                "Ambiguous interrupted claims stay locked for staff review.",
-                "Records: " + total));
-        if (entries.isEmpty()) {
-            inventory.setItem(22, button(Material.PAPER,
-                    legacy(NamedTextColor.GRAY, "") + "No tombstones on this page",
-                    publicList ? "No public tombstones are available yet."
-                            : "You do not have any saved tombstone records."));
-        }
-        for (int index = 0; index < entries.size(); index++) {
-            var entry = entries.get(index);
-            Material icon = entry.claimPending() ? Material.BARRIER
-                    : publicList ? Material.ENDER_CHEST : Material.CHEST;
-            String created = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+        List<DeathRecoveryMenuRenderer.TombstoneEntry> visible=entries.stream().map(entry -> {
+            String created=java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
                     .withZone(java.time.ZoneId.systemDefault())
                     .format(java.time.Instant.ofEpochMilli(entry.createdAt()));
-            inventory.setItem(10 + index, button(icon,
-                    legacy(entry.claimPending() ? NamedTextColor.RED : NamedTextColor.YELLOW, "")
-                            + "Tombstone • " + entry.id().toString().substring(0, 8),
-                    "Owner: " + entry.owner().toString().substring(0, 8),
-                    "Cause: " + entry.cause(),
-                    "World: " + entry.worldName(),
-                    "Location: " + entry.x() + ", " + entry.y() + ", " + entry.z(),
-                    "Item stacks: " + entry.itemStacks(),
-                    "Created: " + created,
-                    entry.claimPending() ? "Locked for manual recovery review."
-                            : "Click to open and retrieve available items."));
-        }
-        inventory.setItem(45, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        inventory.setItem(48, button(Material.BARRIER,
-                legacy(NamedTextColor.GRAY, "") + "Back to Player & Profile"));
-        inventory.setItem(49, button(publicList ? Material.CHEST : Material.ENDER_CHEST,
-                legacy(NamedTextColor.AQUA, "") + (publicList ? "My Records" : "Public Records"),
-                "Switch between your records and public tombstones."));
-        inventory.setItem(53, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+            return new DeathRecoveryMenuRenderer.TombstoneEntry(entry.id().toString().substring(0,8),
+                    entry.owner().toString().substring(0,8),entry.cause(),entry.worldName(),
+                    entry.x(),entry.y(),entry.z(),entry.itemStacks(),created,entry.claimPending());
+        }).toList();
+        DeathRecoveryMenuRenderer.renderTombstones(inventory,
+                new DeathRecoveryMenuRenderer.TombstoneSnapshot(publicList,total,visible),
+                deathRecoveryRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1064,20 +1041,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.EMERGENCY_RESPAWN_CONFIRM,
                 legacy(NamedTextColor.DARK_RED, "") + "Emergency Respawn");
-        inventory.setItem(4, button(Material.TOTEM_OF_UNDYING,
-                legacy(NamedTextColor.GOLD, "") + "Emergency Respawn",
-                "This action causes a genuine player death.",
-                "Eligible carried items, armour and offhand drops will be secured in a tombstone.",
-                "Normal bed, anchor and server respawn rules remain in control.",
-                "Cancel to leave your inventory and health unchanged."));
-        inventory.setItem(20, button(Material.RED_CONCRETE,
-                legacy(NamedTextColor.RED, "") + "Confirm Emergency Respawn",
-                "This cannot be undone once confirmed."));
-        inventory.setItem(24, button(Material.BARRIER,
-                legacy(NamedTextColor.GREEN, "") + "Cancel",
-                "Return without dying or changing your inventory."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back"));
+        DeathRecoveryMenuRenderer.renderEmergencyRespawn(inventory,deathRecoveryRendererContext());
         player.openInventory(inventory);
     }
 
