@@ -5131,25 +5131,31 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         List<com.platinum.core.trade.PlayerTradeService.IncomingRequest> requests =
                 service.incomingRequests(player.getUniqueId());
         int safePage = Math.max(0, page);
+        int start = safePage * 36;
+        List<TradeRequestsMenuRenderer.RequestEntry> entries = requests.stream().skip(start).limit(36)
+                .map(request -> new TradeRequestsMenuRenderer.RequestEntry(request.requesterName(),
+                        Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L)))
+                .toList();
         Inventory inventory = createInventory(MenuPage.TRADE_REQUESTS, safePage,
                 legacy(NamedTextColor.DARK_PURPLE, "") + "Incoming Trade Requests", 54);
-        int start = safePage * 36;
-        for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
-            var request = requests.get(index);
-            long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
-            inventory.setItem(index - start, button(Material.PLAYER_HEAD,
-                    legacy(NamedTextColor.AQUA, "") + request.requesterName(),
-                    "Wants to trade items with you.",
-                    legacy(NamedTextColor.YELLOW, "") + "Expires in " + seconds + " seconds",
-                    "Click to accept or decline."));
-        }
-        if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
-                legacy(NamedTextColor.GRAY, "") + "No incoming requests",
-                "New invitations will appear here."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
-        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
+        TradeRequestsMenuRenderer.render(inventory,
+                new TradeRequestsMenuRenderer.Snapshot(true, safePage, requests.size(), entries),
+                tradeRequestsRendererContext());
         player.openInventory(inventory);
+    }
+
+    private TradeRequestsMenuRenderer.Context tradeRequestsRendererContext() {
+        return new TradeRequestsMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleTradeRequestClick(Player player, int page, int slot) {
@@ -5173,23 +5179,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         List<com.platinum.core.trade.PlayerTradeService.OutgoingRequest> requests =
                 service.outgoingRequests(player.getUniqueId());
         int safePage = Math.max(0, page);
+        int start = safePage * 36;
+        List<TradeRequestsMenuRenderer.RequestEntry> entries = requests.stream().skip(start).limit(36)
+                .map(request -> new TradeRequestsMenuRenderer.RequestEntry(request.targetName(),
+                        Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L)))
+                .toList();
         Inventory inventory = createInventory(MenuPage.TRADE_SENT_REQUESTS, safePage,
                 legacy(NamedTextColor.DARK_PURPLE, "") + "My Sent Trade Requests", 54);
-        int start = safePage * 36;
-        for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
-            var request = requests.get(index);
-            long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
-            inventory.setItem(index - start, button(Material.PLAYER_HEAD,
-                    legacy(NamedTextColor.AQUA, "") + request.targetName(),
-                    "Invitation is awaiting a response.",
-                    legacy(NamedTextColor.YELLOW, "") + "Expires in " + seconds + " seconds",
-                    "Click to cancel this request."));
-        }
-        if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
-                legacy(NamedTextColor.GRAY, "") + "No sent requests", "Invitations you send will appear here."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
-        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to player trading."));
+        TradeRequestsMenuRenderer.render(inventory,
+                new TradeRequestsMenuRenderer.Snapshot(false, safePage, requests.size(), entries),
+                tradeRequestsRendererContext());
         player.openInventory(inventory);
     }
 
