@@ -13,7 +13,7 @@ class TownNationMenuRendererTest {
                 "Town: Builders • mayor", "Nation: not joined", true,
                 true, "Town Treasury: 125.00", true, true,
                 "Town Tax: 2.0%", "Town Upkeep: 10.00", false,
-                false, null, false, false, null, null, false,
+                false, null, false, false, null, null, null, false,
                 true, false, false, "Leave Town", "Leadership passes to an officer or another member.",
                 true, "Town Election Active", "Voting closes at 12345", true,
                 true, "Create a Nation", false, false, null, null, false, 49);
@@ -32,7 +32,7 @@ class TownNationMenuRendererTest {
                 "Town: not joined", "Nation: United • 3 towns", true,
                 false, null, false, false, null, null, false,
                 true, "Nation Treasury: 500.00", true, true,
-                "Nation Tax: 5.0%", "Nation Upkeep: 25.00", true,
+                "Nation Tax: 5.0%", "Nation Upkeep: 25.00", "Nation Election Active", true,
                 false, true, true, "Create a Town", "Start a new settlement.",
                 false, "Start Town Election", "One vote per town member.", false,
                 false, null, false, false, null, null, false, 49);
@@ -50,10 +50,10 @@ class TownNationMenuRendererTest {
                 new TownNationMenuRenderer.Snapshot(
                         "", "Nation: not joined", false,
                         false, null, false, false, null, null, false,
-                        false, null, false, false, null, null, false,
+                        false, null, false, false, null, null, null, false,
                         false, false, false, "Create a Town", "Start a new settlement.",
                         false, "Start Town Election", "One vote per town member.", false,
-                        false, null, false, false, null, null, false, 49));
+                        false, null, false, false, null, null, null, false, 49));
         assertThrows(IllegalArgumentException.class, () ->
                 new TownNationMenuRenderer.Snapshot(
                         "Town: not joined", "Nation: not joined", false,
@@ -61,6 +61,6 @@ class TownNationMenuRendererTest {
                         false, null, false, false, null, null, false,
                         false, false, false, "Create a Town", "Start a new settlement.",
                         false, "Start Town Election", "One vote per town member.", false,
-                        false, null, false, false, null, null, false, 27));
+                        false, null, false, false, null, null, null, false, 27));
     }
 }
