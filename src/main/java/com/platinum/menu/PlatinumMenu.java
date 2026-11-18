@@ -1290,60 +1290,73 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void openAdventure(Player player) {
-        Inventory inventory = createInventory(MenuPage.ADVENTURE, legacy(NamedTextColor.DARK_GREEN, "") + "Adventure & Bestiary");
-        boolean ready = moduleEnabled("adventure") && plugin.getConfig().getBoolean("core.adventure.enabled", false);
+        Inventory inventory = createInventory(MenuPage.ADVENTURE,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Adventure & Bestiary");
+        boolean ready = moduleEnabled("adventure")
+                && plugin.getConfig().getBoolean("core.adventure.enabled", false);
         var adventure = plugin.getAdventureModule();
         List<String> bestiaryLore = adventure.bestiarySummary(player);
         if (bestiaryLore.isEmpty()) bestiaryLore = List.of("No creature discoveries yet.");
-        boolean bestiaryReady = ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false);
-        inventory.setItem(10, featureStatusButton(bestiaryReady, Material.WRITABLE_BOOK,
-                bestiaryReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Bestiary • " + adventure.bestiaryDiscoveries(player)
-                        : legacy(NamedTextColor.GRAY, "") + "Bestiary • Disabled",
-                appendLore(bestiaryLore, "Open the detailed creature discovery journal and saved encounter notes.")));
+        boolean bestiaryReady = ready
+                && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false);
+
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
-        boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
-        inventory.setItem(12, featureStatusButton(explorationReady, Material.FILLED_MAP,
-                explorationReady ? legacy(NamedTextColor.AQUA, "") + "Exploration • " + adventure.biomeDiscoveries(player)
-                        : legacy(NamedTextColor.GRAY, "") + "Exploration • Disabled",
-                appendLore(biomeLore, "Open the detailed biome discovery journal and saved exploration records.")));
+        boolean explorationReady = ready
+                && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
         boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
-        inventory.setItem(14, featureStatusButton(petsReady, Material.BONE,
-                petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions" : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
-                petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
-                        : "Tameable companion support is independently configurable.",
-                "Sneak and interact to toggle sit/follow.",
-                "Open the saved roster; use a lead while sneaking to stable a companion.",
-                "Rename a companion with a name tag renamed in an anvil, while sneaking."));
-        boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
-        inventory.setItem(16, featureStatusButton(activitiesReady, Material.CLOCK,
-                activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
-                activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
-                "View your active rotating activity and its current progress."));
+        boolean activitiesReady = ready
+                && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
         boolean racingReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.racing.enabled", false);
-        inventory.setItem(20, featureStatusButton(racingReady, Material.RAIL,
-                racingReady ? legacy(NamedTextColor.GOLD, "") + "Checkpoint Racing"
-                        : legacy(NamedTextColor.GRAY, "") + "Checkpoint Racing • Disabled",
-                racingReady ? "View your saved race record and course instructions."
-                        : "Operator-configured checkpoint racing is independently configurable."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
-        inventory.setItem(22, featureStatusButton(garageReady, Material.MINECART,
-                garageReady ? legacy(NamedTextColor.GOLD, "") + "Vehicle Garage" : legacy(NamedTextColor.GRAY, "") + "Vehicle Garage • Coming Soon",
-                garageReady ? "Claim or deploy your profile-owned starter minecart."
-                        : "Vehicle deployment remains disabled until staging acceptance.",
-                "Vehicles deploy only on existing clear rails."));
-        inventory.setItem(24, featureStatusButton(garageReady, Material.CHEST_MINECART,
-                garageReady ? legacy(NamedTextColor.AQUA, "") + "Store Nearby Minecart"
-                        : legacy(NamedTextColor.GRAY, "") + "Vehicle Storage • Coming Soon",
-                garageReady ? "Store your own empty starter cart when you are within 8 blocks."
-                        : "Vehicle storage is unavailable while the garage is disabled.",
-                "The cart must be in the same loaded world.",
-                "No teleporting or chunk loading is performed."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to World & Adventure."));
+
+        List<AdventureMenuRenderer.FeatureCard> features = List.of(
+                new AdventureMenuRenderer.FeatureCard(10, bestiaryReady, Material.WRITABLE_BOOK,
+                        bestiaryReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Bestiary • " + adventure.bestiaryDiscoveries(player)
+                                : legacy(NamedTextColor.GRAY, "") + "Bestiary • Disabled",
+                        appendLore(bestiaryLore, "Open the detailed creature discovery journal and saved encounter notes.")),
+                new AdventureMenuRenderer.FeatureCard(12, explorationReady, Material.FILLED_MAP,
+                        explorationReady ? legacy(NamedTextColor.AQUA, "") + "Exploration • " + adventure.biomeDiscoveries(player)
+                                : legacy(NamedTextColor.GRAY, "") + "Exploration • Disabled",
+                        appendLore(biomeLore, "Open the detailed biome discovery journal and saved exploration records.")),
+                new AdventureMenuRenderer.FeatureCard(14, petsReady, Material.BONE,
+                        petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions"
+                                : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
+                        List.of(petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
+                                        : "Tameable companion support is independently configurable.",
+                                "Sneak and interact to toggle sit/follow.",
+                                "Open the saved roster; use a lead while sneaking to stable a companion.",
+                                "Rename a companion with a name tag renamed in an anvil, while sneaking.")),
+                new AdventureMenuRenderer.FeatureCard(16, activitiesReady, Material.CLOCK,
+                        activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities"
+                                : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
+                        List.of(activitiesReady ? adventure.activeActivity()
+                                        : "Rotating wildlife activities are independently configurable.",
+                                "View your active rotating activity and its current progress.")),
+                new AdventureMenuRenderer.FeatureCard(20, racingReady, Material.RAIL,
+                        racingReady ? legacy(NamedTextColor.GOLD, "") + "Checkpoint Racing"
+                                : legacy(NamedTextColor.GRAY, "") + "Checkpoint Racing • Disabled",
+                        List.of(racingReady ? "View your saved race record and course instructions."
+                                : "Operator-configured checkpoint racing is independently configurable.")),
+                new AdventureMenuRenderer.FeatureCard(22, garageReady, Material.MINECART,
+                        garageReady ? legacy(NamedTextColor.GOLD, "") + "Vehicle Garage"
+                                : legacy(NamedTextColor.GRAY, "") + "Vehicle Garage • Coming Soon",
+                        List.of(garageReady ? "Claim or deploy your profile-owned starter minecart."
+                                : "Vehicle deployment remains disabled until staging acceptance.",
+                                "Vehicles deploy only on existing clear rails.")),
+                new AdventureMenuRenderer.FeatureCard(24, garageReady, Material.CHEST_MINECART,
+                        garageReady ? legacy(NamedTextColor.AQUA, "") + "Store Nearby Minecart"
+                                : legacy(NamedTextColor.GRAY, "") + "Vehicle Storage • Coming Soon",
+                        List.of(garageReady ? "Store your own empty starter cart when you are within 8 blocks."
+                                : "Vehicle storage is unavailable while the garage is disabled.",
+                                "The cart must be in the same loaded world.",
+                                "No teleporting or chunk loading is performed.")));
+        AdventureMenuRenderer.renderHub(inventory, new AdventureMenuRenderer.HubSnapshot(features),
+                26, adventureMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1357,23 +1370,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.BESTIARY, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Bestiary Journal", 54);
-        List<String> entries = adventure.bestiarySummary(player);
-        inventory.setItem(4, button(Material.WRITABLE_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Creature Discoveries",
-                "Recorded discoveries: " + adventure.bestiaryDiscoveries(player),
-                "Counts are saved to your player profile."));
-        if (entries.isEmpty()) {
-            inventory.setItem(22, button(Material.BOOK,
-                    legacy(NamedTextColor.GRAY, "") + "No discoveries yet",
-                    "Defeat creatures to begin filling your Bestiary."));
-        } else {
-            for (int index = 0; index < Math.min(36, entries.size()); index++) {
-                inventory.setItem(9 + index, button(Material.ZOMBIE_HEAD,
-                        legacy(NamedTextColor.GREEN, "") + entries.get(index),
-                        "Recorded creature activity"));
-            }
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        AdventureMenuRenderer.renderJournal(inventory, new AdventureMenuRenderer.JournalSnapshot(
+                Material.WRITABLE_BOOK, "Creature Discoveries", adventure.bestiaryDiscoveries(player),
+                "Counts are saved to your player profile.",
+                Material.BOOK, "No discoveries yet",
+                "Defeat creatures to begin filling your Bestiary.",
+                Material.ZOMBIE_HEAD, "Recorded creature activity",
+                adventure.bestiarySummary(player).stream().limit(36).toList()),
+                49, adventureMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1387,23 +1391,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.EXPLORATION, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Exploration Journal", 54);
-        List<String> entries = adventure.explorationSummary(player);
-        inventory.setItem(4, button(Material.FILLED_MAP,
-                legacy(NamedTextColor.AQUA, "") + "Biome Discoveries",
-                "Recorded biomes: " + adventure.biomeDiscoveries(player),
-                "First discoveries are saved to your player profile."));
-        if (entries.isEmpty()) {
-            inventory.setItem(22, button(Material.MAP,
-                    legacy(NamedTextColor.GRAY, "") + "No biomes discovered yet",
-                    "Explore new biomes to add them to your journal."));
-        } else {
-            for (int index = 0; index < Math.min(36, entries.size()); index++) {
-                inventory.setItem(9 + index, button(Material.GRASS_BLOCK,
-                        legacy(NamedTextColor.GREEN, "") + entries.get(index),
-                        "Discovered biome"));
-            }
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        AdventureMenuRenderer.renderJournal(inventory, new AdventureMenuRenderer.JournalSnapshot(
+                Material.FILLED_MAP, "Biome Discoveries", adventure.biomeDiscoveries(player),
+                "First discoveries are saved to your player profile.",
+                Material.MAP, "No biomes discovered yet",
+                "Explore new biomes to add them to your journal.",
+                Material.GRASS_BLOCK, "Discovered biome",
+                adventure.explorationSummary(player).stream().limit(36).toList()),
+                49, adventureMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1417,15 +1412,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.VEHICLE_RACING, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Checkpoint Racing", 54);
-        List<String> summary = vehicles.racingSummary(player);
-        inventory.setItem(4, button(Material.RAIL,
-                legacy(NamedTextColor.GOLD, "") + "Your Race Record",
-                "Your saved Platinum checkpoint-racing statistics."));
-        for (int index = 0; index < Math.min(5, summary.size()); index++) {
-            inventory.setItem(20 + index, button(index == 0 ? Material.GOLD_INGOT : Material.PAPER,
-                    legacy(NamedTextColor.AQUA, "") + summary.get(index)));
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        AdventureMenuRenderer.renderSummary(inventory, new AdventureMenuRenderer.SummarySnapshot(
+                Material.RAIL, "Your Race Record",
+                "Your saved Platinum checkpoint-racing statistics.",
+                Material.GOLD_INGOT, vehicles.racingSummary(player).stream().limit(5).toList()),
+                49, adventureMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1439,16 +1430,32 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.ACTIVITIES, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Wildlife Survey", 54);
-        List<String> summary = adventure.activitySummary(player);
-        inventory.setItem(4, button(Material.CLOCK,
-                legacy(NamedTextColor.GOLD, "") + adventure.activeActivity(),
-                "Current rotating server challenge."));
-        for (int index = 0; index < Math.min(5, summary.size()); index++) {
-            inventory.setItem(20 + index, button(index == 0 ? Material.COMPASS : Material.PAPER,
-                    legacy(NamedTextColor.AQUA, "") + summary.get(index)));
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        AdventureMenuRenderer.renderSummary(inventory, new AdventureMenuRenderer.SummarySnapshot(
+                Material.CLOCK, adventure.activeActivity(),
+                "Current rotating server challenge.",
+                Material.COMPASS, adventure.activitySummary(player).stream().limit(5).toList()),
+                49, adventureMenuRendererContext());
         player.openInventory(inventory);
+    }
+
+    private AdventureMenuRenderer.Context adventureMenuRendererContext() {
+        return new AdventureMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public ItemStack featureStatusButton(boolean available, Material material,
+                                                 String title, String... lore) {
+                return PlatinumMenu.this.featureStatusButton(available, material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void openCompanions(Player player) { openCompanions(player, 0); }
