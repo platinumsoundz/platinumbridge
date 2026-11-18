@@ -2434,26 +2434,35 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var diplomacy = plugin.getCommunityModule().diplomacy();
         List<com.platinum.core.community.CommunityDiplomacyService.GroupRef> groups =
                 diplomacy.ledGroups(player.getUniqueId());
-        String payload = String.join(",", groups.stream().map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList());
-        Inventory inventory = createInventory(MenuPage.DIPLOMACY_HUB, page,
+        int safePage = Math.max(0, page);
+        int start = safePage * 36;
+        List<DiplomacyHubMenuRenderer.GroupEntry> displayGroups = groups.stream()
+                .skip(start).limit(36)
+                .map(group -> new DiplomacyHubMenuRenderer.GroupEntry(
+                        diplomacy.groupName(group), group.type().name()))
+                .toList();
+        String payload = String.join(",", groups.stream()
+                .map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList());
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_HUB, safePage,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • Your Groups", 54, payload);
-        inventory.setItem(4, button(Material.WHITE_BANNER,
-                legacy(NamedTextColor.GOLD, "") + "Choose a group you lead",
-                "Diplomacy actions are only available to that group's current leader."));
-        int start = Math.max(0, page) * 36;
-        for (int i = start; i < groups.size() && i < start + 36; i++) {
-            var group = groups.get(i);
-            inventory.setItem(9 + i - start, button(Material.SHIELD,
-                    legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(group),
-                    "Type: " + group.type(), "Open alliance and war controls."));
-        }
-        if (groups.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GRAY, "") + "No groups to manage",
-                "You must lead a guild, faction, town or nation."));
-        if (page > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
-        if (start + 36 < groups.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        DiplomacyHubMenuRenderer.render(inventory,
+                new DiplomacyHubMenuRenderer.Snapshot(safePage, groups.size(), displayGroups),
+                diplomacyHubRendererContext());
         player.openInventory(inventory);
+    }
+
+    private DiplomacyHubMenuRenderer.Context diplomacyHubRendererContext() {
+        return new DiplomacyHubMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleDiplomacyHubClick(Player player, int page, String payload, int slot) {
