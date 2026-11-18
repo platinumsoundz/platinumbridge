@@ -161,6 +161,7 @@ public final class TownNationService {
         List<UUID> result = new ArrayList<>();
         YamlConfiguration yaml = load();
         for (String townId : yaml.getStringList("nations." + town.nationId() + ".towns")) {
+            if (!isValidNationTown(yaml, town.nationId(), townId)) continue;
             try {
                 String mayor = yaml.getString("towns." + townId + ".mayor", "");
                 result.add(UUID.fromString(mayor));
