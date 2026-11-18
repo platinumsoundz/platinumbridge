@@ -42,6 +42,21 @@ public final class CharacterBuildDisplayLabels {
         String known = labels.get(normalized);
         if (known != null) return known;
         String words = normalized.replace('_', ' ').replace('-', ' ');
-        return words.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + words.substring(1);
+        StringBuilder readable = new StringBuilder(words.length());
+        boolean capitalizeNext = true;
+        for (int index = 0; index < words.length(); index++) {
+            char character = words.charAt(index);
+            if (Character.isWhitespace(character)) {
+                if (!readable.isEmpty()) {
+                    readable.append(' ');
+                    capitalizeNext = true;
+                }
+            } else {
+                readable.append(capitalizeNext
+                        ? Character.toUpperCase(character) : character);
+                capitalizeNext = false;
+            }
+        }
+        return readable.toString();
     }
 }
