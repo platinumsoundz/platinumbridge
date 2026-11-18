@@ -422,8 +422,10 @@ public final class TownNationService {
         if (actorTown == null || !actorTown.mayor().equals(nationOwner.getUniqueId())
                 || actorTown.nationId() == null) return false;
         YamlConfiguration yaml = copy();
-        if (!yaml.contains("nations." + actorTown.nationId() + ".owner")) return false;
-        String root = "nations." + actorTown.nationId() + ".election";
+        String nationRoot = "nations." + actorTown.nationId();
+        if (!CommunityElectionRules.mayManageNationElection(
+                nationOwner.getUniqueId(), parseUuid(yaml.getString(nationRoot + ".owner", "")))) return false;
+        String root = nationRoot + ".election";
         if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
         yaml.set(root + ".votes", null);
@@ -451,7 +453,8 @@ public final class TownNationService {
                 || actorTown.nationId() == null) return false;
         YamlConfiguration yaml = copy();
         String root = "nations." + actorTown.nationId();
-        if (!yaml.contains(root + ".owner")) return false;
+        if (!CommunityElectionRules.mayManageNationElection(
+                nationOwner.getUniqueId(), parseUuid(yaml.getString(root + ".owner", "")))) return false;
         String election = root + ".election";
         if (yaml.getLong(election + ".ends-at", 0L) <= 0L
                 || System.currentTimeMillis() < yaml.getLong(election + ".ends-at", 0L)) return false;
