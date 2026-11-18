@@ -50,7 +50,7 @@ public final class CommunityGroupsMenuRenderer {
                         "Choose an online faction member to promote or demote as Officer."));
             }
             if (snapshot.factionOwner()) {
-                inventory.setItem(23, context.button(Material.CROWN,
+                inventory.setItem(23, context.button(Material.DIAMOND,
                         context.legacy(NamedTextColor.LIGHT_PURPLE, "") + "Transfer Faction Leadership",
                         "Choose an online faction member as the new owner.",
                         "You will become an Officer."));
