@@ -4436,8 +4436,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
         CharacterBuildMenuRenderer.Context context = new CharacterBuildMenuRenderer.Context() {
             @Override
-            public Inventory createInventory(MenuPage page, String title) {
-                return PlatinumMenu.this.createInventory(page, title);
+            public Inventory createInventory(String title) {
+                return PlatinumMenu.this.createInventory(MenuPage.CHARACTER_BUILD, title);
             }
 
             @Override
