@@ -159,8 +159,12 @@ public final class FactionService {
         if (playerId == null) return List.of();
         List<UUID> result = new ArrayList<>();
         for (String value : load().getStringList("invites." + playerId)) {
-            try { result.add(UUID.fromString(value)); }
-            catch (IllegalArgumentException ignored) { }
+            try {
+                UUID factionId=UUID.fromString(value);
+                UUID owner=ownerId(factionId);
+                if(owner!=null&&plugin.getCommunityModule().service().mayInteract(playerId,owner))
+                    result.add(factionId);
+            } catch (IllegalArgumentException ignored) { }
         }
         return List.copyOf(result);
     }
