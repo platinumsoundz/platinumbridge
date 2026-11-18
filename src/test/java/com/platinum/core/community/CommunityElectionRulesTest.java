@@ -7,6 +7,16 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CommunityElectionRulesTest {
+    @Test void onlyCurrentNationOwnerMayManageLeadershipElection() {
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        java.util.UUID otherMayor = java.util.UUID.randomUUID();
+        assertEquals(true, CommunityElectionRules.mayManageNationElection(owner, owner.toString()));
+        assertEquals(false, CommunityElectionRules.mayManageNationElection(otherMayor, owner.toString()));
+        assertEquals(false, CommunityElectionRules.mayManageNationElection(owner, null));
+        assertEquals(false, CommunityElectionRules.mayManageNationElection(owner, "not-a-uuid"));
+        assertEquals(false, CommunityElectionRules.mayManageNationElection(null, owner.toString()));
+    }
+
     @Test void onlyCurrentTownMayorMayFinalizeElection() {
         java.util.UUID mayor = java.util.UUID.randomUUID();
         java.util.UUID member = java.util.UUID.randomUUID();
