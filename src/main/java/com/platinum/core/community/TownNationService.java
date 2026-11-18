@@ -218,11 +218,11 @@ public final class TownNationService {
     public synchronized boolean inviteTownMember(Player inviter, UUID target) {
         requirePrimaryThread();
         if (inviter == null || target == null || target.equals(inviter.getUniqueId())
-                || townInfo(target) != null
-                || !plugin.getCommunityModule().service().mayInteract(inviter.getUniqueId(), target)) return false;
+                || townInfo(target) != null) return false;
         TownInfo town = townInfo(inviter.getUniqueId());
         if (town == null || !GuildRoleRules.canInvite(town.role())
-                || town.memberCount() >= MAXIMUM_TOWN_MEMBERS) return false;
+                || town.memberCount() >= MAXIMUM_TOWN_MEMBERS
+                || !plugin.getCommunityModule().service().mayInteract(town.mayor(), target)) return false;
         YamlConfiguration yaml = copy();
         String path = "town-invites." + target;
         List<String> invites = new ArrayList<>(yaml.getStringList(path));
@@ -261,6 +261,7 @@ public final class TownNationService {
         catch (IllegalArgumentException invalid) { return false; }
         if (!plugin.getCommunityModule().service().mayInteract(actor.getUniqueId(), townMayor)) return false;
         if (!invites.remove(townId.toString()) || members.isEmpty()
+                || members.contains(actor.getUniqueId().toString())
                 || members.size() >= MAXIMUM_TOWN_MEMBERS || !yaml.contains(root + ".mayor")) return false;
         members.add(actor.getUniqueId().toString());
         yaml.set(invitePath, invites);
