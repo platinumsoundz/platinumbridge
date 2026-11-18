@@ -1897,85 +1897,62 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
-    public void openCommunity(Player player){
-        if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){unavailable(player,"Community services are unavailable.");return;}
-        var service=plugin.getCommunityModule().service();
-        Inventory inventory=createInventory(MenuPage.COMMUNITY,legacy(NamedTextColor.DARK_AQUA, "")+"Community Hub");
-        var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
-        List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
-        if(leader!=null)inventory.setItem(4,button(
-                service.partyChatEnabled(player.getUniqueId())?Material.LIME_DYE:Material.PAPER,
-                legacy(service.partyChatEnabled(player.getUniqueId())?NamedTextColor.GREEN:NamedTextColor.AQUA, "")
-                        +"Party Chat: "+(service.partyChatEnabled(player.getUniqueId())?"ON":"OFF"),
-                "Toggle private messages for your current party only."));
-        inventory.setItem(6,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Block Online Player",
-                "Prevent friend requests, mail, teleport and new party/guild invites.",
-                "Shared party/guild membership is not automatically removed."));
-        inventory.setItem(7,button(Material.SHIELD,legacy(NamedTextColor.YELLOW, "")+"Manage Blocks",
-                "Review and unblock players you have blocked."));
-        inventory.setItem(9,button(Material.ENDER_PEARL,legacy(NamedTextColor.GREEN, "")+"Request Teleport","Choose an online player and request permission to teleport to them."));
-        if(!teleportRequests.isEmpty()){
-            String firstName=Bukkit.getOfflinePlayer(teleportRequests.get(0)).getName();
-            inventory.setItem(11,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Accept Teleport Request",
-                    "From: "+(firstName==null?teleportRequests.get(0):firstName),
-                    "Pending requests: "+teleportRequests.size(),
-                    "Accepts the oldest unexpired request."));
-            inventory.setItem(13,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Teleport Request",
-                    "From: "+(firstName==null?teleportRequests.get(0):firstName),
-                    "Declines the oldest unexpired request."));
+    public void openCommunity(Player player) {
+        if (!moduleEnabled("community") || !plugin.getConfig().getBoolean("core.community.enabled", true)) {
+            unavailable(player, "Community services are unavailable.");
+            return;
         }
-        inventory.setItem(10,button(Material.PLAYER_HEAD,legacy(NamedTextColor.AQUA, "")+"Friends • "+service.friends(player.getUniqueId()).size(),
-                "Pending requests: "+service.pendingFriendRequests(player.getUniqueId()).size(),
-                "Click to accept the first request or browse online players."));
-        if(leader!=null&&leader.equals(player.getUniqueId()))
-            inventory.setItem(2,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Party Leadership",
-                    "Choose an online party member to become the new owner.",
-                    "You will become an Officer."));
-        if(leader!=null&&leader.equals(player.getUniqueId()))
-            inventory.setItem(5,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Manage Party Ranks",
-                    "Choose an online party member to promote/demote as Officer."));
-        inventory.setItem(12,button(Material.SHIELD,legacy(NamedTextColor.GREEN, "")+"Party",
-                leader==null?"Not in a party":"Party leader: "+Bukkit.getOfflinePlayer(leader).getName(),
-                "Members: "+service.partySize(player.getUniqueId()),
-                "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
-                "Click to create/leave; use the player list to invite."));
-        var guildInfo=service.guildInfo(player.getUniqueId());
-        inventory.setItem(0,button(Material.CHEST,
-                legacy(NamedTextColor.GOLD, "")+"Groups & Territory",
-                "Open guild storage, faction membership and territory controls."));
-        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(1,button(
-                Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Guild Leadership",
-                "Choose an online guild member to become the new owner.",
-                "You will become an Officer."));
-        if(guildInfo!=null)inventory.setItem(3,button(
-                service.guildChatEnabled(player.getUniqueId())?Material.LIME_DYE:Material.WRITABLE_BOOK,
-                legacy(service.guildChatEnabled(player.getUniqueId())?NamedTextColor.GREEN:NamedTextColor.GOLD, "")
-                        +"Guild Chat: "+(service.guildChatEnabled(player.getUniqueId())?"ON":"OFF"),
-                "Toggle private messages for your current guild only."));
-        inventory.setItem(14,button(Material.WHITE_BANNER,legacy(NamedTextColor.GOLD, "")+"Guild",
-                guildInfo==null?"Not in a guild":"Guild: "+guildInfo.name()+" • Level "+guildInfo.level(),
-                guildInfo==null?"Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size():
-                        "Rank: "+guildInfo.role()+" • Guild XP: "+guildInfo.xp()+"/"+guildInfo.nextLevelXp(),
-                "Click to create, join or leave a guild."));
-        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(23,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Manage Guild Ranks","Choose an online guild member to promote/demote as Officer."));
-        if(guildInfo!=null)inventory.setItem(8,button(Material.GOLD_INGOT,legacy(NamedTextColor.GOLD, "")+"Guild Bank","Shared guild treasury.",
-                "Deposit funds as any guild member.",
-                "Withdraw funds as owner or officer."));
-        int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
-        inventory.setItem(16,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.YELLOW, "")+"Mailbox • "+unread+" unread",
-                "Open your private mailbox."));
-        if(guildInfo!=null)inventory.setItem(17,button(Material.NETHER_STAR,legacy(NamedTextColor.GOLD, "")+"Guild Challenges","Shared daily and weekly goals. All members contribute and receive Guild XP on completion."));
-        inventory.setItem(19,button(Material.SUNFLOWER,legacy(NamedTextColor.GREEN, "")+"Find Friends","Send a request to an online player."));
-        inventory.setItem(20,button(Material.IRON_SWORD,legacy(NamedTextColor.GREEN, "")+"Invite to Party","Invite an online player (party leader or officer)."));
-        if(guildInfo!=null&&com.platinum.core.community.GuildRoleRules.canInvite(guildInfo.role()))
-            inventory.setItem(21,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GREEN, "")+"Invite to Guild","Invite an online player (guild owner or officer)."));
-        inventory.setItem(22,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.YELLOW, "")+"Send Mail","Choose an online player, then type a short message in chat."));
-        if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,legacy(NamedTextColor.RED, "")+"Report a Player","Choose a player and submit a private report for staff review."));
-        if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.DARK_RED, "")+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
-        if(canUseModerationActions(player))inventory.setItem(15,button(Material.IRON_SWORD,legacy(NamedTextColor.RED, "")+"Moderator Actions","Warn, mute, kick or temporarily ban an online player. Reasons are entered privately."));
-        if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,legacy(NamedTextColor.GOLD, "")+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        var service = plugin.getCommunityModule().service();
+        UUID playerId = player.getUniqueId();
+        UUID leader = service.partyLeader(playerId);
+        var guildInfo = service.guildInfo(playerId);
+        List<UUID> teleportRequests = service.pendingTeleportRequests(playerId);
+        String teleportRequesterLine = null;
+        if (!teleportRequests.isEmpty()) {
+            UUID requester = teleportRequests.get(0);
+            String firstName = Bukkit.getOfflinePlayer(requester).getName();
+            teleportRequesterLine = firstName == null ? requester.toString() : firstName;
+        }
+        boolean guildJoined = guildInfo != null;
+        boolean guildOwner = guildJoined && "owner".equals(guildInfo.role());
+        String partySummaryLine = leader == null ? "Not in a party"
+                : "Party leader: " + Bukkit.getOfflinePlayer(leader).getName();
+        String guildSummaryLine = guildInfo == null ? "Not in a guild"
+                : "Guild: " + guildInfo.name() + " • Level " + guildInfo.level();
+        String guildDetailLine = guildInfo == null
+                ? "Pending invites: " + service.pendingGuildInvites(playerId).size()
+                : "Rank: " + guildInfo.role() + " • Guild XP: " + guildInfo.xp() + "/" + guildInfo.nextLevelXp();
+        int unread = (int) service.inbox(playerId).stream().filter(m -> !m.read()).count();
+        var snapshot = new CommunityHubMenuRenderer.Snapshot(
+                leader != null, leader != null && service.partyChatEnabled(playerId),
+                partySummaryLine, service.partySize(playerId), service.pendingPartyInvites(playerId).size(),
+                leader != null && leader.equals(playerId), teleportRequesterLine, teleportRequests.size(),
+                service.friends(playerId).size(), service.pendingFriendRequests(playerId).size(),
+                guildJoined, guildJoined && service.guildChatEnabled(playerId),
+                guildSummaryLine, guildDetailLine, guildOwner,
+                guildJoined && com.platinum.core.community.GuildRoleRules.canInvite(guildInfo.role()),
+                unread, plugin.getConfig().getBoolean("core.community.reports.enabled", true),
+                canReviewReports(player), canUseModerationActions(player), canViewModerationHistory(player));
+        Inventory inventory = createInventory(MenuPage.COMMUNITY,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Community Hub");
+        CommunityHubMenuRenderer.render(inventory, snapshot, communityHubRendererContext());
+        player.openInventory(inventory);
     }
+
+    private CommunityHubMenuRenderer.Context communityHubRendererContext() {
+        return new CommunityHubMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
+    }
+
     private void openCommunityGroups(Player player) {
         var community = plugin.getCommunityModule().service();
         var guild = community.guildInfo(player.getUniqueId());
