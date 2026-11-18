@@ -103,6 +103,24 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void professionPresentationIsSortedAndDoesNotMigrateOrChangeActiveJob() {
+        var service = new com.platinum.core.profession.ProfessionProgressionService(
+                50L, 25L, 100, Set.of("miner", "farmer", "fisher"));
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("professions.active-job", 7L);
+        long legacySelection = profile.longStatistic("professions.active-job");
+
+        var cards = CharacterSkillsMenuComponent.professions(service, profile);
+
+        assertEquals(List.of("farmer", "fisher", "miner"),
+                cards.stream().map(CharacterSkillsMenuComponent.ProfessionCard::id).toList());
+        assertEquals(legacySelection, profile.longStatistic("professions.active-job"));
+        assertEquals(0L, profile.longStatistic("professions.active-job-id"));
+        assertEquals(1, cards.get(0).level());
+        assertEquals(0L, cards.get(0).totalExperience());
+    }
+
+    @Test
     void buildNodePresentationIsSortedImmutableAndReadOnly() {
         var service = new com.platinum.core.profile.CharacterBuildService(100, 5);
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
