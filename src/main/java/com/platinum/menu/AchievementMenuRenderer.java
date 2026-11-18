@@ -101,6 +101,7 @@ public final class AchievementMenuRenderer {
         public TitleEntry {
             if (id == null || id.isBlank()) throw new IllegalArgumentException("title id is required");
             if (name == null || name.isBlank()) throw new IllegalArgumentException("title name is required");
+            if (selected && !unlocked) throw new IllegalArgumentException("a locked title cannot be selected");
         }
     }
 
