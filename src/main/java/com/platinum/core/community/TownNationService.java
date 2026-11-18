@@ -232,7 +232,7 @@ public final class TownNationService {
                 : load().getLong("nations." + town.nationId() + ".election.ends-at", 0L);
     }
 
-    private boolean hasAnyTownMembership(UUID playerId) {
+    public synchronized boolean hasAnyTownMembership(UUID playerId) {
         if (playerId == null) return false;
         YamlConfiguration yaml = load();
         ConfigurationSection towns = yaml.getConfigurationSection("towns");
