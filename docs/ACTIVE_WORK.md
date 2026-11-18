@@ -2693,3 +2693,6 @@ The Test Mode isolation register now names `SCOPED_PLUGIN_STORAGE_PATHS_AND_SYML
 
 
 > **V2 Community — diplomacy menu and invalid nation-state follow-through (2026-11-18):** The settlement hub now hides nation membership/invitation actions when a town has a nation ID but its nation record cannot be validated; pending nation invitations are only returned to independent towns. This prevents a misleading “Create a Nation” or “Accept Nation Invite” action that the service would necessarily reject. The player chooser for faction/town invitations now applies the same leader-based block policy as the service. Source-only; no tests/build/CI/runtime verification.
+
+
+> **V2 Community — canonical nation validity across diplomacy (2026-11-18):** Closed a remaining stale-state gap found during the menu-to-service audit. Diplomacy group discovery, leadership checks and member expansion now rely on a validated nation record whose owner remains the mayor/member of a linked town; detached or ownerless nation records no longer participate in alliances, wars, settlement membership expansion or treasury permissions. Nation town enumeration now filters invalid/detached town records and removes duplicate town IDs. Source-only; Gradle tests/build, CI, Paper runtime and live-server verification remain pending.

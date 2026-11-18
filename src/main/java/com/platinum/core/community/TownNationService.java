@@ -68,18 +68,29 @@ public final class TownNationService {
     public synchronized NationInfo nationInfo(UUID playerId) {
         TownInfo town = townInfo(playerId);
         if (town == null || town.nationId() == null) return null;
+        NationInfo nation = nationInfoById(town.nationId());
+        if (nation == null || !nationTownIdsById(town.nationId()).contains(town.id())) return null;
+        return new NationInfo(nation.id(), nation.name(), nation.owner(), nation.townCount(),
+                nation.owner().equals(playerId));
+    }
+
+    /** Returns a nation only while its owner and at least one linked member town remain valid. */
+    public synchronized NationInfo nationInfoById(UUID nationId) {
+        if (nationId == null) return null;
         YamlConfiguration yaml = load();
-        String root = "nations." + town.nationId();
+        String root = "nations." + nationId;
         if (!yaml.contains(root + ".owner")) return null;
         try {
             UUID owner = UUID.fromString(yaml.getString(root + ".owner", ""));
             List<String> memberTowns = yaml.getStringList(root + ".towns");
-            if (!memberTowns.contains(town.id().toString())
-                    || !isCurrentNationOwner(yaml, town.nationId(), owner)) return null;
-            return new NationInfo(town.nationId(), yaml.getString(root + ".name", "Nation"),
-                    owner, memberTowns.size(), owner.equals(playerId));
-        } catch (IllegalArgumentException corrupt) {
-            plugin.getLogger().severe("Nation ownership data is invalid for " + town.nationId() + ".");
+            long validTownCount = memberTowns.stream()
+                    .filter(townId -> isValidNationTown(yaml, nationId, townId))
+                    .distinct().count();
+            if (validTownCount == 0 || !isCurrentNationOwner(yaml, nationId, owner)) return null;
+            return new NationInfo(nationId, yaml.getString(root + ".name", "Nation"),
+                    owner, Math.toIntExact(validTownCount), false);
+        } catch (IllegalArgumentException | ArithmeticException corrupt) {
+            plugin.getLogger().severe("Nation ownership data is invalid for " + nationId + ".");
             return null;
         }
     }
@@ -103,10 +114,16 @@ public final class TownNationService {
     }
 
     public synchronized List<UUID> nationTownIdsById(UUID nationId) {
-        if (nationId == null) return List.of();
+        if (nationInfoById(nationId) == null) return List.of();
+        YamlConfiguration yaml = load();
         List<UUID> result = new ArrayList<>();
-        for (String value : load().getStringList("nations." + nationId + ".towns"))
-            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        for (String value : yaml.getStringList("nations." + nationId + ".towns")) {
+            if (!isValidNationTown(yaml, nationId, value)) continue;
+            try {
+                UUID townId = UUID.fromString(value);
+                if (!result.contains(townId)) result.add(townId);
+            } catch (IllegalArgumentException ignored) { }
+        }
         return List.copyOf(result);
     }
 

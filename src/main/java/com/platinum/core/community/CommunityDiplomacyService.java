@@ -718,8 +718,7 @@ public final class CommunityDiplomacyService {
             case FACTION -> factions.infoById(group.id()) != null;
             case TOWN -> settlements.townNameById(group.id()) != null
                     && settlements.townMayorById(group.id()) != null;
-            case NATION -> settlements.nationNameById(group.id()) != null
-                    && settlements.nationOwnerById(group.id()) != null;
+            case NATION -> settlements.nationInfoById(group.id()) != null;
         };
     }
 
@@ -729,7 +728,10 @@ public final class CommunityDiplomacyService {
             case GUILD -> playerId.equals(community.guildOwnerId(group.id()));
             case FACTION -> playerId.equals(factions.ownerId(group.id()));
             case TOWN -> playerId.equals(settlements.townMayorById(group.id()));
-            case NATION -> playerId.equals(settlements.nationOwnerById(group.id()));
+            case NATION -> {
+                var nation = settlements.nationInfoById(group.id());
+                yield nation != null && playerId.equals(nation.owner());
+            }
         };
     }
 
