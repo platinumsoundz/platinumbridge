@@ -5040,19 +5040,19 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + detail.maximumLevel());
         if (!detail.linkedAttributes().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
-                    + definition.linkedAttributes().stream().sorted()
+                    + detail.linkedAttributes().stream().sorted()
                         .map(com.platinum.core.profile.CharacterBuildDisplayLabels::attributeName)
                         .collect(java.util.stream.Collectors.joining(", ")));
         }
         if (!detail.attributeBonusesPerLevel().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Character bonuses earned per level after level 1:");
-            definition.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
+            detail.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
                     .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(entry.getKey())
                             + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
         }
         if (!detail.rewardSourceIds().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "How to earn this skill XP:");
-            definition.rewardSourceIds().stream().sorted().forEach(source ->
+            detail.rewardSourceIds().stream().sorted().forEach(source ->
                     details.add(legacy(NamedTextColor.GRAY, "") + "• "
                             + com.platinum.core.profile.SkillRewardSourceLabels.describe(source)));
         }
