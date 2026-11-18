@@ -2,7 +2,6 @@ package com.platinum.menu;
 
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillProgressionService;
-import com.platinum.core.profession.ProfessionProgressionService;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -118,8 +117,7 @@ public final class CharacterProgressionMenuRenderer {
         player.openInventory(inventory);
     }
 
-    public static void renderProfessions(Player player, PlayerProfile profile,
-                                         ProfessionProgressionService service,
+    public static void renderProfessions(Player player,
                                          List<CharacterSkillsMenuComponent.ProfessionCard> professions,
                                          String activeJob, boolean requireActiveJob,
                                          Map<String, Double> payouts, Map<String, Double> dailyCaps,
