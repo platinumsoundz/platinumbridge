@@ -2348,22 +2348,54 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     }
 
     private void openSettlementLeaveConfirm(Player player, String type) {
+        var service = plugin.getCommunityModule().settlements();
+        UUID expectedId;
+        if ("town".equals(type)) {
+            var town = service.townInfo(player.getUniqueId());
+            expectedId = town == null ? null : town.id();
+        } else if ("nation".equals(type)) {
+            var nation = service.nationInfo(player.getUniqueId());
+            expectedId = nation == null ? null : nation.id();
+        } else {
+            openTownNationHub(player);
+            return;
+        }
+        if (expectedId == null) { openTownNationHub(player); return; }
         Inventory inventory = createInventory(MenuPage.SETTLEMENT_LEAVE_CONFIRM, 0,
-                legacy(NamedTextColor.RED, "") + "Leave " + type + "?", 27, type);
+                legacy(NamedTextColor.RED, "") + "Leave " + type + "?", 27, type + "|" + expectedId);
         inventory.setItem(4, button(Material.BARRIER,
                 legacy(NamedTextColor.GOLD, "") + "Confirm leaving",
-                "Town/nation membership and leadership will be updated safely."));
+                "Town/nation membership and leadership will be updated safely.",
+                "The exact settlement will be checked again before leaving."));
         inventory.setItem(20, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Leave"));
         inventory.setItem(24, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
         inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
-    private void handleSettlementLeaveConfirm(Player player, String type, int slot) {
+    private void handleSettlementLeaveConfirm(Player player, String payload, int slot) {
+        String[] parts = payload == null ? new String[0] : payload.split("\\|", 2);
         if (slot == 20) {
+            if (parts.length != 2) { openTownNationHub(player); return; }
+            String type = parts[0];
+            final UUID expectedId;
+            try { expectedId = UUID.fromString(parts[1]); }
+            catch (IllegalArgumentException invalid) { openTownNationHub(player); return; }
+            var service = plugin.getCommunityModule().settlements();
+            var town = service.townInfo(player.getUniqueId());
+            var nation = service.nationInfo(player.getUniqueId());
+            UUID currentTownId = town == null ? null : town.id();
+            UUID currentNationId = nation == null ? null : nation.id();
+            if (!CommunitySettlementConfirmationRules.matches(
+                    type, expectedId, currentTownId, currentNationId)) {
+                player.sendMessage(legacy(NamedTextColor.RED, "")
+                        + "Your settlement membership changed. No leave action was taken.");
+                openTownNationHub(player);
+                return;
+            }
             boolean left = "town".equals(type)
-                    ? plugin.getCommunityModule().settlements().leaveTown(player)
-                    : plugin.getCommunityModule().settlements().leaveNation(player);
+                    ? service.leaveTown(player, expectedId)
+                    : service.leaveNation(player, expectedId);
             player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the " + type + "."
                     : legacy(NamedTextColor.RED, "") + "You could not leave the " + type + ".");
         }
