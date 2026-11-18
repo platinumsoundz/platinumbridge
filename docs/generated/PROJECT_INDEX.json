@@ -10588,11 +10588,11 @@
   "counts": {
     "configuration_entries": 1512,
     "github_workflows": 5,
-    "main_java_files": 548,
+    "main_java_files": 550,
     "main_resources": 4,
     "markdown_documents": 392,
     "reference_jars": 52,
-    "test_java_files": 374
+    "test_java_files": 376
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -13354,6 +13354,11 @@
       "path": "src/main/java/com/platinum/core/property/PropertyService.java"
     },
     {
+      "path": "src/main/java/com/platinum/core/property/PropertyUnclaimConfirmationRules.java",
+      "package": "com.platinum.core.property",
+      "file": "PropertyUnclaimConfirmationRules"
+    },
+    {
       "file": "SiegePresenceRules",
       "package": "com.platinum.core.property",
       "path": "src/main/java/com/platinum/core/property/SiegePresenceRules.java"
@@ -14322,6 +14327,11 @@
       "file": "PropertyMenuRenderer",
       "package": "com.platinum.menu",
       "path": "src/main/java/com/platinum/menu/PropertyMenuRenderer.java"
+    },
+    {
+      "path": "src/main/java/com/platinum/menu/PropertyUnclaimMenuRenderer.java",
+      "package": "com.platinum.menu",
+      "file": "PropertyUnclaimMenuRenderer"
     },
     {
       "file": "QuestBoardMenuRenderer",
@@ -15491,6 +15501,11 @@
       "path": "src/test/java/com/platinum/core/property/PropertyIdentityTest.java"
     },
     {
+      "path": "src/test/java/com/platinum/core/property/PropertyUnclaimConfirmationRulesTest.java",
+      "package": "com.platinum.core.property",
+      "file": "PropertyUnclaimConfirmationRulesTest"
+    },
+    {
       "file": "SiegePresenceRulesTest",
       "package": "com.platinum.core.property",
       "path": "src/test/java/com/platinum/core/property/SiegePresenceRulesTest.java"
@@ -16194,6 +16209,11 @@
       "file": "PropertyMenuRendererTest",
       "package": "com.platinum.menu",
       "path": "src/test/java/com/platinum/menu/PropertyMenuRendererTest.java"
+    },
+    {
+      "path": "src/test/java/com/platinum/menu/PropertyUnclaimMenuRendererTest.java",
+      "package": "com.platinum.menu",
+      "file": "PropertyUnclaimMenuRendererTest"
     },
     {
       "file": "QuestBoardMenuRendererTest",
