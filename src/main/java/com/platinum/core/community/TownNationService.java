@@ -171,8 +171,16 @@ public final class TownNationService {
         TownInfo town = townInfo(playerId);
         if (town == null) return List.of();
         List<UUID> result = new ArrayList<>();
-        for (String value : load().getStringList("nation-invites." + town.id()))
-            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        YamlConfiguration yaml=load();
+        for (String value : yaml.getStringList("nation-invites." + town.id())) {
+            try {
+                UUID nationId=UUID.fromString(value);
+                UUID owner=UUID.fromString(yaml.getString("nations."+nationId+".owner",""));
+                if(yaml.contains("nations."+nationId+".owner")
+                        &&plugin.getCommunityModule().service().mayInteract(playerId,owner))
+                    result.add(nationId);
+            } catch (IllegalArgumentException ignored) { }
+        }
         return List.copyOf(result);
     }
 
@@ -225,8 +233,16 @@ public final class TownNationService {
     public synchronized List<UUID> pendingTownInvites(UUID playerId) {
         if (playerId == null) return List.of();
         List<UUID> result = new ArrayList<>();
-        for (String value : load().getStringList("town-invites." + playerId))
-            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        YamlConfiguration yaml=load();
+        for (String value : yaml.getStringList("town-invites." + playerId)) {
+            try {
+                UUID townId=UUID.fromString(value);
+                UUID mayor=UUID.fromString(yaml.getString("towns."+townId+".mayor",""));
+                if(yaml.contains("towns."+townId+".mayor")
+                        &&plugin.getCommunityModule().service().mayInteract(playerId,mayor))
+                    result.add(townId);
+            } catch (IllegalArgumentException ignored) { }
+        }
         return List.copyOf(result);
     }
 
