@@ -163,10 +163,7 @@ public final class TownNationService {
 
     public synchronized List<UUID> nationTownIds(UUID playerId) {
         TownInfo town = townInfo(playerId);
-        return town == null || town.nationId() == null ? List.of()
-                : List.copyOf(load().getStringList("nations." + town.nationId() + ".towns").stream()
-                        .map(value -> { try { return UUID.fromString(value); } catch (IllegalArgumentException ignored) { return null; } })
-                        .filter(java.util.Objects::nonNull).toList());
+        return town == null || town.nationId() == null ? List.of() : nationTownIdsById(town.nationId());
     }
 
     public synchronized String nationNameById(UUID nationId) {
@@ -190,7 +187,7 @@ public final class TownNationService {
 
     public synchronized List<UUID> nationTownMayors(UUID playerId) {
         TownInfo town = townInfo(playerId);
-        if (town == null || town.nationId() == null) return List.of();
+        if (town == null || town.nationId() == null || nationInfoById(town.nationId()) == null) return List.of();
         List<UUID> result = new ArrayList<>();
         YamlConfiguration yaml = load();
         for (String townId : yaml.getStringList("nations." + town.nationId() + ".towns")) {
@@ -228,7 +225,7 @@ public final class TownNationService {
 
     public synchronized long nationElectionEndsAt(UUID playerId) {
         TownInfo town = townInfo(playerId);
-        return town == null || town.nationId() == null ? 0L
+        return town == null || town.nationId() == null || nationInfoById(town.nationId()) == null ? 0L
                 : load().getLong("nations." + town.nationId() + ".election.ends-at", 0L);
     }
 
@@ -512,10 +509,10 @@ public final class TownNationService {
         TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
         if (actorTown == null || !actorTown.mayor().equals(nationOwner.getUniqueId())
                 || actorTown.nationId() == null) return false;
+        NationInfo nation = nationInfoById(actorTown.nationId());
+        if (nation == null || !nation.owner().equals(nationOwner.getUniqueId())) return false;
         YamlConfiguration yaml = copy();
         String nationRoot = "nations." + actorTown.nationId();
-        if (!CommunityElectionRules.mayManageNationElection(
-                nationOwner.getUniqueId(), yaml.getString(nationRoot + ".owner", ""))) return false;
         String root = nationRoot + ".election";
         if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
@@ -527,7 +524,8 @@ public final class TownNationService {
         requirePrimaryThread();
         if (townMayor == null || candidateTownId == null) return false;
         TownInfo town = townInfo(townMayor.getUniqueId());
-        if (town == null || !town.mayor().equals(townMayor.getUniqueId()) || town.nationId() == null) return false;
+        if (town == null || !town.mayor().equals(townMayor.getUniqueId()) || town.nationId() == null
+                || nationInfoById(town.nationId()) == null) return false;
         YamlConfiguration yaml = copy();
         String root = "nations." + town.nationId();
         long endsAt = yaml.getLong(root + ".election.ends-at", 0L);
@@ -542,10 +540,10 @@ public final class TownNationService {
         TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
         if (actorTown == null || !actorTown.mayor().equals(nationOwner.getUniqueId())
                 || actorTown.nationId() == null) return false;
+        NationInfo nation = nationInfoById(actorTown.nationId());
+        if (nation == null || !nation.owner().equals(nationOwner.getUniqueId())) return false;
         YamlConfiguration yaml = copy();
         String root = "nations." + actorTown.nationId();
-        if (!CommunityElectionRules.mayManageNationElection(
-                nationOwner.getUniqueId(), yaml.getString(root + ".owner", ""))) return false;
         String election = root + ".election";
         if (yaml.getLong(election + ".ends-at", 0L) <= 0L
                 || System.currentTimeMillis() < yaml.getLong(election + ".ends-at", 0L)) return false;
