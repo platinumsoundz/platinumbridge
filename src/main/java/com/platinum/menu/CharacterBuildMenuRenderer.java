@@ -1,7 +1,6 @@
 package com.platinum.menu;
 
 import com.platinum.core.profile.CharacterBuildService;
-import com.platinum.core.profile.CharacterSkillsMenuComponent;
 import com.platinum.core.profile.CharacterStatProvider;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillProgressionService;
@@ -14,7 +13,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
