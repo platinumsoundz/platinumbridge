@@ -2194,7 +2194,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 nationLeader, nationLeader,
                 nationLeader ? "Nation Tax: " + (diplomacy.taxRateBasisPoints(nationRef) / 100.0) + "%" : null,
                 nationLeader ? "Nation Upkeep: " + diplomacy.monthlyUpkeep(nationRef).toPlainString() : null,
-                nationLeader && diplomacy.upkeepDelinquent(nationRef),
+                nationElectionTitle, nationLeader && diplomacy.upkeepDelinquent(nationRef),
                 townMayor, nationLeader, plugin.getPropertyModule().service().canSiegeCurrentTerritory(player),
                 town == null ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town",
                 town == null ? (townInvites.isEmpty() ? "Start a new settlement."
