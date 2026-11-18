@@ -1,6 +1,6 @@
 # PlatinumBridge — Project Start Guide
 
-> **Current handover — 2026-11-16:** Platinum Core V1 is closed and frozen. V2 is the active universal-platform programme. The Owner's local `clean test build` passed at `c7a3d679`; Paper runtime and release acceptance remain separate. Continue on `feature/standalone-core`; preserve `master` as the legacy/reference line.
+> **Current handover — 2026-11-18:** Platinum Core V1 is closed and frozen. V2 is the active universal-platform programme on `feature/standalone-core-v2`; `feature/standalone-core` is frozen as the historical V1/backup reference.  The Owner's local `clean test build` passed at `c7a3d679`; Paper runtime and release acceptance remain separate. Continue on `feature/standalone-core`; preserve `master` as the legacy/reference line.
 
 ## Start here
 
@@ -21,7 +21,7 @@
 
 - V1 is closed. Do not resume V1 feature batches unless the Owner explicitly reopens that phase.
 - V2 is the only active product-development roadmap.
-- Work directly on `feature/standalone-core`; `master` remains the legacy/reference branch. Do not create task branches or merge without explicit approval.
+- Work directly on `feature/standalone-core-v2`; keep `feature/standalone-core` frozen as the historical V1/backup reference and `master` as legacy/reference. Do not create task branches or merge without explicit approval.
 - Keep source implementation, local/CI build evidence, Paper runtime evidence, player acceptance and release approval separate.
 - Keep unverified features disabled or marked Coming Soon.
 - Do not change the live MineKeep server, player data, production configuration, deploy or release without explicit approval.
