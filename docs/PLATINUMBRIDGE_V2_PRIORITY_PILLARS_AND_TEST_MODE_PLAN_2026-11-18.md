@@ -1,8 +1,9 @@
 # V2 Priority Gameplay Pillars and Test Mode Execution Plan
 
 Date: 2026-11-18
-Branch: `feature/v2-priority-pillars-test-mode`
-Base: `feature/standalone-core`
+Working branch: `feature/standalone-core-v2`
+Integrated source branches: `feature/v2-priority-pillars-test-mode` + `feature/character-skills-menu-component`
+Comparison baseline: `feature/standalone-core`
 
 ## Owner priority
 
