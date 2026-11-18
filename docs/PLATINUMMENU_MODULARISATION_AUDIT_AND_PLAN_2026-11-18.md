@@ -52,6 +52,15 @@ The final package names and class split should be adjusted to match the existing
 - Do not delete the old implementation until the extracted module is wired, tests pass and the old path is demonstrably unused.
 - No live MineKeep changes, production data migrations, deployment, merge/release or Test Mode activation are included.
 
+## Implementation progress on `feature/standalone-core-v2`
+
+- **M-00:** the audit and source baseline are recorded above. The divergent OpenHands branch remains excluded.
+- **M-01 (in progress):** `CharacterSkillsMenuComponent` now owns defensive-copy slot contracts and sorted click resolution for the Skills catalogue, Professions catalogue and Character Build node tree. `PlatinumMenu` uses those same contracts for rendering and click routing, avoiding independent slot-order implementations. Focused component tests cover sorted routing, unused slots and defensive-copy behaviour.
+- **M-02 (in progress):** the existing read-only skill card/detail snapshot boundary remains in place. It exposes progression, linked attributes and reward-source descriptions without mutating profiles or moving persistence into the menu layer.
+- No feature-specific rendering or action handlers have yet been moved wholesale out of `PlatinumMenu`; this is deliberate until the narrow module context and lifecycle/event dependencies are mapped.
+
 ## Immediate next step
 
-Trace and extract the Character & Skills menu slice first, after defining the minimal module context. The source is large enough that a staged refactor is warranted, but the remembered local OpenHands reduction must be reconciled before any attempt to reuse or merge that unpushed work.
+Continue M-01 by tracing the Character & Skills slice's inventory creation, navigation, profile lookup, permission checks and persistence callbacks. Define a narrow context contract only after those dependencies are mapped, then extract one cohesive read-only presentation path before moving any state-changing action handlers. Keep the central menu as the authority for event lifecycle and task cleanup until a replacement is fully wired. The remembered local OpenHands reduction must be reconciled before any attempt to reuse or merge that unpushed work.
+
+Build and test verification for the current source changes has not been run; it remains pending for the user's planned verification pass.
