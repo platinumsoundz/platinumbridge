@@ -224,7 +224,7 @@ Do not assume that adding a path to `.gitignore` removes files already tracked b
 
 - Repository visibility: private.
 - Default branch: `master`.
-- Active development branch: `feature/standalone-core`.
+- Active development branch: `feature/standalone-core-v2`; `feature/standalone-core` is frozen as the V1/backup reference.
 - GitHub reported the listed branches as unprotected at the time of review.
 - Repository size reported by GitHub: approximately 276 MB.
 - The tracked tree includes a preserved `server/` snapshot and reference JARs under `libs/`.
