@@ -4970,7 +4970,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Each skill has its own level and XP track.",
                 "Jobs & Professions is a separate main-menu destination."));
         var service = plugin.getSkillProgressionModule().service();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
+        int[] slots = CharacterSkillsMenuComponent.skillSlots();
         int index = 0;
         for (var skill : CharacterSkillsMenuComponent.skills(service, profile)) {
             if (index >= slots.length) break;
@@ -5001,13 +5001,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void handleSkillsClick(Player player, int returnTarget, int slot) {
         if (slot == 25) { openEquipmentMastery(player, returnTarget); return; }
         if (slot == BOTTOM_BACK_SLOT) { openCharacterParent(player, returnTarget); return; }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
-        int index = -1;
-        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
-        if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
-        var skills = plugin.getSkillProgressionModule().service().skills().stream().sorted().toList();
-        if (index >= skills.size()) return;
-        openSkillDetail(player, skills.get(index), returnTarget);
+        if (!moduleEnabled("skills") || !moduleEnabled("profiles")) return;
+        var service = plugin.getSkillProgressionModule().service();
+        String skillId = CharacterSkillsMenuComponent.skillAtSlot(service, slot);
+        if (skillId == null) return;
+        openSkillDetail(player, skillId, returnTarget);
     }
 
     private void openSkillDetail(Player player, String skillId, int returnTarget) {
