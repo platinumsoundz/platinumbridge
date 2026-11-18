@@ -12,6 +12,13 @@ public final class TeleportRequestRules {
                 &&pendingCount>=0&&pendingCount<MAXIMUM_PENDING_PER_TARGET&&!duplicate;
     }
 
+    public static boolean mayComplete(boolean enabled,boolean requesterOnline,boolean targetOnline,
+                                      boolean consented,boolean interactionAllowed,
+                                      boolean eitherCombatTagged,boolean destinationSafe) {
+        return enabled&&requesterOnline&&targetOnline&&consented&&interactionAllowed
+                &&!eitherCombatTagged&&destinationSafe;
+    }
+
     public static boolean expired(long nowMillis,long expiresAtMillis) {
         return expiresAtMillis<=nowMillis;
     }
