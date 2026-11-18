@@ -17,7 +17,7 @@ public final class PropertyUnclaimMenuRenderer {
         Objects.requireNonNull(snapshot, "snapshot");
         Objects.requireNonNull(context, "context");
 
-        inventory.setItem(4, context.button(Material.WARNING,
+        inventory.setItem(4, context.button(Material.RED_BANNER,
                 context.legacy(NamedTextColor.RED, "") + "Unclaim " + snapshot.claimName(),
                 "Owner: " + snapshot.ownerName(),
                 "Chunk: " + snapshot.chunkX() + ", " + snapshot.chunkZ()));
