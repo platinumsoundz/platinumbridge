@@ -1,3 +1,10 @@
+## Community leadership transfer hardening
+
+- Added an explicit party leadership transfer confirmation; the exact party UUID and chosen successor are carried into the confirmation handler.
+- Added a service overload that refuses to transfer party leadership if the owner's current party no longer matches the confirmed party.
+- Hardened the existing guild leadership transfer confirmation in the same way: it now carries the exact guild UUID as well as the selected successor, and the service rechecks that guild identity before saving.
+- Added focused regression tests for party and guild transfer identity rules, and updated the community-group renderer test for faction-owner rank controls.
+
 ## Leadership transfer confirmation safeguards
 
 - Party leadership transfer now opens a confirmation screen showing the selected successor and the ownership change; the confirmation stores the expected party leader UUID.
