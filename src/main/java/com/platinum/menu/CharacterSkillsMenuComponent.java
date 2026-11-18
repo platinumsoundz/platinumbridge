@@ -23,6 +23,7 @@ public final class CharacterSkillsMenuComponent {
     private static final int[] SKILL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
     private static final int[] PROFESSION_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
     private static final int[] BUILD_NODE_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
+    private static final int[] SPECIALISATION_SLOTS = {28, 29, 30, 31, 32, 33};
 
     private CharacterSkillsMenuComponent() { }
 
@@ -71,6 +72,22 @@ public final class CharacterSkillsMenuComponent {
             List<CharacterBuildService.Node> nodes = service.skillTree().values().stream()
                     .sorted(java.util.Comparator.comparing(CharacterBuildService.Node::id)).toList();
             return index < nodes.size() ? nodes.get(index) : null;
+        }
+        return null;
+    }
+
+    /** Returns a defensive copy of the character specialisation slots. */
+    public static int[] specialisationSlots() {
+        return SPECIALISATION_SLOTS.clone();
+    }
+
+    /** Resolves a specialisation click using the same stable ordering as the rendered choices. */
+    public static String specialisationAtSlot(CharacterBuildService service, int slot) {
+        Objects.requireNonNull(service, "service");
+        for (int index = 0; index < SPECIALISATION_SLOTS.length; index++) {
+            if (SPECIALISATION_SLOTS[index] != slot) continue;
+            List<String> ids = service.specialisations().keySet().stream().sorted().toList();
+            return index < ids.size() ? ids.get(index) : null;
         }
         return null;
     }
