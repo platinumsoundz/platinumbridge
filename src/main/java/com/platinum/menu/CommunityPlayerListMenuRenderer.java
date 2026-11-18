@@ -40,9 +40,9 @@ public final class CommunityPlayerListMenuRenderer{
   case "officer","party-officer","party-transfer","guild-transfer"->Material.GOLDEN_HELMET;
   case "visit"->Material.COMPASS;case "moderate"->Material.IRON_SWORD;case "teleport"->Material.ENDER_PEARL;default->Material.PLAYER_HEAD;};}
  private static NamedTextColor color(String a){return switch(a){
-  case "block","untrust","moderate"->NamedTextColor.RED;
+  case "untrust","moderate"->NamedTextColor.RED;
   case "officer","party-officer","party-transfer","guild-transfer","faction-invite","town-invite","town-vote","nation-vote","nation-invite-town"->NamedTextColor.GOLD;
-  case "visit","teleport"->NamedTextColor.GREEN;case "unblock"->NamedTextColor.YELLOW;default->NamedTextColor.AQUA;};}
+  case "visit","teleport"->NamedTextColor.GREEN;default->NamedTextColor.AQUA;};}
  private static String instruction(String a){return switch(a){
   case "block"->"Click to block this player from direct social contact.";case "unblock"->"Click to remove this block.";
   case "friends"->"Click to remove this friend.";case "untrust"->"Click to revoke property build access.";
