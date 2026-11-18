@@ -258,7 +258,6 @@ public final class TownNationService {
         if (actor == null) return false;
         TownInfo town = townInfo(actor.getUniqueId());
         if (town == null || (expectedTownId != null && !town.id().equals(expectedTownId))) return false;
-        if (town == null) return false;
         YamlConfiguration yaml = copy();
         String root = "towns." + town.id();
         List<String> members = new ArrayList<>(yaml.getStringList(root + ".members"));
