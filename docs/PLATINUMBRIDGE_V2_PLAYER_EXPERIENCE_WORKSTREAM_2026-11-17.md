@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-17  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Active branch:** `feature/standalone-core`  
+**Active branch:** `feature/standalone-core-v2`  
 **Status:** PX-01 through PX-04 source batches are implemented at their documented first-pass scope; PX-05 weapon mastery choices, per-target anti-farm and ranked humanoid mob equipment are now source-implemented with focused tests authored; local build/test and Paper/Bedrock acceptance remain pending  
 **Authority:** This is the active player-experience workstream addendum to [Project Status and V2 Roadmap](PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). It does not reopen V1 or replace the V2 feature register.
 
