@@ -6,6 +6,11 @@ import java.util.Map;
 public final class CommunityElectionRules {
     private CommunityElectionRules() { }
 
+    /** Only the current mayor may finalize a town election. */
+    public static boolean mayFinalizeTownElection(java.util.UUID actor, java.util.UUID currentMayor) {
+        return actor != null && currentMayor != null && actor.equals(currentMayor);
+    }
+
     public static String winner(Map<String, Integer> votes, String currentLeader) {
         if (votes == null || votes.isEmpty()) return currentLeader;
         int highest = 0;
