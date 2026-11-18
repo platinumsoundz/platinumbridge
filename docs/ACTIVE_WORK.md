@@ -1,3 +1,11 @@
+## Community invitation privacy and block enforcement
+
+- Exposed CommunityService.mayInteract as the shared social permission check so faction and settlement services can apply the same two-way block rules as friends, party and guild invitations.
+- Faction invitations now reject blocked relationships both when sent and when accepted, checking against the faction's current owner.
+- Town invitations now reject blocked relationships both when sent and when accepted, checking against the town's current mayor.
+- Nation invitations to towns now check the nation owner against the target town mayor; acceptance rechecks the town mayor against the current nation owner.
+- Existing SocialBlockRulesTest already covers both directions of the block rule; integration/runtime behavior still requires the full Gradle test run.
+
 ## Verification note — GitHub Actions
 
 - GitHub Actions automatically triggered the configured Gradle build workflow on source pushes to this branch. The latest code-triggered run (commit 2bcc41dc3c7659840a4c37f28eaeee3fc5c250c0) concluded `failure` within seconds.
