@@ -1,3 +1,16 @@
+## Community action lifecycle continuation — party and faction safeguards
+
+- Added a party-leave confirmation page carrying the exact party leader UUID; confirmation rechecks current membership before acting.
+- Added a CommunityService.leaveParty(actor, expectedPartyLeader) overload while retaining the compatibility method. It verifies the current party identity and actual member-list entry before changing membership.
+- Party private-chat state is now cleared only after the party membership save succeeds.
+- Added party confirmation identity rules and regression tests for changed or missing party identities.
+- Added a faction-leave overload bound to the expected faction UUID and updated the confirmation screen to carry and recheck that identity before leaving.
+- Added faction confirmation identity rules and regression tests.
+- Exposed the existing owner-only faction officer-rank service action in the Groups menu, with online member selection and service-side ownership/membership revalidation.
+- Added renderer snapshot coverage for faction owner rank controls.
+
+Verification status: GitHub source read-back completed for the changed service, menu, renderer and focused tests. Gradle tests/build and Paper runtime checks have not been run. No deployment, merge or live-server operation was performed.
+
 > **V2 PlatinumMenu modularisation — Guild departure confirmation and persistence lifecycle — 2026-11-18:** Replaced the Community Hub's immediate guild-leave action with a dedicated confirmation screen showing membership, shared-storage/chat impact, owner succession and the empty-treasury requirement for final-member disband. The confirmation captures the exact guild UUID; the handler checks current membership and the service overload revalidates that same guild before mutation. Hardened `CommunityService.leaveGuild` to reject null actors, avoid mutating the in-memory guild-chat toggle before persistence succeeds, and retain the old API through a compatibility overload. Added pure guild identity confirmation rules and tests. Commits: `1f7262ddb0fceb384cb2b6676c9ce7474cb8a5c3`, `71fcb0b068c83b516146515343f1d8b141ffd528`, `c85b7e61fcffe4fa03b386d2986d1dae775199d6`, `194b5fd7e7de5834c7ab8209fbc5ce136a2511d5`. Source/test only; tests/build and Paper/Bedrock runtime acceptance not run. No schema/config/economy/player-data changes, deployment, merge, release or live MineKeep operation.
 
 > **V2 PlatinumMenu modularisation — Town officer management action completion — 2026-11-18:** Connected the existing service-owned `setTownOfficer` capability to the Towns & Nations menu. Current mayors now have a dedicated Town Member Ranks action; the selector lists only other online members of the actor's current town, and the service rechecks mayor authority and target membership when the action is applied. Added explicit player-facing selector title, gold role icon and action guidance, plus a renderer-title regression assertion. Commits: `543af92125d6a2723b0c09ffe1be3b60693a7d7c`, `7296ef7294968750218247118d46e1298a5df8d8`, `2c4c4ddffbcde3dfa1f0a6fbbe1e32ec249c874a`, `bf7ad88af632e97635f805596247407aba46176e`. Source/test only; tests/build and Paper/Bedrock runtime acceptance not run. No schema/config/economy/player-data changes, deployment, merge, release or live MineKeep operation.
