@@ -3227,9 +3227,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("party-officer".equals(action)||"party-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().partyMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("guild-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
-        else if("faction-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
-            if(!online.getUniqueId().equals(player.getUniqueId())
-                    &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("faction-invite".equals(action)){
+            var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
+            if(faction!=null)for(Player online:Bukkit.getOnlinePlayers())
+                if(!online.getUniqueId().equals(player.getUniqueId())
+                        &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null
+                        &&plugin.getCommunityModule().service().mayInteract(faction.owner(),online.getUniqueId()))
+                    choices.add(online.getUniqueId());
+        }
         else if("faction-transfer".equals(action)){
             var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
             if(faction!=null&&faction.owner().equals(player.getUniqueId())){
@@ -3246,9 +3251,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 choices.removeIf(id->Bukkit.getPlayer(id)==null);
             }
         }
-        else if("town-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
-            if(!online.getUniqueId().equals(player.getUniqueId())
-                    &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("town-invite".equals(action)){
+            var town=plugin.getCommunityModule().settlements().townInfo(player.getUniqueId());
+            if(town!=null)for(Player online:Bukkit.getOnlinePlayers())
+                if(!online.getUniqueId().equals(player.getUniqueId())
+                        &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null
+                        &&plugin.getCommunityModule().service().mayInteract(town.mayor(),online.getUniqueId()))
+                    choices.add(online.getUniqueId());
+        }
         else if("town-vote".equals(action))choices.addAll(plugin.getCommunityModule().settlements().townMembers(player.getUniqueId()));
         else if("town-officer".equals(action)){
             choices.addAll(plugin.getCommunityModule().settlements().townMembers(player.getUniqueId()));
