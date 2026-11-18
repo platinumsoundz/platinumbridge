@@ -4660,7 +4660,6 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
                         : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
                 saveBuildProfile(player, profile, before);
-            }
         } else if (slot >= 28 && slot <= 33) {
             List<String> ids = service.specialisations().keySet().stream().sorted().toList();
             int index = slot - 28;
