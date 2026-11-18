@@ -52,7 +52,7 @@ final class CharacterBuildMenuRenderer {
         Objects.requireNonNull(activeProfession, "activeProfession");
         if (maximumLevel < 1) throw new IllegalArgumentException("Maximum level must be positive.");
 
-        Inventory inventory = context.createInventory(PlatinumMenu.MenuPage.CHARACTER_BUILD,
+        Inventory inventory = context.createInventory(
                 context.legacy(NamedTextColor.DARK_PURPLE, "") + "Character • Skills & Build");
 
         List<CharacterSkillsMenuComponent.SkillCard> skillCards = skillService == null
@@ -269,7 +269,7 @@ final class CharacterBuildMenuRenderer {
     }
 
     interface Context {
-        Inventory createInventory(PlatinumMenu.MenuPage page, String title);
+        Inventory createInventory(String title);
         ItemStack button(Material material, String title, String... descriptions);
         String legacy(NamedTextColor color, String value);
     }
