@@ -35,7 +35,7 @@ class TownNationMenuRendererTest {
                 "Nation Tax: 5.0%", "Nation Upkeep: 25.00", "Nation Election Active", true,
                 false, true, true, "Create a Town", "Start a new settlement.",
                 false, "Start Town Election", "One vote per town member.", false,
-                false, null, false, false, null, null, false, 49);
+                false, null, false, false, null, null, false, 26);
 
         assertEquals(true, snapshot.nationJoined());
         assertEquals(true, snapshot.nationCanWithdraw());
