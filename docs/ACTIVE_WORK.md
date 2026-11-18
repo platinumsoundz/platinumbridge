@@ -1,3 +1,10 @@
+## Pending invitation visibility follows current social permissions
+
+- Party and guild invitation lists now suppress stale invitations whose party/guild no longer exists under the invited leader/owner, and invitations where the recipient and current leader/owner are blocked in either direction.
+- Faction, town and nation invitation lists now apply the same two-way block check against the current faction owner, town mayor or nation owner before presenting an invitation.
+- This complements acceptance-time checks: a newly blocked relationship no longer leaves an actionable-looking invitation in the Community menus. Existing stored entries are harmless and are filtered from view; acceptance continues to revalidate before saving.
+- Source-only change; Gradle tests/build and Paper runtime checks remain pending.
+
 ## Direct teleport request countdown privacy recheck
 
 - Pending direct teleport requests are removed from the recipient's list when either player blocks the other, rather than remaining visible until expiry.
