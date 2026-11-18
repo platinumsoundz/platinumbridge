@@ -95,7 +95,7 @@ public final class ForgeMenuRenderer {
     }
 
     public record ConfirmationSnapshot(String displayName, String pathId, String fromTier, String toTier,
-                                        String currencyCost, int experienceCost, List<String> ingredients,
+                                        String currencyCost, long experienceCost, List<String> ingredients,
                                         String requiredSkill, int requiredSkillLevel,
                                         int detailSlot, int confirmSlot, int cancelSlot) {
         public ConfirmationSnapshot {
