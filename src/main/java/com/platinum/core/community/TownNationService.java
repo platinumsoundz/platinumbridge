@@ -319,7 +319,8 @@ public final class TownNationService {
     public synchronized boolean finalizeTownElection(Player actor) {
         requirePrimaryThread();
         TownInfo town = actor == null ? null : townInfo(actor.getUniqueId());
-        if (town == null) return false;
+        if (town == null || !CommunityElectionRules.mayFinalizeTownElection(
+                actor.getUniqueId(), town.mayor())) return false;
         YamlConfiguration yaml = copy();
         String root = "towns." + town.id() + ".election";
         if (yaml.getLong(root + ".ends-at", 0L) <= 0L
