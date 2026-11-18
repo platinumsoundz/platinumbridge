@@ -74,6 +74,22 @@ public final class CharacterSkillsMenuComponent {
         return null;
     }
 
+    /**
+     * Creates immutable, sorted build-node presentation snapshots.
+     * This read-only projection never unlocks nodes or changes profile state.
+     */
+    public static List<BuildNodeCard> buildNodes(CharacterBuildService service, PlayerProfile profile) {
+        Objects.requireNonNull(service, "service");
+        Objects.requireNonNull(profile, "profile");
+        return service.skillTree().values().stream()
+                .sorted(java.util.Comparator.comparing(CharacterBuildService.Node::id))
+                .map(node -> new BuildNodeCard(node.id(), node.cost(), node.prerequisites(),
+                        service.missingPrerequisites(profile, node.id()), node.attributes(),
+                        node.unlocks(), service.isUnlocked(profile, node.id()),
+                        service.canUnlock(profile, node.id())))
+                .toList();
+    }
+
     public static List<SkillCard> skills(SkillProgressionService service, PlayerProfile profile) {
         Objects.requireNonNull(service, "service");
         Objects.requireNonNull(profile, "profile");
@@ -96,6 +112,18 @@ public final class CharacterSkillsMenuComponent {
         return new SkillCard(definition.id(), definition.displayName(), definition.category(),
                 progress.level(), progress.totalExperience(), progress.percentComplete(),
                 progress.experienceRemaining(), progress.maximumLevelReached());
+    }
+
+    public record BuildNodeCard(String id, int cost, Set<String> prerequisites,
+                                Set<String> missingPrerequisites, Map<String, Double> attributes,
+                                Set<String> unlocks, boolean unlocked, boolean canUnlock) {
+        public BuildNodeCard {
+            Objects.requireNonNull(id, "id");
+            prerequisites = Set.copyOf(prerequisites);
+            missingPrerequisites = Set.copyOf(missingPrerequisites);
+            attributes = Map.copyOf(attributes);
+            unlocks = Set.copyOf(unlocks);
+        }
     }
 
     public record SkillCard(String id, String displayName, SkillDefinition.Category category,
