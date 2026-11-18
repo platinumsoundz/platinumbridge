@@ -5386,36 +5386,29 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (slot == 49) openWorldCategory(player);
     }
 
+    private SellInventoryMenuRenderer.Snapshot sellInventoryRendererSnapshot() {
+        return new SellInventoryMenuRenderer.Snapshot(
+                SELL_FIRST_SLOT, SELL_LAST_SLOT, 4, SELL_BACK_SLOT, SELL_CONFIRM_SLOT, SELL_CANCEL_SLOT);
+    }
+
+    private SellInventoryMenuRenderer.Context sellInventoryRendererContext() {
+        return new SellInventoryMenuRenderer.Context() {
+            @Override public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+            @Override public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.this.legacy(color, text);
+            }
+        };
+    }
+
     private void openSellInventory(Player player) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         Inventory inventory = createInventory(MenuPage.SELL_INVENTORY, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Sell Items • Review & Confirm", 54);
-        inventory.setItem(0, button(Material.CHEST, legacy(NamedTextColor.AQUA, "") + "Your Sell Basket",
-                "Add items to the marked slots below.",
-                "Drag items in, or shift-click to add a stack quickly.",
-                "Basket entries are previews; originals stay in your inventory until confirmation."));
-        inventory.setItem(2, button(Material.PAPER, legacy(NamedTextColor.YELLOW, "") + "How selling works",
-                "Only items with a configured sell price are included.",
-                "The total updates as you add or remove items.",
-                "Unsellable items stay in your inventory."));
-        inventory.setItem(4, button(Material.EMERALD, legacy(NamedTextColor.GREEN, "") + "Estimated total: $0.00",
-                "Eligible items: 0", "Unsellable items: 0"));
-        inventory.setItem(6, button(Material.BARREL, legacy(NamedTextColor.GRAY, "") + "Sell area",
-                "Use slots 9–44 for items you want to sell."));
-        inventory.setItem(8, button(Material.BOOK, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sale protection",
-                "Your items stay yours until confirmation.",
-                "Cancelling clears the preview; your items stay in your inventory."));
-        inventory.setItem(SELL_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back to Economy"));
-        inventory.setItem(SELL_CONFIRM_SLOT, button(Material.LIME_DYE,
-                legacy(NamedTextColor.GREEN, "") + "Confirm Sale",
-                "Sell eligible items at the displayed total.",
-                "Each product group is processed separately; any failure is reported."));
-        inventory.setItem(SELL_CANCEL_SLOT, button(Material.BARRIER,
-                legacy(NamedTextColor.RED, "") + "Cancel",
-                "Close the page and clear the preview.",
-                "Your original items remain in your inventory."));
+        SellInventoryMenuRenderer.renderInitial(inventory, sellInventoryRendererSnapshot(),
+                sellInventoryRendererContext());
         player.openInventory(inventory);
     }
 
@@ -5589,16 +5582,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         for (var entry : quantities.entrySet()) {
             total = total.add(shop.saleValue(products.get(entry.getKey()), entry.getValue()));
         }
-        inventory.setItem(4, button(Material.EMERALD,
-                legacy(NamedTextColor.GREEN, "") + "Estimated total: $" + total.toPlainString(),
-                "Eligible items: " + eligible,
-                "Unsellable items: " + unsellable,
-                "Your inventory is checked again at confirmation.",
-                "If a quantity changed, that product will not be sold."));
-        inventory.setItem(SELL_CONFIRM_SLOT, button(eligible > 0 ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(eligible > 0 ? NamedTextColor.GREEN : NamedTextColor.GRAY, "") + "Confirm Sale",
-                "Eligible items: " + eligible,
-                "Estimated payout: $" + total.toPlainString()));
+        SellInventoryMenuRenderer.renderQuote(inventory,
+                new SellInventoryMenuRenderer.Quote(total, eligible, unsellable, false),
+                sellInventoryRendererSnapshot(), sellInventoryRendererContext());
     }
 
     private void confirmSell(Player player, Inventory inventory) {
