@@ -4492,11 +4492,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     : node.canUnlock() ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
                     legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(node.id()), lore.toArray(String[]::new)));
         }
-        int[] specialisationSlots = {28, 29, 30, 31, 32, 33};
+        int[] specialisationSlots = CharacterSkillsMenuComponent.specialisationSlots();
         Material[] specialisationIcons = {Material.SHIELD, Material.FEATHER, Material.ANVIL,
                 Material.NETHER_STAR, Material.DIAMOND, Material.EMERALD};
         List<String> specialisationIds = service.specialisations().keySet().stream().sorted().toList();
-        for (int i = 0; i < specialisationIds.size(); i++) {
+        for (int i = 0; i < specialisationIds.size() && i < specialisationSlots.length; i++) {
             String id = specialisationIds.get(i);
             List<String> lore = new ArrayList<>();
             service.specialisationBonuses().getOrDefault(id, Map.of()).forEach((key, value) ->
@@ -4657,11 +4657,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
                     : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
             saveBuildProfile(player, profile, before);
-        } else if (slot >= 28 && slot <= 33) {
-            List<String> ids = service.specialisations().keySet().stream().sorted().toList();
-            int index = slot - 28;
-            if (index >= ids.size()) return;
-            String id = ids.get(index);
+        } else {
+            String id = CharacterSkillsMenuComponent.specialisationAtSlot(service, slot);
+            if (id == null) { openCharacterBuild(player); return; }
             var before = service.snapshot(profile);
             if (service.selectSpecialisation(profile, id)) {
                 player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Specialisation selected: " + id + ".");
