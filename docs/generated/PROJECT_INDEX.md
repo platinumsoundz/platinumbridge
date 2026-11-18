@@ -2,8 +2,8 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **516**
-- Test Java files: **341**
+- Main Java files: **547**
+- Test Java files: **372**
 - Markdown documents: **392**
 - Main resources: **4**
 - GitHub workflows: **5**
@@ -517,16 +517,47 @@
 | com.platinum.mechanics | FloorSlideHandler | [src/main/java/com/platinum/mechanics/FloorSlideHandler.java](../../src/main/java/com/platinum/mechanics/FloorSlideHandler.java) |
 | com.platinum.mechanics | GrappleHandler | [src/main/java/com/platinum/mechanics/GrappleHandler.java](../../src/main/java/com/platinum/mechanics/GrappleHandler.java) |
 | com.platinum.mechanics | StepCounterHandler | [src/main/java/com/platinum/mechanics/StepCounterHandler.java](../../src/main/java/com/platinum/mechanics/StepCounterHandler.java) |
+| com.platinum.menu | AchievementMenuRenderer | [src/main/java/com/platinum/menu/AchievementMenuRenderer.java](../../src/main/java/com/platinum/menu/AchievementMenuRenderer.java) |
+| com.platinum.menu | AdventureMenuRenderer | [src/main/java/com/platinum/menu/AdventureMenuRenderer.java](../../src/main/java/com/platinum/menu/AdventureMenuRenderer.java) |
 | com.platinum.menu | CategoryMenuAvailability | [src/main/java/com/platinum/menu/CategoryMenuAvailability.java](../../src/main/java/com/platinum/menu/CategoryMenuAvailability.java) |
 | com.platinum.menu | CharacterBuildMenuRenderer | [src/main/java/com/platinum/menu/CharacterBuildMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterBuildMenuRenderer.java) |
 | com.platinum.menu | CharacterProfileMenuRenderer | [src/main/java/com/platinum/menu/CharacterProfileMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterProfileMenuRenderer.java) |
 | com.platinum.menu | CharacterProgressionMenuRenderer | [src/main/java/com/platinum/menu/CharacterProgressionMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterProgressionMenuRenderer.java) |
 | com.platinum.menu | CharacterSkillsMenuComponent | [src/main/java/com/platinum/menu/CharacterSkillsMenuComponent.java](../../src/main/java/com/platinum/menu/CharacterSkillsMenuComponent.java) |
+| com.platinum.menu | CommunityGroupsMenuRenderer | [src/main/java/com/platinum/menu/CommunityGroupsMenuRenderer.java](../../src/main/java/com/platinum/menu/CommunityGroupsMenuRenderer.java) |
+| com.platinum.menu | CommunityHubMenuRenderer | [src/main/java/com/platinum/menu/CommunityHubMenuRenderer.java](../../src/main/java/com/platinum/menu/CommunityHubMenuRenderer.java) |
+| com.platinum.menu | CommunityMailMenuRenderer | [src/main/java/com/platinum/menu/CommunityMailMenuRenderer.java](../../src/main/java/com/platinum/menu/CommunityMailMenuRenderer.java) |
+| com.platinum.menu | CommunityPlayerListMenuRenderer | [src/main/java/com/platinum/menu/CommunityPlayerListMenuRenderer.java](../../src/main/java/com/platinum/menu/CommunityPlayerListMenuRenderer.java) |
+| com.platinum.menu | DeathRecoveryMenuRenderer | [src/main/java/com/platinum/menu/DeathRecoveryMenuRenderer.java](../../src/main/java/com/platinum/menu/DeathRecoveryMenuRenderer.java) |
+| com.platinum.menu | DeveloperCentreMenuRenderer | [src/main/java/com/platinum/menu/DeveloperCentreMenuRenderer.java](../../src/main/java/com/platinum/menu/DeveloperCentreMenuRenderer.java) |
+| com.platinum.menu | DiagnosticsMenuRenderer | [src/main/java/com/platinum/menu/DiagnosticsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiagnosticsMenuRenderer.java) |
+| com.platinum.menu | DiplomacyActionsMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyActionsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyActionsMenuRenderer.java) |
+| com.platinum.menu | DiplomacyHubMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyHubMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyHubMenuRenderer.java) |
+| com.platinum.menu | DiplomacyTargetsMenuRenderer | [src/main/java/com/platinum/menu/DiplomacyTargetsMenuRenderer.java](../../src/main/java/com/platinum/menu/DiplomacyTargetsMenuRenderer.java) |
+| com.platinum.menu | DungeonLobbyMenuRenderer | [src/main/java/com/platinum/menu/DungeonLobbyMenuRenderer.java](../../src/main/java/com/platinum/menu/DungeonLobbyMenuRenderer.java) |
 | com.platinum.menu | EquipmentMasteryMenuRenderer | [src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java](../../src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java) |
+| com.platinum.menu | ForgeMenuRenderer | [src/main/java/com/platinum/menu/ForgeMenuRenderer.java](../../src/main/java/com/platinum/menu/ForgeMenuRenderer.java) |
+| com.platinum.menu | GuildBankMenuRenderer | [src/main/java/com/platinum/menu/GuildBankMenuRenderer.java](../../src/main/java/com/platinum/menu/GuildBankMenuRenderer.java) |
+| com.platinum.menu | GuildChallengesMenuRenderer | [src/main/java/com/platinum/menu/GuildChallengesMenuRenderer.java](../../src/main/java/com/platinum/menu/GuildChallengesMenuRenderer.java) |
+| com.platinum.menu | LeaderboardMenuRenderer | [src/main/java/com/platinum/menu/LeaderboardMenuRenderer.java](../../src/main/java/com/platinum/menu/LeaderboardMenuRenderer.java) |
+| com.platinum.menu | MarketplaceMenuRenderer | [src/main/java/com/platinum/menu/MarketplaceMenuRenderer.java](../../src/main/java/com/platinum/menu/MarketplaceMenuRenderer.java) |
 | com.platinum.menu | MenuItemSafetyRules | [src/main/java/com/platinum/menu/MenuItemSafetyRules.java](../../src/main/java/com/platinum/menu/MenuItemSafetyRules.java) |
 | com.platinum.menu | MenuNavigationLayout | [src/main/java/com/platinum/menu/MenuNavigationLayout.java](../../src/main/java/com/platinum/menu/MenuNavigationLayout.java) |
+| com.platinum.menu | MovementHudMenuRenderer | [src/main/java/com/platinum/menu/MovementHudMenuRenderer.java](../../src/main/java/com/platinum/menu/MovementHudMenuRenderer.java) |
 | com.platinum.menu | PlatinumMenu | [src/main/java/com/platinum/menu/PlatinumMenu.java](../../src/main/java/com/platinum/menu/PlatinumMenu.java) |
+| com.platinum.menu | ProgressionSummaryMenuRenderer | [src/main/java/com/platinum/menu/ProgressionSummaryMenuRenderer.java](../../src/main/java/com/platinum/menu/ProgressionSummaryMenuRenderer.java) |
+| com.platinum.menu | PropertyFurnitureMenuRenderer | [src/main/java/com/platinum/menu/PropertyFurnitureMenuRenderer.java](../../src/main/java/com/platinum/menu/PropertyFurnitureMenuRenderer.java) |
+| com.platinum.menu | PropertyMenuRenderer | [src/main/java/com/platinum/menu/PropertyMenuRenderer.java](../../src/main/java/com/platinum/menu/PropertyMenuRenderer.java) |
+| com.platinum.menu | QuestBoardMenuRenderer | [src/main/java/com/platinum/menu/QuestBoardMenuRenderer.java](../../src/main/java/com/platinum/menu/QuestBoardMenuRenderer.java) |
 | com.platinum.menu | RpgSettingsMenuRenderer | [src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java](../../src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java) |
+| com.platinum.menu | SellInventoryMenuRenderer | [src/main/java/com/platinum/menu/SellInventoryMenuRenderer.java](../../src/main/java/com/platinum/menu/SellInventoryMenuRenderer.java) |
+| com.platinum.menu | ShopCategoryMenuRenderer | [src/main/java/com/platinum/menu/ShopCategoryMenuRenderer.java](../../src/main/java/com/platinum/menu/ShopCategoryMenuRenderer.java) |
+| com.platinum.menu | ShopProductListMenuRenderer | [src/main/java/com/platinum/menu/ShopProductListMenuRenderer.java](../../src/main/java/com/platinum/menu/ShopProductListMenuRenderer.java) |
+| com.platinum.menu | StaffRecordsMenuRenderer | [src/main/java/com/platinum/menu/StaffRecordsMenuRenderer.java](../../src/main/java/com/platinum/menu/StaffRecordsMenuRenderer.java) |
+| com.platinum.menu | SurvivalMenuRenderer | [src/main/java/com/platinum/menu/SurvivalMenuRenderer.java](../../src/main/java/com/platinum/menu/SurvivalMenuRenderer.java) |
+| com.platinum.menu | TownNationMenuRenderer | [src/main/java/com/platinum/menu/TownNationMenuRenderer.java](../../src/main/java/com/platinum/menu/TownNationMenuRenderer.java) |
+| com.platinum.menu | TradeRequestsMenuRenderer | [src/main/java/com/platinum/menu/TradeRequestsMenuRenderer.java](../../src/main/java/com/platinum/menu/TradeRequestsMenuRenderer.java) |
+| com.platinum.menu | TreasuryHistoryMenuRenderer | [src/main/java/com/platinum/menu/TreasuryHistoryMenuRenderer.java](../../src/main/java/com/platinum/menu/TreasuryHistoryMenuRenderer.java) |
 | com.platinum | Platinum | [src/main/java/com/platinum/Platinum.java](../../src/main/java/com/platinum/Platinum.java) |
 | com.platinum.registry | DataCache | [src/main/java/com/platinum/registry/DataCache.java](../../src/main/java/com/platinum/registry/DataCache.java) |
 | com.platinum.skills | SkillsAPI | [src/main/java/com/platinum/skills/SkillsAPI.java](../../src/main/java/com/platinum/skills/SkillsAPI.java) |
@@ -868,11 +899,42 @@
 | com.platinum.core.world | WorldProfileContextTest | [src/test/java/com/platinum/core/world/WorldProfileContextTest.java](../../src/test/java/com/platinum/core/world/WorldProfileContextTest.java) |
 | com.platinum.core.world | WorldProfileRegistryTest | [src/test/java/com/platinum/core/world/WorldProfileRegistryTest.java](../../src/test/java/com/platinum/core/world/WorldProfileRegistryTest.java) |
 | com.platinum.manager | RewardTransactionLedgerTest | [src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java](../../src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java) |
+| com.platinum.menu | AchievementMenuRendererTest | [src/test/java/com/platinum/menu/AchievementMenuRendererTest.java](../../src/test/java/com/platinum/menu/AchievementMenuRendererTest.java) |
+| com.platinum.menu | AdventureMenuRendererTest | [src/test/java/com/platinum/menu/AdventureMenuRendererTest.java](../../src/test/java/com/platinum/menu/AdventureMenuRendererTest.java) |
 | com.platinum.menu | CategoryMenuAvailabilityTest | [src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java](../../src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java) |
 | com.platinum.menu | CharacterSkillsMenuComponentTest | [src/test/java/com/platinum/menu/CharacterSkillsMenuComponentTest.java](../../src/test/java/com/platinum/menu/CharacterSkillsMenuComponentTest.java) |
+| com.platinum.menu | CommunityGroupsMenuRendererTest | [src/test/java/com/platinum/menu/CommunityGroupsMenuRendererTest.java](../../src/test/java/com/platinum/menu/CommunityGroupsMenuRendererTest.java) |
+| com.platinum.menu | CommunityHubMenuRendererTest | [src/test/java/com/platinum/menu/CommunityHubMenuRendererTest.java](../../src/test/java/com/platinum/menu/CommunityHubMenuRendererTest.java) |
+| com.platinum.menu | CommunityMailMenuRendererTest | [src/test/java/com/platinum/menu/CommunityMailMenuRendererTest.java](../../src/test/java/com/platinum/menu/CommunityMailMenuRendererTest.java) |
+| com.platinum.menu | CommunityPlayerListMenuRendererTest | [src/test/java/com/platinum/menu/CommunityPlayerListMenuRendererTest.java](../../src/test/java/com/platinum/menu/CommunityPlayerListMenuRendererTest.java) |
+| com.platinum.menu | DeathRecoveryMenuRendererTest | [src/test/java/com/platinum/menu/DeathRecoveryMenuRendererTest.java](../../src/test/java/com/platinum/menu/DeathRecoveryMenuRendererTest.java) |
+| com.platinum.menu | DeveloperCentreMenuRendererTest | [src/test/java/com/platinum/menu/DeveloperCentreMenuRendererTest.java](../../src/test/java/com/platinum/menu/DeveloperCentreMenuRendererTest.java) |
+| com.platinum.menu | DiagnosticsMenuRendererTest | [src/test/java/com/platinum/menu/DiagnosticsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiagnosticsMenuRendererTest.java) |
+| com.platinum.menu | DiplomacyActionsMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyActionsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyActionsMenuRendererTest.java) |
+| com.platinum.menu | DiplomacyHubMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyHubMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyHubMenuRendererTest.java) |
+| com.platinum.menu | DiplomacyTargetsMenuRendererTest | [src/test/java/com/platinum/menu/DiplomacyTargetsMenuRendererTest.java](../../src/test/java/com/platinum/menu/DiplomacyTargetsMenuRendererTest.java) |
+| com.platinum.menu | DungeonLobbyMenuRendererTest | [src/test/java/com/platinum/menu/DungeonLobbyMenuRendererTest.java](../../src/test/java/com/platinum/menu/DungeonLobbyMenuRendererTest.java) |
+| com.platinum.menu | ForgeMenuRendererTest | [src/test/java/com/platinum/menu/ForgeMenuRendererTest.java](../../src/test/java/com/platinum/menu/ForgeMenuRendererTest.java) |
+| com.platinum.menu | GuildBankMenuRendererTest | [src/test/java/com/platinum/menu/GuildBankMenuRendererTest.java](../../src/test/java/com/platinum/menu/GuildBankMenuRendererTest.java) |
+| com.platinum.menu | GuildChallengesMenuRendererTest | [src/test/java/com/platinum/menu/GuildChallengesMenuRendererTest.java](../../src/test/java/com/platinum/menu/GuildChallengesMenuRendererTest.java) |
+| com.platinum.menu | LeaderboardMenuRendererTest | [src/test/java/com/platinum/menu/LeaderboardMenuRendererTest.java](../../src/test/java/com/platinum/menu/LeaderboardMenuRendererTest.java) |
+| com.platinum.menu | MarketplaceMenuRendererTest | [src/test/java/com/platinum/menu/MarketplaceMenuRendererTest.java](../../src/test/java/com/platinum/menu/MarketplaceMenuRendererTest.java) |
 | com.platinum.menu | MenuItemSafetyRulesTest | [src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java](../../src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java) |
 | com.platinum.menu | MenuNavigationLayoutTest | [src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java](../../src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java) |
+| com.platinum.menu | MovementHudMenuRendererTest | [src/test/java/com/platinum/menu/MovementHudMenuRendererTest.java](../../src/test/java/com/platinum/menu/MovementHudMenuRendererTest.java) |
+| com.platinum.menu | ProgressionSummaryMenuRendererTest | [src/test/java/com/platinum/menu/ProgressionSummaryMenuRendererTest.java](../../src/test/java/com/platinum/menu/ProgressionSummaryMenuRendererTest.java) |
+| com.platinum.menu | PropertyFurnitureMenuRendererTest | [src/test/java/com/platinum/menu/PropertyFurnitureMenuRendererTest.java](../../src/test/java/com/platinum/menu/PropertyFurnitureMenuRendererTest.java) |
+| com.platinum.menu | PropertyMenuRendererTest | [src/test/java/com/platinum/menu/PropertyMenuRendererTest.java](../../src/test/java/com/platinum/menu/PropertyMenuRendererTest.java) |
+| com.platinum.menu | QuestBoardMenuRendererTest | [src/test/java/com/platinum/menu/QuestBoardMenuRendererTest.java](../../src/test/java/com/platinum/menu/QuestBoardMenuRendererTest.java) |
 | com.platinum.menu | RpgSettingsMenuRendererTest | [src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java](../../src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java) |
+| com.platinum.menu | SellInventoryMenuRendererTest | [src/test/java/com/platinum/menu/SellInventoryMenuRendererTest.java](../../src/test/java/com/platinum/menu/SellInventoryMenuRendererTest.java) |
+| com.platinum.menu | ShopCategoryMenuRendererTest | [src/test/java/com/platinum/menu/ShopCategoryMenuRendererTest.java](../../src/test/java/com/platinum/menu/ShopCategoryMenuRendererTest.java) |
+| com.platinum.menu | ShopProductListMenuRendererTest | [src/test/java/com/platinum/menu/ShopProductListMenuRendererTest.java](../../src/test/java/com/platinum/menu/ShopProductListMenuRendererTest.java) |
+| com.platinum.menu | StaffRecordsMenuRendererTest | [src/test/java/com/platinum/menu/StaffRecordsMenuRendererTest.java](../../src/test/java/com/platinum/menu/StaffRecordsMenuRendererTest.java) |
+| com.platinum.menu | SurvivalMenuRendererTest | [src/test/java/com/platinum/menu/SurvivalMenuRendererTest.java](../../src/test/java/com/platinum/menu/SurvivalMenuRendererTest.java) |
+| com.platinum.menu | TownNationMenuRendererTest | [src/test/java/com/platinum/menu/TownNationMenuRendererTest.java](../../src/test/java/com/platinum/menu/TownNationMenuRendererTest.java) |
+| com.platinum.menu | TradeRequestsMenuRendererTest | [src/test/java/com/platinum/menu/TradeRequestsMenuRendererTest.java](../../src/test/java/com/platinum/menu/TradeRequestsMenuRendererTest.java) |
+| com.platinum.menu | TreasuryHistoryMenuRendererTest | [src/test/java/com/platinum/menu/TreasuryHistoryMenuRendererTest.java](../../src/test/java/com/platinum/menu/TreasuryHistoryMenuRendererTest.java) |
 | com.platinum | PlatinumConfigResourceGuardTest | [src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java](../../src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java) |
 | com.platinum | PlatinumDiagnosticPathTest | [src/test/java/com/platinum/PlatinumDiagnosticPathTest.java](../../src/test/java/com/platinum/PlatinumDiagnosticPathTest.java) |
 | com.platinum.test | MockBukkitExtension | [src/test/java/com/platinum/test/MockBukkitExtension.java](../../src/test/java/com/platinum/test/MockBukkitExtension.java) |
@@ -2753,13 +2815,14 @@
 - [PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_E_FIRST_JOIN_RETURN_FLOW_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md](../PLATINUMBRIDGE_V2_05_BATCH_F_ACCEPTANCE_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md)
-- [PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md)
+- [PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md](../PLATINUMBRIDGE_V2_06_BATCH_B1_INTERFACE_PROFILES_2026-11-12.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_D1_REDUCED_MOTION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_06_BATCH_E1_MENU_HAND_SWAP_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A1_STANDALONE_CUSTOM_SPAWN_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A2_SPAWN_MODES_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_A3_FIRST_JOIN_RESPAWN_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B10_READ_ONLY_SETUP_COMMAND_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B11_PROFILE_INPUT_VALIDATION_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B12_APPROVAL_IDENTITY_HARDENING_2026-11-13.md)
@@ -2770,10 +2833,9 @@
 - [PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B17_INDIVIDUAL_APPROVAL_WORKFLOW_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B18_READ_ONLY_APPROVAL_REVIEW_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B19_SETUP_AUDIT_HISTORY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B1_SETUP_PROFILE_FOUNDATION_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B20_FINAL_TRANSACTION_PREFLIGHT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B21_GUIDED_OWNER_SETUP_WIZARD_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B2_SETUP_PREVIEW_MODEL_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B3_PREVIEW_FINGERPRINT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B4_READ_ONLY_SETUP_SNAPSHOT_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md](../PLATINUMBRIDGE_V2_07_BATCH_B5_SETUP_PREVIEW_BUILDER_2026-11-13.md)
@@ -2817,8 +2879,8 @@
 - [PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_13_BATCH_P4_03_MOB_RANK_WEIGHT_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md)
-- [PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1_PARTY_TRAVEL_ELIGIBILITY_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md](../PLATINUMBRIDGE_V2_15_P1-P6_PARTY_TRAVEL_IMPLEMENTATION_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md](../PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md)
 - [PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md](../PLATINUMBRIDGE_V2_16_P2_PLAYER_MATCHMAKING_LOBBIES_2026-11-14.md)
@@ -2853,6 +2915,7 @@
 - [PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md](../PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md](../PLATINUMBRIDGE_V2_19_FINAL_INTEGRATION_2026-11-14.md)
+- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P10_FACTIONS_TERRITORY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P11_TOWNS_NATIONS_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P12_DIPLOMACY_ECONOMY_2026-11-14.md)
@@ -2860,7 +2923,6 @@
 - [PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P14_CONTINUOUS_SIEGE_PRESENCE_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P15_DURABLE_TREASURY_HISTORY_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P16_MONTHLY_TREASURY_LEDGER_2026-11-14.md)
-- [PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P1_PARTY_OFFICER_ROLES_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P2_PARTY_CHAT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P3_GUILD_CHAT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md](../PLATINUMBRIDGE_V2_19_P4_PARTY_LEADERSHIP_TRANSFER_2026-11-14.md)
