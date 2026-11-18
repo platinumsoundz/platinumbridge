@@ -490,7 +490,8 @@ public final class CommunityDiplomacyService {
         var town=settlements.townInfo(playerId);
         if(town!=null){
             result.add(new GroupRef(GroupType.TOWN,town.id()));
-            if(town.nationId()!=null)result.add(new GroupRef(GroupType.NATION,town.nationId()));
+            if(town.nationId()!=null && settlements.nationInfoById(town.nationId())!=null)
+                result.add(new GroupRef(GroupType.NATION,town.nationId()));
         }
         return List.copyOf(result);
     }
