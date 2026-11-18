@@ -481,8 +481,8 @@ public final class TownNationService {
         YamlConfiguration yaml = copy();
         String root = "nations." + town.nationId();
         long endsAt = yaml.getLong(root + ".election.ends-at", 0L);
-        List<String> memberTowns = yaml.getStringList(root + ".towns");
-        if (endsAt <= System.currentTimeMillis() || !memberTowns.contains(candidateTownId.toString())) return false;
+        if (endsAt <= System.currentTimeMillis()
+                || !isValidNationTown(yaml, town.nationId(), candidateTownId)) return false;
         yaml.set(root + ".election.votes." + town.id(), candidateTownId.toString());
         return save(yaml, townMayor, "nation.election.vote", candidateTownId.toString());
     }
@@ -505,7 +505,9 @@ public final class TownNationService {
             return save(yaml, nationOwner, "nation.election.no-result", actorTown.nationId().toString());
         }
         java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
-        List<String> currentTowns = yaml.getStringList(root + ".towns");
+        List<String> currentTowns = yaml.getStringList(root + ".towns").stream()
+                .filter(townId -> isValidNationTown(yaml, actorTown.nationId(), townId))
+                .toList();
         for (String townId : votes.getKeys(false)) {
             String candidate = yaml.getString(election + ".votes." + townId, "");
             if (currentTowns.contains(townId) && currentTowns.contains(candidate))
@@ -523,6 +525,23 @@ public final class TownNationService {
         yaml.set(root + ".owner", newOwner);
         yaml.set(election, null);
         return save(yaml, nationOwner, "nation.election.result", winnerTown);
+    }
+
+    private static boolean isValidNationTown(YamlConfiguration yaml, UUID nationId, String townId) {
+        if (yaml == null || nationId == null || townId == null) return false;
+        String root = "towns." + townId;
+        String mayor = yaml.getString(root + ".mayor", "");
+        try {
+            UUID mayorId = UUID.fromString(mayor);
+            return nationId.toString().equals(yaml.getString(root + ".nation-id"))
+                    && yaml.getStringList(root + ".members").contains(mayorId.toString());
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    private static boolean isValidNationTown(YamlConfiguration yaml, UUID nationId, UUID townId) {
+        return townId != null && isValidNationTown(yaml, nationId, townId.toString());
     }
 
     private static boolean isCurrentNationOwner(YamlConfiguration yaml, UUID nationId, UUID ownerId) {
