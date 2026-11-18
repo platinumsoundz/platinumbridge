@@ -140,11 +140,11 @@ public final class FactionService {
     public synchronized boolean invite(Player inviter, UUID target) {
         requirePrimaryThread();
         if (inviter == null || target == null || target.equals(inviter.getUniqueId())
-                || factionInfo(target) != null
-                || !plugin.getCommunityModule().service().mayInteract(inviter.getUniqueId(), target)) return false;
+                || factionInfo(target) != null) return false;
         FactionInfo faction = factionInfo(inviter.getUniqueId());
         if (faction == null || !GuildRoleRules.canInvite(faction.role())
-                || faction.memberCount() >= MAXIMUM_MEMBERS) return false;
+                || faction.memberCount() >= MAXIMUM_MEMBERS
+                || !plugin.getCommunityModule().service().mayInteract(faction.owner(), target)) return false;
         YamlConfiguration yaml = copy();
         String path = "invites." + target;
         List<String> invites = new ArrayList<>(yaml.getStringList(path));
@@ -179,8 +179,8 @@ public final class FactionService {
         String id = factionId.toString();
         String root = "factions." + id;
         List<String> members = new ArrayList<>(yaml.getStringList(root + ".members"));
-        if (!invites.remove(id) || members.isEmpty() || members.size() >= MAXIMUM_MEMBERS
-                || !yaml.contains(root + ".owner")) return false;
+        if (!invites.remove(id) || members.isEmpty() || members.contains(actor.getUniqueId().toString())
+                || members.size() >= MAXIMUM_MEMBERS || !yaml.contains(root + ".owner")) return false;
         members.add(actor.getUniqueId().toString());
         yaml.set(invitesPath, invites);
         yaml.set(root + ".members", members);
