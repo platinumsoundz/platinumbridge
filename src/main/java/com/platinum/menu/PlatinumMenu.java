@@ -4928,57 +4928,41 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         boolean injuriesEnabled = survival == null || survival.isFeatureEnabled("injuries");
         boolean foodIllnessEnabled = survival == null || survival.isFeatureEnabled("food-illness");
         boolean eventsEnabled = survival == null || survival.isFeatureEnabled("world-events");
-        inventory.setItem(10, button(thirstEnabled ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.AQUA, "") + "Hydration",
-                thirstEnabled ? legacy(NamedTextColor.GRAY, "") + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%"
-                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
-                legacy(NamedTextColor.GRAY, "") + "Drink clean water to recover."));
-        inventory.setItem(12, button(staminaEnabled ? Material.SUGAR : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.YELLOW, "") + "Stamina",
-                staminaEnabled ? legacy(NamedTextColor.GRAY, "") + "Stamina: " + (survival == null ? Math.round(profile.statistic("survival.stamina")) : survival.staminaPercent(profile)) + "%"
-                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
-                legacy(NamedTextColor.GRAY, "") + "Sprinting consumes stamina."));
-        inventory.setItem(14, button(temperatureEnabled ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GOLD, "") + "Body Temperature",
-                temperatureEnabled ? legacy(NamedTextColor.GRAY, "") + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f°C", profile.statistic("survival.temperature"))
-                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
-                legacy(NamedTextColor.GRAY, "") + "Seek shelter from extreme conditions."));
-        List<String> injuryLore = new ArrayList<>();
-        if (injuriesEnabled) {
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Bleeding: " + condition(profile, "survival.bleeding"));
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Broken leg: " + condition(profile, "survival.fracture"));
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Broken arm: " + condition(profile, "survival.broken_arm"));
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Sprain: " + condition(profile, "survival.sprain"));
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Infection: " + condition(profile, "survival.infection"));
-            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Concussion: " + condition(profile, "survival.concussion"));
-        } else {
-            injuryLore.add(legacy(NamedTextColor.RED, "") + "Disabled by server configuration.");
-        }
-        inventory.setItem(16, button(injuriesEnabled ? Material.RED_DYE : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.RED, "") + "Injuries & Conditions", injuryLore.toArray(String[]::new)));
         boolean bloodMoon = survival != null && survival.isBloodMoonActive(player.getWorld());
         boolean acidRain = survival != null && survival.isAcidRainActive(player.getWorld());
-        inventory.setItem(18, button(foodIllnessEnabled ? Material.ROTTEN_FLESH : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.DARK_GREEN, "") + "Food Illness",
-                foodIllnessEnabled ? legacy(NamedTextColor.GRAY, "") + "Status: " + condition(profile, "survival.food_poisoning")
-                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
-                legacy(NamedTextColor.GRAY, "") + "Unsafe food can cause temporary illness."));
-        inventory.setItem(19, button(eventsEnabled ? Material.REDSTONE_TORCH : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.DARK_RED, "") + "Blood Moon",
-                !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
-                        : bloodMoon ? legacy(NamedTextColor.RED, "") + "ACTIVE • Hostile mobs are empowered"
-                        : legacy(NamedTextColor.GRAY, "") + "Inactive • Watch the night sky."));
-        inventory.setItem(21, button(eventsEnabled ? Material.WATER_BUCKET : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GREEN, "") + "Acid Rain",
-                !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
-                        : acidRain ? legacy(NamedTextColor.RED, "") + "ACTIVE • Take shelter immediately"
-                        : legacy(NamedTextColor.GRAY, "") + "Inactive • Shelter protects you during storms."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
+
+        SurvivalMenuRenderer.Snapshot snapshot = new SurvivalMenuRenderer.Snapshot(
+                thirstEnabled, Math.round(profile.statistic("survival.thirst")),
+                staminaEnabled, survival == null
+                        ? Math.round(profile.statistic("survival.stamina")) : survival.staminaPercent(profile),
+                temperatureEnabled, profile.statistic("survival.temperature"),
+                injuriesEnabled, new SurvivalMenuRenderer.ConditionSnapshot(
+                        profile.statistic("survival.bleeding") > 0.0D,
+                        profile.statistic("survival.fracture") > 0.0D,
+                        profile.statistic("survival.broken_arm") > 0.0D,
+                        profile.statistic("survival.sprain") > 0.0D,
+                        profile.statistic("survival.infection") > 0.0D,
+                        profile.statistic("survival.concussion") > 0.0D),
+                foodIllnessEnabled, profile.statistic("survival.food_poisoning") > 0.0D,
+                eventsEnabled, bloodMoon, acidRain);
+
+        SurvivalMenuRenderer.render(inventory, snapshot, BOTTOM_BACK_SLOT,
+                survivalMenuRendererContext());
         player.openInventory(inventory);
     }
 
-    private String condition(PlayerProfile profile, String key) {
-        return profile.statistic(key) > 0.0D ? legacy(NamedTextColor.RED, "") + "Active" : legacy(NamedTextColor.GREEN, "") + "Clear";
+    private SurvivalMenuRenderer.Context survivalMenuRendererContext() {
+        return new SurvivalMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void openProgress(Player player) {
