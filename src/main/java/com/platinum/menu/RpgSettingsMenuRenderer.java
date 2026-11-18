@@ -115,12 +115,16 @@ public final class RpgSettingsMenuRenderer {
                                       String configPrefix, String clickDescription,
                                       String extraDescription, Context context) {
         for (ToggleEntry toggle : toggles) {
-            inventory.setItem(toggle.slot(), context.button(
-                    toggle.active() ? Material.LIME_DYE : Material.GRAY_DYE,
-                    context.legacy(NamedTextColor.YELLOW, "") + toggle.label() + ": "
-                            + onOff(toggle.active(), context),
-                    configPrefix + toggle.path(), clickDescription,
-                    extraDescription == null ? "" : extraDescription));
+            ItemStack item = extraDescription == null
+                    ? context.button(toggle.active() ? Material.LIME_DYE : Material.GRAY_DYE,
+                            context.legacy(NamedTextColor.YELLOW, "") + toggle.label() + ": "
+                                    + onOff(toggle.active(), context),
+                            configPrefix + toggle.path(), clickDescription)
+                    : context.button(toggle.active() ? Material.LIME_DYE : Material.GRAY_DYE,
+                            context.legacy(NamedTextColor.YELLOW, "") + toggle.label() + ": "
+                                    + onOff(toggle.active(), context),
+                            configPrefix + toggle.path(), clickDescription, extraDescription);
+            inventory.setItem(toggle.slot(), item);
         }
     }
 
