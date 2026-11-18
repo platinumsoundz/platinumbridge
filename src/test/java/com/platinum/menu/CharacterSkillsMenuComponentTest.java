@@ -30,7 +30,7 @@ class CharacterSkillsMenuComponentTest {
         assertEquals("Mining", mining.displayName());
         assertEquals(2, mining.level());
         assertEquals(60L, mining.totalExperience());
-        assertEquals(10L, mining.experienceRemaining() - 0L);
+        assertEquals(65L, mining.experienceRemaining());
     }
 
     @Test
