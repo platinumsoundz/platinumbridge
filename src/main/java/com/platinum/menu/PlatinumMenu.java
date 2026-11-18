@@ -1702,50 +1702,34 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var service = plugin.getQuestModule().dungeonService();
         Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
                 legacy(NamedTextColor.GOLD, "") + "Dungeon Matchmaking • " + dungeonId, 54, dungeonId);
-        inventory.setItem(4, button(Material.COMPASS, legacy(NamedTextColor.GOLD, "") + "Dungeon Lobby",
-                "Create a public lobby for nearby players to join.",
-                "Create a private lobby and invite nearby players.",
-                "Maximum 5 players • 15-minute lobby timeout.",
-                "Runs use loaded safe ground only; no terrain is changed."));
-        inventory.setItem(10, button(Material.LIME_DYE, legacy(NamedTextColor.GREEN, "") + "Create Public Lobby",
-                "Anyone nearby can join before the leader starts."));
-        inventory.setItem(12, button(Material.ENDER_EYE, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Create Private Lobby",
-                "Choose nearby players to invite."));
-        var own = service == null ? null : plugin.getQuestModule().dungeonRuns().activeRuns().stream()
+        var ownRun = service == null ? null : plugin.getQuestModule().dungeonRuns().activeRuns().stream()
                 .filter(run -> run.state() == com.platinum.core.dungeon.DungeonRunCoordinator.State.LOBBY
                         && run.leader().equals(player.getUniqueId()) && run.dungeonId().equals(dungeonId))
                 .findFirst().orElse(null);
-        if (own != null) {
-            inventory.setItem(14, button(Material.IRON_SWORD, legacy(NamedTextColor.GOLD, "") + "Start Your Lobby",
-                    "Players: " + own.participants().size() + "/5", "Starts the dungeon waves."));
-            inventory.setItem(16, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Cancel Your Lobby"));
-            if (own.access() == com.platinum.core.dungeon.DungeonRunCoordinator.Access.PRIVATE) {
-                inventory.setItem(18, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + "Invite More Players",
-                        "Choose nearby online players to invite."));
-            }
-        }
-        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> publicLobbies =
-                service.availableLobbies().stream().filter(run -> run.dungeonId().equals(dungeonId))
-                        .filter(run -> !run.leader().equals(player.getUniqueId())).limit(7).toList();
-        for (int i = 0; i < publicLobbies.size(); i++) {
-            var run = publicLobbies.get(i);
-            inventory.setItem(19 + i, button(Material.CHEST,
-                    legacy(NamedTextColor.AQUA, "") + "Join Public Lobby",
-                    "Leader: " + Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
-                    "Players: " + run.participants().size() + "/5",
-                    "Click to join"));
-        }
-        List<com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot> invited =
+        DungeonLobbyMenuRenderer.OwnLobby ownLobby = ownRun == null ? null
+                : new DungeonLobbyMenuRenderer.OwnLobby(ownRun.participants().size(),
+                        ownRun.access() == com.platinum.core.dungeon.DungeonRunCoordinator.Access.PRIVATE);
+
+        List<DungeonLobbyMenuRenderer.LobbyEntry> publicLobbies = service.availableLobbies().stream()
+                .filter(run -> run.dungeonId().equals(dungeonId))
+                .filter(run -> !run.leader().equals(player.getUniqueId()))
+                .limit(7)
+                .map(run -> new DungeonLobbyMenuRenderer.LobbyEntry(
+                        Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
+                        run.participants().size()))
+                .toList();
+        List<DungeonLobbyMenuRenderer.LobbyEntry> invitedLobbies =
                 plugin.getQuestModule().dungeonRuns().invitedRuns(player.getUniqueId()).stream()
-                        .filter(run -> run.dungeonId().equals(dungeonId)).limit(7).toList();
-        for (int i = 0; i < invited.size(); i++) {
-            var run = invited.get(i);
-            inventory.setItem(28 + i, button(Material.ENDER_PEARL,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Accept Private Invitation",
-                    "Leader: " + Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
-                    "Click to join the private lobby"));
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+                        .filter(run -> run.dungeonId().equals(dungeonId))
+                        .limit(7)
+                        .map(run -> new DungeonLobbyMenuRenderer.LobbyEntry(
+                                Optional.ofNullable(Bukkit.getOfflinePlayer(run.leader()).getName()).orElse("Unknown"),
+                                run.participants().size()))
+                        .toList();
+        DungeonLobbyMenuRenderer.renderLobbies(inventory,
+                new DungeonLobbyMenuRenderer.LobbySnapshot(
+                        dungeonId, ownLobby, publicLobbies, invitedLobbies),
+                49, dungeonLobbyRendererContext());
         player.openInventory(inventory);
     }
 
@@ -1762,16 +1746,25 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Invite Players • Dungeon", 54,
                 "invite|" + runId + "|" + invitees);
-        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Choose invitees",
-                "Only nearby online players are listed.",
-                "Invitations expire when the lobby starts or times out."));
-        for (int i = 0; i < online.size(); i++) {
-            Player target = online.get(i);
-            inventory.setItem(10 + i, button(Material.PLAYER_HEAD,
-                    legacy(NamedTextColor.AQUA, "") + target.getName(), "Click to send a private dungeon invitation."));
-        }
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        DungeonLobbyMenuRenderer.renderInvitePlayers(inventory,
+                new DungeonLobbyMenuRenderer.InviteSnapshot(
+                        online.stream().map(Player::getName).toList()),
+                49, dungeonLobbyRendererContext());
         player.openInventory(inventory);
+    }
+
+    private DungeonLobbyMenuRenderer.Context dungeonLobbyRendererContext() {
+        return new DungeonLobbyMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleDungeonLobbiesClick(Player player, String payload, int slot) {
