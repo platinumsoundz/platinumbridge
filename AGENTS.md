@@ -32,7 +32,7 @@ Historical documents are evidence, not automatically current instructions. Flag 
 
 ## 3. Branch and approval safety
 
-- The only active development branch is `feature/standalone-core`; commit all approved work directly to it.
+- The only active development branch is `feature/standalone-core-v2`; commit all approved V2 work directly to it. `feature/standalone-core` is frozen as the historical V1/backup reference; do not develop on it.
 - Do not create temporary, feature, repair, batch or overnight working branches. Do not open PRs merely to merge work back into the same active line.
 - Never commit directly to `master`.
 - Do not merge branches or pull requests, create public releases, deploy, install on MineKeep, change production settings, modify live data, remove existing plugins or perform migrations without explicit Owner approval.
