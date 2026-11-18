@@ -4321,56 +4321,42 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.PROFILE, legacy(NamedTextColor.DARK_AQUA, "") + "My Platinum Profile");
-        inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + player.getName(),
-                "Platinum Level: " + profile.level(),
-                "Total Platinum XP: " + profile.experience(),
-                "Owned content definitions: " + profile.ownedContent().size(),
-                "Unique owned content instances: " + profile.contentInstances().size()));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
-        inventory.setItem(26, button(Material.COMPARATOR,
-                legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
-                "Choose whether a future public profile can show your details.",
-                "Visibility is private by default."));
-        player.openInventory(inventory);
+        CharacterProfileMenuRenderer.renderProfile(player, profile, characterProfileRendererContext());
     }
 
     private void openProfileSettings(Player player) {
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
-        Inventory inventory = createInventory(MenuPage.PROFILE_SETTINGS,
-                legacy(NamedTextColor.DARK_AQUA, "") + "Profile & Privacy");
-        inventory.setItem(4, button(Material.PLAYER_HEAD,
-                legacy(NamedTextColor.AQUA, "") + "Your privacy choices",
-                "Changes are saved to your profile.",
-                "Private profiles are not shown publicly."));
-        inventory.setItem(10, button(profile.profileVisibility() == com.platinum.core.profile.ProfileVisibility.PUBLIC
-                        ? Material.ENDER_EYE : Material.BARRIER,
-                legacy(profile.profileVisibility() == com.platinum.core.profile.ProfileVisibility.PUBLIC
-                        ? NamedTextColor.GREEN : NamedTextColor.YELLOW, "") + "Profile visibility: "
-                        + profile.profileVisibility().name(),
-                "Click to switch between PRIVATE and PUBLIC.",
-                "Public sharing is an explicit choice."));
-        inventory.setItem(12, button(profile.showOnlineStatus() ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(profile.showOnlineStatus() ? NamedTextColor.GREEN : NamedTextColor.GRAY, "")
-                        + "Show online status: " + (profile.showOnlineStatus() ? "ON" : "OFF"),
-                "Controls online status on future public profile surfaces.",
-                "This does not override PRIVATE profile visibility."));
-        inventory.setItem(14, button(profile.showProgression() ? Material.EXPERIENCE_BOTTLE : Material.GRAY_DYE,
-                legacy(profile.showProgression() ? NamedTextColor.GREEN : NamedTextColor.GRAY, "")
-                        + "Show progression: " + (profile.showProgression() ? "ON" : "OFF"),
-                "Controls progression details on future public profile surfaces.",
-                "This does not override PRIVATE profile visibility."));
-        inventory.setItem(16, button(Material.COMPARATOR,
-                legacy(NamedTextColor.AQUA, "") + "Interface profile: " + profile.interfaceProfile().displayName(),
-                "Sets your default HUD layout and information density.",
-                "CLASSIC: familiar full HUD; COMPACT: fewer displays;",
-                "RPG: full progression HUD; MINIMAL: hide optional HUD;",
-                "ACCESSIBILITY: reduced visual clutter and title fades.",
-                "Your individual HUD toggles always override these defaults."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your Platinum profile."));
-        player.openInventory(inventory);
+        if (profile == null) {
+            unavailable(player, "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        CharacterProfileMenuRenderer.renderSettings(player, profile, characterProfileRendererContext());
+    }
+
+    private CharacterProfileMenuRenderer.Context characterProfileRendererContext() {
+        return new CharacterProfileMenuRenderer.Context() {
+            @Override
+            public Inventory profileInventory() {
+                return createInventory(MenuPage.PROFILE,
+                        legacy(NamedTextColor.DARK_AQUA, "") + "My Platinum Profile");
+            }
+
+            @Override
+            public Inventory settingsInventory() {
+                return createInventory(MenuPage.PROFILE_SETTINGS,
+                        legacy(NamedTextColor.DARK_AQUA, "") + "Profile & Privacy");
+            }
+
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String value) {
+                return PlatinumMenu.legacy(color, value);
+            }
+        };
     }
 
     private void handleProfileSettingsClick(Player player, int slot) {
