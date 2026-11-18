@@ -76,6 +76,16 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void brewingPlayerAttributionExpiresAndRejectsClockRollback() {
+        assertTrue(SkillRewardPolicy.isAttributionFresh(10_000L, 20_000L, 60_000L));
+        assertTrue(SkillRewardPolicy.isAttributionFresh(10_000L, 70_000L, 60_000L));
+        assertFalse(SkillRewardPolicy.isAttributionFresh(10_000L, 70_001L, 60_000L));
+        assertFalse(SkillRewardPolicy.isAttributionFresh(20_000L, 10_000L, 60_000L));
+        assertFalse(SkillRewardPolicy.isAttributionFresh(0L, 20_000L, 60_000L));
+        assertFalse(SkillRewardPolicy.isAttributionFresh(10_000L, 20_000L, -1L));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
