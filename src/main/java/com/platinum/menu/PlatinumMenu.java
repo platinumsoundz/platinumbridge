@@ -5091,7 +5091,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Selecting one job gives it a 25% profession XP bonus.",
                 "Only one active job can be selected at a time.",
                 "Your profession levels and XP are kept when changing jobs."));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
+        int[] slots = CharacterSkillsMenuComponent.professionSlots();
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
             if (index >= slots.length) break;
@@ -5134,15 +5134,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.openInventory(confirm);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
-        int index = -1;
-        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
-        if (index < 0 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
+        if (!moduleEnabled("professions") || !moduleEnabled("profiles")) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
-        var professions = plugin.getProfessionModule().service().professions().stream().sorted().toList();
-        if (index >= professions.size()) return;
-        String selected = professions.get(index);
+        String selected = CharacterSkillsMenuComponent.professionAtSlot(
+                plugin.getProfessionModule().service().professions(), slot);
+        if (selected == null) return;
         String previousActiveJob = plugin.getProfessionModule().service().activeJob(profile);
         if (plugin.getProfessionModule().service().selectActiveJob(profile, selected)) {
             try {
