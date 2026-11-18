@@ -110,8 +110,8 @@ public final class DungeonLobbyMenuRenderer {
 
     public record OwnLobby(int participantCount, boolean privateLobby) {
         public OwnLobby {
-            if (participantCount < 1 || participantCount > 5) {
-                throw new IllegalArgumentException("lobby participant count must be between one and five");
+            if (participantCount < 0 || participantCount > 5) {
+                throw new IllegalArgumentException("lobby participant count must be between zero and five");
             }
         }
     }
