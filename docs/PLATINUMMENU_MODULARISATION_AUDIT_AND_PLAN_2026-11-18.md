@@ -1,7 +1,7 @@
 # PlatinumMenu Modularisation Audit and Refactor Plan
 
 Date: 2026-11-18
-Target branch: `feature/v2-priority-pillars-test-mode`
+Target branch: `feature/standalone-core-v2`
 Source baseline: `feature/standalone-core` at `8ac0aa42c18a74cbaa8d9a41b6c173ee3963f135`
 
 ## Findings
