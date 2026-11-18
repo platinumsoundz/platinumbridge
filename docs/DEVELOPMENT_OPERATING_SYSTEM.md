@@ -6,8 +6,8 @@ This is an internal engineering operating guide. It is not a player-facing featu
 
 ## 1. Operating principles
 
-1. GitHub source on `feature/standalone-core` is authoritative; generated files and old server snapshots are not automatically current.
-2. PlatinumBridge uses one active development branch. Do not create a feature/repair/overnight branch per batch; commit coherent checkpoints directly to `feature/standalone-core`.
+1. GitHub source on `feature/standalone-core-v2` is authoritative for active V2 development; `feature/standalone-core` is frozen as the historical V1/backup reference. Generated files and old server snapshots are not automatically current.
+2. PlatinumBridge uses one active development branch. Do not create a feature/repair/overnight branch per batch; commit coherent V2 checkpoints directly to `feature/standalone-core-v2`.
 2. Agents should discover before they design: inspect the index, relevant source, tests, configs and call sites before creating new abstractions.
 3. Build coherent vertical slices in dependency order.
 4. One owner per shared contract or high-conflict file at a time.
@@ -21,7 +21,7 @@ This is an internal engineering operating guide. It is not a player-facing featu
 |---|---|---|
 | Project Navigator / Indexer | Find relevant code, map dependencies, identify stale docs and duplicate concepts | Read-only; generate reports |
 | Architect / Batch Planner | Define interfaces, dependencies, acceptance and file ownership | Read-only; propose plans |
-| Implementation Agent | Implement one assigned vertical slice | Active `feature/standalone-core` branch only |
+| Implementation Agent | Implement one assigned vertical slice | Active `feature/standalone-core-v2` branch only |
 | Test / QA Agent | Add/run tests, reproduce defects, verify acceptance | Test changes; no release |
 | Security / Performance Reviewer | Review permissions, exploits, transactions, thread use, task budgets and resource growth | Read-only review; propose fixes |
 | Cross-platform Reviewer | Check Java/Bedrock capabilities, menus, inputs and pack mapping | Read-only review; propose fixes |
