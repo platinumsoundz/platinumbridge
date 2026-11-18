@@ -5676,80 +5676,37 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         List<String> categories = sortedShopCategories(shop);
-        Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Server Shop", 54);
-        for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
-            String category = categories.get(index);
-            inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
-                    marketCategoryIcon(category),
-                    legacy(NamedTextColor.GREEN, "") + marketCategoryName(category),
-                    legacy(NamedTextColor.GRAY, "").toString() + shop.products(category).size() + " products",
-                    legacy(NamedTextColor.YELLOW, "") + "Click to browse"));
-        }
-        if (categories.isEmpty()) {
-            inventory.setItem(13, button(Material.BARREL, legacy(NamedTextColor.GREEN, "") + "Marketplace Catalogue",
-                    "No products are configured yet."));
-        }
-        inventory.setItem(4, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Search the Shop",
-                "Find an item by name, material or category.",
-                "Click and type your search in chat."));
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to Economy & Trading."));
+        List<ShopCategoryMenuRenderer.CategoryEntry> entries = categories.stream()
+                .limit(MARKET_CATEGORY_SLOTS.length)
+                .map(category -> new ShopCategoryMenuRenderer.CategoryEntry(category, shop.products(category).size()))
+                .toList();
+        Inventory inventory = createInventory(MenuPage.SHOP, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Server Shop", 54);
+        ShopCategoryMenuRenderer.render(inventory,
+                new ShopCategoryMenuRenderer.Snapshot(entries, MARKET_CATEGORY_SLOTS, MARKET_BACK_SLOT),
+                shopCategoryRendererContext());
         player.openInventory(inventory);
-    }
-
-    private Material marketCategoryIcon(String category) {
-        return switch (category.toLowerCase(java.util.Locale.ROOT)) {
-            case "blocks" -> Material.GRASS_BLOCK;
-            case "food" -> Material.COOKED_BEEF;
-            case "ores" -> Material.DIAMOND;
-            case "tools" -> Material.DIAMOND_PICKAXE;
-            case "weapons" -> Material.IRON_SWORD;
-            case "armor" -> Material.IRON_CHESTPLATE;
-            case "redstone" -> Material.REDSTONE;
-            case "misc" -> Material.CHEST;
-            case "nether" -> Material.NETHERRACK;
-            case "spawners" -> Material.SPAWNER;
-            default -> Material.BARREL;
-        };
-    }
-
-    private String marketCategoryName(String category) {
-        return switch (category) {
-            case "blocks" -> "Blocks & Building";
-            case "food" -> "Food & Farming";
-            case "ores" -> "Ores & Minerals";
-            case "tools" -> "Tools & Utility";
-            case "weapons" -> "Weapons & Combat";
-            case "armor" -> "Armour & Protection";
-            case "redstone" -> "Redstone";
-            case "misc" -> "Miscellaneous";
-            case "nether" -> "Nether & End";
-            case "spawners" -> "Mob Spawners";
-            default -> category.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + category.substring(1);
-        };
     }
 
     private List<String> sortedShopCategories(com.platinum.core.shop.ShopService shop) {
         List<String> categories = new ArrayList<>(shop.categories());
         categories.sort(java.util.Comparator
-                .comparingInt(this::marketCategoryOrder)
-                .thenComparing(this::marketCategoryName, String.CASE_INSENSITIVE_ORDER));
+                .comparingInt(ShopCategoryMenuRenderer::categoryOrder)
+                .thenComparing(ShopCategoryMenuRenderer::categoryName, String.CASE_INSENSITIVE_ORDER));
         return categories;
     }
 
-    private int marketCategoryOrder(String category) {
-        return switch (category.toLowerCase(java.util.Locale.ROOT)) {
-            case "blocks" -> 0;
-            case "food" -> 1;
-            case "ores" -> 2;
-            case "tools" -> 3;
-            case "weapons" -> 4;
-            case "armor" -> 5;
-            case "redstone" -> 6;
-            case "nether" -> 7;
-            case "misc" -> 8;
-            case "spawners" -> 9;
-            default -> 10;
+    private ShopCategoryMenuRenderer.Context shopCategoryRendererContext() {
+        return new ShopCategoryMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
         };
     }
 
