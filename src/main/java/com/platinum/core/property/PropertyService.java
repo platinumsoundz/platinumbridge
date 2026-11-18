@@ -468,8 +468,23 @@ public final class PropertyService implements Listener {
         return false;
     }
 
-    public synchronized boolean unclaim(Player actor){
-        Claim claim=current(actor);if(claim==null)return false;
+    public synchronized boolean unclaim(Player actor) {
+        return unclaimCurrentClaim(actor, current(actor));
+    }
+
+    /**
+     * Removes only the exact claim shown on the confirmation screen. Identity
+     * comparison and the mutation run under the same service lock.
+     */
+    public synchronized boolean unclaim(Player actor, String expectedClaimKey) {
+        if (expectedClaimKey == null || expectedClaimKey.isBlank()) return false;
+        Claim claim = current(actor);
+        if (claim == null || claim.unavailable() || !expectedClaimKey.equals(claim.key())) return false;
+        return unclaimCurrentClaim(actor, claim);
+    }
+
+    private boolean unclaimCurrentClaim(Player actor, Claim claim) {
+        if (actor == null || claim == null || claim.unavailable()) return false;
         if(claim.guildId()!=null){
             var guild=plugin.getCommunityModule().service().guildInfo(actor.getUniqueId());
             if(guild==null||!guild.id().equals(claim.guildId())
