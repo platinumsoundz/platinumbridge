@@ -4972,19 +4972,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var service = plugin.getSkillProgressionModule().service();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = 0;
-        for (String skill : service.skills().stream().sorted().toList()) {
+        for (var skill : CharacterSkillsMenuComponent.skills(service, profile)) {
             if (index >= slots.length) break;
-            var definition = service.definition(skill);
-            var snapshot = service.snapshot(profile, skill);
-            String progress = progressBar(snapshot.percentComplete());
-            inventory.setItem(slots[index++], button(skillIcon(skill),
-                    legacy(NamedTextColor.GOLD, "") + definition.displayName(),
-                    legacy(NamedTextColor.GRAY, "") + definition.category().name(),
-                    legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
-                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
-                    progress,
-                    snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
-                            : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
+            inventory.setItem(slots[index++], button(skillIcon(skill.id()),
+                    legacy(NamedTextColor.GOLD, "") + skill.displayName(),
+                    legacy(NamedTextColor.GRAY, "") + skill.category().name(),
+                    legacy(NamedTextColor.GRAY, "") + "Level " + skill.level(),
+                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + skill.totalExperience(),
+                    progressBar(skill.percentComplete()),
+                    skill.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
+                            : legacy(NamedTextColor.YELLOW, "").toString() + skill.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
         boolean masteryAvailable = moduleEnabled("equipment-mastery")
@@ -5024,13 +5021,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             unavailable(player, "That skill is no longer available.");
             return;
         }
-        var snapshot = service.snapshot(profile, skillId);
-        var definition = service.definition(skillId);
+        var detail = CharacterSkillsMenuComponent.detail(service, profile, skillId);
+        var snapshot = detail.progress();
         Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnTarget,
-                legacy(NamedTextColor.DARK_PURPLE, "") + definition.displayName(),
+                legacy(NamedTextColor.DARK_PURPLE, "") + snapshot.displayName(),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
-        String categoryName = switch (definition.category()) {
+        String categoryName = switch (snapshot.category()) {
             case COMBAT -> "Combat";
             case GATHERING -> "Gathering";
             case CRAFTING -> "Crafting";
@@ -5038,22 +5035,22 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case GENERAL -> "General";
         };
         details.add(legacy(NamedTextColor.GRAY, "") + "Category: " + categoryName);
-        details.add(legacy(NamedTextColor.GRAY, "") + "XP curve: " + definition.baseXpPerLevel()
-                + " base + " + definition.incrementPerLevel() + " per level");
-        details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + definition.maximumLevel());
-        if (!definition.linkedAttributes().isEmpty()) {
+        details.add(legacy(NamedTextColor.GRAY, "") + "XP curve: " + detail.baseXpPerLevel()
+                + " base + " + detail.incrementPerLevel() + " per level");
+        details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + detail.maximumLevel());
+        if (!detail.linkedAttributes().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
                     + definition.linkedAttributes().stream().sorted()
                         .map(com.platinum.core.profile.CharacterBuildDisplayLabels::attributeName)
                         .collect(java.util.stream.Collectors.joining(", ")));
         }
-        if (!definition.attributeBonusesPerLevel().isEmpty()) {
+        if (!detail.attributeBonusesPerLevel().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "Character bonuses earned per level after level 1:");
             definition.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
                     .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(entry.getKey())
                             + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
         }
-        if (!definition.rewardSourceIds().isEmpty()) {
+        if (!detail.rewardSourceIds().isEmpty()) {
             details.add(legacy(NamedTextColor.AQUA, "") + "How to earn this skill XP:");
             definition.rewardSourceIds().stream().sorted().forEach(source ->
                     details.add(legacy(NamedTextColor.GRAY, "") + "• "
