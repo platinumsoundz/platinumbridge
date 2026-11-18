@@ -4975,24 +4975,31 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        var snapshot = plugin.getProgressionService().snapshot(profile);
-        Inventory inventory = createInventory(MenuPage.PROGRESSION, returnToProfile ? 1 : 0, legacy(NamedTextColor.GOLD, "") + "Platinum Progression");
-        String bar = progressBar(snapshot.percentComplete());
-        List<String> lore = new ArrayList<>();
-        lore.add(legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level());
-        lore.add(legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience());
-        lore.add(legacy(NamedTextColor.GRAY, "") + bar);
-        if (snapshot.maximumLevelReached()) {
-            lore.add(legacy(NamedTextColor.GREEN, "") + "Maximum level reached.");
-        } else {
-            lore.add(legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceIntoLevel() + " / "
-                    + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining()) + " XP");
-            lore.add(legacy(NamedTextColor.GRAY, "").toString() + snapshot.experienceRemaining() + " XP to next level");
-        }
-        inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
-                legacy(NamedTextColor.GOLD, "") + "Your Progress", lore.toArray(String[]::new)));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
+        var progression = plugin.getProgressionService().snapshot(profile);
+        Inventory inventory = createInventory(MenuPage.PROGRESSION, returnToProfile ? 1 : 0,
+                legacy(NamedTextColor.GOLD, "") + "Platinum Progression");
+        ProgressionSummaryMenuRenderer.render(inventory,
+                new ProgressionSummaryMenuRenderer.Snapshot(
+                        progression.level(), progression.totalExperience(),
+                        progressBar(progression.percentComplete()),
+                        progression.experienceIntoLevel(), progression.experienceRemaining(),
+                        progression.maximumLevelReached(), returnToProfile),
+                BOTTOM_BACK_SLOT, progressionSummaryRendererContext());
         player.openInventory(inventory);
+    }
+
+    private ProgressionSummaryMenuRenderer.Context progressionSummaryRendererContext() {
+        return new ProgressionSummaryMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private boolean moduleEnabled(String id) {
