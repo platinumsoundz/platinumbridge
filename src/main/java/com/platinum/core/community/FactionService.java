@@ -117,11 +117,12 @@ public final class FactionService {
 
     private boolean hasAnyMembership(UUID playerId) {
         if (playerId == null) return false;
-        ConfigurationSection factions = load().getConfigurationSection("factions");
+        YamlConfiguration yaml = load();
+        ConfigurationSection factions = yaml.getConfigurationSection("factions");
         if (factions == null) return false;
         String member = playerId.toString();
         for (String id : factions.getKeys(false))
-            if (load().getStringList("factions." + id + ".members").contains(member)) return true;
+            if (yaml.getStringList("factions." + id + ".members").contains(member)) return true;
         return false;
     }
 
