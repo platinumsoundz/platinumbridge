@@ -3152,6 +3152,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         plugin.getCommunityModule().service().markMailRead(player,messageId);openCommunityMail(player,page);
     }
 
+    private PropertyMenuRenderer.Context propertyMenuRendererContext(){
+        return new PropertyMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     public void openProperty(Player player,int confirm){
         if(!moduleEnabled("properties")||!plugin.getConfig().getBoolean("core.properties.enabled",true)){unavailable(player,"Property services are unavailable.");return;}
         final com.platinum.core.property.PropertyService service;
@@ -3170,32 +3177,15 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"My Property");
-        if(claim==null)inventory.setItem(4,button(Material.MAP,legacy(NamedTextColor.YELLOW, "")+"No claimed property",
-                "Claim the chunk you are standing in. One claim per player by default."));
-        else inventory.setItem(4,button(Material.FILLED_MAP,legacy(NamedTextColor.GREEN, "")+claim.name(),
-                "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
-                "Trusted builders: "+claim.members().size(),
-                "Public visits: "+(service.publicVisits(claim)?"ON":"OFF"),
-                "Guild property: "+(claim.guildId()==null?"No":(moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild")),
-                "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
-        inventory.setItem(11,button(Material.GRASS_BLOCK,legacy(NamedTextColor.GREEN, "")+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
-        inventory.setItem(13,button(Material.RED_BED,legacy(NamedTextColor.AQUA, "")+"Set Property Home","Save your current location inside your property."));
-        inventory.setItem(15,button(Material.ENDER_PEARL,legacy(NamedTextColor.AQUA, "")+"Go Home","Teleport to your saved property home."));
-        inventory.setItem(17,button(Material.PLAYER_HEAD,legacy(NamedTextColor.GREEN, "")+"Trust an Online Player","Give a visitor build permissions on your property."));
-        inventory.setItem(18,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Trusted Builder","Choose a current trusted builder to revoke access."));
-        inventory.setItem(19,button(Material.OAK_STAIRS,legacy(NamedTextColor.GOLD, "")+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
-        if(claim!=null&&claim.owner().equals(player.getUniqueId())){
-            inventory.setItem(20,button(service.publicVisits(claim)?Material.LIME_DYE:Material.GRAY_DYE,
-                    legacy(NamedTextColor.AQUA, "")+"Public Visits: "+(service.publicVisits(claim)?"ON":"OFF"),
-                    "Allow or prevent visitors from teleporting to your saved property home."));
-        }
-        inventory.setItem(21,button(Material.COMPASS,legacy(NamedTextColor.GREEN, "")+"Visit Public Properties","Browse online players who have opted in to public visits."));
-        inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
-                confirm==1?legacy(NamedTextColor.RED, "")+"Confirm Unclaim":legacy(NamedTextColor.RED, "")+"Unclaim Property",
-                "This removes the claim protection; it does not delete blocks.",
-                "Remove all furniture first to avoid leaving unprotected displays.",
-                confirm==1?"Click again to confirm.":"Click once to review, then confirm."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        boolean publicVisits=claim!=null&&service.publicVisits(claim);
+        String ownerName=claim==null?null:Bukkit.getOfflinePlayer(claim.owner()).getName();
+        String guildLabel=claim==null||claim.guildId()==null?"No":
+                (moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild");
+        PropertyMenuRenderer.render(inventory,new PropertyMenuRenderer.Snapshot(
+                claim!=null,claim==null?null:claim.name(),ownerName,claim==null?0:claim.members().size(),
+                publicVisits,guildLabel,claim==null?0:claim.chunkX(),claim==null?0:claim.chunkZ(),
+                claim!=null&&claim.owner().equals(player.getUniqueId()),confirm==1),propertyMenuRendererContext());
+        player.openInventory(inventory);
     }
     private void openPropertyFurniture(Player player){
         Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,legacy(NamedTextColor.DARK_GREEN, "")+"Property Furniture");
