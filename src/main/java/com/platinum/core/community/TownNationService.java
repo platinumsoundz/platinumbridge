@@ -218,11 +218,12 @@ public final class TownNationService {
 
     private boolean hasAnyTownMembership(UUID playerId) {
         if (playerId == null) return false;
-        ConfigurationSection towns = load().getConfigurationSection("towns");
+        YamlConfiguration yaml = load();
+        ConfigurationSection towns = yaml.getConfigurationSection("towns");
         if (towns == null) return false;
         String member = playerId.toString();
         for (String id : towns.getKeys(false))
-            if (load().getStringList("towns." + id + ".members").contains(member)) return true;
+            if (yaml.getStringList("towns." + id + ".members").contains(member)) return true;
         return false;
     }
 
