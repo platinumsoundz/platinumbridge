@@ -9,7 +9,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -154,7 +153,7 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         Player player = event.getPlayer();
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
         Material material = event.getBlockState().getType();
-        if (!isYieldEligible(material, event.getBlockState().getBlockData())) return;
+        if (!CharacterBuildResourceEligibilityRules.isEligible(material, event.getBlockState().getBlockData())) return;
         boolean silkTouch = player.getInventory().getItemInMainHand().containsEnchantment(
                 org.bukkit.enchantments.Enchantment.SILK_TOUCH);
         Block block = event.getBlockState().getBlock();
@@ -163,7 +162,7 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
         PlayerProfile profile = profile(player);
         CharacterStatProvider.Snapshot stats = stats(profile);
         if (stats == null || profile == null || plugin.getCharacterBuildModule() == null) return;
-        boolean ore = isOre(material);
+        boolean ore = CharacterBuildResourceEligibilityRules.isOre(material);
         boolean deepSurvey = ore && plugin.getCharacterBuildModule().service()
                 .hasEntitlement(profile, "passive:deep-survey");
         if (!CharacterBuildGameplayRules.shouldApplyGatheringYield(
@@ -181,22 +180,6 @@ final class CharacterBuildGameplayEffects implements Listener, AutoCloseable {
                 drop.setItemStack(stack);
             }
         }
-    }
-
-    private static boolean isYieldEligible(Material material, org.bukkit.block.data.BlockData data) {
-        String name = material.name();
-        if (isOre(material)) return true;
-        if (name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
-                || name.endsWith("_HYPHAE") || name.endsWith("_LEAVES")
-                || name.equals("BAMBOO") || name.equals("BAMBOO_BLOCK")) return true;
-        return data instanceof Ageable ageable && ageable.getAge() >= ageable.getMaximumAge()
-                && (name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
-                || name.contains("BEETROOT") || name.contains("NETHER_WART")
-                || name.contains("COCOA") || name.contains("SWEET_BERRY"));
-    }
-
-    private static boolean isOre(Material material) {
-        return material.name().endsWith("_ORE") || material == Material.ANCIENT_DEBRIS;
     }
 
     @Override
