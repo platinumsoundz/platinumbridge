@@ -8,6 +8,25 @@ import java.util.Objects;
 /** Presentation for read-only moderation history and open player reports. */
 public final class StaffRecordsMenuRenderer{
  private StaffRecordsMenuRenderer(){}
+ public static void renderBlockHistory(Inventory inventory,BlockPageSnapshot snapshot,Context context){
+  Objects.requireNonNull(inventory);Objects.requireNonNull(snapshot);Objects.requireNonNull(context);
+  for(int i=0;i<snapshot.entries().size();i++){BlockEntry e=snapshot.entries().get(i);
+   inventory.setItem(9+i,context.button("BLOCK".equals(e.action())?Material.BARRIER:Material.SHIELD,
+    context.legacy("BLOCK".equals(e.action())?NamedTextColor.RED:NamedTextColor.GREEN,"")+e.action()+" • "+e.target(),
+    "Recorded: "+e.recordedAt(),"This history is visible only to your account."));
+  }
+  if(snapshot.entries().isEmpty())inventory.setItem(22,context.button(Material.BOOK,context.legacy(NamedTextColor.GRAY,"")+"No Block History Yet"));
+  if(snapshot.page()>0)inventory.setItem(48,context.button(Material.ARROW,context.legacy(NamedTextColor.YELLOW,"")+"Previous Page"));
+  inventory.setItem(49,context.button(Material.ARROW,context.legacy(NamedTextColor.YELLOW,"")+"Back"));
+  if(snapshot.page()+1<snapshot.pageCount())inventory.setItem(50,context.button(Material.ARROW,context.legacy(NamedTextColor.YELLOW,"")+"Next Page"));
+ }
+ public record BlockPageSnapshot(int page,int pageCount,List<BlockEntry> entries){
+  public BlockPageSnapshot{if(page<0||pageCount<1||page>=pageCount)throw new IllegalArgumentException("invalid block history page");
+   entries=List.copyOf(Objects.requireNonNull(entries));if(entries.size()>36)throw new IllegalArgumentException("block history page exceeds capacity");}
+ }
+ public record BlockEntry(String action,String target,String recordedAt){
+  public BlockEntry{if(action==null||target==null||recordedAt==null)throw new IllegalArgumentException("block history details required");}
+ }
  public static void renderActions(Inventory inventory,ActionSnapshot snapshot,Context context){
   Objects.requireNonNull(inventory);Objects.requireNonNull(snapshot);Objects.requireNonNull(context);
   if(snapshot.warn())inventory.setItem(10,context.button(Material.PAPER,context.legacy(NamedTextColor.YELLOW,"")+"Warn","Record a reasoned warning. Reason is entered privately."));
