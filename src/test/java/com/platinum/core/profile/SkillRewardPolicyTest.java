@@ -53,6 +53,19 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void alchemyPotionEligibilityRejectsEmptyBasesAndUnrelatedItems() {
+        assertTrue(SkillRewardPolicy.isEligibleAlchemyPotion("POTION", "SPEED", false));
+        assertTrue(SkillRewardPolicy.isEligibleAlchemyPotion("SPLASH_POTION", "HEALING", false));
+        assertTrue(SkillRewardPolicy.isEligibleAlchemyPotion("LINGERING_POTION", "POISON", false));
+        assertTrue(SkillRewardPolicy.isEligibleAlchemyPotion("POTION", "WATER", true));
+        assertFalse(SkillRewardPolicy.isEligibleAlchemyPotion("POTION", "WATER", false));
+        assertFalse(SkillRewardPolicy.isEligibleAlchemyPotion("POTION", "AWKWARD", false));
+        assertFalse(SkillRewardPolicy.isEligibleAlchemyPotion("POTION", null, false));
+        assertFalse(SkillRewardPolicy.isEligibleAlchemyPotion("HONEY_BOTTLE", "HEALING", false));
+        assertFalse(SkillRewardPolicy.isEligibleAlchemyPotion(null, "HEALING", true));
+    }
+
+    @Test
     void alchemyActionsRequireAnEligiblePositiveRewardAndElapsedCooldown() {
         assertTrue(SkillRewardPolicy.shouldAwardAlchemyAction(true, 5L, 0L, 10_000L, 30_000L));
         assertFalse(SkillRewardPolicy.shouldAwardAlchemyAction(false, 5L, 0L, 10_000L, 30_000L));
