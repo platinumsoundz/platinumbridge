@@ -205,7 +205,7 @@ No step implies the next. The Owner retains approval over live MineKeep changes,
 
 ## 8. Initial status
 
-All PX batches are **APPROVED / PLANNED**, not implemented by this planning document. PX-01 is the first execution batch. The current source branch remains `feature/standalone-core`; V1 remains frozen; V2 continues from its existing architecture.
+All PX batches are **APPROVED / PLANNED**, not implemented by this planning document. PX-01 is the first execution batch. The current source branch is `feature/standalone-core-v2`; `feature/standalone-core` remains frozen as the historical V1/backup reference.
 
 
 ### Latest continuation — 2026-11-17
