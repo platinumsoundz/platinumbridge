@@ -53,7 +53,7 @@ class TownNationMenuRendererTest {
                         false, null, false, false, null, null, null, false,
                         false, false, false, "Create a Town", "Start a new settlement.",
                         false, "Start Town Election", "One vote per town member.", false,
-                        false, null, false, false, null, null, null, false, 49));
+                        false, null, false, false, null, null, false, 49));
         assertThrows(IllegalArgumentException.class, () ->
                 new TownNationMenuRenderer.Snapshot(
                         "Town: not joined", "Nation: not joined", false,
@@ -61,6 +61,6 @@ class TownNationMenuRendererTest {
                         false, null, false, false, null, null, null, false,
                         false, false, false, "Create a Town", "Start a new settlement.",
                         false, "Start Town Election", "One vote per town member.", false,
-                        false, null, false, false, null, null, null, false, 27));
+                        false, null, false, false, null, null, false, 27));
     }
 }
