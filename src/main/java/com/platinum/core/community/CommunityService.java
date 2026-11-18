@@ -318,8 +318,14 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
     public synchronized List<UUID> pendingFriendRequests(UUID player){
+        if(player==null)return List.of();
         List<UUID> result=new ArrayList<>();
-        for(String value:load().getStringList("friend-requests."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        for(String value:load().getStringList("friend-requests."+player)) {
+            try {
+                UUID requester=UUID.fromString(value);
+                if(interactionAllowed(player,requester))result.add(requester);
+            } catch(IllegalArgumentException ignored) { }
+        }
         return List.copyOf(result);
     }
     public synchronized List<UUID> blockedUsers(UUID owner) {
