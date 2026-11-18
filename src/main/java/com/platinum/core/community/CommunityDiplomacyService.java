@@ -717,8 +717,7 @@ public final class CommunityDiplomacyService {
         return switch (group.type()) {
             case GUILD -> community.guildNameById(group.id()) != null && community.guildOwnerId(group.id()) != null;
             case FACTION -> factions.infoById(group.id()) != null;
-            case TOWN -> settlements.townNameById(group.id()) != null
-                    && settlements.townMayorById(group.id()) != null;
+            case TOWN -> settlements.isValidTown(group.id());
             case NATION -> settlements.nationInfoById(group.id()) != null;
         };
     }
@@ -728,7 +727,8 @@ public final class CommunityDiplomacyService {
         return switch (group.type()) {
             case GUILD -> playerId.equals(community.guildOwnerId(group.id()));
             case FACTION -> playerId.equals(factions.ownerId(group.id()));
-            case TOWN -> playerId.equals(settlements.townMayorById(group.id()));
+            case TOWN -> settlements.isValidTown(group.id())
+                    && playerId.equals(settlements.townMayorById(group.id()));
             case NATION -> {
                 var nation = settlements.nationInfoById(group.id());
                 yield nation != null && playerId.equals(nation.owner());
