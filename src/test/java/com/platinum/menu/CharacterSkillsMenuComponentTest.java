@@ -103,6 +103,26 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void buildNodePresentationIsSortedImmutableAndReadOnly() {
+        var service = new com.platinum.core.profile.CharacterBuildService(100, 5);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        var before = service.snapshot(profile);
+
+        var cards = CharacterSkillsMenuComponent.buildNodes(service, profile);
+
+        assertEquals(service.skillTree().keySet().stream().sorted().toList(),
+                cards.stream().map(CharacterSkillsMenuComponent.BuildNodeCard::id).toList());
+        assertTrue(cards.stream().noneMatch(CharacterSkillsMenuComponent.BuildNodeCard::unlocked));
+        assertTrue(cards.stream().allMatch(card -> card.missingPrerequisites().containsAll(
+                card.prerequisites()) || card.prerequisites().isEmpty()));
+        assertEquals(before, service.snapshot(profile));
+        assertThrows(UnsupportedOperationException.class,
+                () -> cards.get(0).unlocks().add("unexpected"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> cards.get(0).attributes().put("health", 99.0D));
+    }
+
+    @Test
     void rejectsUnknownSkillDetails() {
         var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining"));
         assertThrows(IllegalArgumentException.class, () ->
