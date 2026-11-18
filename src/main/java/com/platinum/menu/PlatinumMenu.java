@@ -473,6 +473,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case TITLES -> handleTitlesClick(player,slot);
             case COMMUNITY -> handleCommunityClick(player, slot);
             case PARTY_TRAVEL -> handlePartyTravelClick(player, slot);
+            case PARTY_LEAVE_CONFIRM -> handlePartyLeaveConfirmClick(player, holder.payload, slot);
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
             case COMMUNITY_PLAYER_ACTION_CONFIRM -> handleCommunityPlayerActionConfirmClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
@@ -2857,7 +2858,19 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             else openCommunityPlayers(player,"friends");
             return;
         }
-        if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
+        if(slot==12){
+            var invites=service.pendingPartyInvites(player.getUniqueId());
+            if(!invites.isEmpty()){
+                if(service.acceptPartyInvite(player,invites.get(0)))
+                    player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Joined the party.");
+                openCommunity(player);
+            }else{
+                UUID partyLeader=service.partyLeader(player.getUniqueId());
+                if(partyLeader==null){service.createParty(player);openCommunity(player);}
+                else openPartyLeaveConfirm(player,partyLeader);
+            }
+            return;
+        }
         if(slot==14){
             var invites=service.pendingGuildInvites(player.getUniqueId());
             if(!invites.isEmpty()){
@@ -2883,6 +2896,47 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if(slot==15&&canUseModerationActions(player)){openCommunityPlayers(player,"moderate");return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
+    private void openPartyLeaveConfirm(Player player, UUID expectedPartyLeader) {
+        var service=plugin.getCommunityModule().service();
+        if(expectedPartyLeader==null||!expectedPartyLeader.equals(service.partyLeader(player.getUniqueId()))){
+            openCommunity(player);return;
+        }
+        String leaderName=Bukkit.getOfflinePlayer(expectedPartyLeader).getName();
+        Inventory inventory=createInventory(MenuPage.PARTY_LEAVE_CONFIRM,0,
+                legacy(NamedTextColor.DARK_RED, "")+"Leave Party?",27,expectedPartyLeader.toString());
+        inventory.setItem(4,button(Material.BARRIER,
+                legacy(NamedTextColor.GOLD, "")+"Confirm leaving party",
+                "Party leader: "+(leaderName==null?expectedPartyLeader:leaderName),
+                "If you are the leader, leadership passes to another member.",
+                "Your private party-chat setting will be cleared after the change is saved."));
+        inventory.setItem(11,button(Material.RED_CONCRETE,
+                legacy(NamedTextColor.RED, "")+"Confirm Leave Party"));
+        inventory.setItem(15,button(Material.LIME_CONCRETE,
+                legacy(NamedTextColor.GREEN, "")+"Cancel"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,
+                button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handlePartyLeaveConfirmClick(Player player,String payload,int slot) {
+        if(slot==15||slot==SMALL_BOTTOM_BACK_SLOT){openCommunity(player);return;}
+        if(slot!=11||payload==null)return;
+        final UUID expectedPartyLeader;
+        try{expectedPartyLeader=UUID.fromString(payload);}
+        catch(IllegalArgumentException invalid){openCommunity(player);return;}
+        var service=plugin.getCommunityModule().service();
+        UUID currentPartyLeader=service.partyLeader(player.getUniqueId());
+        if(!CommunityPartyLeaveConfirmationRules.matches(expectedPartyLeader,currentPartyLeader)){
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    +"Your party membership changed. No leave action was taken.");
+            openCommunity(player);return;
+        }
+        boolean left=service.leaveParty(player,expectedPartyLeader);
+        player.sendMessage(left?legacy(NamedTextColor.YELLOW, "")+"You left the party."
+                :legacy(NamedTextColor.RED, "")+"You could not leave the party. No membership change was saved.");
+        openCommunity(player);
+    }
+
     private void openGuildLeaveConfirm(Player player) {
         var guild = plugin.getCommunityModule().service().guildInfo(player.getUniqueId());
         if (guild == null) { openCommunity(player); return; }
@@ -6118,7 +6172,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, GUILD_LEAVE_CONFIRM, COMMUNITY_PLAYER_ACTION_CONFIRM, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, GUILD_LEAVE_CONFIRM, PARTY_LEAVE_CONFIRM, COMMUNITY_PLAYER_ACTION_CONFIRM, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
