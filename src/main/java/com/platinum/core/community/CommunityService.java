@@ -754,13 +754,21 @@ public final class CommunityService implements Listener {
         y.set("guilds."+guild+".roles."+actor.getUniqueId(),"member");
         return save(y,actor,"community.guild.join",guild.toString());
     }
-    public synchronized boolean leaveGuild(Player actor){
-        UUID id=guildId(actor.getUniqueId());if(id==null)return false;
-        YamlConfiguration y=copy();String path="guilds."+id;
-        List<String> members=new ArrayList<>(y.getStringList(path+".members"));
-        members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
-        guildChatEnabled.remove(actor.getUniqueId());
-        if(members.isEmpty()) {
+    public synchronized boolean leaveGuild(Player actor) {
+        return leaveGuild(actor, null);
+    }
+
+    /** Leaves only the guild represented by the confirmation snapshot when an expected ID is supplied. */
+    public synchronized boolean leaveGuild(Player actor, UUID expectedGuildId) {
+        if (actor == null) return false;
+        UUID id = guildId(actor.getUniqueId());
+        if (id == null || (expectedGuildId != null && !id.equals(expectedGuildId))) return false;
+        YamlConfiguration y = copy();
+        String path = "guilds." + id;
+        List<String> members = new ArrayList<>(y.getStringList(path + ".members"));
+        if (!members.remove(actor.getUniqueId().toString())) return false;
+        y.set(path + ".roles." + actor.getUniqueId(), null);
+        if (members.isEmpty()) {
             try {
                 java.math.BigDecimal bankBalance = plugin.getEconomyModule().service()
                         .balance(GuildBankService.accountId(id));
@@ -769,14 +777,18 @@ public final class CommunityService implements Listener {
                 // Never disband a guild when its treasury balance cannot be verified.
                 return false;
             }
-            y.set(path,null);
+            y.set(path, null);
         } else {
-            if(actor.getUniqueId().toString().equals(y.getString(path+".owner"))){
-                String next=members.get(0);y.set(path+".owner",next);y.set(path+".roles."+next,"owner");
+            if (actor.getUniqueId().toString().equals(y.getString(path + ".owner"))) {
+                String next = members.get(0);
+                y.set(path + ".owner", next);
+                y.set(path + ".roles." + next, "owner");
             }
-            y.set(path+".members",members);
+            y.set(path + ".members", members);
         }
-        return save(y,actor,"community.guild.leave",id.toString());
+        boolean saved = save(y, actor, "community.guild.leave", id.toString());
+        if (saved) guildChatEnabled.remove(actor.getUniqueId());
+        return saved;
     }
     private long guildChallengePeriod(String period){return ChallengePeriods.key(LocalDate.now(ZoneOffset.UTC),period);}
     public synchronized List<GuildChallengeState> guildChallengeStates(Player member){
