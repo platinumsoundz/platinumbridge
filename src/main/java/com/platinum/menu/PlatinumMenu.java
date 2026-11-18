@@ -2546,26 +2546,33 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         List<String> targetKeys = targets.stream()
                 .map(com.platinum.core.community.CommunityDiplomacyService.GroupRef::key).toList();
         String payload = action + "|" + source.key() + "|" + String.join(",", targetKeys);
-        Inventory inventory = createInventory(MenuPage.DIPLOMACY_TARGETS, page,
+        int safePage = Math.max(0, page);
+        int start = safePage * 36;
+        List<DiplomacyTargetsMenuRenderer.TargetEntry> displayTargets = targets.stream()
+                .skip(start).limit(36)
+                .map(target -> new DiplomacyTargetsMenuRenderer.TargetEntry(
+                        diplomacy.groupName(target), target.type().name(), diplomacy.relation(source, target).name()))
+                .toList();
+        Inventory inventory = createInventory(MenuPage.DIPLOMACY_TARGETS, safePage,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Choose a Group • " + action, 54, payload);
-        inventory.setItem(4, button(Material.BOOK,
-                legacy(NamedTextColor.GOLD, "") + "Select target",
-                "Only valid groups for this action are listed."));
-        int start = Math.max(0, page) * 36;
-        for (int i = start; i < targets.size() && i < start + 36; i++) {
-            var target = targets.get(i);
-            var relation = diplomacy.relation(source, target);
-            inventory.setItem(9 + i - start, button(Material.SHIELD,
-                    legacy(NamedTextColor.AQUA, "") + diplomacy.groupName(target),
-                    "Type: " + target.type(), "Current relation: " + relation));
-        }
-        if (targets.isEmpty()) inventory.setItem(22, button(Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GRAY, "") + "No eligible groups",
-                "There are no groups available for this action."));
-        if (page > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
-        if (start + 36 < targets.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        DiplomacyTargetsMenuRenderer.render(inventory,
+                new DiplomacyTargetsMenuRenderer.Snapshot(safePage, targets.size(), displayTargets),
+                diplomacyTargetsRendererContext());
         player.openInventory(inventory);
+    }
+
+    private DiplomacyTargetsMenuRenderer.Context diplomacyTargetsRendererContext() {
+        return new DiplomacyTargetsMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleDiplomacyTargetsClick(Player player, int page, String payload, int slot) {
