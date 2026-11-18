@@ -3238,7 +3238,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
             if(faction!=null)for(Player online:Bukkit.getOnlinePlayers())
                 if(!online.getUniqueId().equals(player.getUniqueId())
-                        &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null
+                        && !plugin.getCommunityModule().factions().hasAnyMembership(online.getUniqueId())
                         &&plugin.getCommunityModule().service().mayInteract(faction.owner(),online.getUniqueId()))
                     choices.add(online.getUniqueId());
         }
@@ -3262,7 +3262,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             var town=plugin.getCommunityModule().settlements().townInfo(player.getUniqueId());
             if(town!=null)for(Player online:Bukkit.getOnlinePlayers())
                 if(!online.getUniqueId().equals(player.getUniqueId())
-                        &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null
+                        && !plugin.getCommunityModule().settlements().hasAnyTownMembership(online.getUniqueId())
                         &&plugin.getCommunityModule().service().mayInteract(town.mayor(),online.getUniqueId()))
                     choices.add(online.getUniqueId());
         }
