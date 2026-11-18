@@ -10,14 +10,14 @@ public final class CommunityPlayerListMenuRenderer{
  private CommunityPlayerListMenuRenderer(){}
  public static NamedTextColor titleColor(String action){return switch(action){
   case "block"->NamedTextColor.RED;case "unblock"->NamedTextColor.YELLOW;
-  case "officer","party-officer","party-transfer","guild-transfer","faction-invite","town-invite","town-vote","nation-vote","nation-invite-town"->NamedTextColor.GOLD;
+  case "officer","party-officer","party-transfer","guild-transfer","faction-invite","town-invite","town-vote","town-officer","nation-vote","nation-invite-town"->NamedTextColor.GOLD;
   case "visit","teleport"->NamedTextColor.GREEN;case "moderate"->NamedTextColor.DARK_RED;default->NamedTextColor.DARK_AQUA;};}
  public static String title(String action){return switch(action){
   case "block"->"Block an Online Player";case "unblock"->"Blocked Players";case "friends"->"Your Friends";
   case "untrust"->"Trusted Builders";case "officer"->"Guild Members • Officer Ranks";
   case "party-officer"->"Party Members • Officer Ranks";case "party-transfer"->"Choose New Party Owner";
   case "guild-transfer"->"Choose New Guild Owner";case "faction-invite"->"Invite to Faction";case "town-invite"->"Invite to Town";
-  case "town-vote"->"Vote for Town Mayor";case "nation-vote"->"Vote for Nation Leader";case "nation-invite-town"->"Invite Town to Nation";
+  case "town-vote"->"Vote for Town Mayor";case "town-officer"->"Town Members • Officer Ranks";case "nation-vote"->"Vote for Nation Leader";case "nation-invite-town"->"Invite Town to Nation";
   case "visit"->"Public Properties";case "moderate"->"Choose Player to Moderate";case "teleport"->"Request a Teleport";
   default->"Choose an Online Player";};}
  public static void render(Inventory inventory,Snapshot snapshot,Context context){
@@ -37,16 +37,16 @@ public final class CommunityPlayerListMenuRenderer{
  }
  private static Material icon(String a){return switch(a){
   case "block","unblock","untrust"->Material.BARRIER;case "friends"->Material.PLAYER_HEAD;
-  case "officer","party-officer","party-transfer","guild-transfer"->Material.GOLDEN_HELMET;
+  case "officer","party-officer","party-transfer","guild-transfer","town-officer"->Material.GOLDEN_HELMET;
   case "visit"->Material.COMPASS;case "moderate"->Material.IRON_SWORD;case "teleport"->Material.ENDER_PEARL;default->Material.PLAYER_HEAD;};}
  private static NamedTextColor color(String a){return switch(a){
   case "untrust","moderate"->NamedTextColor.RED;
-  case "officer","party-officer","party-transfer","guild-transfer"->NamedTextColor.GOLD;
+  case "officer","party-officer","party-transfer","guild-transfer","town-officer"->NamedTextColor.GOLD;
   case "visit","teleport"->NamedTextColor.GREEN;default->NamedTextColor.AQUA;};}
  private static String instruction(String a){return switch(a){
   case "block"->"Click to block this player from direct social contact.";case "unblock"->"Click to remove this block.";
   case "friends"->"Click to remove this friend.";case "untrust"->"Click to revoke property build access.";
-  case "officer"->"Promote/demote this guild member as Officer.";case "party-officer"->"Promote/demote this party member as Officer.";
+  case "officer"->"Promote/demote this guild member as Officer.";case "town-officer"->"Promote/demote this town member as Officer.";case "party-officer"->"Promote/demote this party member as Officer.";
   case "party-transfer"->"Transfer party ownership to this member; you become an Officer.";
   case "guild-transfer"->"Transfer guild ownership to this member; you become an Officer.";
   case "visit"->"Teleport to their public home as a visitor (no build access).";
