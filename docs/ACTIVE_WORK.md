@@ -1,3 +1,10 @@
+## Party travel stale-leader and block enforcement
+
+- Party travel requests now respect the same two-way block relationship as other direct social interactions.
+- Pending requests are removed when the original requester is no longer the current party leader, when the recipient leaves the party, or when either player blocks the other.
+- Acceptance and delayed teleport completion both recheck current leadership, party membership, block state, combat state and destination safety. A leadership transfer or newly applied block during the countdown therefore cancels the travel.
+- Extended the pure PartyTravelRules regression tests for stale leadership and blocked relationships. Source-only; Gradle tests/build and Paper runtime checks remain pending.
+
 ## Follow-up CI status — community invitation and faction transfer changes
 
 - The configured GitHub Actions job continued to fail immediately on subsequent commits, including the latest pre-documentation source/test commit `81f6969af31c3309978c86f3ba6865e21cd6f3eb` (run `44322152789`).
