@@ -216,9 +216,19 @@ public final class TownNationService {
                 : load().getLong("nations." + town.nationId() + ".election.ends-at", 0L);
     }
 
+    private boolean hasAnyTownMembership(UUID playerId) {
+        if (playerId == null) return false;
+        ConfigurationSection towns = load().getConfigurationSection("towns");
+        if (towns == null) return false;
+        String member = playerId.toString();
+        for (String id : towns.getKeys(false))
+            if (load().getStringList("towns." + id + ".members").contains(member)) return true;
+        return false;
+    }
+
     public synchronized boolean createTown(Player actor, String name) {
         requirePrimaryThread();
-        if (actor == null || townInfo(actor.getUniqueId()) != null) return false;
+        if (actor == null || hasAnyTownMembership(actor.getUniqueId())) return false;
         String clean = cleanName(name);
         if (clean == null) return false;
         YamlConfiguration yaml = copy();
@@ -237,7 +247,7 @@ public final class TownNationService {
     public synchronized boolean inviteTownMember(Player inviter, UUID target) {
         requirePrimaryThread();
         if (inviter == null || target == null || target.equals(inviter.getUniqueId())
-                || townInfo(target) != null) return false;
+                || hasAnyTownMembership(target)) return false;
         TownInfo town = townInfo(inviter.getUniqueId());
         if (town == null || !GuildRoleRules.canInvite(town.role())
                 || town.memberCount() >= MAXIMUM_TOWN_MEMBERS
@@ -252,7 +262,7 @@ public final class TownNationService {
     }
 
     public synchronized List<UUID> pendingTownInvites(UUID playerId) {
-        if (playerId == null || townInfo(playerId) != null) return List.of();
+        if (playerId == null || hasAnyTownMembership(playerId)) return List.of();
         List<UUID> result = new ArrayList<>();
         YamlConfiguration yaml=load();
         for (String value : yaml.getStringList("town-invites." + playerId)) {
@@ -270,7 +280,7 @@ public final class TownNationService {
 
     public synchronized boolean acceptTownInvite(Player actor, UUID townId) {
         requirePrimaryThread();
-        if (actor == null || townId == null || townInfo(actor.getUniqueId()) != null) return false;
+        if (actor == null || townId == null || hasAnyTownMembership(actor.getUniqueId())) return false;
         YamlConfiguration yaml = copy();
         String invitePath = "town-invites." + actor.getUniqueId();
         List<String> invites = new ArrayList<>(yaml.getStringList(invitePath));
