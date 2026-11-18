@@ -32,6 +32,9 @@ public final class DiplomacyActionsMenuRenderer {
         inventory.setItem(16, context.button(Material.WRITABLE_BOOK,
                 context.legacy(NamedTextColor.AQUA, "") + "Accept Alliance Proposals",
                 "Review proposals sent to this group."));
+        inventory.setItem(22, context.button(Material.BOOK,
+                context.legacy(NamedTextColor.LIGHT_PURPLE, "") + "View Group Relations",
+                "Inspect current relations and pending proposals with other groups."));
         inventory.setItem(26, context.button(Material.ARROW,
                 context.legacy(NamedTextColor.YELLOW, "") + "Back"));
     }
