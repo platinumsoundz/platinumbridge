@@ -2654,64 +2654,50 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         java.math.BigDecimal balance=bank.balance(player.getUniqueId());
         Inventory inventory=createInventory(MenuPage.GUILD_BANK,0,legacy(NamedTextColor.GOLD, "")+"Guild Bank",54);
-        inventory.setItem(4,button(Material.GOLD_BLOCK,legacy(NamedTextColor.GOLD, "")+guild.name()+" Treasury",
-                "Available balance: "+(balance==null?"Unavailable":balance.toPlainString()+" Platinum"),
-                "Your guild rank: "+guild.role(),
-                "Deposits are available to all guild members.",
-                "Withdrawals are restricted to owner and officers.",
-                "Each transfer has a saved confirmation receipt."));
-        String[] amounts={"10.00","100.00","500.00"};
-        int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
-        for(int i=0;i<amounts.length;i++){
-            String amount=amounts[i];
-            inventory.setItem(depositSlots[i],button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Deposit "+amount,
-                    "Prepare a transfer from your wallet to the guild treasury."));
-            if(com.platinum.core.community.GuildRoleRules.canWithdraw(guild.role()))
-                inventory.setItem(withdrawSlots[i],button(Material.GOLD_NUGGET,legacy(NamedTextColor.YELLOW, "")+"Withdraw "+amount,
-                        "Prepare a transfer from the guild treasury to your wallet."));
-        }
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        GuildBankMenuRenderer.renderOverview(inventory,
+                new GuildBankMenuRenderer.OverviewSnapshot(guild.name(),
+                        balance==null?"Unavailable":balance.toPlainString()+" Platinum",
+                        guild.role(),com.platinum.core.community.GuildRoleRules.canWithdraw(guild.role())),
+                guildBankRendererContext());
         player.openInventory(inventory);
     }
 
     private void openGuildBankConfirm(Player player, com.platinum.core.community.GuildBankRequestJournal.Request request) {
-        boolean deposit="deposit".equals(request.action());
         boolean retry=request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.PROCESSING;
         Inventory inventory=createInventory(MenuPage.GUILD_BANK_CONFIRM,0,
                 legacy(NamedTextColor.GOLD, "")+"Confirm Guild Bank Transfer",27,request.requestId().toString());
-        inventory.setItem(4,button(Material.GOLD_BLOCK,legacy(NamedTextColor.GOLD, "")+"Transfer details",
-                (deposit?"Deposit ":"Withdraw ")+request.amount().toPlainString()+" Platinum",
-                "Request: "+request.requestId(),
-                "State: "+request.status(),
-                retry?"The server is checking the same saved request ID.":"No money moves until you confirm."));
-        inventory.setItem(20,button(Material.LIME_DYE,
-                legacy(NamedTextColor.GREEN, "")+(retry?"Check / Retry Same Request":"Confirm Transfer"),
-                "Uses the saved request ID; reconnects cannot create a second transfer."));
-        if(!retry)inventory.setItem(22,button(Material.BARRIER,
-                legacy(NamedTextColor.RED, "")+"Cancel Request","Cancel before any transfer is attempted."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        GuildBankMenuRenderer.renderConfirmation(inventory,
+                new GuildBankMenuRenderer.ConfirmationSnapshot(request.action(),
+                        request.amount().toPlainString(),request.requestId().toString(),
+                        request.status().name(),retry),guildBankRendererContext());
         player.openInventory(inventory);
     }
 
     private void openGuildBankReceipt(Player player, com.platinum.core.community.GuildBankRequestJournal.Request request) {
         Inventory inventory=createInventory(MenuPage.GUILD_BANK_RECEIPT,0,
                 legacy(NamedTextColor.GOLD, "")+"Guild Bank Receipt",27,request.requestId().toString());
-        String status=request.status().name();
-        inventory.setItem(4,button(request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.COMMITTED
-                        ?Material.LIME_DYE:Material.YELLOW_DYE,
-                legacy(NamedTextColor.GOLD, "")+"Saved transfer receipt",
-                request.action()+" • "+request.amount().toPlainString()+" Platinum",
-                "Request: "+request.requestId(),
-                "State: "+status,
-                request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.MANUAL_REVIEW
-                        ?"Staff reconciliation is required. No retry or new transfer is allowed."
-                        :"This receipt remains until you explicitly prepare another transfer."));
-        if(request.status()!=com.platinum.core.community.GuildBankRequestJournal.Status.MANUAL_REVIEW)
-            inventory.setItem(22,button(Material.WRITABLE_BOOK,
-                    legacy(NamedTextColor.GREEN, "")+"New Transfer",
-                    "Close this receipt and prepare a separate new transfer."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        boolean manualReview=request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.MANUAL_REVIEW;
+        GuildBankMenuRenderer.renderReceipt(inventory,
+                new GuildBankMenuRenderer.ReceiptSnapshot(request.action(),
+                        request.amount().toPlainString(),request.requestId().toString(),
+                        request.status().name(),
+                        request.status()==com.platinum.core.community.GuildBankRequestJournal.Status.COMMITTED,
+                        manualReview),guildBankRendererContext());
         player.openInventory(inventory);
+    }
+
+    private GuildBankMenuRenderer.Context guildBankRendererContext() {
+        return new GuildBankMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleGuildBankClick(Player player,int slot) {
