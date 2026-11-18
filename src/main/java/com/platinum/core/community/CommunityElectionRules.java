@@ -7,8 +7,8 @@ public final class CommunityElectionRules {
     private CommunityElectionRules() { }
 
     /** Only the current nation owner may start or finalize its leadership election. */
-    public static boolean mayManageNationElection(java.util.UUID actor, java.util.UUID currentOwner) {
-        return actor != null && currentOwner != null && actor.equals(currentOwner);
+    public static boolean mayManageNationElection(java.util.UUID actor, String currentOwner) {
+        return actor != null && currentOwner != null && actor.toString().equals(currentOwner);
     }
 
     /** Only the current mayor may finalize a town election. */
