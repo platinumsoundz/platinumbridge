@@ -4204,43 +4204,44 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var metric = metrics[selected];
         Inventory inventory = createInventory(MenuPage.LEADERBOARDS, selected,
                 legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Leaderboards");
-        boolean hidden = com.platinum.core.profile.LeaderboardService.hidden(profile);
-        inventory.setItem(4, button(hidden ? Material.GRAY_DYE : Material.LIME_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Leaderboard visibility: " + (hidden ? legacy(NamedTextColor.RED, "") + "HIDDEN" : legacy(NamedTextColor.GREEN, "") + "VISIBLE"),
-                "Your preference is saved to your profile.",
-                "Click to " + (hidden ? "appear on" : "hide from") + " all Platinum leaderboards."));
-        Material[] icons = {Material.EXPERIENCE_BOTTLE, Material.NETHER_STAR, Material.ENCHANTED_BOOK, Material.ANVIL};
-        for (int i = 0; i < metrics.length; i++) {
-            inventory.setItem(10 + i, button(i == selected ? Material.LIME_STAINED_GLASS_PANE : icons[i],
-                    (i == selected ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.AQUA, "")) + metrics[i].displayName(),
-                    i == selected ? "Currently viewing" : "Click to view this ranking."));
-        }
-        inventory.setItem(15, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + metric.displayName(),
-                "Live shared standings from currently loaded players.",
-                "Offline player records are not scanned by this live board."));
         var skillIds = moduleEnabled("skills")
                 ? plugin.getSkillProgressionModule().service().skills() : java.util.Set.<String>of();
         var professionIds = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
                 ? plugin.getProfessionModule().service().professions() : java.util.Set.<String>of();
-        var entries = com.platinum.core.profile.LeaderboardService.top(
+        var rankedProfiles = com.platinum.core.profile.LeaderboardService.top(
                 plugin.getPlayerProfileModule().profiles().loadedProfiles(), metric, 9,
                 skillIds, professionIds);
-        int[] resultSlots = {16, 17, 18, 19, 20, 21, 22, 23, 24};
-        for (int i = 0; i < resultSlots.length; i++) {
-            if (i >= entries.size()) break;
-            var entry = entries.get(i);
+        List<LeaderboardMenuRenderer.MetricEntry> metricEntries = new ArrayList<>();
+        for (var availableMetric : metrics) {
+            metricEntries.add(new LeaderboardMenuRenderer.MetricEntry(availableMetric.displayName()));
+        }
+        List<LeaderboardMenuRenderer.RankedEntry> displayEntries = new ArrayList<>();
+        for (var entry : rankedProfiles) {
             Player ranked = Bukkit.getPlayer(entry.playerId());
-            String name = ranked == null ? entry.playerId().toString().substring(0, 8) : ranked.getName();
-            inventory.setItem(resultSlots[i], button(i == 0 ? Material.GOLD_INGOT : i == 1 ? Material.IRON_INGOT : Material.PAPER,
-                    legacy(NamedTextColor.YELLOW, "") + "#" + (i + 1) + " " + name,
-                    legacy(NamedTextColor.GRAY, "") + "Score: " + legacy(NamedTextColor.WHITE, "") + entry.value()));
+            String name = ranked == null
+                    ? entry.playerId().toString().substring(0, 8) : ranked.getName();
+            displayEntries.add(new LeaderboardMenuRenderer.RankedEntry(name, entry.value()));
         }
-        if (entries.isEmpty()) {
-            inventory.setItem(22, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "No visible players yet",
-                    "Players must be online and have leaderboard visibility enabled."));
-        }
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
+        LeaderboardMenuRenderer.render(inventory,
+                new LeaderboardMenuRenderer.Snapshot(
+                        com.platinum.core.profile.LeaderboardService.hidden(profile),
+                        selected, metricEntries, displayEntries),
+                BOTTOM_BACK_SLOT, leaderboardRendererContext());
         player.openInventory(inventory);
+    }
+
+    private LeaderboardMenuRenderer.Context leaderboardRendererContext() {
+        return new LeaderboardMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleLeaderboardsClick(Player player, int selectedMetric, int slot) {
