@@ -4421,15 +4421,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         String activeProfession = moduleEnabled("professions") && plugin.getProfessionModule() != null
                 && plugin.getProfessionModule().enabled()
                 ? plugin.getProfessionModule().service().activeJob(profile) : "";
-        int skillCount = moduleEnabled("skills") && plugin.getSkillProgressionModule() != null
-                ? plugin.getSkillProgressionModule().service().skills().size() : 0;
+        List<CharacterSkillsMenuComponent.SkillCard> skillCards = moduleEnabled("skills")
+                && plugin.getSkillProgressionModule() != null
+                ? CharacterSkillsMenuComponent.skills(plugin.getSkillProgressionModule().service(), profile)
+                : List.of();
+        int skillCount = skillCards.size();
         List<String> skillSummary = new ArrayList<>();
-        if (skillCount > 0) {
-            var skillService = plugin.getSkillProgressionModule().service();
+        if (!skillCards.isEmpty()) {
             skillSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual skill progression:");
-            for (String skillId : skillService.skills().stream().sorted().toList()) {
-                var skill = skillService.snapshot(profile, skillId);
-                skillSummary.add(legacy(NamedTextColor.GRAY, "") + skillService.definition(skillId).displayName()
+            for (CharacterSkillsMenuComponent.SkillCard skill : skillCards) {
+                skillSummary.add(legacy(NamedTextColor.GRAY, "") + skill.displayName()
                         + ": " + skill.level() + " (" + skill.totalExperience() + " XP)");
             }
         } else {
@@ -4438,12 +4439,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         List<String> professionSummary = new ArrayList<>();
         if (moduleEnabled("professions") && plugin.getProfessionModule() != null
                 && plugin.getProfessionModule().enabled()) {
-            var professionService = plugin.getProfessionModule().service();
             professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual profession progression:");
-            for (String professionId : professionService.professions().stream().sorted().toList()) {
-                var profession = professionService.snapshot(profile, professionId);
+            for (CharacterSkillsMenuComponent.ProfessionCard profession
+                    : CharacterSkillsMenuComponent.professions(plugin.getProfessionModule().service(), profile)) {
                 professionSummary.add(legacy(NamedTextColor.GRAY, "")
-                        + com.platinum.core.profession.ProfessionProgressionLabels.displayName(professionId)
+                        + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession.id())
                         + ": " + profession.level() + " (" + profession.totalExperience() + " XP)");
             }
         } else {
@@ -5085,24 +5085,24 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Your profession levels and XP are kept when changing jobs."));
         int[] slots = CharacterSkillsMenuComponent.professionSlots();
         int index = 0;
-        for (String profession : service.professions().stream().sorted().toList()) {
+        String activeJob = service.activeJob(profile);
+        for (CharacterSkillsMenuComponent.ProfessionCard profession
+                : CharacterSkillsMenuComponent.professions(service, profile)) {
             if (index >= slots.length) break;
-            var snapshot = service.snapshot(profile, profession);
-            String activeJob = service.activeJob(profile);
-            boolean active = profession.equals(activeJob);
-            inventory.setItem(slots[index++], button(professionIcon(profession),
+            boolean active = profession.id().equals(activeJob);
+            inventory.setItem(slots[index++], button(professionIcon(profession.id()),
                     (active ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.GOLD, ""))
-                            + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession),
+                            + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession.id()),
                     active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
                     legacy(NamedTextColor.GRAY, "") + "How to earn XP: "
-                            + com.platinum.core.profession.ProfessionProgressionLabels.activity(profession),
-                    legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
-                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
-                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 1.0D),
-                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession, 100.0D),
-                    progressBar(snapshot.percentComplete()),
-                    snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
-                            : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
+                            + com.platinum.core.profession.ProfessionProgressionLabels.activity(profession.id()),
+                    legacy(NamedTextColor.GRAY, "") + "Level " + profession.level(),
+                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + profession.totalExperience(),
+                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession.id(), 1.0D),
+                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession.id(), 100.0D),
+                    progressBar(profession.percentComplete()),
+                    profession.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
+                            : legacy(NamedTextColor.YELLOW, "").toString() + profession.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.GRAY, "") + "Active job earns a 25% XP bonus (minimum +1)."));
         }
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Clear Active Job",
