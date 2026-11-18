@@ -486,7 +486,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case BLOCK_HISTORY -> handleBlockHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
-            case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
+            case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, holder.payload, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
             case TREASURY_HISTORY -> { if (slot == MEDIUM_BOTTOM_BACK_SLOT) openTownNationHub(player); }
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
@@ -2043,7 +2043,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var faction = plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
         if (faction == null) { openCommunityGroups(player); return; }
         Inventory inventory = createInventory(MenuPage.FACTION_LEAVE_CONFIRM, 0,
-                legacy(NamedTextColor.RED, "") + "Leave " + faction.name() + "?", 27);
+                legacy(NamedTextColor.RED, "") + "Leave " + faction.name() + "?", 27, faction.id().toString());
         inventory.setItem(4, button(Material.BARRIER, legacy(NamedTextColor.GOLD, "") + "Confirm leaving",
                 "Leadership will pass to an officer or another member.",
                 "The final member cannot leave while faction territory remains."));
@@ -2053,13 +2053,24 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         player.openInventory(inventory);
     }
 
-    private void handleFactionLeaveConfirm(Player player, int slot) {
-        if (slot == 20) {
-            boolean left = plugin.getCommunityModule().factions().leave(player);
-            player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the faction."
-                    : legacy(NamedTextColor.RED, "") + "You could not leave. Remove faction territory first if you are the final member.");
+    private void handleFactionLeaveConfirm(Player player, String payload, int slot) {
+        if (slot == 24 || slot == SMALL_BOTTOM_BACK_SLOT) { openCommunityGroups(player); return; }
+        if (slot != 20 || payload == null) return;
+        final UUID expectedFactionId;
+        try { expectedFactionId = UUID.fromString(payload); }
+        catch (IllegalArgumentException invalid) { openCommunityGroups(player); return; }
+        var factions = plugin.getCommunityModule().factions();
+        UUID currentFactionId = factions.factionId(player.getUniqueId());
+        if (!CommunityFactionLeaveConfirmationRules.matches(expectedFactionId, currentFactionId)) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Your faction membership changed. No leave action was taken.");
+            openCommunityGroups(player);
+            return;
         }
-        if (slot == 20 || slot == 24 || slot == SMALL_BOTTOM_BACK_SLOT) openCommunityGroups(player);
+        boolean left = factions.leave(player, expectedFactionId);
+        player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the faction."
+                : legacy(NamedTextColor.RED, "") + "You could not leave. Remove faction territory first if you are the final member.");
+        openCommunityGroups(player);
     }
 
     private void openTownNationHub(Player player) {
