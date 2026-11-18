@@ -292,7 +292,7 @@ class FeatureRegistryTest {
         registry.registerAll("mob-behaviours", new com.platinum.core.mob.MobBehaviourModule().features());
         registry.registerAll("trade", new com.platinum.core.trade.TradeModule().features());
 
-        assertEquals(90, registry.definitions().size());
+        assertEquals(91, registry.definitions().size());
         assertThrows(UnsupportedOperationException.class, () -> registry.definitions().clear());
     }
 
