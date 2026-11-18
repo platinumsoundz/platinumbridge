@@ -623,7 +623,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 diagnostics.search(safeQuery, null, safePage * 36, 36);
         List<DiagnosticsMenuRenderer.DiagnosticEntry> visible=entries.stream().map(entry ->
                 new DiagnosticsMenuRenderer.DiagnosticEntry(entry.id(),entry.severity().name(),entry.system(),
-                        entry.phase(),entry.occurrences(),entry.message(),entry.recovered())).toList();
+                        entry.phase().name(),entry.occurrences(),entry.message(),entry.recovered())).toList();
         DiagnosticsMenuRenderer.renderList(inventory,new DiagnosticsMenuRenderer.ListSnapshot(
                 safePage,pageCount,safeQuery,total,
                 diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING),
@@ -1427,10 +1427,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         adventure.openCompanionCatalogue(player);
     }
 
-    private static String[] appendLore(List<String> lines, String note) {
+    private static List<String> appendLore(List<String> lines, String note) {
         List<String> result = new ArrayList<>(lines);
         result.add(note);
-        return result.toArray(String[]::new);
+        return List.copyOf(result);
     }
 
     private void handleAdventureClick(Player player, int slot) {
@@ -5231,7 +5231,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.FORGE_CONFIRM, upgradeIndex,
                 legacy(NamedTextColor.DARK_PURPLE, "") + "Confirm Forge Upgrade");
         ForgeMenuRenderer.renderConfirmation(inventory, new ForgeMenuRenderer.ConfirmationSnapshot(
-                upgrade.displayName(), upgrade.pathId(), upgrade.fromTier(), upgrade.toTier(),
+                upgrade.displayName(), upgrade.pathId(), String.valueOf(upgrade.fromTier()), String.valueOf(upgrade.toTier()),
                 upgrade.currencyCost().toPlainString(), upgrade.experienceCost(),
                 upgrade.ingredients().entrySet().stream()
                         .map(entry -> entry.getValue() + "x " + entry.getKey()).toList(),
