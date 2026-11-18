@@ -4495,17 +4495,18 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         int[] specialisationSlots = CharacterSkillsMenuComponent.specialisationSlots();
         Material[] specialisationIcons = {Material.SHIELD, Material.FEATHER, Material.ANVIL,
                 Material.NETHER_STAR, Material.DIAMOND, Material.EMERALD};
-        List<String> specialisationIds = service.specialisations().keySet().stream().sorted().toList();
-        for (int i = 0; i < specialisationIds.size() && i < specialisationSlots.length; i++) {
-            String id = specialisationIds.get(i);
+        List<CharacterSkillsMenuComponent.SpecialisationCard> specialisations =
+                CharacterSkillsMenuComponent.specialisations(service, profile);
+        for (int i = 0; i < specialisations.size() && i < specialisationSlots.length; i++) {
+            CharacterSkillsMenuComponent.SpecialisationCard specialisation = specialisations.get(i);
             List<String> lore = new ArrayList<>();
-            service.specialisationBonuses().getOrDefault(id, Map.of()).forEach((key, value) ->
+            specialisation.attributeBonuses().forEach((key, value) ->
                     lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
-            lore.add(service.specialisation(profile).equals(id)
+            lore.add(specialisation.selected()
                     ? legacy(NamedTextColor.GREEN, "") + "Currently selected"
                     : legacy(NamedTextColor.YELLOW, "") + "Click to select");
             inventory.setItem(specialisationSlots[i], button(specialisationIcons[i],
-                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(id), lore.toArray(String[]::new)));
+                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(specialisation.id()), lore.toArray(String[]::new)));
         }
         boolean buildGameplayEnabled = plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
