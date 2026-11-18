@@ -40,7 +40,6 @@ public final class SkillRewardPolicy {
                 || name.contains("COCOA") || name.contains("SWEET_BERRY");
     }
 
-    /** Clock rollback never shortens a persisted cooldown. */
     /** Reject empty potion bases while allowing effect-bearing vanilla or custom potions. */
     public static boolean isEligibleAlchemyPotion(String materialName, String basePotionType,
                                                    boolean hasCustomEffects) {
@@ -62,6 +61,7 @@ public final class SkillRewardPolicy {
                 && cooldownElapsed(previousAwardAt, now, cooldownMillis);
     }
 
+    /** Clock rollback never shortens a persisted cooldown. */
     public static boolean cooldownElapsed(long previousAwardAt, long now, long cooldownMillis) {
         if (previousAwardAt <= 0L) return true;
         return now >= previousAwardAt && now - previousAwardAt >= Math.max(0L, cooldownMillis);
