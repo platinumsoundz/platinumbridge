@@ -2303,6 +2303,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         if (slot == 12 && town != null) { openCommunityPlayers(player, "town-invite"); return; }
+        if (slot == 19 && town != null && town.mayor().equals(player.getUniqueId())) {
+            openCommunityPlayers(player, "town-officer");
+            return;
+        }
         if (slot == 14 && town != null) {
             long ends = service.townElectionEndsAt(player.getUniqueId());
             boolean changed = ends == 0L ? service.startTownElection(player)
@@ -2983,6 +2987,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             if(!online.getUniqueId().equals(player.getUniqueId())
                     &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
         else if("town-vote".equals(action))choices.addAll(plugin.getCommunityModule().settlements().townMembers(player.getUniqueId()));
+        else if("town-officer".equals(action)){
+            choices.addAll(plugin.getCommunityModule().settlements().townMembers(player.getUniqueId()));
+            choices.remove(player.getUniqueId());
+            choices.removeIf(id -> Bukkit.getPlayer(id) == null);
+        }
         else if("nation-vote".equals(action))choices.addAll(plugin.getCommunityModule().settlements().nationTownMayors(player.getUniqueId()));
         else if("nation-invite-town".equals(action)){for(Player online:Bukkit.getOnlinePlayers()){
             var targetTown=plugin.getCommunityModule().settlements().townInfo(online.getUniqueId());
@@ -3104,6 +3113,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Faction invitation sent."
                     :legacy(NamedTextColor.RED, "")+"Faction invitation could not be sent.");
             openCommunityGroups(player);return;
+        }
+        if("town-officer".equals(action)){
+            boolean changed=plugin.getCommunityModule().settlements().setTownOfficer(player,targetId);
+            player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Town member rank updated."
+                    :legacy(NamedTextColor.RED, "")+"Town rank could not be changed. Check that you are still mayor and the player is still a town member.");
+            openTownNationHub(player);return;
         }
         if("town-invite".equals(action)){
             boolean invited=plugin.getCommunityModule().settlements().inviteTownMember(player,targetId);
