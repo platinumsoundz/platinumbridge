@@ -69,7 +69,7 @@ public final class AchievementMenuRenderer {
                 context.legacy(NamedTextColor.YELLOW, "") + "Back"));
     }
 
-    public record AchievementSnapshot(int points, List<AchievementEntry> achievements) {
+    public record AchievementSnapshot(long points, List<AchievementEntry> achievements) {
         public AchievementSnapshot {
             if (points < 0) throw new IllegalArgumentException("achievement points cannot be negative");
             achievements = List.copyOf(Objects.requireNonNull(achievements, "achievements"));
