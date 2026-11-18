@@ -493,7 +493,7 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized List<UUID> pendingPartyInvites(UUID player){
-        if(player==null)return List.of();
+        if(player==null||partyLeader(player)!=null)return List.of();
         YamlConfiguration y=copy();
         String path="party-invites."+player;
         List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
@@ -522,7 +522,7 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
     public synchronized List<UUID> pendingGuildInvites(UUID player){
-        if(player==null)return List.of();
+        if(player==null||guildId(player)!=null)return List.of();
         YamlConfiguration y=copy();
         String path="guild-invites."+player;
         List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
