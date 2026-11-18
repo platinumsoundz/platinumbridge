@@ -11,7 +11,7 @@ class CommunityGroupsMenuRendererTest {
     void groupSnapshotPreservesIndependentMembershipStates() {
         var guildOnly = new CommunityGroupsMenuRenderer.GroupsSnapshot(
                 true, "Guild: Founders • Level 3", "Faction: not joined",
-                false, "Create a Faction", "Create a new faction.",
+                false, false, "Create a Faction", "Create a new faction.",
                 "A player can belong to one faction.");
         var factionOnly = new CommunityGroupsMenuRenderer.GroupsSnapshot(
                 false, "Guild: not joined", "Faction: Rangers • member",
@@ -31,7 +31,7 @@ class CommunityGroupsMenuRendererTest {
         assertThrows(IllegalArgumentException.class, () ->
                 new CommunityGroupsMenuRenderer.GroupsSnapshot(
                         false, "Guild: not joined", "Faction: not joined",
-                        false, "", "Create a new faction.", "A player can belong to one faction."));
+                        false, false, "", "Create a new faction.", "A player can belong to one faction."));
     }
 
     @Test
