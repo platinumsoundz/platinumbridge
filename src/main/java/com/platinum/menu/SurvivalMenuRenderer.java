@@ -103,8 +103,8 @@ public final class SurvivalMenuRenderer {
                 : context.legacy(NamedTextColor.GREEN, "") + "Clear");
     }
 
-    public record Snapshot(boolean thirstEnabled, int thirstPercent,
-                           boolean staminaEnabled, int staminaPercent,
+    public record Snapshot(boolean thirstEnabled, long thirstPercent,
+                           boolean staminaEnabled, long staminaPercent,
                            boolean temperatureEnabled, double temperature,
                            boolean injuriesEnabled, ConditionSnapshot conditions,
                            boolean foodIllnessEnabled, boolean foodPoisoning,
