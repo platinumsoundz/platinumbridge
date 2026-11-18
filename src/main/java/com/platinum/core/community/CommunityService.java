@@ -465,6 +465,7 @@ public final class CommunityService implements Listener {
         return saved;
     }
     public synchronized boolean removeFriend(Player actor,UUID target){
+        if(actor==null||target==null||actor.getUniqueId().equals(target))return false;
         YamlConfiguration y=copy();removeValue(y,"friends."+actor.getUniqueId(),target.toString());
         removeValue(y,"friends."+target,actor.getUniqueId().toString());
         return save(y,actor,"community.friend.remove",target.toString());
@@ -739,6 +740,7 @@ public final class CommunityService implements Listener {
         boolean saved=save(y,actor,"community.guild.create",id);if(saved)achievement(actor,"guild_founder");return saved;
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
+        if(owner==null||target==null||owner.getUniqueId().equals(target))return false;
         UUID id=guildId(owner.getUniqueId());if(id==null||!interactionAllowed(owner.getUniqueId(),target)||guildId(target)!=null)return false;
         GuildInfo actorRole=guildInfo(owner.getUniqueId());
         if(actorRole==null||!GuildRoleRules.canInvite(actorRole.role()))return false;
