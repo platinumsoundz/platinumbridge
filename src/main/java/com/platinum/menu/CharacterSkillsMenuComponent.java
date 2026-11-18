@@ -4,6 +4,7 @@ import com.platinum.core.profile.CharacterBuildService;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillDefinition;
 import com.platinum.core.profile.SkillProgressionService;
+import com.platinum.core.profession.ProfessionProgressionService;
 
 import java.util.List;
 import java.util.Map;
@@ -90,6 +91,18 @@ public final class CharacterSkillsMenuComponent {
                 .toList();
     }
 
+    /** Creates immutable, sorted profession progression cards without changing the active-job selection. */
+    public static List<ProfessionCard> professions(ProfessionProgressionService service, PlayerProfile profile) {
+        Objects.requireNonNull(service, "service");
+        Objects.requireNonNull(profile, "profile");
+        return service.professions().stream().sorted().map(id -> {
+            ProfessionProgressionService.Snapshot progress = service.snapshot(profile, id);
+            return new ProfessionCard(id, progress.level(), progress.totalExperience(),
+                    progress.percentComplete(), progress.experienceRemaining(),
+                    progress.maximumLevelReached());
+        }).toList();
+    }
+
     public static List<SkillCard> skills(SkillProgressionService service, PlayerProfile profile) {
         Objects.requireNonNull(service, "service");
         Objects.requireNonNull(profile, "profile");
@@ -113,6 +126,9 @@ public final class CharacterSkillsMenuComponent {
                 progress.level(), progress.totalExperience(), progress.percentComplete(),
                 progress.experienceRemaining(), progress.maximumLevelReached());
     }
+
+    public record ProfessionCard(String id, int level, long totalExperience, double percentComplete,
+                                 long experienceRemaining, boolean maximumLevelReached) { }
 
     public record BuildNodeCard(String id, int cost, Set<String> prerequisites,
                                 Set<String> missingPrerequisites, Map<String, Double> attributes,
