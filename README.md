@@ -1,4 +1,4 @@
-> **Current project status — 2026-11-16:** Platinum Core V1 is closed and frozen; V2 is the active universal-platform programme. The Owner's local `clean test build` passed at source checkpoint `c7a3d679` (57 seconds). This confirms compilation, tests and JAR assembly at that checkpoint, not Paper runtime, Java/Bedrock acceptance or release readiness. The current V2 status, completed source slices and remaining roadmap are in the [Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Older dated notes below are historical unless explicitly refreshed.
+> **Current project status — 2026-11-18:** Platinum Core V1 is closed and frozen; V2 is the active universal-platform programme on `feature/standalone-core-v2`. `feature/standalone-core` is retained as a frozen historical/backup reference.  The Owner's local `clean test build` passed at source checkpoint `c7a3d679` (57 seconds). This confirms compilation, tests and JAR assembly at that checkpoint, not Paper runtime, Java/Bedrock acceptance or release readiness. The current V2 status, completed source slices and remaining roadmap are in the [Current Project Status and V2 Roadmap](docs/PLATINUMBRIDGE_PROJECT_STATUS_AND_V2_ROADMAP_2026-11-16.md). Older dated notes below are historical unless explicitly refreshed.
 
 # PlatinumBridge
 
@@ -33,7 +33,7 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 | Delivery | One PlatinumBridge plugin JAR |
 | Primary player interface | Nether Star menu and shared GUI framework |
 | Development source of truth | Private GitHub repository |
-| Main development branch | `feature/standalone-core` (active); `master` retained as legacy/reference |
+| Main development branch | `feature/standalone-core-v2` (active); `feature/standalone-core` frozen as V1/backup; `master` retained as legacy/reference |
 | First target | Platinum Survival |
 | Deferred scope | The 5 Sleeves is on hold and excluded from the V2 universal roadmap |
 | Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |
