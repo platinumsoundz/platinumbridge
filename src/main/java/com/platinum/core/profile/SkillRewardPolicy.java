@@ -41,6 +41,20 @@ public final class SkillRewardPolicy {
     }
 
     /** Clock rollback never shortens a persisted cooldown. */
+    /** Reject empty potion bases while allowing effect-bearing vanilla or custom potions. */
+    public static boolean isEligibleAlchemyPotion(String materialName, String basePotionType,
+                                                   boolean hasCustomEffects) {
+        if (materialName == null) return false;
+        String material = materialName.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!java.util.Set.of("POTION", "SPLASH_POTION", "LINGERING_POTION").contains(material)) {
+            return false;
+        }
+        if (hasCustomEffects) return true;
+        if (basePotionType == null || basePotionType.isBlank()) return false;
+        String base = basePotionType.trim().toUpperCase(java.util.Locale.ROOT);
+        return !java.util.Set.of("WATER", "AWKWARD", "MUNDANE", "THICK").contains(base);
+    }
+
     /** Alchemy actions must be eligible, configured and outside their persisted anti-farm cooldown. */
     public static boolean shouldAwardAlchemyAction(boolean eligibleAction, long rewardAmount,
                                                     long previousAwardAt, long now, long cooldownMillis) {
