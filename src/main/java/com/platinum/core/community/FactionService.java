@@ -156,7 +156,7 @@ public final class FactionService {
     }
 
     public synchronized List<UUID> pendingInvites(UUID playerId) {
-        if (playerId == null) return List.of();
+        if (playerId == null || factionInfo(playerId) != null) return List.of();
         List<UUID> result = new ArrayList<>();
         for (String value : load().getStringList("invites." + playerId)) {
             try {
