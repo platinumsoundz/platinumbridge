@@ -4562,87 +4562,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             unavailable(player, "Equipment mastery is currently disabled.");
             return;
         }
-        var mastery = plugin.getEquipmentMasteryModule().service();
-        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY, returnTarget,
-                legacy(NamedTextColor.DARK_PURPLE, "") + "Equipment Mastery");
-        inventory.setItem(4, button(Material.ANVIL,
-                legacy(NamedTextColor.GOLD, "") + "Master the gear you use",
-                "Each individual tool or armour piece has its own XP and level.",
-                "Level 5: first mastery enchantment. Level 10: second enchantment.",
-                "Bonuses travel with the item when it is traded."));
-        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery);
-        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery);
-        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery);
-        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
-        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
-        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your previous Character section."));
-        player.openInventory(inventory);
-    }
-
-    private void putMasteryItem(Inventory inventory, int slot, String label, ItemStack item,
-                                com.platinum.core.item.EquipmentMasteryService mastery) {
-        var progress = mastery.progress(item);
-        if (progress == null) {
-            inventory.setItem(slot, button(Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.GRAY, "") + label, "No supported equipment item is in this slot."));
-            return;
-        }
-        List<String> details = new ArrayList<>();
-        details.add(legacy(NamedTextColor.GRAY, "") + "Type: " + progress.category().name());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Mastery level: " + progress.level());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Total mastery XP: " + progress.experience());
-        details.add(mastery.progressPercent(progress) >= 100.0D
-                ? legacy(NamedTextColor.GREEN, "") + "Mastery progress: MAX"
-                : progressBar(mastery.progressPercent(progress)));
-        if (progress.level() >= mastery.maximumLevel()) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Maximum mastery level");
-        } else {
-            details.add(legacy(NamedTextColor.YELLOW, "") + Math.max(0L,
-                    progress.nextLevelAt() - progress.experience()) + " XP to next level");
-        }
-        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.PICKAXE) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Mining XP bonus: "
-                    + Math.round(mastery.miningExperienceBonus(item, progress) * 1000.0D) / 10.0D + "%");
-        }
-        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.SWORD
-                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.AXE) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
-                    + Math.round(mastery.weaponDamageBonus(item, progress) * 1000.0D) / 10.0D + "%");
-        }
-        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.BOW
-                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.CROSSBOW) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Projectile damage bonus: "
-                    + Math.round(mastery.projectileDamageBonus(item, progress) * 1000.0D) / 10.0D + "%");
-        }
-        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.ARMOUR) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Damage reduction: "
-                    + Math.round(mastery.armourDamageReduction(item, progress) * 1000.0D) / 10.0D + "%");
-        }
-        double durabilityChance = mastery.durabilitySaveChance(item, progress);
-        if (durabilityChance > 0.0D) {
-            details.add(legacy(NamedTextColor.GREEN, "") + "Durability save chance: "
-                    + Math.round(durabilityChance * 1000.0D) / 10.0D + "%");
-        }
-        if (item.getEnchantments().isEmpty()) {
-            details.add(legacy(NamedTextColor.GRAY, "") + "No enchantments unlocked yet.");
-        } else {
-            item.getEnchantments().forEach((enchantment, level) -> details.add(
-                    legacy(NamedTextColor.AQUA, "") + "Enchantment: "
-                            + enchantment.getKey().getKey().replace('_', ' ') + " " + level));
-        }
-        if (mastery.hasRewardChoiceAvailable(item, 5)) {
-            details.add(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Level 5 enchantment choice available.");
-        }
-        if (mastery.hasRewardChoiceAvailable(item, 10)) {
-            details.add(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Level 10 enchantment choice available.");
-        }
-        details.add(legacy(NamedTextColor.GRAY, "") + "Rarity tags and content attributes apply bounded bonus modifiers.");
-        details.add(legacy(NamedTextColor.AQUA, "") + "Click to view milestone enchantment choices.");
-        details.add(legacy(NamedTextColor.GRAY, "") + "Use this exact item to keep progressing it.");
-        inventory.setItem(slot, button(item.getType(), legacy(NamedTextColor.GOLD, "") + label,
-                details.toArray(String[]::new)));
+        EquipmentMasteryMenuRenderer.render(player, plugin.getEquipmentMasteryModule().service(),
+                returnTarget, equipmentMasteryRendererContext());
     }
 
     private void handleEquipmentMasteryClick(Player player, int returnTarget, int slot) {
@@ -4675,58 +4596,44 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         ItemStack item = equipmentMasteryItem(player, itemKey);
         var mastery = module.service();
-        var progress = mastery.progress(item);
-        if (progress == null) {
+        if (mastery.progress(item) == null) {
             openEquipmentMastery(player, returnTarget);
             return;
         }
-        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY_REWARDS, returnTarget,
-                legacy(NamedTextColor.DARK_PURPLE, "") + "Mastery Enchantment Choices", MENU_SIZE, itemKey);
-        inventory.setItem(4, button(Material.ENCHANTED_BOOK,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + item.getType().name().replace('_', ' '),
-                "Mastery level: " + progress.level(),
-                "Choose one compatible enchantment at each unlocked milestone.",
-                "A choice is permanent for this individual item."));
-        putMasteryRewardChoices(inventory, 11, 12, item, mastery, 5);
-        putMasteryRewardChoices(inventory, 14, 15, item, mastery, 10);
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Equipment Mastery."));
-        player.openInventory(inventory);
+        EquipmentMasteryMenuRenderer.renderRewards(player, item, mastery, returnTarget, itemKey,
+                equipmentMasteryRendererContext());
     }
 
-    private void putMasteryRewardChoices(Inventory inventory, int firstSlot, int secondSlot,
-                                         ItemStack item,
-                                         com.platinum.core.item.EquipmentMasteryService mastery,
-                                         int milestone) {
-        String selected = mastery.selectedReward(item, milestone);
-        if (selected != null) {
-            inventory.setItem(firstSlot, button(Material.ENCHANTED_BOOK,
-                    legacy(NamedTextColor.GREEN, "") + "Level " + milestone + " reward selected",
-                    selected.replace('_', ' '), "This item's milestone choice is already claimed."));
-            return;
-        }
-        if (!mastery.hasRewardChoiceAvailable(item, milestone)) {
-            inventory.setItem(firstSlot, button(Material.BOOK,
-                    legacy(NamedTextColor.GRAY, "") + "Level " + milestone + " milestone",
-                    "Reach mastery level " + milestone + " to unlock this choice."));
-            return;
-        }
-        List<com.platinum.core.item.EquipmentMasteryService.RewardChoice> choices =
-                mastery.rewardChoices(item, milestone);
-        if (choices.isEmpty()) {
-            inventory.setItem(firstSlot, button(Material.BOOK,
-                    legacy(NamedTextColor.GRAY, "") + "No compatible choices",
-                    "Existing enchantments prevent the available milestone options."));
-            return;
-        }
-        int[] slots = {firstSlot, secondSlot};
-        for (int i = 0; i < choices.size() && i < slots.length; i++) {
-            var choice = choices.get(i);
-            inventory.setItem(slots[i], button(Material.ENCHANTED_BOOK,
-                    legacy(NamedTextColor.GOLD, "") + choice.displayName(),
-                    "Level " + milestone + " reward",
-                    "Click to apply " + choice.displayName() + " I to this item."));
-        }
+    private EquipmentMasteryMenuRenderer.Context equipmentMasteryRendererContext() {
+        return new EquipmentMasteryMenuRenderer.Context() {
+            @Override
+            public Inventory masteryInventory(int returnTarget) {
+                return createInventory(MenuPage.EQUIPMENT_MASTERY, returnTarget,
+                        legacy(NamedTextColor.DARK_PURPLE, "") + "Equipment Mastery");
+            }
+
+            @Override
+            public Inventory rewardsInventory(int returnTarget, String itemKey) {
+                return createInventory(MenuPage.EQUIPMENT_MASTERY_REWARDS, returnTarget,
+                        legacy(NamedTextColor.DARK_PURPLE, "") + "Mastery Enchantment Choices",
+                        MENU_SIZE, itemKey);
+            }
+
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String value) {
+                return PlatinumMenu.this.legacy(color, value);
+            }
+
+            @Override
+            public String progressBar(double percent) {
+                return PlatinumMenu.this.progressBar(percent);
+            }
+        };
     }
 
     private void handleEquipmentMasteryRewardClick(Player player, int returnTarget,
