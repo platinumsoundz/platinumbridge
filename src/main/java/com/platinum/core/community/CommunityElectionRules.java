@@ -6,6 +6,11 @@ import java.util.Map;
 public final class CommunityElectionRules {
     private CommunityElectionRules() { }
 
+    /** Only the current nation owner may start or finalize its leadership election. */
+    public static boolean mayManageNationElection(java.util.UUID actor, java.util.UUID currentOwner) {
+        return actor != null && currentOwner != null && actor.equals(currentOwner);
+    }
+
     /** Only the current mayor may finalize a town election. */
     public static boolean mayFinalizeTownElection(java.util.UUID actor, java.util.UUID currentMayor) {
         return actor != null && currentMayor != null && actor.equals(currentMayor);
