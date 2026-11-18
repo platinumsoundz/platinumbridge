@@ -1,3 +1,9 @@
+## Verification note — GitHub Actions
+
+- GitHub Actions automatically triggered the configured Gradle build workflow on source pushes to this branch. The latest code-triggered run (commit 2bcc41dc3c7659840a4c37f28eaeee3fc5c250c0) concluded `failure` within seconds.
+- The GitHub job reported no step summaries, and the workflow-job log download endpoint returned a missing-log response. The failure therefore could not be attributed to a Java compile/test error from available evidence.
+- Treat this branch as not build-verified until a successful Gradle run is obtained locally or through a functioning Actions runner. Do not interpret the red workflow result as proof that the source changes themselves are the cause.
+
 ## Community leadership transfer hardening
 
 - Added an explicit party leadership transfer confirmation; the exact party UUID and chosen successor are carried into the confirmation handler.
