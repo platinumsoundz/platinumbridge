@@ -18,7 +18,7 @@ public final class StaffRecordsMenuRenderer{
  }
  public static void renderReports(Inventory inventory,PageSnapshot snapshot,Context context){
   Objects.requireNonNull(inventory);Objects.requireNonNull(snapshot);Objects.requireNonNull(context);
-  for(int i=0;i<snapshot.entries().size();i++){ReportEntry e=snapshot.reports().get(i);
+  for(int i=0;i<snapshot.reports().size();i++){ReportEntry e=snapshot.reports().get(i);
    inventory.setItem(9+i,context.button(Material.PAPER,context.legacy(NamedTextColor.RED,"")+e.target()+" • "+e.reporter(),
     e.reason(),"Submitted: "+e.submittedAt(),"Click to mark reviewed/resolved."));}
   if(snapshot.entries().isEmpty())inventory.setItem(22,context.button(Material.LIME_DYE,context.legacy(NamedTextColor.GREEN,"")+"No Open Reports"));
