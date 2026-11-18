@@ -1581,6 +1581,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.QUESTS, 0,
                 legacy(NamedTextColor.GOLD, "") + "Activity Board • Quests & Challenges", 54);
         var service = plugin.getQuestModule().service();
+        List<QuestBoardMenuRenderer.QuestEntry> questEntries = new ArrayList<>();
+        List<QuestBoardMenuRenderer.ChallengeEntry> challengeEntries = new ArrayList<>();
         long activeQuests = 0L;
         long completedQuests = 0L;
         long activeChallenges = 0L;
@@ -1588,24 +1590,21 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             var states = service.states(player);
             activeQuests = states.stream().filter(state -> state.accepted() && !state.completed()).count();
             completedQuests = states.stream().filter(state -> state.completed()).count();
-            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23};
-            for (int i = 0; i < states.size() && i < slots.length; i++) {
-                var state = states.get(i);
+            for (var state : states.stream().limit(13).toList()) {
                 var quest = state.quest();
                 String status = state.completed() ? legacy(NamedTextColor.GREEN, "") + "COMPLETED"
                         : state.accepted() ? legacy(NamedTextColor.YELLOW, "") + "IN PROGRESS"
                         : state.available() ? legacy(NamedTextColor.GRAY, "") + "NOT ACCEPTED"
                         : legacy(NamedTextColor.RED, "") + "LOCKED • PREREQUISITE";
-                inventory.setItem(slots[i], button(state.completed() ? Material.LIME_DYE : quest.icon(),
-                        legacy(NamedTextColor.GOLD, "") + quest.title(), quest.description(),
-                        "Progress: " + state.progress() + "/" + quest.target(),
-                        "Reward: " + quest.rewardXp() + " Platinum XP", status,
-                        state.completed() ? "Already completed"
-                                : state.accepted() ? "Click to abandon"
-                                : state.available() ? "Click to accept"
-                                : "Complete first: " + service.prerequisites(quest.id()).stream()
-                                        .map(com.platinum.core.quest.QuestPrerequisiteRules::displayName)
-                                        .collect(java.util.stream.Collectors.joining(", "))));
+                String actionHint = state.completed() ? "Already completed"
+                        : state.accepted() ? "Click to abandon"
+                        : state.available() ? "Click to accept"
+                        : "Complete first: " + service.prerequisites(quest.id()).stream()
+                                .map(com.platinum.core.quest.QuestPrerequisiteRules::displayName)
+                                .collect(java.util.stream.Collectors.joining(", "));
+                questEntries.add(new QuestBoardMenuRenderer.QuestEntry(
+                        quest.icon(), quest.title(), quest.description(), state.progress(),
+                        quest.target(), quest.rewardXp(), state.completed(), status, actionHint));
             }
         } catch (RuntimeException failure) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your quest data could not be loaded.");
@@ -1613,19 +1612,16 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         try {
             var challenges = service.challengeStates(player);
             activeChallenges = challenges.stream().filter(state -> !state.completed()).count();
-            int[] challengeSlots = {24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 44, 45, 46, 47, 48, 50, 51, 52, 53};
-            for (int i = 0; i < challenges.size() && i < challengeSlots.length; i++) {
-                var state = challenges.get(i);
+            for (var state : challenges.stream().limit(25).toList()) {
                 var challenge = state.challenge();
-                inventory.setItem(challengeSlots[i], button(state.completed() ? Material.LIME_DYE : challenge.icon(),
-                        legacy(NamedTextColor.AQUA, "") + challenge.title(), challenge.description(),
-                        "Progress: " + state.progress() + "/" + challenge.target(),
-                        "Reward: " + challenge.rewardXp() + " Platinum XP",
-                        state.completed() ? "COMPLETED" : "ACTIVE"));
+                challengeEntries.add(new QuestBoardMenuRenderer.ChallengeEntry(
+                        challenge.icon(), challenge.title(), challenge.description(), state.progress(),
+                        challenge.target(), challenge.rewardXp(), state.completed()));
             }
         } catch (RuntimeException failure) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Challenge data could not be loaded.");
         }
+
         int activeDungeonRuns = plugin.getQuestModule().dungeonRuns().activeCount();
         String activeProfession = "No active job selected";
         try {
@@ -1637,32 +1633,28 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         + " • Level " + profession.level();
             }
         } catch (Exception ignored) { }
-        inventory.setItem(40, button(Material.COMPASS, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Activity Overview",
-                "Active job: " + activeProfession,
-                "Active quests: " + activeQuests, "Completed quests: " + completedQuests,
-                "Active rotating challenges: " + activeChallenges,
-                "Dungeon lobbies/runs: " + activeDungeonRuns,
-                "World-event contributions advance your Community Spirit quest.",
-                "Guild goals share progress from the same objective events; view Community Hub for guild details.",
-                "Crypt and arena wave challenges are available below.",
-                "Runs use safe loaded ground only; no dungeon map is generated or blocks changed."));
         boolean cryptEnabled = plugin.getConfig().getBoolean("core.dungeons.enabled", false);
-        boolean arenaEnabled = cryptEnabled && plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false);
-        inventory.setItem(41, button(cryptEnabled ? Material.COBWEB : Material.GRAY_STAINED_GLASS_PANE,
-                (cryptEnabled ? legacy(NamedTextColor.GOLD, "") : legacy(NamedTextColor.GRAY, "")) + "Expedition • Forgotten Crypt",
-                cryptEnabled ? "Three cooperative enemy waves." : "Disabled until disposable staging acceptance.",
-                "Create a public lobby or invite nearby players to a private lobby.",
-                "Uses already-loaded safe ground; no blocks or terrain are changed."));
-        inventory.setItem(42, button(arenaEnabled ? Material.IRON_SWORD : Material.GRAY_STAINED_GLASS_PANE,
-                (arenaEnabled ? legacy(NamedTextColor.RED, "") : legacy(NamedTextColor.GRAY, "")) + "Arena Trial",
-                arenaEnabled ? "Three cooperative enemy waves with an alternate enemy mix."
-                        : "Disabled until its parent dungeon feature and arena gate are enabled.",
-                "Create a public lobby or invite nearby players to a private lobby.",
-                "Uses already-loaded safe ground; no blocks or terrain are changed."));
-        inventory.setItem(43, button(Material.NETHER_STAR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Achievements",
-                "View your unlocked milestones."));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        boolean arenaEnabled = cryptEnabled
+                && plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false);
+        QuestBoardMenuRenderer.render(inventory, new QuestBoardMenuRenderer.Snapshot(
+                questEntries, challengeEntries, activeQuests, completedQuests, activeChallenges,
+                activeDungeonRuns, activeProfession, cryptEnabled, arenaEnabled),
+                questBoardRendererContext());
         player.openInventory(inventory);
+    }
+
+    private QuestBoardMenuRenderer.Context questBoardRendererContext() {
+        return new QuestBoardMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleQuestClick(Player player, int slot) {
