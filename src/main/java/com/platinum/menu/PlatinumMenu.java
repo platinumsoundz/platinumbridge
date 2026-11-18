@@ -2904,20 +2904,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var entries = service.blockHistory(player.getUniqueId(), safePage * 36, 36);
         Inventory inventory = createInventory(MenuPage.BLOCK_HISTORY, safePage,
                 legacy(NamedTextColor.DARK_AQUA, "") + "Your Block History • " + (safePage + 1) + "/" + pageCount, 54);
-        for (int index = 0; index < entries.size(); index++) {
-            var entry = entries.get(index);
-            inventory.setItem(9 + index, button(
-                    "BLOCK".equals(entry.action()) ? Material.BARRIER : Material.SHIELD,
-                    legacy("BLOCK".equals(entry.action()) ? NamedTextColor.RED : NamedTextColor.GREEN, "")
-                            + entry.action() + " • " + offlineName(entry.target().toString()),
-                    "Recorded: " + java.time.Instant.ofEpochMilli(entry.createdAt()),
-                    "This history is visible only to your account."));
-        }
-        if (entries.isEmpty()) inventory.setItem(22, button(Material.BOOK,
-                legacy(NamedTextColor.GRAY, "") + "No Block History Yet"));
-        if (safePage > 0) inventory.setItem(48, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
-        if (safePage + 1 < pageCount) inventory.setItem(50, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+        List<StaffRecordsMenuRenderer.BlockEntry> visible=entries.stream().map(entry ->
+                new StaffRecordsMenuRenderer.BlockEntry(entry.action(),offlineName(entry.target().toString()),
+                        java.time.Instant.ofEpochMilli(entry.createdAt()).toString())).toList();
+        StaffRecordsMenuRenderer.renderBlockHistory(inventory,
+                new StaffRecordsMenuRenderer.BlockPageSnapshot(safePage,pageCount,visible),staffRecordsRendererContext());
         player.openInventory(inventory);
     }
 
@@ -3300,21 +3291,26 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
+    private DeveloperCentreMenuRenderer.Context developerCentreRendererContext(){
+        return new DeveloperCentreMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     private void openDeveloperCentre(Player player){
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
                 && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(legacy(NamedTextColor.RED, "")+"Developer permission required.");return;}
         Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,legacy(NamedTextColor.DARK_PURPLE, "")+"Developer Centre");
-        if(plugin.getCapabilityService().allows(player,"developer.spawn.edit")&&moduleEnabled("spawn-village")
-                &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true))
-            inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.LIGHT_PURPLE, "")+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
-        if(plugin.getCapabilityService().allows(player,"admin.panel"))
-            inventory.setItem(12,button(Material.COMPARATOR,legacy(NamedTextColor.GOLD, "")+"Admin & RPG Systems","Open feature and server controls."));
-        if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
-            inventory.setItem(14,button(Material.REDSTONE,legacy(NamedTextColor.RED, "")+"Diagnostics","Review warnings, errors and recovery status."));
-        if(canReviewReports(player)&&moduleEnabled("community")
-                &&plugin.getConfig().getBoolean("core.community.reports.enabled",true))
-            inventory.setItem(16,button(Material.PAPER,legacy(NamedTextColor.RED, "")+"Player Reports","Review and resolve private player reports."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        DeveloperCentreMenuRenderer.render(inventory,new DeveloperCentreMenuRenderer.Snapshot(
+                plugin.getCapabilityService().allows(player,"developer.spawn.edit")&&moduleEnabled("spawn-village")
+                        &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true),
+                plugin.getCapabilityService().allows(player,"admin.panel"),
+                plugin.getCapabilityService().allows(player,"developer.diagnostics"),
+                canReviewReports(player)&&moduleEnabled("community")
+                        &&plugin.getConfig().getBoolean("core.community.reports.enabled",true)),
+                developerCentreRendererContext());
+        player.openInventory(inventory);
     }
     private void handleDeveloperCentreClick(Player player,int slot){
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
