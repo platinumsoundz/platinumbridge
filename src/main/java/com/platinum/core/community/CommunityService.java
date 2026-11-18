@@ -649,9 +649,12 @@ public final class CommunityService implements Listener {
         return saved;
     }
     public synchronized boolean transferPartyLeadership(Player owner,UUID target) {
-        if(owner==null||target==null)return false;
+        return owner != null && transferPartyLeadership(owner,target,partyLeader(owner.getUniqueId()));
+    }
+    public synchronized boolean transferPartyLeadership(Player owner,UUID target,UUID expectedPartyLeader) {
+        if(owner==null||target==null||expectedPartyLeader==null)return false;
         UUID currentLeader=partyLeader(owner.getUniqueId());
-        if(currentLeader==null||!currentLeader.equals(owner.getUniqueId())
+        if(!expectedPartyLeader.equals(currentLeader)||!currentLeader.equals(owner.getUniqueId())
                 ||target.equals(owner.getUniqueId()))return false;
         YamlConfiguration y=copy();
         String currentPath="parties."+currentLeader;
