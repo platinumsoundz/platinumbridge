@@ -148,4 +148,50 @@ class GuildBankRequestJournalTest {
                 "deposit", new BigDecimal("1.00"), 100L));
         assertEquals("requests: [", Files.readString(file));
     }
+
+    @Test
+    void failedIntentPersistenceDoesNotLeaveAnInMemoryRequest() throws Exception {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        GuildBankRequestJournal journal = journal(file);
+        Path protectedTarget = temporaryDirectory.resolve("protected-intent-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.createDirectories(file.getParent());
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are unavailable in this test environment.");
+        }
+
+        assertFalse(journal.begin(UUID.randomUUID(), UUID.randomUUID(),
+                "deposit", new BigDecimal("5.00"), 100L));
+        assertFalse(journal.available());
+        assertTrue(journal.snapshot().isEmpty());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
+    }
+
+    @Test
+    void failedTerminalClearRestoresTheReceiptInMemory() throws Exception {
+        Path file = temporaryDirectory.resolve("guild-bank").resolve("requests.yml");
+        UUID member = UUID.randomUUID();
+        UUID guild = UUID.randomUUID();
+        GuildBankRequestJournal journal = journal(file);
+        assertTrue(journal.begin(member, guild, "deposit", new BigDecimal("5.00"), 100L));
+        assertTrue(journal.markProcessing(member, guild, 110L));
+        assertTrue(journal.markCommitted(member, guild, 120L));
+
+        Path protectedTarget = temporaryDirectory.resolve("protected-clear-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.delete(file);
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are unavailable in this test environment.");
+        }
+
+        assertFalse(journal.clearTerminal(member, guild));
+        assertFalse(journal.available());
+        assertEquals(GuildBankRequestJournal.Status.COMMITTED, journal.find(member, guild).status());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
+    }
+
 }
