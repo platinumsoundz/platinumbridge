@@ -2,12 +2,12 @@
 
 > Generated from repository paths by tools/project_index.py. Navigation aid only; inspect source and tests before making claims. Do not edit by hand.
 
-- Main Java files: **507**
-- Test Java files: **336**
-- Markdown documents: **390**
+- Main Java files: **516**
+- Test Java files: **341**
+- Markdown documents: **392**
 - Main resources: **4**
 - GitHub workflows: **5**
-- Configuration entries: **1312**
+- Configuration entries: **1292**
 - Reference JARs (not build dependencies): **52**
 
 ## Main source map
@@ -223,9 +223,11 @@
 | com.platinum.core.integration | PluginLookup | [src/main/java/com/platinum/core/integration/PluginLookup.java](../../src/main/java/com/platinum/core/integration/PluginLookup.java) |
 | com.platinum.core.integration | PluginMetadata | [src/main/java/com/platinum/core/integration/PluginMetadata.java](../../src/main/java/com/platinum/core/integration/PluginMetadata.java) |
 | com.platinum.core.integration | ViaVersionAdapter | [src/main/java/com/platinum/core/integration/ViaVersionAdapter.java](../../src/main/java/com/platinum/core/integration/ViaVersionAdapter.java) |
+| com.platinum.core.item | EquipmentMasteryBlockRules | [src/main/java/com/platinum/core/item/EquipmentMasteryBlockRules.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryBlockRules.java) |
 | com.platinum.core.item | EquipmentMasteryCombatRules | [src/main/java/com/platinum/core/item/EquipmentMasteryCombatRules.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryCombatRules.java) |
 | com.platinum.core.item | EquipmentMasteryModule | [src/main/java/com/platinum/core/item/EquipmentMasteryModule.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryModule.java) |
 | com.platinum.core.item | EquipmentMasteryService | [src/main/java/com/platinum/core/item/EquipmentMasteryService.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryService.java) |
+| com.platinum.core.item | EquipmentMasteryWeaponLookupRules | [src/main/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRules.java](../../src/main/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRules.java) |
 | com.platinum.core.item | ItemIdentityService | [src/main/java/com/platinum/core/item/ItemIdentityService.java](../../src/main/java/com/platinum/core/item/ItemIdentityService.java) |
 | com.platinum.core.item | ItemModule | [src/main/java/com/platinum/core/item/ItemModule.java](../../src/main/java/com/platinum/core/item/ItemModule.java) |
 | com.platinum.core.item | ItemRarityRules | [src/main/java/com/platinum/core/item/ItemRarityRules.java](../../src/main/java/com/platinum/core/item/ItemRarityRules.java) |
@@ -365,6 +367,7 @@
 | com.platinum.core.quest | ProfileRewardTransaction | [src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java](../../src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java) |
 | com.platinum.core.quest | PuzzleCourseService | [src/main/java/com/platinum/core/quest/PuzzleCourseService.java](../../src/main/java/com/platinum/core/quest/PuzzleCourseService.java) |
 | com.platinum.core.quest | QuestChallengeAvailabilityRules | [src/main/java/com/platinum/core/quest/QuestChallengeAvailabilityRules.java](../../src/main/java/com/platinum/core/quest/QuestChallengeAvailabilityRules.java) |
+| com.platinum.core.quest | QuestChallengeProgressRules | [src/main/java/com/platinum/core/quest/QuestChallengeProgressRules.java](../../src/main/java/com/platinum/core/quest/QuestChallengeProgressRules.java) |
 | com.platinum.core.quest | QuestModule | [src/main/java/com/platinum/core/quest/QuestModule.java](../../src/main/java/com/platinum/core/quest/QuestModule.java) |
 | com.platinum.core.quest | QuestObjectiveRules | [src/main/java/com/platinum/core/quest/QuestObjectiveRules.java](../../src/main/java/com/platinum/core/quest/QuestObjectiveRules.java) |
 | com.platinum.core.quest | QuestPrerequisiteRules | [src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java](../../src/main/java/com/platinum/core/quest/QuestPrerequisiteRules.java) |
@@ -515,9 +518,15 @@
 | com.platinum.mechanics | GrappleHandler | [src/main/java/com/platinum/mechanics/GrappleHandler.java](../../src/main/java/com/platinum/mechanics/GrappleHandler.java) |
 | com.platinum.mechanics | StepCounterHandler | [src/main/java/com/platinum/mechanics/StepCounterHandler.java](../../src/main/java/com/platinum/mechanics/StepCounterHandler.java) |
 | com.platinum.menu | CategoryMenuAvailability | [src/main/java/com/platinum/menu/CategoryMenuAvailability.java](../../src/main/java/com/platinum/menu/CategoryMenuAvailability.java) |
+| com.platinum.menu | CharacterBuildMenuRenderer | [src/main/java/com/platinum/menu/CharacterBuildMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterBuildMenuRenderer.java) |
+| com.platinum.menu | CharacterProfileMenuRenderer | [src/main/java/com/platinum/menu/CharacterProfileMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterProfileMenuRenderer.java) |
+| com.platinum.menu | CharacterProgressionMenuRenderer | [src/main/java/com/platinum/menu/CharacterProgressionMenuRenderer.java](../../src/main/java/com/platinum/menu/CharacterProgressionMenuRenderer.java) |
+| com.platinum.menu | CharacterSkillsMenuComponent | [src/main/java/com/platinum/menu/CharacterSkillsMenuComponent.java](../../src/main/java/com/platinum/menu/CharacterSkillsMenuComponent.java) |
+| com.platinum.menu | EquipmentMasteryMenuRenderer | [src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java](../../src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java) |
 | com.platinum.menu | MenuItemSafetyRules | [src/main/java/com/platinum/menu/MenuItemSafetyRules.java](../../src/main/java/com/platinum/menu/MenuItemSafetyRules.java) |
 | com.platinum.menu | MenuNavigationLayout | [src/main/java/com/platinum/menu/MenuNavigationLayout.java](../../src/main/java/com/platinum/menu/MenuNavigationLayout.java) |
 | com.platinum.menu | PlatinumMenu | [src/main/java/com/platinum/menu/PlatinumMenu.java](../../src/main/java/com/platinum/menu/PlatinumMenu.java) |
+| com.platinum.menu | RpgSettingsMenuRenderer | [src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java](../../src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java) |
 | com.platinum | Platinum | [src/main/java/com/platinum/Platinum.java](../../src/main/java/com/platinum/Platinum.java) |
 | com.platinum.registry | DataCache | [src/main/java/com/platinum/registry/DataCache.java](../../src/main/java/com/platinum/registry/DataCache.java) |
 | com.platinum.skills | SkillsAPI | [src/main/java/com/platinum/skills/SkillsAPI.java](../../src/main/java/com/platinum/skills/SkillsAPI.java) |
@@ -662,8 +671,10 @@
 | com.platinum.core.identity | NetworkStateEnvelopeTest | [src/test/java/com/platinum/core/identity/NetworkStateEnvelopeTest.java](../../src/test/java/com/platinum/core/identity/NetworkStateEnvelopeTest.java) |
 | com.platinum.core.integration | LegacyIntegrationRegistryTest | [src/test/java/com/platinum/core/integration/LegacyIntegrationRegistryTest.java](../../src/test/java/com/platinum/core/integration/LegacyIntegrationRegistryTest.java) |
 | com.platinum.core.integration | PluginInventoryEntryTest | [src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java](../../src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java) |
+| com.platinum.core.item | EquipmentMasteryBlockRulesTest | [src/test/java/com/platinum/core/item/EquipmentMasteryBlockRulesTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryBlockRulesTest.java) |
 | com.platinum.core.item | EquipmentMasteryCombatRulesTest | [src/test/java/com/platinum/core/item/EquipmentMasteryCombatRulesTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryCombatRulesTest.java) |
 | com.platinum.core.item | EquipmentMasteryServiceTest | [src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java) |
+| com.platinum.core.item | EquipmentMasteryWeaponLookupRulesTest | [src/test/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRulesTest.java](../../src/test/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRulesTest.java) |
 | com.platinum.core.item | ItemIdentityServiceTest | [src/test/java/com/platinum/core/item/ItemIdentityServiceTest.java](../../src/test/java/com/platinum/core/item/ItemIdentityServiceTest.java) |
 | com.platinum.core.item | ItemRarityRulesTest | [src/test/java/com/platinum/core/item/ItemRarityRulesTest.java](../../src/test/java/com/platinum/core/item/ItemRarityRulesTest.java) |
 | com.platinum.core.marketplace | MarketplaceLedgerTest | [src/test/java/com/platinum/core/marketplace/MarketplaceLedgerTest.java](../../src/test/java/com/platinum/core/marketplace/MarketplaceLedgerTest.java) |
@@ -750,6 +761,7 @@
 | com.platinum.core.quest | DragonStewardshipLedgerTest | [src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java](../../src/test/java/com/platinum/core/quest/DragonStewardshipLedgerTest.java) |
 | com.platinum.core.quest | ProfileRewardTransactionTest | [src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java](../../src/test/java/com/platinum/core/quest/ProfileRewardTransactionTest.java) |
 | com.platinum.core.quest | QuestChallengeAvailabilityRulesTest | [src/test/java/com/platinum/core/quest/QuestChallengeAvailabilityRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestChallengeAvailabilityRulesTest.java) |
+| com.platinum.core.quest | QuestChallengeProgressRulesTest | [src/test/java/com/platinum/core/quest/QuestChallengeProgressRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestChallengeProgressRulesTest.java) |
 | com.platinum.core.quest | QuestObjectiveRulesTest | [src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestObjectiveRulesTest.java) |
 | com.platinum.core.quest | QuestPrerequisiteRulesTest | [src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java](../../src/test/java/com/platinum/core/quest/QuestPrerequisiteRulesTest.java) |
 | com.platinum.core.quest | QuestRewardPolicyTest | [src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java](../../src/test/java/com/platinum/core/quest/QuestRewardPolicyTest.java) |
@@ -857,8 +869,10 @@
 | com.platinum.core.world | WorldProfileRegistryTest | [src/test/java/com/platinum/core/world/WorldProfileRegistryTest.java](../../src/test/java/com/platinum/core/world/WorldProfileRegistryTest.java) |
 | com.platinum.manager | RewardTransactionLedgerTest | [src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java](../../src/test/java/com/platinum/manager/RewardTransactionLedgerTest.java) |
 | com.platinum.menu | CategoryMenuAvailabilityTest | [src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java](../../src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java) |
+| com.platinum.menu | CharacterSkillsMenuComponentTest | [src/test/java/com/platinum/menu/CharacterSkillsMenuComponentTest.java](../../src/test/java/com/platinum/menu/CharacterSkillsMenuComponentTest.java) |
 | com.platinum.menu | MenuItemSafetyRulesTest | [src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java](../../src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java) |
 | com.platinum.menu | MenuNavigationLayoutTest | [src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java](../../src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java) |
+| com.platinum.menu | RpgSettingsMenuRendererTest | [src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java](../../src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java) |
 | com.platinum | PlatinumConfigResourceGuardTest | [src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java](../../src/test/java/com/platinum/PlatinumConfigResourceGuardTest.java) |
 | com.platinum | PlatinumDiagnosticPathTest | [src/test/java/com/platinum/PlatinumDiagnosticPathTest.java](../../src/test/java/com/platinum/PlatinumDiagnosticPathTest.java) |
 | com.platinum.test | MockBukkitExtension | [src/test/java/com/platinum/test/MockBukkitExtension.java](../../src/test/java/com/platinum/test/MockBukkitExtension.java) |
@@ -1603,6 +1617,9 @@
 | src/main/resources/config.yml | core.skills.rewards.defense-cooldown-seconds | 5 |
 | src/main/resources/config.yml | core.skills.rewards.enchanting-item-xp | 5 |
 | src/main/resources/config.yml | core.skills.rewards.alchemy-brew-xp | 5 |
+| src/main/resources/config.yml | core.skills.rewards.alchemy-brew-cooldown-seconds | 30 |
+| src/main/resources/config.yml | core.skills.rewards.alchemy-throw-cooldown-seconds | 5 |
+| src/main/resources/config.yml | core.skills.rewards.alchemy-consume-cooldown-seconds | 5 |
 | src/main/resources/config.yml | core.skills.rewards.agility-movement-xp | 1 |
 | src/main/resources/config.yml | core.skills.definitions | {} |
 | src/main/resources/config.yml | core.forge.enabled | false |
@@ -2316,29 +2333,6 @@
 | src/main/resources/config.yml | mechanics.wall-run.enabled | true |
 | src/main/resources/config.yml | mechanics.attack.enabled | true |
 | src/main/resources/config.yml | mechanics.attack.sword-multiplier | 1.5 |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.player | "Player" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.progression | "Progress" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.world | "World" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.community | "Community" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.economy | "Economy" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.settings | "Settings" |
-| src/main/resources/messages/en_us.yml | messages.menu.tabs.admin | "Admin" |
-| src/main/resources/messages/en_us.yml | messages.menu.category.current | "Current category" |
-| src/main/resources/messages/en_us.yml | messages.menu.category.switch_to | "Switch to {category}" |
-| src/main/resources/messages/en_us.yml | messages.menu.close.title | "Close Menu" |
-| src/main/resources/messages/en_us.yml | messages.menu.close.description | "Close the Platinum menu." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.profile.title | "Review your profile" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.profile.description | "Check your profile and privacy preferences." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.controls.title | "Explore your controls" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.controls.description | "Learn the menu and available player controls." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.world.title | "Explore the world" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.world.description | "Find the atlas, spawn hub and safe places." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.community.title | "Meet the community" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.community.description | "Review friends, parties, guilds and player safety." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.progression.title | "Understand progression" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.progression.description | "Review skills, professions and progression." |
-| src/main/resources/messages/en_us.yml | messages.onboarding.safety.title | "Review safety and recovery" |
-| src/main/resources/messages/en_us.yml | messages.onboarding.safety.description | "Learn about claims, reports and permanent tombstones." |
 
 ## Documentation
 
@@ -2684,8 +2678,10 @@
 - [PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md](../PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md)
 - [PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md](../PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md)
 - [PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md](../PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md)
+- [PLATINUMBRIDGE_V2_PRIORITY_PILLARS_AND_TEST_MODE_PLAN_2026-11-18.md](../PLATINUMBRIDGE_V2_PRIORITY_PILLARS_AND_TEST_MODE_PLAN_2026-11-18.md)
 - [PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md](../PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md)
 - [PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md](../PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md)
+- [PLATINUMMENU_MODULARISATION_AUDIT_AND_PLAN_2026-11-18.md](../PLATINUMMENU_MODULARISATION_AUDIT_AND_PLAN_2026-11-18.md)
 - [PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md](../PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md)
 - [PLAYER_DATA_AND_UI_AUDIT.md](../PLAYER_DATA_AND_UI_AUDIT.md)
 - [PLAYER_TRADING_SYSTEM.md](../PLAYER_TRADING_SYSTEM.md)
