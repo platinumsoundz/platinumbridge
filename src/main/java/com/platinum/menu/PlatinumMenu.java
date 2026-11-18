@@ -4460,10 +4460,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 legacy(NamedTextColor.GRAY, "") + "Tracked skills: " + skillCount,
                 legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None"
                         : com.platinum.core.profession.ProfessionProgressionLabels.displayName(activeProfession))));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
+        int[] slots = CharacterSkillsMenuComponent.buildNodeSlots();
         int index = 0;
         for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
                 com.platinum.core.profile.CharacterBuildService.Node::id)).toList()) {
+            if (index >= slots.length) break;
             boolean unlocked = service.isUnlocked(profile, node.id());
             boolean canUnlock = service.canUnlock(profile, node.id());
             List<String> lore = new ArrayList<>();
@@ -4651,15 +4652,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             openCharacterBuild(player);
             return;
         }
-        if (List.of(10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22).contains(slot)) {
-            var nodes = service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
-                    com.platinum.core.profile.CharacterBuildService.Node::id)).toList();
-            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
-            int index = -1;
-            for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
-            if (index >= 0 && index < nodes.size()) {
+        var selectedNode = CharacterSkillsMenuComponent.buildNodeAtSlot(service, slot);
+        if (selectedNode != null) {
                 var before = service.snapshot(profile);
-                var result = service.unlock(profile, nodes.get(index).id());
+                var result = service.unlock(profile, selectedNode.id());
                 player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
                         ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
                         : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
