@@ -103,6 +103,22 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void specialisationSlotsResolveAgainstSortedChoicesAndRejectUnusedSlots() {
+        var service = new com.platinum.core.profile.CharacterBuildService(100, 5);
+        var ids = service.specialisations().keySet().stream().sorted().toList();
+
+        assertEquals(ids.get(0), CharacterSkillsMenuComponent.specialisationAtSlot(service, 28));
+        assertEquals(ids.get(1), CharacterSkillsMenuComponent.specialisationAtSlot(service, 29));
+        assertNull(CharacterSkillsMenuComponent.specialisationAtSlot(service, 27));
+        assertNull(CharacterSkillsMenuComponent.specialisationAtSlot(service, 34));
+        assertEquals(6, CharacterSkillsMenuComponent.specialisationSlots().length);
+
+        int[] exposedSlots = CharacterSkillsMenuComponent.specialisationSlots();
+        exposedSlots[0] = 44;
+        assertEquals(28, CharacterSkillsMenuComponent.specialisationSlots()[0]);
+    }
+
+    @Test
     void professionPresentationIsSortedAndDoesNotMigrateOrChangeActiveJob() {
         var service = new com.platinum.core.profession.ProfessionProgressionService(
                 50L, 25L, 100, Set.of("miner", "farmer", "fisher"));
