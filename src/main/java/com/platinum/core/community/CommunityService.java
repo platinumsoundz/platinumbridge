@@ -859,9 +859,12 @@ public final class CommunityService implements Listener {
         return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,GuildProgression.nextLevelThreshold(level));
     }
     public synchronized boolean transferGuildLeadership(Player owner,UUID target) {
-        if(owner==null||target==null||target.equals(owner.getUniqueId()))return false;
+        return owner != null && transferGuildLeadership(owner,target,guildId(owner.getUniqueId()));
+    }
+    public synchronized boolean transferGuildLeadership(Player owner,UUID target,UUID expectedGuildId) {
+        if(owner==null||target==null||expectedGuildId==null||target.equals(owner.getUniqueId()))return false;
         UUID id=guildId(owner.getUniqueId());
-        if(id==null)return false;
+        if(id==null||!expectedGuildId.equals(id))return false;
         String path="guilds."+id;
         YamlConfiguration y=copy();
         String currentOwner=y.getString(path+".owner","");
