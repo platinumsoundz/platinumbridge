@@ -30,4 +30,11 @@ class PartyTravelRulesTest {
         assertFalse(PartyTravelRules.mayComplete(true, true, true, true, true, true));
         assertFalse(PartyTravelRules.mayComplete(true, true, true, true, false, false));
     }
+    @Test void partyTravelRejectsBlockedRelationshipsAndStaleLeaders() {
+        assertFalse(PartyTravelRules.mayOffer(true, true, true, true, false, false));
+        assertFalse(PartyTravelRules.mayAccept(true, true, true, true, false, true, false, true));
+        assertFalse(PartyTravelRules.mayAccept(true, true, true, true, false, true, true, false));
+        assertFalse(PartyTravelRules.mayComplete(true, true, true, true, false, true, false, true));
+        assertFalse(PartyTravelRules.mayComplete(true, true, true, true, false, true, true, false));
+    }
 }
