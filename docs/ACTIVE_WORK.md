@@ -1,3 +1,10 @@
+## Invitation menus only show actions the recipient can currently accept
+
+- Party and guild invite lists are now hidden when the recipient has already joined a party or guild.
+- Faction and town invitation lists are hidden when the recipient is already a member of one.
+- Nation invitations are shown only to the current town mayor, matching the service rule that only the mayor can accept a nation invitation.
+- These are menu/read-side safeguards; the service acceptance methods continue to enforce membership and leadership independently.
+
 ## Pending invitation visibility follows current social permissions
 
 - Party and guild invitation lists now suppress stale invitations whose party/guild no longer exists under the invited leader/owner, and invitations where the recipient and current leader/owner are blocked in either direction.
