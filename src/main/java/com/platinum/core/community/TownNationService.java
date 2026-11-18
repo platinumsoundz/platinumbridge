@@ -50,6 +50,7 @@ public final class TownNationService {
             try {
                 UUID townId = UUID.fromString(id);
                 UUID mayor = UUID.fromString(yaml.getString(root + ".mayor", ""));
+                if (!yaml.getStringList(root + ".members").contains(mayor.toString())) return null;
                 String nationRaw = yaml.getString(root + ".nation-id");
                 UUID nationId = nationRaw == null ? null : UUID.fromString(nationRaw);
                 String role = GuildRoleRules.normalize(yaml.getString(root + ".roles." + playerId,
@@ -241,7 +242,8 @@ public final class TownNationService {
                 UUID townId=UUID.fromString(value);
                 UUID mayor=UUID.fromString(yaml.getString("towns."+townId+".mayor",""));
                 if(yaml.contains("towns."+townId+".mayor")
-                        &&plugin.getCommunityModule().service().mayInteract(playerId,mayor))
+                        && isValidTownMayor(yaml, townId, mayor)
+                        && plugin.getCommunityModule().service().mayInteract(playerId,mayor))
                     result.add(townId);
             } catch (IllegalArgumentException ignored) { }
         }
@@ -259,10 +261,11 @@ public final class TownNationService {
         final UUID townMayor;
         try { townMayor = UUID.fromString(yaml.getString(root + ".mayor", "")); }
         catch (IllegalArgumentException invalid) { return false; }
-        if (!plugin.getCommunityModule().service().mayInteract(actor.getUniqueId(), townMayor)) return false;
+        if (!isValidTownMayor(yaml, townId, townMayor)
+                || !plugin.getCommunityModule().service().mayInteract(actor.getUniqueId(), townMayor)) return false;
         if (!invites.remove(townId.toString()) || members.isEmpty()
                 || members.contains(actor.getUniqueId().toString())
-                || members.size() >= MAXIMUM_TOWN_MEMBERS || !yaml.contains(root + ".mayor")) return false;
+                || members.size() >= MAXIMUM_TOWN_MEMBERS) return false;
         members.add(actor.getUniqueId().toString());
         yaml.set(invitePath, invites);
         yaml.set(root + ".members", members);
@@ -405,7 +408,8 @@ public final class TownNationService {
         final UUID targetMayor;
         try { targetMayor = UUID.fromString(yaml.getString(townRoot + ".mayor", "")); }
         catch (IllegalArgumentException invalid) { return false; }
-        if (!plugin.getCommunityModule().service().mayInteract(nationOwner.getUniqueId(), targetMayor)
+        if (!isValidTownMayor(yaml, targetTownId, targetMayor)
+                || !plugin.getCommunityModule().service().mayInteract(nationOwner.getUniqueId(), targetMayor)
                 || yaml.getString(townRoot + ".nation-id") != null
                 || yaml.getStringList("nations." + nation.id() + ".towns").contains(targetTownId.toString())
                 || yaml.getStringList("nations." + nation.id() + ".towns").size() >= MAXIMUM_NATION_TOWNS) return false;
@@ -526,6 +530,14 @@ public final class TownNationService {
         yaml.set(root + ".owner", newOwner);
         yaml.set(election, null);
         return save(yaml, nationOwner, "nation.election.result", winnerTown);
+    }
+
+    private static boolean isValidTownMayor(YamlConfiguration yaml, UUID townId, UUID mayorId) {
+        if (yaml == null || townId == null || mayorId == null) return false;
+        String root = "towns." + townId;
+        return yaml.contains(root + ".mayor")
+                && mayorId.toString().equals(yaml.getString(root + ".mayor", ""))
+                && yaml.getStringList(root + ".members").contains(mayorId.toString());
     }
 
     private static boolean isValidNationTown(YamlConfiguration yaml, UUID nationId, String townId) {
