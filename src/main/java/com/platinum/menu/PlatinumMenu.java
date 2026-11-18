@@ -4129,30 +4129,23 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.MOVEMENT, legacy(NamedTextColor.DARK_GREEN, "") + "Movement & Freerunning");
         int agility = (int) Math.max(1, Math.round(plugin.getSkillLevel(player, "agility", 1.0D)));
-        inventory.setItem(4, button(Material.FEATHER, legacy(NamedTextColor.AQUA, "") + "Movement Progression",
-                "Platinum Level: " + profile.level(), "Agility Level: " + agility,
-                "Abilities consume stamina and have individual cooldowns."));
         String[] ids = {"double_jump", "combat_roll", "floor_slide", "air_dash", "wall_jump"};
         String[] labels = {"Double Jump", "Combat Roll", "Floor Slide", "Air Dash", "Wall Jump"};
         Material[] icons = {Material.FEATHER, Material.LEATHER_BOOTS, Material.SLIME_BLOCK, Material.FIREWORK_ROCKET, Material.IRON_BOOTS};
         String[] keys = {"double-jump", "combat-roll", "sliding", "air-dash", "wall-jumping"};
-        int[] slots = {10, 12, 14, 16, 22};
+        int[] slots = MovementHudMenuRenderer.movementSlots();
+        List<MovementHudMenuRenderer.MovementAbilityEntry> abilities = new ArrayList<>();
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
             boolean enabled = plugin.getConfig().getBoolean("core.movement.freerunning." + keys[i], false);
             int overall = plugin.getConfig().getInt("core.progression.ability-unlocks." + id, 1);
             int agilityRequired = plugin.getConfig().getInt("core.movement.unlocks." + id.replace('_', '-'), 1);
-            boolean unlocked = profile.hasAbility(id);
-            String status = !enabled ? legacy(NamedTextColor.GRAY, "") + "Disabled by server"
-                    : profile.level() < overall ? legacy(NamedTextColor.RED, "") + "Platinum Lv. " + overall + " required"
-                    : agility < agilityRequired ? legacy(NamedTextColor.YELLOW, "") + "Agility Lv. " + agilityRequired + " required"
-                    : !unlocked ? legacy(NamedTextColor.YELLOW, "") + "Unlock pending profile sync" : legacy(NamedTextColor.GREEN, "") + "UNLOCKED";
-            inventory.setItem(slots[i], button(enabled && unlocked ? icons[i] : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + labels[i] + " • " + status,
-                    "Platinum level: " + overall, "Agility level: " + agilityRequired,
-                    "Use your normal jump/sneak controls in-game."));
+            abilities.add(new MovementHudMenuRenderer.MovementAbilityEntry(
+                    slots[i], labels[i], icons[i], enabled, overall, agilityRequired, profile.hasAbility(id)));
         }
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to World & Adventure."));
+        MovementHudMenuRenderer.renderMovement(inventory,
+                new MovementHudMenuRenderer.MovementSnapshot(profile.level(), agility, abilities),
+                movementHudMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -4160,24 +4153,26 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (!moduleEnabled("hud")) { unavailable(player, "The HUD module is disabled."); return; }
         Inventory inventory = createInventory(MenuPage.HUD_SETTINGS, legacy(NamedTextColor.DARK_AQUA, "") + "HUD & Display Settings");
         var hud = plugin.getHudModule();
-        inventory.setItem(11, button(hud.sidebarEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Sidebar: " + (hud.sidebarEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                "Cash, level, XP, Agility, thirst and stamina.",
-                "Click to toggle for your player."));
-        inventory.setItem(13, button(hud.healthEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Player Health Display: " + (hud.healthEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                "Show other players' health beneath their names.", "Also adds your current/max HP to your sidebar."));
-        inventory.setItem(15, button(hud.nameplatesEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                "Show your Platinum overall level above your name.",
-                "Click to toggle for your player."));
-        inventory.setItem(17, button(hud.mobTrackerEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Mob Tracker Bar: " + (hud.mobTrackerEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                "Track the nearest hostile mob with a personal boss bar.",
-                "Includes rank, level and current health.",
-                "This setting affects only your own display."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Settings & Help."));
+        MovementHudMenuRenderer.renderHudSettings(inventory,
+                new MovementHudMenuRenderer.HudSettingsSnapshot(
+                        hud.sidebarEnabled(player), hud.healthEnabled(player),
+                        hud.nameplatesEnabled(player), hud.mobTrackerEnabled(player)),
+                BOTTOM_BACK_SLOT, movementHudMenuRendererContext());
         player.openInventory(inventory);
+    }
+
+    private MovementHudMenuRenderer.Context movementHudMenuRendererContext() {
+        return new MovementHudMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleHudSettingsClick(Player player, int slot) {
