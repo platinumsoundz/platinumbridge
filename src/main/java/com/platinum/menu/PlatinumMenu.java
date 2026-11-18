@@ -4752,37 +4752,36 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
+    private ForgeMenuRenderer.Context forgeMenuRendererContext() {
+        return new ForgeMenuRenderer.Context() {
+            @Override public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+            @Override public ItemStack futureFeatureButton(String title, String... lore) {
+                return PlatinumMenu.this.futureFeatureButton(title, lore);
+            }
+            @Override public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.this.legacy(color, text);
+            }
+        };
+    }
+
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
 
     private void openForge(Player player) {
         Inventory inventory = createInventory(MenuPage.FORGE, legacy(NamedTextColor.DARK_PURPLE, "") + "Platinum Forge");
         var forge = plugin.getForgeModule();
-        int index = 0;
-        for (var upgrade : forge.registry().all()) {
-            if (index >= FORGE_UPGRADE_SLOTS.length) break;
-            List<String> lore = new ArrayList<>();
-            lore.add(legacy(NamedTextColor.GRAY, "") + upgrade.category().name() + " • " + upgrade.rarity().name());
-            lore.add(legacy(NamedTextColor.GRAY, "") + "Skill: " + (upgrade.requiredSkill().isBlank()
-                    ? "None" : upgrade.requiredSkill() + " " + upgrade.requiredSkillLevel()));
-            lore.add(legacy(NamedTextColor.GRAY, "") + "Currency: " + upgrade.currencyCost().toPlainString());
-            upgrade.ingredients().forEach((material, amount) ->
-                    lore.add(legacy(NamedTextColor.GRAY, "").toString() + amount + "x " + material));
-            boolean available = upgrade.enabled() && forge.enabled();
-            lore.add(available
-                    ? legacy(NamedTextColor.GREEN, "") + "Click to review this upgrade"
-                    : legacy(NamedTextColor.YELLOW, "") + "Blueprint only • Player upgrades are disabled");
-            ItemStack entry = available
-                    ? button(Material.SMITHING_TABLE,
-                            legacy(NamedTextColor.GOLD, "") + upgrade.displayName(), lore.toArray(String[]::new))
-                    : futureFeatureButton(upgrade.displayName(), lore.toArray(String[]::new));
-            inventory.setItem(FORGE_UPGRADE_SLOTS[index++], entry);
-        }
-        if (index == 0) {
-            inventory.setItem(13, button(Material.BARRIER, legacy(NamedTextColor.GRAY, "") + "No upgrade paths configured",
-                    "Forge blueprints will appear here."));
-        }
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to Economy & Trading."));
+        List<ForgeMenuRenderer.UpgradeEntry> entries = forge.registry().all().stream()
+                .limit(FORGE_UPGRADE_SLOTS.length)
+                .map(upgrade -> new ForgeMenuRenderer.UpgradeEntry(
+                        upgrade.displayName(), upgrade.category().name(), upgrade.rarity().name(),
+                        upgrade.requiredSkill(), upgrade.requiredSkillLevel(), upgrade.currencyCost().toPlainString(),
+                        upgrade.ingredients().entrySet().stream()
+                                .map(entry -> entry.getValue() + "x " + entry.getKey()).toList(),
+                        upgrade.enabled() && forge.enabled()))
+                .toList();
+        ForgeMenuRenderer.renderCatalogue(inventory, new ForgeMenuRenderer.CatalogueSnapshot(
+                entries, FORGE_UPGRADE_SLOTS, 13, BOTTOM_BACK_SLOT), forgeMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -4811,24 +4810,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                                         com.platinum.core.forge.ForgeUpgradeDefinition upgrade) {
         Inventory inventory = createInventory(MenuPage.FORGE_CONFIRM, upgradeIndex,
                 legacy(NamedTextColor.DARK_PURPLE, "") + "Confirm Forge Upgrade");
-        List<String> details = new ArrayList<>();
-        details.add(legacy(NamedTextColor.GRAY, "") + upgrade.displayName());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Path: " + upgrade.pathId());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Tier: " + upgrade.fromTier() + " → " + upgrade.toTier());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Currency: " + upgrade.currencyCost().toPlainString());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Platinum XP: " + upgrade.experienceCost());
-        upgrade.ingredients().forEach((material, amount) ->
-                details.add(legacy(NamedTextColor.GRAY, "").toString() + amount + "x " + material));
-        if (!upgrade.requiredSkill().isBlank()) {
-            details.add(legacy(NamedTextColor.GRAY, "") + "Required skill: " + upgrade.requiredSkill()
-                    + " level " + upgrade.requiredSkillLevel());
-        }
-        inventory.setItem(13, button(Material.SMITHING_TABLE, legacy(NamedTextColor.GOLD, "") + upgrade.displayName(),
-                details.toArray(String[]::new)));
-        inventory.setItem(11, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Confirm Upgrade",
-                "Consume the listed materials and currency."));
-        inventory.setItem(15, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Cancel",
-                "Return to the Forge without spending anything."));
+        ForgeMenuRenderer.renderConfirmation(inventory, new ForgeMenuRenderer.ConfirmationSnapshot(
+                upgrade.displayName(), upgrade.pathId(), upgrade.fromTier(), upgrade.toTier(),
+                upgrade.currencyCost().toPlainString(), upgrade.experienceCost(),
+                upgrade.ingredients().entrySet().stream()
+                        .map(entry -> entry.getValue() + "x " + entry.getKey()).toList(),
+                upgrade.requiredSkill(), upgrade.requiredSkillLevel(), 13, 11, 15),
+                forgeMenuRendererContext());
         player.openInventory(inventory);
     }
 
