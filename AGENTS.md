@@ -120,7 +120,7 @@ Do not claim completion if required acceptance criteria remain unverified.
 The Owner may explicitly start a long session using the [Overnight Source-Build Roadmap](docs/OVERNIGHT_BUILD_ROADMAP_2026-11-14.md). When asked to run that roadmap:
 
 - Work through all ready, approved batches in dependency order without asking for confirmation after each batch and without routine mini-reports.
-- Commit coherent checkpoints on `feature/standalone-core`; do not create a branch per batch.
+- Commit coherent V2 checkpoints on `feature/standalone-core-v2`; do not create a branch per batch.
 - Keep a session ledger and update the active work log, relevant specifications, roadmap and generated indexes.
 - If one batch needs an unresolved Owner decision, mark it blocked and continue with independent safe work. Do not invent consequential policy.
 - Stop only when a safety/approval boundary is reached, a shared dependency blocks all remaining work, or no approved batch can progress.
