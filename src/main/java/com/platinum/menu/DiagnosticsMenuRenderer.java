@@ -47,7 +47,7 @@ public final class DiagnosticsMenuRenderer{
    s.recovered()?s.recoveryMessage():"Resolve the cause, then record recovery."));
   inventory.setItem(49,context.button(Material.ARROW,context.legacy(NamedTextColor.YELLOW,"")+"Back to diagnostics"));
  }
- public record ListSnapshot(int page,int pageCount,String query,int total,int warnings,int errors,int critical,
+ public record ListSnapshot(int page,int pageCount,String query,int total,long warnings,long errors,long critical,
                             List<String> moduleLore,List<String> featureLore,List<DiagnosticEntry> entries){
   public ListSnapshot{if(page<0||pageCount<1||page>=pageCount||query==null||total<0||warnings<0||errors<0||critical<0)
    throw new IllegalArgumentException("diagnostic page data required");
