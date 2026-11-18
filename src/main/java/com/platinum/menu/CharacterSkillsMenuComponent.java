@@ -19,6 +19,7 @@ import java.util.Set;
 public final class CharacterSkillsMenuComponent {
 
     private static final int[] SKILL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
+    private static final int[] PROFESSION_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
 
     private CharacterSkillsMenuComponent() { }
 
@@ -33,6 +34,22 @@ public final class CharacterSkillsMenuComponent {
         for (int index = 0; index < SKILL_SLOTS.length; index++) {
             if (SKILL_SLOTS[index] != slot) continue;
             List<String> ids = service.skills().stream().sorted().toList();
+            return index < ids.size() ? ids.get(index) : null;
+        }
+        return null;
+    }
+
+    /** Returns a defensive copy of the profession catalogue slots. */
+    public static int[] professionSlots() {
+        return PROFESSION_SLOTS.clone();
+    }
+
+    /** Resolves a profession click using the same stable ordering as the rendered cards. */
+    public static String professionAtSlot(Set<String> professions, int slot) {
+        Objects.requireNonNull(professions, "professions");
+        for (int index = 0; index < PROFESSION_SLOTS.length; index++) {
+            if (PROFESSION_SLOTS[index] != slot) continue;
+            List<String> ids = professions.stream().sorted().toList();
             return index < ids.size() ? ids.get(index) : null;
         }
         return null;
