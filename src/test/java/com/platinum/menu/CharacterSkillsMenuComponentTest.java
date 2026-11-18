@@ -1,0 +1,62 @@
+package com.platinum.menu;
+
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.SkillDefinition;
+import com.platinum.core.profile.SkillProgressionService;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CharacterSkillsMenuComponentTest {
+
+    @Test
+    void createsSortedMenuCardsFromConfiguredSkillDefinitions() {
+        var service = new SkillProgressionService(List.of(
+                SkillDefinition.defaults("mining", 50L, 25L, 100),
+                SkillDefinition.defaults("fishing", 40L, 10L, 80)),
+                50L, 25L, 100);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        service.addExperience(profile, "mining", 60L);
+
+        var cards = CharacterSkillsMenuComponent.skills(service, profile);
+
+        assertEquals(List.of("fishing", "mining"), cards.stream()
+                .map(CharacterSkillsMenuComponent.SkillCard::id).toList());
+        var mining = cards.get(1);
+        assertEquals("Mining", mining.displayName());
+        assertEquals(2, mining.level());
+        assertEquals(60L, mining.totalExperience());
+        assertEquals(10L, mining.experienceRemaining() - 0L);
+    }
+
+    @Test
+    void detailExposesConfiguredProgressionAndCharacterLinksWithoutMutatingProfile() {
+        var service = new SkillProgressionService(List.of(
+                new SkillDefinition("mining", "Mining", SkillDefinition.Category.GATHERING,
+                        50L, 25L, 100, Set.of("mining_speed"),
+                        java.util.Map.of("mining_speed", 0.02D), Set.of("block-break.mining"))),
+                50L, 25L, 100);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+
+        var detail = CharacterSkillsMenuComponent.detail(service, profile, "mining");
+
+        assertEquals("mining", detail.progress().id());
+        assertEquals(50L, detail.baseXpPerLevel());
+        assertEquals(25L, detail.incrementPerLevel());
+        assertEquals(Set.of("mining_speed"), detail.linkedAttributes());
+        assertEquals(0.02D, detail.attributeBonusesPerLevel().get("mining_speed"));
+        assertEquals(Set.of("block-break.mining"), detail.rewardSourceIds());
+        assertEquals(0L, profile.longStatistic("skills.mining.experience"));
+    }
+
+    @Test
+    void rejectsUnknownSkillDetails() {
+        var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining"));
+        assertThrows(IllegalArgumentException.class, () ->
+                CharacterSkillsMenuComponent.detail(service, new PlayerProfile(UUID.randomUUID()), "alchemy"));
+    }
+}
