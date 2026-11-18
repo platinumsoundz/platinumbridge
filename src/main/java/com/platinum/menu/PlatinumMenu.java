@@ -4415,203 +4415,47 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
-        var service = plugin.getCharacterBuildModule().service();
-        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, legacy(NamedTextColor.DARK_PURPLE, "") + "Character • Skills & Build");
-        String activeProfession = moduleEnabled("professions") && plugin.getProfessionModule() != null
-                && plugin.getProfessionModule().enabled()
-                ? plugin.getProfessionModule().service().activeJob(profile) : "";
-        List<CharacterSkillsMenuComponent.SkillCard> skillCards = moduleEnabled("skills")
-                && plugin.getSkillProgressionModule() != null
-                ? CharacterSkillsMenuComponent.skills(plugin.getSkillProgressionModule().service(), profile)
-                : List.of();
-        int skillCount = skillCards.size();
-        List<String> skillSummary = new ArrayList<>();
-        if (!skillCards.isEmpty()) {
-            skillSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual skill progression:");
-            for (CharacterSkillsMenuComponent.SkillCard skill : skillCards) {
-                skillSummary.add(legacy(NamedTextColor.GRAY, "") + skill.displayName()
-                        + ": " + skill.level() + " (" + skill.totalExperience() + " XP)");
-            }
-        } else {
-            skillSummary.add(legacy(NamedTextColor.GRAY, "") + "Native skills are currently unavailable.");
+        if (profile == null) {
+            unavailable(player, "Your Platinum profile is not loaded yet.");
+            return;
         }
-        List<String> professionSummary = new ArrayList<>();
+
+        var characterBuild = plugin.getCharacterBuildModule();
+        com.platinum.core.profession.ProfessionProgressionService professionService = null;
+        String activeProfession = "";
         if (moduleEnabled("professions") && plugin.getProfessionModule() != null
                 && plugin.getProfessionModule().enabled()) {
-            professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Your individual profession progression:");
-            for (CharacterSkillsMenuComponent.ProfessionCard profession
-                    : CharacterSkillsMenuComponent.professions(plugin.getProfessionModule().service(), profile)) {
-                professionSummary.add(legacy(NamedTextColor.GRAY, "")
-                        + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession.id())
-                        + ": " + profession.level() + " (" + profession.totalExperience() + " XP)");
+            professionService = plugin.getProfessionModule().service();
+            activeProfession = professionService.activeJob(profile);
+        }
+
+        com.platinum.core.profile.SkillProgressionService skillService = null;
+        if (moduleEnabled("skills") && plugin.getSkillProgressionModule() != null) {
+            skillService = plugin.getSkillProgressionModule().service();
+        }
+
+        CharacterBuildMenuRenderer.Context context = new CharacterBuildMenuRenderer.Context() {
+            @Override
+            public Inventory createInventory(MenuPage page, String title) {
+                return PlatinumMenu.this.createInventory(page, title);
             }
-        } else {
-            professionSummary.add(legacy(NamedTextColor.GRAY, "") + "Professions are currently unavailable.");
-        }
-        inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.LIGHT_PURPLE, "") + player.getName(),
-                legacy(NamedTextColor.GRAY, "") + "Character level: " + profile.level(),
-                legacy(NamedTextColor.GRAY, "") + "Total Platinum XP: " + profile.experience(),
-                legacy(NamedTextColor.GRAY, "") + "Available build points: " + service.availablePoints(profile),
-                legacy(NamedTextColor.GRAY, "") + "Spent build points: " + service.spentPoints(profile),
-                legacy(NamedTextColor.GRAY, "") + "Specialisation: " + (service.specialisation(profile).isEmpty()
-                        ? "Unselected" : com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(service.specialisation(profile))),
-                legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige"),
-                legacy(NamedTextColor.GRAY, "") + "Tracked skills: " + skillCount,
-                legacy(NamedTextColor.GRAY, "") + "Active profession: " + (activeProfession.isEmpty() ? "None"
-                        : com.platinum.core.profession.ProfessionProgressionLabels.displayName(activeProfession))));
-        int[] slots = CharacterSkillsMenuComponent.buildNodeSlots();
-        int index = 0;
-        for (CharacterSkillsMenuComponent.BuildNodeCard node : CharacterSkillsMenuComponent.buildNodes(service, profile)) {
-            if (index >= slots.length) break;
-            List<String> lore = new ArrayList<>();
-            lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost()
-                    + (node.cost() == 1 ? " build point" : " build points"));
-            if (!node.prerequisites().isEmpty()) {
-                lore.add(legacy(NamedTextColor.GRAY, "") + "Requires all: "
-                        + node.prerequisites().stream().sorted().map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName).collect(java.util.stream.Collectors.joining(", ")));
-                if (!node.unlocked() && !node.missingPrerequisites().isEmpty()) {
-                    lore.add(legacy(NamedTextColor.RED, "") + "Still needed: "
-                            + node.missingPrerequisites().stream().sorted()
-                            .map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName)
-                            .collect(java.util.stream.Collectors.joining(", ")));
-                }
+
+            @Override
+            public org.bukkit.inventory.ItemStack button(Material material, String title,
+                                                           String... descriptions) {
+                return PlatinumMenu.this.button(material, title, descriptions);
             }
-            node.attributes().forEach((key, value) ->
-                    lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
-            node.unlocks().stream().sorted().forEach(id -> {
-                lore.add(legacy(NamedTextColor.AQUA, "") + "Unlocks: " + characterBuildEntitlementName(id));
-                lore.add(legacy(NamedTextColor.GRAY, "") + characterBuildEntitlementDescription(id));
-            });
-            lore.add(node.unlocked() ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
-                    : node.canUnlock() ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
-                    : service.availablePoints(profile) < node.cost()
-                    ? legacy(NamedTextColor.RED, "") + "Locked • need " + node.cost() + " build points"
-                    : legacy(NamedTextColor.RED, "") + "Locked • prerequisites incomplete");
-            inventory.setItem(slots[index++], button(node.unlocked() ? Material.ENCHANTED_BOOK
-                    : node.canUnlock() ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(node.id()), lore.toArray(String[]::new)));
-        }
-        int[] specialisationSlots = CharacterSkillsMenuComponent.specialisationSlots();
-        Material[] specialisationIcons = {Material.SHIELD, Material.FEATHER, Material.ANVIL,
-                Material.NETHER_STAR, Material.DIAMOND, Material.EMERALD};
-        List<CharacterSkillsMenuComponent.SpecialisationCard> specialisations =
-                CharacterSkillsMenuComponent.specialisations(service, profile);
-        for (int i = 0; i < specialisations.size() && i < specialisationSlots.length; i++) {
-            CharacterSkillsMenuComponent.SpecialisationCard specialisation = specialisations.get(i);
-            List<String> lore = new ArrayList<>();
-            specialisation.attributeBonuses().forEach((key, value) ->
-                    lore.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(key) + ": +" + value));
-            lore.add(specialisation.selected()
-                    ? legacy(NamedTextColor.GREEN, "") + "Currently selected"
-                    : legacy(NamedTextColor.YELLOW, "") + "Click to select");
-            inventory.setItem(specialisationSlots[i], button(specialisationIcons[i],
-                    legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(specialisation.id()), lore.toArray(String[]::new)));
-        }
-        boolean buildGameplayEnabled = plugin.getModuleRegistry() != null
-                && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay");
-        var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, buildGameplayEnabled);
-        inventory.setItem(24, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
-                characterAttributeLine(attributes, "health"),
-                characterAttributeLine(attributes, "stamina"),
-                characterAttributeLine(attributes, "mining_speed"),
-                characterAttributeLine(attributes, "gathering_yield"),
-                characterAttributeLine(attributes, "damage"),
-                characterAttributeLine(attributes, "defence"),
-                attributes.enabled() ? "Bonus = skill levels + unlocked build nodes + specialisation."
-                        : "Build bonuses are disabled; base values are shown."));
-        inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
-                "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
-                "Requires a separate confirmation."));
-        int maximumLevel = plugin.getProgressionService().maximumLevel();
-        long prestige = profile.longStatistic("build.prestige");
-        boolean prestigeReady = profile.level() >= maximumLevel
-                && profile.longStatistic("build.prestige-last-level") < maximumLevel;
-        inventory.setItem(26, button(prestigeReady ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(prestigeReady ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GRAY, "") + "Prestige Milestone",
-                "Prestige records a maximum-level milestone.",
-                "Current prestige: " + prestige,
-                "Maximum level: " + maximumLevel,
-                prestigeReady ? "Click to claim your milestone."
-                        : profile.level() < maximumLevel ? "Reach maximum level to claim."
-                        : "This maximum-level milestone has already been claimed.",
-                "Prestige does not reset XP, levels or inventory."));
-        inventory.setItem(35, button(Material.ENCHANTED_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Skills • " + skillCount,
-                skillSummary.toArray(String[]::new)));
-        inventory.setItem(37, button(Material.ANVIL,
-                legacy(NamedTextColor.GREEN, "") + "Professions",
-                professionSummary.toArray(String[]::new)));
-        inventory.setItem(39, button(Material.PLAYER_HEAD,
-                legacy(NamedTextColor.YELLOW, "") + "Profile & Privacy",
-                "View your profile details and privacy settings."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
-        player.openInventory(inventory);
-    }
 
-    private String characterBuildEntitlementName(String entitlementId) {
-        return switch (entitlementId) {
-            case "passive:unyielding" -> "Unyielding passive";
-            case "passive:measured-strike" -> "Measured Strike passive";
-            case "passive:deep-survey" -> "Deep Survey passive";
-            case "ability:trail-mark" -> "Wayfinder Trail Mark ability";
-            default -> "Special ability";
+            @Override
+            public String legacy(NamedTextColor color, String value) {
+                return PlatinumMenu.legacy(color, value);
+            }
         };
-    }
-
-    private String characterBuildEntitlementDescription(String entitlementId) {
-        return switch (entitlementId) {
-            case "passive:unyielding" ->
-                    "Effect: reduces non-boss PvE mob damage, within the 10% defence cap.";
-            case "passive:measured-strike" ->
-                    "Effect: increases non-boss PvE damage, within the 15% damage cap.";
-            case "passive:deep-survey" ->
-                    "Effect: adds 5% ore-drop yield chance on natural ore; placed and formed blocks are excluded.";
-            case "ability:trail-mark" ->
-                    "Effect: tracks the nearest hostile within 24 blocks for 8 seconds."
-                            + " Sneak while grounded and not sprinting to activate; costs 8 stamina."
-                            + " Cooldown: 30 seconds. Your previous compass target is restored afterward.";
-            default -> "No active gameplay effect is registered for this entitlement yet.";
-        };
-    }
-
-    private String characterAttributeLine(com.platinum.core.profile.CharacterStatProvider.Snapshot snapshot,
-                                          String id) {
-        var definition = plugin.getCharacterBuildModule().statProvider().definitions().get(id);
-        var value = snapshot.values().get(id);
-        double total = value == null ? definition.baseValue() : value.value();
-        double bonus = value == null ? 0.0D : value.bonus();
-        String unit = switch (definition.unit()) {
-            case HEALTH_POINTS -> " HP";
-            case STAMINA_POINTS -> " stamina";
-            case MULTIPLIER -> "×";
-            case DAMAGE_REDUCTION_RATIO -> " ratio";
-        };
-        String summary = definition.displayName() + ": " + String.format(java.util.Locale.ROOT, "%.2f", total) + unit
-                + " (base " + String.format(java.util.Locale.ROOT, "%.2f", definition.baseValue())
-                + ", bonus +" + String.format(java.util.Locale.ROOT, "%.2f", bonus) + unit.trim() + ")";
-        if (value == null || value.sources().isEmpty()) return summary + " • no active source bonus";
-        String sources = value.sources().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .map(entry -> characterStatSourceLabel(entry.getKey()) + " +"
-                        + String.format(java.util.Locale.ROOT, "%.2f", entry.getValue()))
-                .collect(java.util.stream.Collectors.joining(", "));
-        return summary + " • " + sources;
-    }
-
-    private String characterStatSourceLabel(String sourceId) {
-        if (sourceId.startsWith("skill:")) {
-            return sourceId.substring("skill:".length()).replace('_', ' ') + " skill";
-        }
-        if (sourceId.startsWith("build:")) {
-            return com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(
-                    sourceId.substring("build:".length())) + " node";
-        }
-        if (sourceId.startsWith("specialisation:")) {
-            return com.platinum.core.profile.CharacterBuildDisplayLabels.specialisationName(
-                    sourceId.substring("specialisation:".length())) + " specialisation";
-        }
-        return sourceId;
+        CharacterBuildMenuRenderer.render(context, player, profile, characterBuild.service(),
+                skillService, professionService, activeProfession, characterBuild.statProvider(),
+                plugin.getModuleRegistry() != null
+                        && plugin.getModuleRegistry().isFeatureEnabled("character-build.gameplay"),
+                plugin.getProgressionService().maximumLevel());
     }
 
     private void handleCharacterBuildClick(Player player, int slot) {
