@@ -602,11 +602,12 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previousFightingLevel = profile.longStatistic("skills.fighting.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
             SkillProgressionService.SkillChange fightingChange = null;
+            SkillProgressionService skillService = null;
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
                 if (awardFightingXp) {
-                    SkillProgressionService skillService = plugin.getSkillProgressionModule().service();
+                    skillService = plugin.getSkillProgressionModule().service();
                     fightingChange = skillService.addExperience(profile, "fighting", fightingSkillXp);
                     profile.setLongStatistic(LAST_FIGHTING_KILL_AT_STATISTIC, now);
                 }
