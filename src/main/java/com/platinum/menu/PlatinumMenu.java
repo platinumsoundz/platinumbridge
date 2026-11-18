@@ -2481,27 +2481,32 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void openDiplomacyActions(Player player,
             com.platinum.core.community.CommunityDiplomacyService.GroupRef group) {
         var diplomacy = plugin.getCommunityModule().diplomacy();
-        if (!diplomacy.ledGroups(player.getUniqueId()).contains(group)) { openDiplomacyHub(player); return; }
+        if (!diplomacy.ledGroups(player.getUniqueId()).contains(group)) {
+            openDiplomacyHub(player);
+            return;
+        }
+        String groupName = diplomacy.groupName(group);
         Inventory inventory = createInventory(MenuPage.DIPLOMACY_ACTIONS, 0,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • " + diplomacy.groupName(group),
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy • " + groupName,
                 27, group.key());
-        inventory.setItem(4, button(Material.SHIELD,
-                legacy(NamedTextColor.GOLD, "") + group.type() + " • " + diplomacy.groupName(group),
-                "Current group relations are shared across PlatinumBridge."));
-        inventory.setItem(10, button(Material.LIME_BANNER,
-                legacy(NamedTextColor.GREEN, "") + "Propose Alliance",
-                "Send an alliance proposal to another group."));
-        inventory.setItem(12, button(Material.IRON_SWORD,
-                legacy(NamedTextColor.RED, "") + "Declare War",
-                "Declare a formal war with another group."));
-        inventory.setItem(14, button(Material.WHITE_BANNER,
-                legacy(NamedTextColor.YELLOW, "") + "Make Peace",
-                "End an active war."));
-        inventory.setItem(16, button(Material.WRITABLE_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Accept Alliance Proposals",
-                "Review proposals sent to this group."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        DiplomacyActionsMenuRenderer.render(inventory,
+                new DiplomacyActionsMenuRenderer.Snapshot(group.type().name(), groupName),
+                diplomacyActionsRendererContext());
         player.openInventory(inventory);
+    }
+
+    private DiplomacyActionsMenuRenderer.Context diplomacyActionsRendererContext() {
+        return new DiplomacyActionsMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleDiplomacyActionsClick(Player player, String payload, int slot) {
