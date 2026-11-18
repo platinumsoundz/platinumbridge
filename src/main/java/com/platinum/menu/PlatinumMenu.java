@@ -682,8 +682,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.DIAGNOSTIC_DETAIL, page,
                 legacy(NamedTextColor.DARK_RED, "") + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
         DiagnosticsMenuRenderer.renderDetail(inventory,new DiagnosticsMenuRenderer.DetailSnapshot(
-                entry.id(),entry.severity().name(),entry.system(),entry.phase(),entry.occurrences(),
-                entry.message(),entry.exceptionType(),entry.firstSeen(),entry.lastSeen(),
+                entry.id(),entry.severity().name(),entry.system(),entry.phase().name(),entry.occurrences(),
+                entry.message(),entry.exceptionType(),entry.firstSeen().toString(),entry.lastSeen().toString(),
                 entry.recovered(),entry.recoveryMessage()),diagnosticsRendererContext());
         player.openInventory(inventory);
     }
