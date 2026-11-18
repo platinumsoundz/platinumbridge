@@ -1982,83 +1982,62 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         var factions = plugin.getCommunityModule().factions();
         var faction = factions.factionInfo(player.getUniqueId());
         var invites = factions.pendingInvites(player.getUniqueId());
+        String guildLine = guild == null ? "Guild: not joined"
+                : "Guild: " + guild.name() + " • Level " + guild.level();
+        String factionLine = faction == null ? "Faction: not joined"
+                : "Faction: " + faction.name() + " • " + faction.role();
+        String factionTitle = faction != null ? "Faction: " + faction.name()
+                : (invites.isEmpty() ? "Create a Faction" : "Accept Faction Invite");
+        String factionActionLine = faction != null
+                ? "Leader: " + Bukkit.getOfflinePlayer(faction.owner()).getName()
+                : (invites.isEmpty() ? "Create a new faction." : "Pending invitations: " + invites.size());
+        String factionDetailLine = faction != null
+                ? "Members: " + faction.memberCount() + " • Rank: " + faction.role()
+                : "A player can belong to one faction.";
+        var snapshot = new CommunityGroupsMenuRenderer.GroupsSnapshot(
+                guild != null, guildLine, factionLine, faction != null,
+                factionTitle, factionActionLine, factionDetailLine);
         Inventory inventory = createInventory(MenuPage.COMMUNITY_GROUPS, 0,
                 legacy(NamedTextColor.DARK_AQUA, "") + "Guilds, Factions & Territory", 27);
-        inventory.setItem(4, button(Material.BOOK,
-                legacy(NamedTextColor.GOLD, "") + "Community Groups",
-                guild == null ? "Guild: not joined" : "Guild: " + guild.name() + " • Level " + guild.level(),
-                faction == null ? "Faction: not joined" : "Faction: " + faction.name() + " • " + faction.role(),
-                "Guilds, factions and territory use separate membership records."));
-        inventory.setItem(8, button(Material.ENDER_PEARL,
-                legacy(NamedTextColor.GREEN, "") + "Party Travel",
-                "Party leader: invite online party members to your location.",
-                "Members: accept or decline travel invitations."));
-        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
-                legacy(guild == null ? NamedTextColor.GRAY : NamedTextColor.GOLD, "") + "Guild Storage",
-                guild == null ? "Join a guild to access its shared item storage."
-                        : "Shared 54-slot storage for all guild members."));
-        inventory.setItem(12, button(faction == null ? Material.WHITE_BANNER : Material.SHIELD,
-                legacy(NamedTextColor.AQUA, "") + (faction == null
-                        ? (invites.isEmpty() ? "Create a Faction" : "Accept Faction Invite")
-                        : "Faction: " + faction.name()),
-                faction == null ? (invites.isEmpty() ? "Create a new faction." : "Pending invitations: " + invites.size())
-                        : "Leader: " + Bukkit.getOfflinePlayer(faction.owner()).getName(),
-                faction == null ? "A player can belong to one faction."
-                        : "Members: " + faction.memberCount() + " • Rank: " + faction.role()));
-        if (faction != null) {
-            inventory.setItem(14, button(Material.MAP,
-                    legacy(NamedTextColor.GREEN, "") + "Faction Territory",
-                    "Claim the current unclaimed chunk for your faction.",
-                    "Owner/officer can unclaim faction territory.",
-                    "Uses existing property protection."));
-            inventory.setItem(16, button(Material.PLAYER_HEAD,
-                    legacy(NamedTextColor.YELLOW, "") + "Invite to Faction",
-                    "Invite an online player who is not already in a faction.",
-                    "Faction owner/officers can invite."));
-            inventory.setItem(18, button(Material.BARRIER,
-                    legacy(NamedTextColor.RED, "") + "Leave Faction",
-                    "Leadership passes to an officer or member.",
-                    "A faction with territory cannot be disbanded."));
-        }
-        inventory.setItem(20, button(Material.OAK_SIGN,
-                legacy(NamedTextColor.GREEN, "") + "Towns & Nations",
-                "Create and join towns, form nations and take part in elections."));
-        inventory.setItem(24, button(Material.WHITE_BANNER,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Diplomacy",
-                "Propose alliances, declare wars and make peace for groups you lead."));
-        inventory.setItem(SMALL_BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        CommunityGroupsMenuRenderer.renderGroups(inventory, snapshot,
+                SMALL_BOTTOM_BACK_SLOT, communityGroupsRendererContext());
         player.openInventory(inventory);
     }
 
     private void openPartyTravel(Player player) {
-        var service=plugin.getCommunityModule().service();
-        UUID leader=service.partyLeader(player.getUniqueId());
-        List<UUID> requests=service.pendingPartyTravelRequests(player.getUniqueId());
-        Inventory inventory=createInventory(MenuPage.PARTY_TRAVEL,0,
-                legacy(NamedTextColor.DARK_AQUA, "")+"Party Travel",27);
-        inventory.setItem(4,button(Material.ENDER_PEARL,legacy(NamedTextColor.GOLD, "")+"Consent-based Party Travel",
-                leader==null?"You are not currently in a party.":"Party leader: "+Bukkit.getOfflinePlayer(leader).getName(),
-                "Each member chooses whether to travel.",
-                "A five-second countdown can be cancelled by movement or damage.",
-                "Combat and destination safety are checked again before arrival."));
-        if(leader!=null&&leader.equals(player.getUniqueId()))
-            inventory.setItem(11,button(Material.ENDER_EYE,legacy(NamedTextColor.GREEN, "")+"Invite Party Online",
-                    "Send a 60-second travel invitation to each eligible online party member.",
-                    "Your current safe location is the destination."));
-        if(!requests.isEmpty()){
-            UUID requester=requests.get(0);
-            String name=Bukkit.getOfflinePlayer(requester).getName();
-            inventory.setItem(20,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Accept Party Travel",
-                    "From: "+(name==null?requester:name),
-                    "Pending invitations: "+requests.size(),
-                    "Starts the shared five-second teleport countdown."));
-            inventory.setItem(21,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Invitation",
-                    "From: "+(name==null?requester:name),
-                    "Declines the oldest valid invitation."));
+        var service = plugin.getCommunityModule().service();
+        UUID leader = service.partyLeader(player.getUniqueId());
+        List<UUID> requests = service.pendingPartyTravelRequests(player.getUniqueId());
+        String leaderLine = leader == null ? "You are not currently in a party."
+                : "Party leader: " + Bukkit.getOfflinePlayer(leader).getName();
+        String requesterLine = null;
+        if (!requests.isEmpty()) {
+            UUID requester = requests.get(0);
+            String name = Bukkit.getOfflinePlayer(requester).getName();
+            requesterLine = name == null ? requester.toString() : name;
         }
-        inventory.setItem(24,button(Material.SUNFLOWER,legacy(NamedTextColor.YELLOW, "")+"Refresh"));
-        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        var snapshot = new CommunityGroupsMenuRenderer.PartyTravelSnapshot(
+                leader != null && leader.equals(player.getUniqueId()),
+                leaderLine, requests.size(), requesterLine);
+        Inventory inventory = createInventory(MenuPage.PARTY_TRAVEL, 0,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Party Travel", 27);
+        CommunityGroupsMenuRenderer.renderPartyTravel(inventory, snapshot,
+                SMALL_BOTTOM_BACK_SLOT, communityGroupsRendererContext());
         player.openInventory(inventory);
+    }
+
+    private CommunityGroupsMenuRenderer.Context communityGroupsRendererContext() {
+        return new CommunityGroupsMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handlePartyTravelClick(Player player,int slot) {
