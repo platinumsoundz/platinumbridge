@@ -115,7 +115,7 @@ public final class FactionService {
         return factionId != null && playerId != null && members(factionId).contains(playerId);
     }
 
-    private boolean hasAnyMembership(UUID playerId) {
+    public synchronized boolean hasAnyMembership(UUID playerId) {
         if (playerId == null) return false;
         YamlConfiguration yaml = load();
         ConfigurationSection factions = yaml.getConfigurationSection("factions");
