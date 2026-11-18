@@ -141,7 +141,9 @@ public final class CharacterBuildCatalog {
                             throw new IllegalArgumentException("Build node unlocks must be a string list: " + id);
                         }
                         unlocks = new LinkedHashSet<>();
-                        configured.forEach(value -> unlocks.add((String) value));
+                        for (Object value : configured) {
+                            unlocks.add((String) value);
+                        }
                     }
                     Map<String, Double> attributes = previous == null
                             ? new LinkedHashMap<>() : new LinkedHashMap<>(previous.attributes());
