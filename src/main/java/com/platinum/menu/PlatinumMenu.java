@@ -2918,6 +2918,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (slot == 50) { openBlockHistory(player, page + 1); }
     }
 
+    private CommunityPlayerListMenuRenderer.Context communityPlayerListRendererContext(){
+        return new CommunityPlayerListMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     private void openCommunityPlayers(Player player,String action){
         List<UUID> choices=new ArrayList<>();
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
@@ -2955,48 +2962,20 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             for(Player target:online)choices.add(target.getUniqueId());
         }
         String payload=action+"|"+String.join(",",choices.stream().map(UUID::toString).toList());
+        List<CommunityPlayerListMenuRenderer.PlayerEntry> visiblePlayers=choices.stream().limit(36)
+                .map(id -> {
+                    String name=Bukkit.getOfflinePlayer(id).getName();
+                    return new CommunityPlayerListMenuRenderer.PlayerEntry(name==null?id.toString():name);
+                }).toList();
+        int historyCount="unblock".equals(action)
+                ?plugin.getCommunityModule().service().blockHistoryCount(player.getUniqueId()):0;
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
-                "block".equals(action)?legacy(NamedTextColor.RED, "")+"Block an Online Player":
-                        "unblock".equals(action)?legacy(NamedTextColor.YELLOW, "")+"Blocked Players":
-                        "friends".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Your Friends":
-                        "untrust".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Trusted Builders":
-                        "officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Guild Members • Officer Ranks":
-                        "party-officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Party Members • Officer Ranks":
-                        "party-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Party Owner":
-                        "guild-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Guild Owner":
-                        "faction-invite".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite to Faction":
-                        "town-invite".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite to Town":
-                        "town-vote".equals(action)?legacy(NamedTextColor.GOLD, "")+"Vote for Town Mayor":
-                        "nation-vote".equals(action)?legacy(NamedTextColor.GOLD, "")+"Vote for Nation Leader":
-                        "nation-invite-town".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite Town to Nation":
-                        "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
-                        "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
-                        "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
-        if ("unblock".equals(action)) {
-            int historyCount = plugin.getCommunityModule().service().blockHistoryCount(player.getUniqueId());
-            inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.AQUA, "") + "Block History • " + historyCount,
-                    "Review your recent block and unblock actions.",
-                    "History is private to your account."));
-        }
-        for(int i=0;i<Math.min(36,choices.size());i++){
-            UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
-            inventory.setItem(9+i,button(("block".equals(action)||"unblock".equals(action))?Material.BARRIER:
-                            "friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action)||"guild-transfer".equals(action))?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?legacy(NamedTextColor.RED, ""):("officer".equals(action)||"party-officer".equals(action)||"party-transfer".equals(action)||"guild-transfer".equals(action))?legacy(NamedTextColor.GOLD, ""):"visit".equals(action)?legacy(NamedTextColor.GREEN, ""):"moderate".equals(action)?legacy(NamedTextColor.RED, ""):"teleport".equals(action)?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.AQUA, ""))+(name==null?id.toString():name),
-                    "block".equals(action)?"Click to block this player from direct social contact.":
-                            "unblock".equals(action)?"Click to remove this block.":
-                            "friends".equals(action)?"Click to remove this friend.":
-                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":"party-officer".equals(action)?"Promote/demote this party member as Officer.":"party-transfer".equals(action)?"Transfer party ownership to this member; you become an Officer.":"guild-transfer".equals(action)?"Transfer guild ownership to this member; you become an Officer.":
-                            "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
-                            "moderate".equals(action)?"Choose a reasoned staff action for this player.":
-                            "teleport".equals(action)?"Request consent to teleport to this player.":"Click to "+action+" with this player."));
-        }
-        if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,legacy(NamedTextColor.GRAY, "")+
-                ("unblock".equals(action)?"No Blocked Players":"block".equals(action)?"No Eligible Online Players":
-                        "visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
-                "There are no eligible online players for this list right now."));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+                legacy(CommunityPlayerListMenuRenderer.titleColor(action),"")+CommunityPlayerListMenuRenderer.title(action),
+                54,payload);
+        CommunityPlayerListMenuRenderer.render(inventory,
+                new CommunityPlayerListMenuRenderer.Snapshot(action,visiblePlayers,historyCount),
+                communityPlayerListRendererContext());
+        player.openInventory(inventory);
     }
     private void handleCommunityPlayersClick(Player player,String payload,int slot){
         String[] parts=payload==null?new String[0]:payload.split("\\|",2);
