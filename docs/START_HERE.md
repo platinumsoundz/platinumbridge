@@ -1,6 +1,6 @@
 # PlatinumBridge — Project Start Guide
 
-> **Current handover — 2026-11-18:** Platinum Core V1 is closed and frozen. V2 is the active universal-platform programme on `feature/standalone-core-v2`; `feature/standalone-core` is frozen as the historical V1/backup reference.  The Owner's local `clean test build` passed at `c7a3d679`; Paper runtime and release acceptance remain separate. Continue on `feature/standalone-core`; preserve `master` as the legacy/reference line.
+> **Current handover — 2026-11-18:** Platinum Core V1 is closed and frozen. V2 is the active universal-platform programme on `feature/standalone-core-v2`; `feature/standalone-core` is frozen as the historical V1/backup reference.  The Owner's local `clean test build` passed at `c7a3d679`; Paper runtime and release acceptance remain separate. Continue on `feature/standalone-core-v2`; preserve `feature/standalone-core` as the frozen V1/backup reference and `master` as the legacy/reference line.
 
 ## Start here
 
