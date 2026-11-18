@@ -4799,38 +4799,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SKILLS, returnTarget, legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
-        inventory.setItem(4, button(Material.ENCHANTED_BOOK,
-                legacy(NamedTextColor.AQUA, "") + "Skill Progress",
-                "Each skill has its own level and XP track.",
-                "Jobs & Professions is a separate main-menu destination."));
         var service = plugin.getSkillProgressionModule().service();
-        int[] slots = CharacterSkillsMenuComponent.skillSlots();
-        int index = 0;
-        for (var skill : CharacterSkillsMenuComponent.skills(service, profile)) {
-            if (index >= slots.length) break;
-            inventory.setItem(slots[index++], button(skillIcon(skill.id()),
-                    legacy(NamedTextColor.GOLD, "") + skill.displayName(),
-                    legacy(NamedTextColor.GRAY, "") + skill.category().name(),
-                    legacy(NamedTextColor.GRAY, "") + "Level " + skill.level(),
-                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + skill.totalExperience(),
-                    progressBar(skill.percentComplete()),
-                    skill.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
-                            : legacy(NamedTextColor.YELLOW, "").toString() + skill.experienceRemaining() + " XP to next level",
-                    legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
-        }
         boolean masteryAvailable = moduleEnabled("equipment-mastery")
                 && plugin.getEquipmentMasteryModule() != null
                 && plugin.getEquipmentMasteryModule().service().enabled();
-        inventory.setItem(25, button(masteryAvailable ? Material.NETHERITE_SWORD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(masteryAvailable ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GRAY, "")
-                        + "Equipment Mastery",
-                "Track the individual XP and levels of your tools, weapons and armour.",
-                "Choose permanent enchantment rewards at mastery levels 5 and 10.",
-                masteryAvailable ? "Click to inspect your equipped gear."
-                        : "Equipment Mastery is currently unavailable."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnTarget == 2 ? "Return to Character." : returnTarget == 1 ? "Return to your profile." : "Return to Skills & Progression."));
-        player.openInventory(inventory);
+        CharacterProgressionMenuRenderer.renderSkills(player, profile, service, masteryAvailable,
+                returnTarget, characterProgressionRendererContext());
     }
 
     private void handleSkillsClick(Player player, int returnTarget, int slot) {
@@ -4854,51 +4828,8 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             unavailable(player, "That skill is no longer available.");
             return;
         }
-        var detail = CharacterSkillsMenuComponent.detail(service, profile, skillId);
-        var snapshot = detail.progress();
-        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnTarget,
-                legacy(NamedTextColor.DARK_PURPLE, "") + snapshot.displayName(),
-                MENU_SIZE, skillId);
-        List<String> details = new ArrayList<>();
-        String categoryName = switch (snapshot.category()) {
-            case COMBAT -> "Combat";
-            case GATHERING -> "Gathering";
-            case CRAFTING -> "Crafting";
-            case MOVEMENT -> "Movement";
-            case GENERAL -> "General";
-        };
-        details.add(legacy(NamedTextColor.GRAY, "") + "Category: " + categoryName);
-        details.add(legacy(NamedTextColor.GRAY, "") + "XP curve: " + detail.baseXpPerLevel()
-                + " base + " + detail.incrementPerLevel() + " per level");
-        details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + detail.maximumLevel());
-        if (!detail.linkedAttributes().isEmpty()) {
-            details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
-                    + detail.linkedAttributes().stream().sorted()
-                        .map(com.platinum.core.profile.CharacterBuildDisplayLabels::attributeName)
-                        .collect(java.util.stream.Collectors.joining(", ")));
-        }
-        if (!detail.attributeBonusesPerLevel().isEmpty()) {
-            details.add(legacy(NamedTextColor.AQUA, "") + "Character bonuses earned per level after level 1:");
-            detail.attributeBonusesPerLevel().entrySet().stream().sorted(Map.Entry.comparingByKey())
-                    .forEach(entry -> details.add(legacy(NamedTextColor.GRAY, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.attributeName(entry.getKey())
-                            + ": +" + String.format(java.util.Locale.ROOT, "%.3f", entry.getValue())));
-        }
-        if (!detail.rewardSourceIds().isEmpty()) {
-            details.add(legacy(NamedTextColor.AQUA, "") + "How to earn this skill XP:");
-            detail.rewardSourceIds().stream().sorted().forEach(source ->
-                    details.add(legacy(NamedTextColor.GRAY, "") + "• "
-                            + com.platinum.core.profile.SkillRewardSourceLabels.describe(source)));
-        }
-        details.add(legacy(NamedTextColor.GRAY, "") + "Current level: " + snapshot.level());
-        details.add(legacy(NamedTextColor.GRAY, "") + "Total skill XP: " + snapshot.totalExperience());
-        details.add(legacy(NamedTextColor.GRAY, "") + progressBar(snapshot.percentComplete()));
-        details.add(snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level reached"
-                : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level");
-        details.add(legacy(NamedTextColor.GRAY, "") + "Skill XP is awarded by supported gameplay actions.");
-        inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
-                legacy(NamedTextColor.GOLD, "") + "Skill Progress", details.toArray(String[]::new)));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to all skills."));
-        player.openInventory(inventory);
+        CharacterProgressionMenuRenderer.renderSkillDetail(player, profile, service, skillId,
+                returnTarget, characterProgressionRendererContext());
     }
 
     private void openProfessions(Player player) {
@@ -4916,45 +4847,64 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, returnTarget, legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
-        boolean requireActiveJob = plugin.getConfig().getBoolean("core.professions.require-active-job", false);
-        inventory.setItem(4, button(Material.ANVIL,
-                legacy(NamedTextColor.GREEN, "") + "Your Active Job: " + (service.activeJob(profile).isEmpty()
-                        ? "None" : com.platinum.core.profession.ProfessionProgressionLabels.displayName(service.activeJob(profile))),
-                requireActiveJob ? "Cash rewards require your selected active job."
-                        : "Cash rewards are automatic; you do not need to select a job.",
-                "Selecting one job gives it a 25% profession XP bonus.",
-                "Only one active job can be selected at a time.",
-                "Your profession levels and XP are kept when changing jobs."));
-        int[] slots = CharacterSkillsMenuComponent.professionSlots();
-        int index = 0;
         String activeJob = service.activeJob(profile);
-        for (CharacterSkillsMenuComponent.ProfessionCard profession
-                : CharacterSkillsMenuComponent.professions(service, profile)) {
-            if (index >= slots.length) break;
-            boolean active = profession.id().equals(activeJob);
-            inventory.setItem(slots[index++], button(professionIcon(profession.id()),
-                    (active ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.GOLD, ""))
-                            + com.platinum.core.profession.ProfessionProgressionLabels.displayName(profession.id()),
-                    active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
-                    legacy(NamedTextColor.GRAY, "") + "How to earn XP: "
-                            + com.platinum.core.profession.ProfessionProgressionLabels.activity(profession.id()),
-                    legacy(NamedTextColor.GRAY, "") + "Level " + profession.level(),
-                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + profession.totalExperience(),
-                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession.id(), 1.0D),
-                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession.id(), 100.0D),
-                    progressBar(profession.percentComplete()),
-                    profession.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
-                            : legacy(NamedTextColor.YELLOW, "").toString() + profession.experienceRemaining() + " XP to next level",
-                    legacy(NamedTextColor.GRAY, "") + "Active job earns a 25% XP bonus (minimum +1)."));
+        boolean requireActiveJob = plugin.getConfig().getBoolean("core.professions.require-active-job", false);
+        Map<String, Double> payouts = new java.util.HashMap<>();
+        Map<String, Double> dailyCaps = new java.util.HashMap<>();
+        for (String id : service.professions()) {
+            payouts.put(id, plugin.getConfig().getDouble("core.professions.money-payouts." + id, 1.0D));
+            dailyCaps.put(id, plugin.getConfig().getDouble("core.professions.money-daily-caps." + id, 100.0D));
         }
-        inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Clear Active Job",
-                service.activeJob(profile).isEmpty() ? "No active job is selected."
-                        : "Current: " + com.platinum.core.profession.ProfessionProgressionLabels.displayName(service.activeJob(profile)),
-                "Requires confirmation; profession XP is kept."));
-        inventory.setItem(BOTTOM_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                returnTarget == 2 ? "Return to Character." : "Return to Skills & Progression."));
-        player.openInventory(inventory);
+        CharacterProgressionMenuRenderer.renderProfessions(player, profile, service,
+                CharacterSkillsMenuComponent.professions(service, profile), activeJob, requireActiveJob,
+                payouts, dailyCaps, returnTarget, characterProgressionRendererContext());
+    }
+
+    private CharacterProgressionMenuRenderer.Context characterProgressionRendererContext() {
+        return new CharacterProgressionMenuRenderer.Context() {
+            @Override
+            public Inventory skillsInventory(int returnTarget) {
+                return createInventory(MenuPage.SKILLS, returnTarget,
+                        legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
+            }
+
+            @Override
+            public Inventory skillDetailInventory(int returnTarget, String skillId, String title) {
+                return createInventory(MenuPage.SKILL_DETAIL, returnTarget,
+                        legacy(NamedTextColor.DARK_PURPLE, "") + title, MENU_SIZE, skillId);
+            }
+
+            @Override
+            public Inventory professionsInventory(int returnTarget) {
+                return createInventory(MenuPage.PROFESSIONS, returnTarget,
+                        legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
+            }
+
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String value) {
+                return PlatinumMenu.this.legacy(color, value);
+            }
+
+            @Override
+            public String progressBar(double percent) {
+                return PlatinumMenu.this.progressBar(percent);
+            }
+
+            @Override
+            public Material skillIcon(String skillId) {
+                return PlatinumMenu.this.skillIcon(skillId);
+            }
+
+            @Override
+            public Material professionIcon(String professionId) {
+                return PlatinumMenu.this.professionIcon(professionId);
+            }
+        };
     }
 
     private void handleProfessionsClick(Player player, int returnTarget, int slot) {
