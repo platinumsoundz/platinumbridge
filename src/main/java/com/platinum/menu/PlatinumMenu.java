@@ -474,6 +474,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case COMMUNITY -> handleCommunityClick(player, slot);
             case PARTY_TRAVEL -> handlePartyTravelClick(player, slot);
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
+            case COMMUNITY_PLAYER_ACTION_CONFIRM -> handleCommunityPlayerActionConfirmClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
@@ -2980,6 +2981,65 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 communityPlayerListRendererContext());
         player.openInventory(inventory);
     }
+    private void openCommunityPlayerActionConfirm(Player player, String action, UUID targetId) {
+        if (!"block".equals(action) && !"friends".equals(action)) {
+            openCommunity(player);
+            return;
+        }
+        String targetName = Bukkit.getOfflinePlayer(targetId).getName();
+        if (targetName == null) targetName = targetId.toString();
+        String title = "block".equals(action) ? "Block " + targetName + "?" : "Remove " + targetName + "?";
+        String consequence = "block".equals(action)
+                ? "This removes friendship and pending social contact."
+                : "This removes the friendship for both players.";
+        Inventory inventory = createInventory(MenuPage.COMMUNITY_PLAYER_ACTION_CONFIRM, 0,
+                legacy(NamedTextColor.DARK_RED, "") + title, 27, action + "|" + targetId);
+        inventory.setItem(4, button(Material.BARRIER,
+                legacy(NamedTextColor.GOLD, "") + title,
+                consequence, "The current relationship will be checked again before applying."));
+        inventory.setItem(11, button(Material.RED_CONCRETE,
+                legacy(NamedTextColor.RED, "") + ("block".equals(action) ? "Confirm Block" : "Confirm Removal")));
+        inventory.setItem(15, button(Material.LIME_CONCRETE,
+                legacy(NamedTextColor.GREEN, "") + "Cancel"));
+        inventory.setItem(SMALL_BOTTOM_BACK_SLOT,
+                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleCommunityPlayerActionConfirmClick(Player player, String payload, int slot) {
+        String[] parts = payload == null ? new String[0] : payload.split("\\|", 2);
+        if (parts.length != 2) { openCommunity(player); return; }
+        String action = parts[0];
+        if (slot == 15 || slot == SMALL_BOTTOM_BACK_SLOT) {
+            openCommunityPlayers(player, action);
+            return;
+        }
+        if (slot != 11) return;
+        final UUID targetId;
+        try { targetId = UUID.fromString(parts[1]); }
+        catch (IllegalArgumentException invalid) { openCommunity(player); return; }
+
+        var service = plugin.getCommunityModule().service();
+        boolean eligible = CommunityPlayerActionConfirmationRules.isEligible(
+                action, player.getUniqueId(), targetId,
+                new java.util.HashSet<>(service.blockedUsers(player.getUniqueId())),
+                new java.util.HashSet<>(service.friends(player.getUniqueId())));
+        if (!eligible || ("block".equals(action) && Bukkit.getPlayer(targetId) == null)) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "That relationship changed or the player is no longer available. No action was taken.");
+            openCommunityPlayers(player, action);
+            return;
+        }
+        boolean changed = "block".equals(action)
+                ? service.blockUser(player, targetId)
+                : service.removeFriend(player, targetId);
+        player.sendMessage(changed
+                ? legacy(NamedTextColor.GREEN, "") + ("block".equals(action)
+                    ? "Player blocked and social contact restricted." : "Friend removed.")
+                : legacy(NamedTextColor.RED, "") + "The action could not be completed. No success was reported.");
+        openCommunityPlayers(player, action);
+    }
+
     private void handleCommunityPlayersClick(Player player,String payload,int slot){
         String[] parts=payload==null?new String[0]:payload.split("\\|",2);
         if(parts.length==0)return;String action=parts[0];
@@ -2989,6 +3049,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         List<UUID> choices=new ArrayList<>();
         if(!parts[1].isBlank())for(String value:parts[1].split(","))try{choices.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
         if(index>=choices.size())return;UUID targetId=choices.get(index);
+        if ("block".equals(action) || "friends".equals(action)) {
+            openCommunityPlayerActionConfirm(player, action, targetId);
+            return;
+        }
         if("unblock".equals(action)){
             boolean changed=plugin.getCommunityModule().service().unblockUser(player,targetId);
             player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Player unblocked.":legacy(NamedTextColor.RED, "")+"Could not remove that block.");
@@ -5958,7 +6022,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_PLAYER_ACTION_CONFIRM, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
