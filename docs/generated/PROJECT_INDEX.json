@@ -4034,6 +4034,27 @@
     },
     {
       "file": "src/main/resources/config.yml",
+      "key": "core.skills.rewards.alchemy-brew-cooldown-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "30"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.skills.rewards.alchemy-throw-cooldown-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
+      "key": "core.skills.rewards.alchemy-consume-cooldown-seconds",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "5"
+    },
+    {
+      "file": "src/main/resources/config.yml",
       "key": "core.skills.rewards.agility-movement-xp",
       "source_matches": [],
       "source_matches_are_heuristic": false,
@@ -8895,14 +8916,14 @@
       "key": "bossbar.compass.marker",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u25c6\""
+      "value": "\"◆\""
     },
     {
       "file": "src/main/resources/config.yml",
       "key": "bossbar.compass.separator",
       "source_matches": [],
       "source_matches_are_heuristic": false,
-      "value": "\"\u2502\""
+      "value": "\"│\""
     },
     {
       "file": "src/main/resources/config.yml",
@@ -9022,177 +9043,16 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "1.5"
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.player",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Player\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.progression",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Progress\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.world",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"World\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.community",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Community\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.economy",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Economy\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.settings",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Settings\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.tabs.admin",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Admin\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.category.current",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Current category\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.category.switch_to",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Switch to {category}\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.close.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Close Menu\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.menu.close.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Close the Platinum menu.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.profile.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Review your profile\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.profile.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Check your profile and privacy preferences.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.controls.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Explore your controls\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.controls.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Learn the menu and available player controls.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.world.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Explore the world\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.world.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Find the atlas, spawn hub and safe places.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.community.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Meet the community\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.community.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Review friends, parties, guilds and player safety.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.progression.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Understand progression\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.progression.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Review skills, professions and progression.\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.safety.title",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Review safety and recovery\""
-    },
-    {
-      "file": "src/main/resources/messages/en_us.yml",
-      "key": "messages.onboarding.safety.description",
-      "source_matches": [],
-      "source_matches_are_heuristic": false,
-      "value": "\"Learn about claims, reports and permanent tombstones.\""
     }
   ],
   "counts": {
-    "configuration_entries": 1312,
+    "configuration_entries": 1292,
     "github_workflows": 5,
-    "main_java_files": 507,
+    "main_java_files": 516,
     "main_resources": 4,
-    "markdown_documents": 390,
+    "markdown_documents": 392,
     "reference_jars": 52,
-    "test_java_files": 336
+    "test_java_files": 341
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -9537,8 +9397,10 @@
     "docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md",
     "docs/PLATINUMBRIDGE_V2_PLAYER_EXPERIENCE_WORKSTREAM_2026-11-17.md",
     "docs/PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md",
+    "docs/PLATINUMBRIDGE_V2_PRIORITY_PILLARS_AND_TEST_MODE_PLAN_2026-11-18.md",
     "docs/PLATINUMBRIDGE_V2_SOURCE_IMPLEMENTATION_FINAL_REPORT_2026-11-14.md",
     "docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md",
+    "docs/PLATINUMMENU_MODULARISATION_AUDIT_AND_PLAN_2026-11-18.md",
     "docs/PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md",
     "docs/PLAYER_DATA_AND_UI_AUDIT.md",
     "docs/PLAYER_TRADING_SYSTEM.md",
@@ -11292,6 +11154,11 @@
       "path": "src/main/java/com/platinum/core/integration/ViaVersionAdapter.java"
     },
     {
+      "file": "EquipmentMasteryBlockRules",
+      "package": "com.platinum.core.item",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryBlockRules.java"
+    },
+    {
       "file": "EquipmentMasteryCombatRules",
       "package": "com.platinum.core.item",
       "path": "src/main/java/com/platinum/core/item/EquipmentMasteryCombatRules.java"
@@ -11305,6 +11172,11 @@
       "file": "EquipmentMasteryService",
       "package": "com.platinum.core.item",
       "path": "src/main/java/com/platinum/core/item/EquipmentMasteryService.java"
+    },
+    {
+      "file": "EquipmentMasteryWeaponLookupRules",
+      "package": "com.platinum.core.item",
+      "path": "src/main/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRules.java"
     },
     {
       "file": "ItemIdentityService",
@@ -12000,6 +11872,11 @@
       "file": "QuestChallengeAvailabilityRules",
       "package": "com.platinum.core.quest",
       "path": "src/main/java/com/platinum/core/quest/QuestChallengeAvailabilityRules.java"
+    },
+    {
+      "file": "QuestChallengeProgressRules",
+      "package": "com.platinum.core.quest",
+      "path": "src/main/java/com/platinum/core/quest/QuestChallengeProgressRules.java"
     },
     {
       "file": "QuestModule",
@@ -12752,6 +12629,31 @@
       "path": "src/main/java/com/platinum/menu/CategoryMenuAvailability.java"
     },
     {
+      "file": "CharacterBuildMenuRenderer",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/CharacterBuildMenuRenderer.java"
+    },
+    {
+      "file": "CharacterProfileMenuRenderer",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/CharacterProfileMenuRenderer.java"
+    },
+    {
+      "file": "CharacterProgressionMenuRenderer",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/CharacterProgressionMenuRenderer.java"
+    },
+    {
+      "file": "CharacterSkillsMenuComponent",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/CharacterSkillsMenuComponent.java"
+    },
+    {
+      "file": "EquipmentMasteryMenuRenderer",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/EquipmentMasteryMenuRenderer.java"
+    },
+    {
       "file": "MenuItemSafetyRules",
       "package": "com.platinum.menu",
       "path": "src/main/java/com/platinum/menu/MenuItemSafetyRules.java"
@@ -12765,6 +12667,11 @@
       "file": "PlatinumMenu",
       "package": "com.platinum.menu",
       "path": "src/main/java/com/platinum/menu/PlatinumMenu.java"
+    },
+    {
+      "file": "RpgSettingsMenuRenderer",
+      "package": "com.platinum.menu",
+      "path": "src/main/java/com/platinum/menu/RpgSettingsMenuRenderer.java"
     },
     {
       "file": "Platinum",
@@ -13464,6 +13371,11 @@
       "path": "src/test/java/com/platinum/core/integration/PluginInventoryEntryTest.java"
     },
     {
+      "file": "EquipmentMasteryBlockRulesTest",
+      "package": "com.platinum.core.item",
+      "path": "src/test/java/com/platinum/core/item/EquipmentMasteryBlockRulesTest.java"
+    },
+    {
       "file": "EquipmentMasteryCombatRulesTest",
       "package": "com.platinum.core.item",
       "path": "src/test/java/com/platinum/core/item/EquipmentMasteryCombatRulesTest.java"
@@ -13472,6 +13384,11 @@
       "file": "EquipmentMasteryServiceTest",
       "package": "com.platinum.core.item",
       "path": "src/test/java/com/platinum/core/item/EquipmentMasteryServiceTest.java"
+    },
+    {
+      "file": "EquipmentMasteryWeaponLookupRulesTest",
+      "package": "com.platinum.core.item",
+      "path": "src/test/java/com/platinum/core/item/EquipmentMasteryWeaponLookupRulesTest.java"
     },
     {
       "file": "ItemIdentityServiceTest",
@@ -13902,6 +13819,11 @@
       "file": "QuestChallengeAvailabilityRulesTest",
       "package": "com.platinum.core.quest",
       "path": "src/test/java/com/platinum/core/quest/QuestChallengeAvailabilityRulesTest.java"
+    },
+    {
+      "file": "QuestChallengeProgressRulesTest",
+      "package": "com.platinum.core.quest",
+      "path": "src/test/java/com/platinum/core/quest/QuestChallengeProgressRulesTest.java"
     },
     {
       "file": "QuestObjectiveRulesTest",
@@ -14439,6 +14361,11 @@
       "path": "src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java"
     },
     {
+      "file": "CharacterSkillsMenuComponentTest",
+      "package": "com.platinum.menu",
+      "path": "src/test/java/com/platinum/menu/CharacterSkillsMenuComponentTest.java"
+    },
+    {
       "file": "MenuItemSafetyRulesTest",
       "package": "com.platinum.menu",
       "path": "src/test/java/com/platinum/menu/MenuItemSafetyRulesTest.java"
@@ -14447,6 +14374,11 @@
       "file": "MenuNavigationLayoutTest",
       "package": "com.platinum.menu",
       "path": "src/test/java/com/platinum/menu/MenuNavigationLayoutTest.java"
+    },
+    {
+      "file": "RpgSettingsMenuRendererTest",
+      "package": "com.platinum.menu",
+      "path": "src/test/java/com/platinum/menu/RpgSettingsMenuRendererTest.java"
     },
     {
       "file": "PlatinumConfigResourceGuardTest",
