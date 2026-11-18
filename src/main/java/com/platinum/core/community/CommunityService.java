@@ -1096,7 +1096,9 @@ public final class CommunityService implements Listener {
         List<PendingTeleport> requests=pendingTeleports.get(target);
         if(requests==null)return List.of();
         long now=System.currentTimeMillis();
-        requests.removeIf(request->TeleportRequestRules.expired(now,request.expiresAtMillis())||Bukkit.getPlayer(request.requester())==null);
+        requests.removeIf(request->TeleportRequestRules.expired(now,request.expiresAtMillis())
+                ||Bukkit.getPlayer(request.requester())==null
+                ||!interactionAllowed(request.requester(),target));
         if(requests.isEmpty()){pendingTeleports.remove(target);return List.of();}
         return requests.stream().map(PendingTeleport::requester).toList();
     }
@@ -1138,8 +1140,11 @@ public final class CommunityService implements Listener {
         Location destination=target.getLocation().clone();
         return plugin.getTeleportCountdownService().begin(requester, destination,
                 "§aTeleport request accepted by "+target.getName()+".",
-                () -> safeTeleportDestination(destination)
-                        && !isCombatTagged(requester) && !isCombatTagged(target),
+                () -> TeleportRequestRules.mayComplete(featureEnabled("community.teleport-requests"),
+                        requester.isOnline(),target.isOnline(),true,
+                        interactionAllowed(requesterId,target.getUniqueId()),
+                        isCombatTagged(requester)||isCombatTagged(target),
+                        safeTeleportDestination(destination)),
                 () -> {
                     synchronized (CommunityService.this) {
                         List<PendingTeleport> current=pendingTeleports.get(target.getUniqueId());
