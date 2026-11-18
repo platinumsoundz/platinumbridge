@@ -54,6 +54,21 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void catalogueSlotRoutingMatchesSortedCardsAndRejectsUnusedSlots() {
+        var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining", "fishing"));
+
+        assertEquals("fishing", CharacterSkillsMenuComponent.skillAtSlot(service, 10));
+        assertEquals("mining", CharacterSkillsMenuComponent.skillAtSlot(service, 11));
+        assertNull(CharacterSkillsMenuComponent.skillAtSlot(service, 12));
+        assertNull(CharacterSkillsMenuComponent.skillAtSlot(service, 22));
+        assertEquals(12, CharacterSkillsMenuComponent.skillSlots().length);
+
+        int[] exposedSlots = CharacterSkillsMenuComponent.skillSlots();
+        exposedSlots[0] = 44;
+        assertEquals(10, CharacterSkillsMenuComponent.skillSlots()[0]);
+    }
+
+    @Test
     void rejectsUnknownSkillDetails() {
         var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining"));
         assertThrows(IllegalArgumentException.class, () ->
