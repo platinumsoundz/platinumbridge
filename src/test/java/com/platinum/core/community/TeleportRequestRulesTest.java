@@ -24,4 +24,14 @@ class TeleportRequestRulesTest {
         assertTrue(TeleportRequestRules.expired(100,100));
         assertTrue(TeleportRequestRules.expired(101,100));
     }
+    @Test void countdownCompletionRechecksConsentAvailabilityAndSafety() {
+        assertTrue(TeleportRequestRules.mayComplete(true,true,true,true,true,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(false,true,true,true,true,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,false,true,true,true,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,true,false,true,true,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,true,true,false,true,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,true,true,true,false,false,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,true,true,true,true,true,true));
+        assertFalse(TeleportRequestRules.mayComplete(true,true,true,true,true,false,false));
+    }
 }
