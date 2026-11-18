@@ -140,7 +140,7 @@ Never describe a feature or JAR as tested, working or release-ready without the 
 
 ## Safety and change control
 
-- Work on `feature/standalone-core` or another specifically approved development branch.
+- Work on `feature/standalone-core-v2`; keep `feature/standalone-core` frozen as the historical V1/backup reference.
 - Do not merge, publish, deploy, install on MineKeep, alter production settings, modify live player data or remove existing plugins without explicit Owner approval.
 - Use GitHub as the source of truth; the Owner should not need a local clone or development environment for normal work.
 - Do not introduce third-party gameplay-plugin dependencies into the core JAR.
