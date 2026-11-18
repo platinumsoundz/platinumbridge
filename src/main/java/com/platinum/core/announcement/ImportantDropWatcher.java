@@ -57,7 +57,7 @@ public final class ImportantDropWatcher implements Listener {
         Location deathLocation = event.getEntity().getLocation().clone();
         java.util.Set<UUID> preExistingItems = world.getNearbyEntities(
                         deathLocation, 3.0D, 3.0D, 3.0D).stream()
-                .filter(entity -> entity instanceof Item)
+                .filter(nearbyEntity -> nearbyEntity instanceof Item)
                 .map(org.bukkit.entity.Entity::getUniqueId)
                 .collect(java.util.stream.Collectors.toSet());
         long delaySeconds = plugin.getConfig().getLong(
