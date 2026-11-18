@@ -119,6 +119,28 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void specialisationPresentationIsSortedImmutableAndReadOnly() {
+        var service = new com.platinum.core.profile.CharacterBuildService(100, 5);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        List<String> ids = service.specialisations().keySet().stream().sorted().toList();
+        assertTrue(service.selectSpecialisation(profile, ids.get(0)));
+        var before = service.snapshot(profile);
+
+        var cards = CharacterSkillsMenuComponent.specialisations(service, profile);
+
+        assertEquals(ids, cards.stream()
+                .map(CharacterSkillsMenuComponent.SpecialisationCard::id).toList());
+        assertTrue(cards.get(0).selected());
+        assertTrue(cards.subList(1, cards.size()).stream()
+                .noneMatch(CharacterSkillsMenuComponent.SpecialisationCard::selected));
+        assertEquals(service.specialisationBonuses().get(ids.get(0)),
+                cards.get(0).attributeBonuses());
+        assertEquals(before, service.snapshot(profile));
+        assertThrows(UnsupportedOperationException.class,
+                () -> cards.get(0).attributeBonuses().put("health", 99.0D));
+    }
+
+    @Test
     void professionPresentationIsSortedAndDoesNotMigrateOrChangeActiveJob() {
         var service = new com.platinum.core.profession.ProfessionProgressionService(
                 50L, 25L, 100, Set.of("miner", "farmer", "fisher"));
