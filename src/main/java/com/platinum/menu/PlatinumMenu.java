@@ -488,6 +488,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, holder.payload, slot);
+            case FACTION_TRANSFER_CONFIRM -> handleFactionLeadershipTransferConfirm(player, holder.payload, slot);
             case TOWN_NATION_HUB -> handleTownNationHubClick(player, slot);
             case TREASURY_HISTORY -> { if (slot == MEDIUM_BOTTOM_BACK_SLOT) openTownNationHub(player); }
             case SETTLEMENT_LEAVE_CONFIRM -> handleSettlementLeaveConfirm(player, holder.payload, slot);
@@ -2042,7 +2043,69 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (slot == 22) {
             if (faction.owner().equals(player.getUniqueId())) openCommunityPlayers(player, "faction-officer");
             else player.sendMessage(legacy(NamedTextColor.RED, "") + "Only the faction owner can manage ranks.");
+            return;
         }
+        if (slot == 23) {
+            if (faction.owner().equals(player.getUniqueId())) openCommunityPlayers(player, "faction-transfer");
+            else player.sendMessage(legacy(NamedTextColor.RED, "") + "Only the faction owner can transfer leadership.");
+        }
+    }
+
+    private void openFactionLeadershipTransferConfirm(Player owner, UUID targetId) {
+        var factions = plugin.getCommunityModule().factions();
+        var faction = factions.factionInfo(owner.getUniqueId());
+        Player target = Bukkit.getPlayer(targetId);
+        if (faction == null || !faction.owner().equals(owner.getUniqueId())
+                || target == null || !factions.isMember(faction.id(), targetId)) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Faction leadership cannot be transferred: ownership or membership has changed.");
+            openCommunityGroups(owner);
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.FACTION_TRANSFER_CONFIRM, 0,
+                legacy(NamedTextColor.DARK_RED, "") + "Confirm Faction Transfer", 27,
+                faction.id() + "|" + targetId);
+        inventory.setItem(4, button(Material.GOLDEN_HELMET,
+                legacy(NamedTextColor.GOLD, "") + "Transfer Faction Ownership?",
+                "Faction: " + faction.name(),
+                "New owner: " + target.getName(),
+                "You will become an Officer."));
+        inventory.setItem(11, button(Material.LIME_CONCRETE,
+                legacy(NamedTextColor.GREEN, "") + "Confirm Transfer"));
+        inventory.setItem(15, button(Material.RED_CONCRETE,
+                legacy(NamedTextColor.RED, "") + "Cancel"));
+        owner.openInventory(inventory);
+    }
+
+    private void handleFactionLeadershipTransferConfirm(Player owner, String payload, int slot) {
+        if (slot == 15 || slot == SMALL_BOTTOM_BACK_SLOT) { openCommunityGroups(owner); return; }
+        if (slot != 11 || payload == null) return;
+        String[] parts = payload.split("\\|", 2);
+        if (parts.length != 2) { openCommunityGroups(owner); return; }
+        final UUID expectedFactionId, targetId;
+        try {
+            expectedFactionId = UUID.fromString(parts[0]);
+            targetId = UUID.fromString(parts[1]);
+        } catch (IllegalArgumentException invalid) { openCommunityGroups(owner); return; }
+        var factions = plugin.getCommunityModule().factions();
+        var faction = factions.factionInfo(owner.getUniqueId());
+        Player target = Bukkit.getPlayer(targetId);
+        UUID currentFactionId = factions.factionId(owner.getUniqueId());
+        if (!CommunityFactionTransferConfirmationRules.matches(expectedFactionId, currentFactionId)
+                || faction == null || !expectedFactionId.equals(faction.id())
+                || !faction.owner().equals(owner.getUniqueId())
+                || target == null || !factions.isMember(expectedFactionId, targetId)) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Transfer cancelled: you must still own the same faction and the selected player must still be a member online.");
+            openCommunityGroups(owner);
+            return;
+        }
+        boolean transferred = factions.transferLeadership(owner, targetId, expectedFactionId);
+        owner.sendMessage(transferred
+                ? legacy(NamedTextColor.GREEN, "") + "Faction leadership transferred to " + target.getName() + ". You are now an Officer."
+                : legacy(NamedTextColor.RED, "") + "Faction leadership could not be transferred. No change was made.");
+        if (transferred) target.sendMessage(legacy(NamedTextColor.GOLD, "") + "You are now the owner of " + faction.name() + ".");
+        openCommunityGroups(owner);
     }
 
     private void openFactionLeaveConfirm(Player player) {
@@ -3167,6 +3230,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         else if("faction-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
             if(!online.getUniqueId().equals(player.getUniqueId())
                     &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("faction-transfer".equals(action)){
+            var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
+            if(faction!=null&&faction.owner().equals(player.getUniqueId())){
+                choices.addAll(plugin.getCommunityModule().factions().members(faction.id()));
+                choices.remove(player.getUniqueId());
+                choices.removeIf(id->Bukkit.getPlayer(id)==null);
+            }
+        }
         else if("faction-officer".equals(action)){
             var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
             if(faction!=null&&faction.owner().equals(player.getUniqueId())){
@@ -3307,6 +3378,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     :legacy(NamedTextColor.RED, "")+"Faction invitation could not be sent.");
             openCommunityGroups(player);return;
         }
+        if("faction-transfer".equals(action)){openFactionLeadershipTransferConfirm(player,targetId);return;}
         if("faction-officer".equals(action)){
             boolean changed=plugin.getCommunityModule().factions().setOfficer(player,targetId);
             player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Faction member rank updated."
@@ -6263,7 +6335,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, GUILD_LEAVE_CONFIRM, PARTY_LEAVE_CONFIRM, PARTY_TRANSFER_CONFIRM, COMMUNITY_PLAYER_ACTION_CONFIRM, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, GUILD_LEAVE_CONFIRM, PARTY_LEAVE_CONFIRM, PARTY_TRANSFER_CONFIRM, COMMUNITY_PLAYER_ACTION_CONFIRM, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, FACTION_TRANSFER_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
