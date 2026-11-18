@@ -18,7 +18,25 @@ import java.util.Set;
  */
 public final class CharacterSkillsMenuComponent {
 
+    private static final int[] SKILL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
+
     private CharacterSkillsMenuComponent() { }
+
+    /** Returns a defensive copy of the inventory slots used by the skill catalogue. */
+    public static int[] skillSlots() {
+        return SKILL_SLOTS.clone();
+    }
+
+    /** Resolves a clicked catalogue slot using the same stable ordering as the rendered cards. */
+    public static String skillAtSlot(SkillProgressionService service, int slot) {
+        Objects.requireNonNull(service, "service");
+        for (int index = 0; index < SKILL_SLOTS.length; index++) {
+            if (SKILL_SLOTS[index] != slot) continue;
+            List<String> ids = service.skills().stream().sorted().toList();
+            return index < ids.size() ? ids.get(index) : null;
+        }
+        return null;
+    }
 
     public static List<SkillCard> skills(SkillProgressionService service, PlayerProfile profile) {
         Objects.requireNonNull(service, "service");
