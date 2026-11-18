@@ -1,3 +1,9 @@
+## Direct teleport request countdown privacy recheck
+
+- Pending direct teleport requests are removed from the recipient's list when either player blocks the other, rather than remaining visible until expiry.
+- The delayed teleport completion now rechecks that the feature remains enabled, both players are online, consent still exists, the two-way block relationship still permits interaction, neither player is combat-tagged, and the destination remains safe.
+- Added focused TeleportRequestRules coverage for the completion-time checks. Source-only; Gradle tests/build and Paper runtime checks remain pending.
+
 ## Party travel stale-leader and block enforcement
 
 - Party travel requests now respect the same two-way block relationship as other direct social interactions.
