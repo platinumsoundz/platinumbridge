@@ -169,7 +169,7 @@ public final class TownNationService {
 
     public synchronized List<UUID> pendingNationInvites(UUID playerId) {
         TownInfo town = townInfo(playerId);
-        if (town == null) return List.of();
+        if (town == null || !town.mayor().equals(playerId)) return List.of();
         List<UUID> result = new ArrayList<>();
         YamlConfiguration yaml=load();
         for (String value : yaml.getStringList("nation-invites." + town.id())) {
@@ -231,7 +231,7 @@ public final class TownNationService {
     }
 
     public synchronized List<UUID> pendingTownInvites(UUID playerId) {
-        if (playerId == null) return List.of();
+        if (playerId == null || townInfo(playerId) != null) return List.of();
         List<UUID> result = new ArrayList<>();
         YamlConfiguration yaml=load();
         for (String value : yaml.getStringList("town-invites." + playerId)) {
