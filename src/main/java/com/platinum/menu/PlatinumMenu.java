@@ -5250,6 +5250,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
+    private MarketplaceMenuRenderer.Context marketplaceMenuRendererContext() {
+        return new MarketplaceMenuRenderer.Context() {
+            @Override public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+            @Override public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.this.legacy(color, text);
+            }
+        };
+    }
+
     private static final int[] MARKETPLACE_SLOTS = {
             10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43
@@ -5263,31 +5274,15 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.MARKETPLACE, safePage,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Player Marketplace • " + (safePage + 1) + "/" + pageCount, 54);
         int start = safePage * MARKETPLACE_SLOTS.length;
-        for (int index = 0; index < MARKETPLACE_SLOTS.length && start + index < listings.size(); index++) {
-            var listing = listings.get(start + index);
-            ItemStack display = listing.item();
-            ItemMeta meta = display.getItemMeta();
-            if (meta != null) {
-                List<Component> lore = meta.lore() == null
-                        ? new ArrayList<>() : new ArrayList<>(meta.lore());
-                lore.add(component(legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price().toPlainString()));
-                lore.add(component(legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName()));
-                lore.add(component(legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category()));
-                lore.add(component(legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id()));
-                lore.add(component(legacy(NamedTextColor.YELLOW, "") + "Click to review purchase"));
-                meta.lore(lore);
-                display.setItemMeta(meta);
-            }
-            inventory.setItem(MARKETPLACE_SLOTS[index], display);
-        }
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
-        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to Economy & Trading"));
-        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Marketplace",
-                "Browse active player listings.",
-                "Purchases reserve the listing and use one atomic economy transfer.",
-                "Items are delivered through your persistent mailbox.",
-                "List an item: /platinum market list <price> [category] [hours]"));
+        List<MarketplaceMenuRenderer.ListingEntry> pageListings = listings.stream()
+                .skip(start).limit(MARKETPLACE_SLOTS.length)
+                .map(listing -> new MarketplaceMenuRenderer.ListingEntry(
+                        listing.id(), listing.item(), listing.price().toPlainString(),
+                        listing.sellerName(), listing.category()))
+                .toList();
+        MarketplaceMenuRenderer.renderListings(inventory, new MarketplaceMenuRenderer.ListingSnapshot(
+                safePage, pageCount, pageListings, MARKETPLACE_SLOTS, 45, 53, 49, 4),
+                marketplaceMenuRendererContext());
         player.openInventory(inventory);
     }
 
@@ -5316,13 +5311,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory = createInventory(MenuPage.MARKETPLACE_CONFIRM, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Confirm Marketplace Purchase", 27, listingId);
-        inventory.setItem(13, button(listing.item().getType(), legacy(NamedTextColor.GOLD, "").toString() + listing.item().getAmount()
-                        + "x " + listing.item().getType(),
-                "Seller: " + listing.sellerName(), "Price: " + listing.price().toPlainString(),
-                "The item will be sent to your mailbox if inventory space is unavailable."));
-        inventory.setItem(11, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Confirm Purchase",
-                "Charge " + listing.price().toPlainString() + " once."));
-        inventory.setItem(15, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Cancel"));
+        MarketplaceMenuRenderer.renderConfirmation(inventory, new MarketplaceMenuRenderer.ConfirmationSnapshot(
+                listing.item().getType(), listing.item().getAmount(), listing.sellerName(),
+                listing.price().toPlainString()), marketplaceMenuRendererContext());
         player.openInventory(inventory);
     }
 
