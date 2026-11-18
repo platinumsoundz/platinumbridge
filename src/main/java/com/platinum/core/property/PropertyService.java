@@ -477,9 +477,8 @@ public final class PropertyService implements Listener {
      * comparison and the mutation run under the same service lock.
      */
     public synchronized boolean unclaim(Player actor, String expectedClaimKey) {
-        if (expectedClaimKey == null || expectedClaimKey.isBlank()) return false;
         Claim claim = current(actor);
-        if (claim == null || claim.unavailable() || !expectedClaimKey.equals(claim.key())) return false;
+        if (!PropertyUnclaimConfirmationRules.matches(expectedClaimKey, claim)) return false;
         return unclaimCurrentClaim(actor, claim);
     }
 
