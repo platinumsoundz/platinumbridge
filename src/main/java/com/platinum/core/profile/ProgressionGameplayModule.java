@@ -460,14 +460,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
 
         private boolean isEligibleAlchemyPotion(org.bukkit.inventory.ItemStack item) {
-            if (item == null || (item.getType() != Material.POTION
-                    && item.getType() != Material.SPLASH_POTION
-                    && item.getType() != Material.LINGERING_POTION)
+            if (item == null
                     || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) return false;
             var baseType = meta.getBasePotionType();
-            String baseName = baseType == null ? "" : baseType.name();
-            return meta.hasCustomEffects()
-                    || !Set.of("WATER", "AWKWARD", "MUNDANE", "THICK").contains(baseName);
+            return SkillRewardPolicy.isEligibleAlchemyPotion(item.getType().name(),
+                    baseType == null ? null : baseType.name(), meta.hasCustomEffects());
         }
 
         private void awardAlchemyAction(Player player, String sourceId, long amount,
