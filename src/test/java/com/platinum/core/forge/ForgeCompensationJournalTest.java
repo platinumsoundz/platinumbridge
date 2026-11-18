@@ -159,4 +159,51 @@ class ForgeCompensationJournalTest {
         assertTrue(Files.exists(temporaryDirectory.resolve("test-" + sessionId)
                 .resolve("forge").resolve("operations.yml")));
     }
+
+    @Test
+    void failedIntentPersistenceDoesNotLeaveAnInMemoryOperation() throws Exception {
+        Path file = temporaryDirectory.resolve("forge").resolve("operations.yml");
+        ForgeCompensationJournal journal = journal(file);
+        Path protectedTarget = temporaryDirectory.resolve("protected-intent-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.createDirectories(file.getParent());
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are unavailable in this test environment.");
+        }
+
+        TransactionId operation = TransactionId.deterministic("forge", "intent-persist-failure");
+        assertFalse(journal.begin(operation, ForgeTransactionService.refundTransactionId(operation),
+                UUID.randomUUID(), "platinum_sword_temper", new BigDecimal("2.00"), 100L));
+        assertFalse(journal.available());
+        assertTrue(journal.snapshot().isEmpty());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
+    }
+
+    @Test
+    void failedCommitPersistenceRestoresThePreviousInMemoryStatus() throws Exception {
+        Path file = temporaryDirectory.resolve("forge").resolve("operations.yml");
+        TransactionId operation = TransactionId.deterministic("forge", "commit-persist-failure");
+        ForgeCompensationJournal journal = journal(file);
+        assertTrue(journal.begin(operation, ForgeTransactionService.refundTransactionId(operation),
+                UUID.randomUUID(), "platinum_sword_temper", new BigDecimal("2.00"), 100L));
+        assertTrue(journal.markDebited(operation, 110L));
+        assertTrue(journal.markCommitting(operation, 120L));
+
+        Path protectedTarget = temporaryDirectory.resolve("protected-commit-target.yml");
+        Files.writeString(protectedTarget, "do-not-overwrite");
+        Files.delete(file);
+        try {
+            Files.createSymbolicLink(file, protectedTarget);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are unavailable in this test environment.");
+        }
+
+        assertFalse(journal.markCommitted(operation, 130L));
+        assertFalse(journal.available());
+        assertEquals(ForgeCompensationJournal.Status.COMMITTING, journal.unresolved().get(0).status());
+        assertEquals("do-not-overwrite", Files.readString(protectedTarget));
+    }
+
 }
