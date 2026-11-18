@@ -504,7 +504,9 @@ public final class CommunityService implements Listener {
             try{
                 UUID leader=UUID.fromString(value);
                 long createdAt=y.getLong("party-invite-created."+player+"."+leader,0L);
-                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                if(!leader.equals(partyLeader(leader))
+                        ||!interactionAllowed(player,leader)
+                        ||CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
                     removed.add(value);expiredIds.add(leader);
                     continue;
                 }
@@ -530,8 +532,10 @@ public final class CommunityService implements Listener {
         for(String value:y.getStringList(path)){
             try{
                 UUID guild=UUID.fromString(value);
+                UUID owner=guildOwner(guild);
                 long createdAt=y.getLong("guild-invite-created."+player+"."+guild,0L);
-                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                if(owner==null||!guild.equals(guildId(owner))||!interactionAllowed(player,owner)
+                        ||CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
                     removed.add(value);expiredIds.add(guild);
                     continue;
                 }
