@@ -1,3 +1,10 @@
+## Leadership transfer confirmation safeguards
+
+- Party leadership transfer now opens a confirmation screen showing the selected successor and the ownership change; the confirmation stores the expected party leader UUID.
+- CommunityService now exposes an expected-party overload for leadership transfer and rejects a stale party identity before changing membership or roles.
+- Guild leadership transfer confirmations now store both the expected guild UUID and selected successor; the handler and service recheck the same guild, owner role and target membership before saving.
+- Added focused identity-rule regression tests for party and guild leadership transfer confirmations.
+
 ## Faction rank controls
 
 - Added an owner-only Manage Faction Ranks action to the Groups menu, backed by the existing FactionService.setOfficer permission and membership checks.
