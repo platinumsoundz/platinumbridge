@@ -15,13 +15,14 @@ class CommunityGroupsMenuRendererTest {
                 "A player can belong to one faction.");
         var factionOnly = new CommunityGroupsMenuRenderer.GroupsSnapshot(
                 false, "Guild: not joined", "Faction: Rangers • member",
-                true, "Faction: Rangers", "Leader: Captain",
+                true, true, "Faction: Rangers", "Leader: Captain",
                 "Members: 4 • Rank: member");
 
         assertEquals(true, guildOnly.guildJoined());
         assertEquals(false, guildOnly.hasFaction());
         assertEquals(false, factionOnly.guildJoined());
         assertEquals(true, factionOnly.hasFaction());
+        assertEquals(true, factionOnly.factionOwner());
         assertEquals("Faction: Rangers", factionOnly.factionTitle());
     }
 
