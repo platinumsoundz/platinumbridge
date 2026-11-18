@@ -2607,7 +2607,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void handleDiplomacyRelationClick(Player player, String payload, int slot) {
         if (slot != 26 || payload == null || payload.isBlank()) return;
-        String[] parts = payload.split("\\\\|", 2);
+        String[] parts = payload.split("\\|", 2);
         if (parts.length != 2) { openDiplomacyHub(player); return; }
         var source = parseDiplomacyGroup(parts[0]);
         if (source == null) { openDiplomacyHub(player); return; }
