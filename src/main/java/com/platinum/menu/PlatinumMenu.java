@@ -3647,32 +3647,52 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
     };
 
-    private void openRpgSystems(Player player) {
-        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, legacy(NamedTextColor.DARK_RED, "") + "Admin & Developer Systems");
-        for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
-            String path = RPG_SETTING_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(RPG_SETTING_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_SETTING_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
-                    "Only implemented mechanics respond to these switches."));
+    private List<RpgSettingsMenuRenderer.ToggleEntry> rpgToggleEntries(
+            String[] paths, String[] labels, int[] slots, boolean fallback) {
+        List<RpgSettingsMenuRenderer.ToggleEntry> entries = new ArrayList<>(paths.length);
+        for (int i = 0; i < paths.length; i++) {
+            entries.add(new RpgSettingsMenuRenderer.ToggleEntry(
+                    slots[i], labels[i], paths[i], plugin.getConfig().getBoolean(paths[i], fallback)));
         }
-        inventory.setItem(7, button(Material.SHIELD, legacy(NamedTextColor.GOLD, "") + "Combat, Equipment & Professions",
-                "Configure combat tags, boss encounters, gathering and profession progression."));
-        inventory.setItem(8, button(Material.CAMPFIRE, legacy(NamedTextColor.GREEN, "") + "Survival & Environment",
-                "Configure thirst, stamina, temperature, injuries and world events."));
-        inventory.setItem(9, button(Material.HEART_OF_THE_SEA, legacy(NamedTextColor.AQUA, "") + "Health & Combat Feedback",
-                "Configure player/mob HP displays and ability notices."));
-        if (plugin.getCapabilityService().allows(player, "developer.spawn.edit") && moduleEnabled("spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Spawn Village Developer Centre",
-                "Edit the configured spawn village and manage versioned blueprints."));
-        inventory.setItem(25, button(Material.ZOMBIE_HEAD, legacy(NamedTextColor.GOLD, "") + "Mob Difficulty & AI",
-                "Configure mob ranks, levels and special behaviours."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
-        player.openInventory(inventory);
+        return List.copyOf(entries);
     }
 
+    private List<RpgSettingsMenuRenderer.ToggleEntry> rpgSurvivalToggleEntries() {
+        List<RpgSettingsMenuRenderer.ToggleEntry> entries = new ArrayList<>(RPG_SURVIVAL_PATHS.length);
+        for (int i = 0; i < RPG_SURVIVAL_PATHS.length; i++) {
+            String path = RPG_SURVIVAL_PATHS[i];
+            boolean fallback = !path.equals("core.survival.event-director.enabled");
+            entries.add(new RpgSettingsMenuRenderer.ToggleEntry(RPG_SURVIVAL_SLOTS[i],
+                    RPG_SURVIVAL_LABELS[i], path, plugin.getConfig().getBoolean(path, fallback)));
+        }
+        return List.copyOf(entries);
+    }
+
+    private RpgSettingsMenuRenderer.Context rpgSettingsRendererContext() {
+        return new RpgSettingsMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String value) {
+                return PlatinumMenu.this.legacy(color, value);
+            }
+        };
+    }
+
+    private void openRpgSystems(Player player) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS,
+                legacy(NamedTextColor.DARK_RED, "") + "Admin & Developer Systems");
+        RpgSettingsMenuRenderer.renderSystems(inventory,
+                rpgToggleEntries(RPG_SETTING_PATHS, RPG_SETTING_LABELS, RPG_SETTING_SLOTS, false),
+                plugin.getCapabilityService().allows(player, "developer.spawn.edit")
+                        && moduleEnabled("spawn-village"),
+                rpgSettingsRendererContext());
+        player.openInventory(inventory);
+    }
     private void handleRpgSystemsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openDeveloperCentre(player); return; }
@@ -3717,32 +3737,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_COMBAT,
                 legacy(NamedTextColor.DARK_RED, "") + "Combat, Equipment & Professions");
-        for (int i = 0; i < RPG_COMBAT_PATHS.length; i++) {
-            String path = RPG_COMBAT_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(RPG_COMBAT_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_COMBAT_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
-                    "These feature switches apply live."));
-        }
-        boolean pluginTeleports = plugin.getConfig().getBoolean(
-                "core.combat.allow-plugin-teleports-while-tagged", false);
-        inventory.setItem(20, button(pluginTeleports ? Material.LIME_DYE : Material.GRAY_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Plugin Teleports While Tagged: "
-                        + (pluginTeleports ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                "Allow trusted plugin teleports to bypass combat-tag restrictions."));
-        String logoutPolicy = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
-        inventory.setItem(22, button("clear-tag".equalsIgnoreCase(logoutPolicy)
-                        ? Material.RED_DYE : Material.YELLOW_DYE,
-                legacy(NamedTextColor.YELLOW, "") + "Logout Policy: " + logoutPolicy,
-                "Click to switch between keep-tag and clear-tag.",
-                "keep-tag retains the remaining timer after reconnect.",
-                "clear-tag removes the timer when the player disconnects."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        RpgSettingsMenuRenderer.renderCombat(inventory,
+                rpgToggleEntries(RPG_COMBAT_PATHS, RPG_COMBAT_LABELS, RPG_COMBAT_SLOTS, false),
+                plugin.getConfig().getBoolean("core.combat.allow-plugin-teleports-while-tagged", false),
+                plugin.getConfig().getString("core.combat.logout-policy", "keep-tag"),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgCombatSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
@@ -3786,21 +3787,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_SURVIVAL,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Survival & Environment Controls");
-        for (int i = 0; i < RPG_SURVIVAL_PATHS.length; i++) {
-            String path = RPG_SURVIVAL_PATHS[i];
-            boolean fallback = path.equals("core.survival.event-director.enabled") ? false : true;
-            boolean active = plugin.getConfig().getBoolean(path, fallback);
-            inventory.setItem(RPG_SURVIVAL_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_SURVIVAL_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config: " + path, "Click to toggle and save.",
-                    "Changes apply live; recipe changes are reconciled immediately."));
-        }
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to Admin & Developer systems."));
+        RpgSettingsMenuRenderer.renderSurvival(inventory, rpgSurvivalToggleEntries(),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgSurvivalSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
@@ -3854,36 +3844,33 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
+    private static final String[] RPG_HUD_PATHS = {
+            "core.hud.health.players-below-name", "core.hud.sidebar.show-health",
+            "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
+            "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"
+    };
+    private static final String[] RPG_HUD_LABELS = {
+            "Player Health Below Name", "Player HP in Sidebar",
+            "Mob HP in Nameplates", "Mob Ability Notifications",
+            "Player Ability Notifications", "Climbing / Glide / Swim Status"
+    };
+    private static final int[] RPG_HUD_SLOTS = {10, 12, 14, 16, 20, 22};
+
     private void openRpgHudSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, legacy(NamedTextColor.DARK_RED, "") + "Health & Combat Feedback");
-        String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
-                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
-                "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"};
-        String[] labels = {"Player Health Below Name", "Player HP in Sidebar",
-                "Mob HP in Nameplates", "Mob Ability Notifications",
-                "Player Ability Notifications", "Climbing / Glide / Swim Status"};
-        int[] slots = {10, 12, 14, 16, 20, 22};
-        for (int i = 0; i < paths.length; i++) {
-            boolean active = plugin.getConfig().getBoolean(paths[i], true);
-            inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + labels[i] + ": " + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config: " + paths[i], "Click to toggle and save."));
-        }
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD,
+                legacy(NamedTextColor.DARK_RED, "") + "Health & Combat Feedback");
+        RpgSettingsMenuRenderer.renderHud(inventory,
+                rpgToggleEntries(RPG_HUD_PATHS, RPG_HUD_LABELS, RPG_HUD_SLOTS, true),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgHudSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
-        String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
-                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
-                "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"};
-        int[] slots = {10, 12, 14, 16, 20, 22};
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] != slot) continue;
-            String path = paths[i];
+        for (int i = 0; i < RPG_HUD_SLOTS.length; i++) {
+            if (RPG_HUD_SLOTS[i] != slot) continue;
+            String path = RPG_HUD_PATHS[i];
             boolean previous = plugin.getConfig().getBoolean(path, true);
             if (!saveConfigChange(player, path,
                     () -> plugin.getConfig().set(path, !previous),
@@ -3899,22 +3886,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void openRpgMobSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS, legacy(NamedTextColor.DARK_RED, "") + "Mob Difficulty & Ranks");
-        for (int i = 0; i < RPG_MOB_PATHS.length; i++) {
-            String path = RPG_MOB_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(RPG_MOB_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_MOB_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
-                    "Mob rank and level data is implemented; special AI is not."));
-        }
-        inventory.setItem(25, button(Material.FEATHER, legacy(NamedTextColor.GOLD, "") + "Flight & Mob Behaviours",
-                "Configure individual aerial and AI feature gates."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS,
+                legacy(NamedTextColor.DARK_RED, "") + "Mob Difficulty & Ranks");
+        RpgSettingsMenuRenderer.renderMobs(inventory,
+                rpgToggleEntries(RPG_MOB_PATHS, RPG_MOB_LABELS, RPG_MOB_SLOTS, false),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgMobSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
@@ -3937,23 +3915,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void openRpgAdvancedSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_ADVANCED, legacy(NamedTextColor.DARK_RED, "") + "Flight & Mob Behaviours");
-        for (int i = 0; i < RPG_ADVANCED_PATHS.length; i++) {
-            String path = RPG_ADVANCED_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(RPG_ADVANCED_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_ADVANCED_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
-                    "Only implemented mechanics respond; unfinished features remain inactive."));
-        }
-        inventory.setItem(24, button(Material.COMPARATOR, legacy(NamedTextColor.GOLD, "") + "Advanced Scaling & Weather",
-                "Configure weather effects and mob scaling sources."));
-        inventory.setItem(25, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous: Mob Difficulty"));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_ADVANCED,
+                legacy(NamedTextColor.DARK_RED, "") + "Flight & Mob Behaviours");
+        RpgSettingsMenuRenderer.renderAdvanced(inventory,
+                rpgToggleEntries(RPG_ADVANCED_PATHS, RPG_ADVANCED_LABELS, RPG_ADVANCED_SLOTS, false),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgAdvancedSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
@@ -4029,29 +3997,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
     private void openRpgWorldSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, legacy(NamedTextColor.DARK_RED, "") + "Weather & Scaling Sources");
-        String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
-        inventory.setItem(10, button(Material.DIAMOND, legacy(NamedTextColor.GOLD, "") + "Mob Difficulty: " + preset.toUpperCase(),
-                "Click to cycle: relaxed → standard → challenging → brutal → adaptive.",
-                "Preset adjusts bounded Platinum mob health and damage scaling when a hostile mob is first profiled.",
-                "Existing mobs keep their saved scaling; newly profiled mobs use the selected preset.",
-                "This does not change Minecraft's vanilla world difficulty."));
-        for (int i = 0; i < RPG_WORLD_PATHS.length; i++) {
-            String path = RPG_WORLD_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(RPG_WORLD_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    legacy(NamedTextColor.YELLOW, "") + RPG_WORLD_LABELS[i] + ": "
-                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
-                    "Mob scaling sources affect newly profiled mobs; Distance and Depth also require mob Level Scaling. Flight weather options remain reserved."));
-        }
-        inventory.setItem(22, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Adventure & Vehicles",
-                "Configure the native bestiary, companions, exploration, activities, garage and racing."));
-        inventory.setItem(25, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous: Flight & Mob Behaviours"));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD,
+                legacy(NamedTextColor.DARK_RED, "") + "Weather & Scaling Sources");
+        RpgSettingsMenuRenderer.renderWorld(inventory,
+                rpgToggleEntries(RPG_WORLD_PATHS, RPG_WORLD_LABELS, RPG_WORLD_SLOTS, false),
+                plugin.getConfig().getString("core.mobs.difficulty-preset", "standard"),
+                rpgSettingsRendererContext());
         player.openInventory(inventory);
     }
-
     private void handleRpgWorldSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
