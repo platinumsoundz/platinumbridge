@@ -2148,7 +2148,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election";
         boolean showNationMembershipAction = townMayor;
         String nationMembershipTitle = nation == null ? "Create a Nation" : "Leave Nation";
-        boolean acceptNationInvite = townMayor && nation == null && !nationInvites.isEmpty();
+        boolean acceptNationInvite = townMayor && !(town != null && nation != null && nationLeader) && !nationInvites.isEmpty();
         boolean showNationInviteAction = (town != null && nation != null && nationLeader) || acceptNationInvite;
         String nationInviteTitle = acceptNationInvite ? "Accept Nation Invite" : "Invite a Town to Nation";
         String nationInviteDetail = acceptNationInvite
