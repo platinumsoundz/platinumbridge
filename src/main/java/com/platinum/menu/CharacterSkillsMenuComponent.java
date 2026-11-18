@@ -1,0 +1,61 @@
+package com.platinum.menu;
+
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.SkillDefinition;
+import com.platinum.core.profile.SkillProgressionService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Presentation model boundary for the combined Character & Skills experience.
+ *
+ * <p>This component translates authoritative progression services into immutable
+ * menu-ready snapshots. It does not mutate profiles, award XP, or decide unlocks;
+ * progression and persistence remain owned by the core services.</p>
+ */
+public final class CharacterSkillsMenuComponent {
+
+    private CharacterSkillsMenuComponent() { }
+
+    public static List<SkillCard> skills(SkillProgressionService service, PlayerProfile profile) {
+        Objects.requireNonNull(service, "service");
+        Objects.requireNonNull(profile, "profile");
+        return service.skills().stream().sorted().map(id -> card(service, profile, id)).toList();
+    }
+
+    public static SkillDetail detail(SkillProgressionService service, PlayerProfile profile, String skillId) {
+        Objects.requireNonNull(service, "service");
+        Objects.requireNonNull(profile, "profile");
+        if (!service.contains(skillId)) throw new IllegalArgumentException("Unknown skill: " + skillId);
+        SkillDefinition definition = service.definition(skillId);
+        return new SkillDetail(card(service, profile, definition.id()),
+                definition.baseXpPerLevel(), definition.incrementPerLevel(), definition.maximumLevel(),
+                definition.linkedAttributes(), definition.attributeBonusesPerLevel(), definition.rewardSourceIds());
+    }
+
+    private static SkillCard card(SkillProgressionService service, PlayerProfile profile, String skillId) {
+        SkillDefinition definition = service.definition(skillId);
+        SkillProgressionService.SkillSnapshot progress = service.snapshot(profile, skillId);
+        return new SkillCard(definition.id(), definition.displayName(), definition.category(),
+                progress.level(), progress.totalExperience(), progress.percentComplete(),
+                progress.experienceRemaining(), progress.maximumLevelReached());
+    }
+
+    public record SkillCard(String id, String displayName, SkillDefinition.Category category,
+                            int level, long totalExperience, double percentComplete,
+                            long experienceRemaining, boolean maximumLevelReached) { }
+
+    public record SkillDetail(SkillCard progress, long baseXpPerLevel, long incrementPerLevel,
+                              int maximumLevel, Set<String> linkedAttributes,
+                              Map<String, Double> attributeBonusesPerLevel, Set<String> rewardSourceIds) {
+        public SkillDetail {
+            Objects.requireNonNull(progress, "progress");
+            linkedAttributes = Set.copyOf(linkedAttributes);
+            attributeBonusesPerLevel = Map.copyOf(attributeBonusesPerLevel);
+            rewardSourceIds = Set.copyOf(rewardSourceIds);
+        }
+    }
+}
