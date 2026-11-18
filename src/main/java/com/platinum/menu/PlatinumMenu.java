@@ -564,6 +564,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         openDiagnostics(player, page, query);
     }
 
+    private DiagnosticsMenuRenderer.Context diagnosticsRendererContext(){
+        return new DiagnosticsMenuRenderer.Context(){
+            @Override public ItemStack button(Material material,String title,String...lore){return PlatinumMenu.this.button(material,title,lore);}
+            @Override public String legacy(NamedTextColor color,String text){return PlatinumMenu.this.legacy(color,text);}
+        };
+    }
+
     private void openDiagnostics(Player player, int page, String query) {
         if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Developer Mode requires platinum.developer.");
@@ -581,13 +588,6 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         Inventory inventory = createInventory(MenuPage.DIAGNOSTICS, safePage,
                 legacy(NamedTextColor.DARK_RED, "") + "System Diagnostics • " + (safePage + 1) + "/" + pageCount,
                 54, safeQuery);
-        inventory.setItem(4, button(Material.REDSTONE, legacy(NamedTextColor.GOLD, "") + "Diagnostic overview",
-                "Conditions: " + total,
-                "Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING),
-                "Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR),
-                "Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL),
-                "Search: " + (safeQuery.isBlank() ? "all conditions" : safeQuery),
-                "Use /platinum diagnostics search <words> to filter."));
         var moduleRegistry = plugin.getModuleRegistry();
         List<String> moduleLore = new ArrayList<>();
         if (moduleRegistry == null) {
@@ -600,14 +600,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                     + " • Blocked: " + modules.stream().filter(m -> m.state() == ModuleState.BLOCKED).count());
             moduleLore.add("Disabled: " + modules.stream().filter(m -> m.state() == ModuleState.DISABLED).count()
                     + " • Registered: " + modules.stream().filter(m -> m.state() == ModuleState.REGISTERED).count());
-            for (var module : modules.stream().limit(12).toList()) {
-                moduleLore.add(module.id() + " • " + module.state());
-            }
+            for (var module : modules.stream().limit(12).toList()) moduleLore.add(module.id() + " • " + module.state());
             if (modules.size() > 12) moduleLore.add("+" + (modules.size() - 12) + " more modules");
         }
-        inventory.setItem(2, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Module readiness",
-                moduleLore.toArray(new String[0])));
-        inventory.setItem(6, button(Material.REDSTONE_TORCH, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Gameplay feature gates",
+        List<String> featureLore=List.of(
                 "Adventure module: " + readinessState("adventure"),
                 "Adventure gameplay: " + onOff("core.adventure.enabled"),
                 "Bestiary / Pets: " + onOff("core.adventure.bestiary.enabled") + " / " + onOff("core.adventure.pets.enabled"),
@@ -615,30 +611,18 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 "Vehicle module: " + readinessState("vehicles"),
                 "Vehicle gameplay: " + onOff("core.vehicles.enabled"),
                 "Garage / Racing: " + onOff("core.vehicles.garage.enabled") + " / " + onOff("core.vehicles.racing.enabled"),
-                "Module loaded and gameplay enabled are separate states."));
+                "Module loaded and gameplay enabled are separate states.");
         List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
                 diagnostics.search(safeQuery, null, safePage * 36, 36);
-        for (int index = 0; index < entries.size(); index++) {
-            var entry = entries.get(index);
-            Material material = switch (entry.severity()) {
-                case INFO -> Material.PAPER;
-                case WARNING -> Material.YELLOW_STAINED_GLASS_PANE;
-                case ERROR -> Material.REDSTONE;
-                case CRITICAL -> Material.REDSTONE_BLOCK;
-            };
-            String message = entry.message().length() > 90
-                    ? entry.message().substring(0, 87) + "..." : entry.message();
-            inventory.setItem(index + 9, button(material, legacy(NamedTextColor.WHITE, "") + entry.id(),
-                    legacy(NamedTextColor.GRAY, "").toString() + entry.severity() + " • " + entry.system(),
-                    "Phase: " + entry.phase(), "Occurrences: " + entry.occurrences(),
-                    message, entry.recovered() ? legacy(NamedTextColor.GREEN, "") + "Recovery recorded"
-                            : legacy(NamedTextColor.YELLOW, "") + "Click for details"));
-        }
-        if (entries.isEmpty()) inventory.setItem(22, button(Material.LIME_DYE,
-                legacy(NamedTextColor.GREEN, "") + "No matching diagnostics", "No conditions match this search."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to Developer & Admin"));
-        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
+        List<DiagnosticsMenuRenderer.DiagnosticEntry> visible=entries.stream().map(entry ->
+                new DiagnosticsMenuRenderer.DiagnosticEntry(entry.id(),entry.severity().name(),entry.system(),
+                        entry.phase(),entry.occurrences(),entry.message(),entry.recovered())).toList();
+        DiagnosticsMenuRenderer.renderList(inventory,new DiagnosticsMenuRenderer.ListSnapshot(
+                safePage,pageCount,safeQuery,total,
+                diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING),
+                diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR),
+                diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL),
+                moduleLore,featureLore,visible),diagnosticsRendererContext());
         player.openInventory(inventory);
     }
 
@@ -690,19 +674,10 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         if (entry == null) { openDiagnostics(player, page, query); return; }
         Inventory inventory = createInventory(MenuPage.DIAGNOSTIC_DETAIL, page,
                 legacy(NamedTextColor.DARK_RED, "") + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
-        inventory.setItem(4, button(entry.severity() == com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL
-                        ? Material.REDSTONE_BLOCK : Material.REDSTONE,
-                legacy(NamedTextColor.RED, "").toString() + entry.severity() + " • " + entry.id(),
-                "System: " + entry.system(), "Phase: " + entry.phase(),
-                "Occurrences: " + entry.occurrences()));
-        inventory.setItem(20, button(Material.BOOK, legacy(NamedTextColor.WHITE, "") + "Failure details",
-                entry.message(), "Exception: " + (entry.exceptionType().isBlank() ? "none" : entry.exceptionType())));
-        inventory.setItem(22, button(Material.CLOCK, legacy(NamedTextColor.YELLOW, "") + "Timeline",
-                "First seen: " + entry.firstSeen(), "Last seen: " + entry.lastSeen()));
-        inventory.setItem(24, button(entry.recovered() ? Material.LIME_DYE : Material.GRAY_DYE,
-                entry.recovered() ? legacy(NamedTextColor.GREEN, "") + "Recovery recorded" : legacy(NamedTextColor.YELLOW, "") + "Not marked recovered",
-                entry.recovered() ? entry.recoveryMessage() : "Resolve the cause, then record recovery."));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to diagnostics"));
+        DiagnosticsMenuRenderer.renderDetail(inventory,new DiagnosticsMenuRenderer.DetailSnapshot(
+                entry.id(),entry.severity().name(),entry.system(),entry.phase(),entry.occurrences(),
+                entry.message(),entry.exceptionType(),entry.firstSeen(),entry.lastSeen(),
+                entry.recovered(),entry.recoveryMessage()),diagnosticsRendererContext());
         player.openInventory(inventory);
     }
 
