@@ -80,6 +80,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long archeryCooldownMillis;
     private long defenseSkillXp;
     private long alchemySkillXp;
+    private long alchemyBrewCooldownMillis;
+    private long alchemyThrowCooldownMillis;
+    private long alchemyConsumeCooldownMillis;
     private long enchantingSkillXp;
     private long agilityMovementXp;
     private long defenseCooldownMillis;
@@ -137,6 +140,12 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getConfig().getLong("core.skills.rewards.archery-cooldown-seconds", 1L))) * 1_000L;
         defenseSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.defense-damage-xp", 1L));
         alchemySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.alchemy-brew-xp", 5L));
+        alchemyBrewCooldownMillis = Math.min(86_400L, Math.max(0L,
+                plugin.getConfig().getLong("core.skills.rewards.alchemy-brew-cooldown-seconds", 30L))) * 1_000L;
+        alchemyThrowCooldownMillis = Math.min(86_400L, Math.max(0L,
+                plugin.getConfig().getLong("core.skills.rewards.alchemy-throw-cooldown-seconds", 5L))) * 1_000L;
+        alchemyConsumeCooldownMillis = Math.min(86_400L, Math.max(0L,
+                plugin.getConfig().getLong("core.skills.rewards.alchemy-consume-cooldown-seconds", 5L))) * 1_000L;
         enchantingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.enchanting-item-xp", 5L));
         agilityMovementXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.agility-movement-xp", 1L));
         defenseCooldownMillis = Math.max(0L, Math.min(300L,
@@ -421,10 +430,64 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionBrew(BrewEvent event) {
-            UUID brewerId = brewingOwners.get(blockKey(event.getBlock()));
+            // Consume the interaction attribution before awarding: duplicate brew
+            // callbacks for the same stand interaction cannot grant another reward.
+            UUID brewerId = brewingOwners.remove(blockKey(event.getBlock()));
             if (brewerId == null) return;
             Player brewer = plugin.getServer().getPlayer(brewerId);
-            if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", "potion.brew", alchemySkillXp);
+            if (brewer != null && brewer.isOnline()) {
+                awardAlchemyAction(brewer, "potion.brew", alchemySkillXp,
+                        "skills.alchemy.last_brew_award_at", alchemyBrewCooldownMillis);
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onPotionThrow(PotionSplashEvent event) {
+            if (!(event.getEntity().getShooter() instanceof Player thrower)
+                    || !isEligibleAlchemyPotion(event.getEntity().getItem())
+                    || event.getAffectedEntities().stream().noneMatch(target ->
+                            target != thrower && target.isValid() && !target.isDead())) return;
+            awardAlchemyAction(thrower, "potion.throw", alchemySkillXp,
+                    "skills.alchemy.last_throw_award_at", alchemyThrowCooldownMillis);
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onPotionConsume(PlayerItemConsumeEvent event) {
+            if (event.getItem().getType() != Material.POTION
+                    || !isEligibleAlchemyPotion(event.getItem())) return;
+            awardAlchemyAction(event.getPlayer(), "potion.consume", alchemySkillXp,
+                    "skills.alchemy.last_consume_award_at", alchemyConsumeCooldownMillis);
+        }
+
+        private boolean isEligibleAlchemyPotion(org.bukkit.inventory.ItemStack item) {
+            if (item == null || (item.getType() != Material.POTION
+                    && item.getType() != Material.SPLASH_POTION
+                    && item.getType() != Material.LINGERING_POTION)
+                    || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) return false;
+            var baseType = meta.getBasePotionType();
+            String baseName = baseType == null ? "" : baseType.name();
+            return meta.hasCustomEffects()
+                    || !Set.of("WATER", "AWKWARD", "MUNDANE", "THICK").contains(baseName);
+        }
+
+        private void awardAlchemyAction(Player player, String sourceId, long amount,
+                                        String lastAwardStatistic, long cooldownMillis) {
+            if (amount <= 0L) return;
+            PlayerProfile profile;
+            try {
+                profile = plugin.getPlayerProfileModule().profiles()
+                        .get(player.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                return;
+            }
+            if (profile == null) return;
+            long now = System.currentTimeMillis();
+            long previous = profile.longStatistic(lastAwardStatistic);
+            if (!SkillRewardPolicy.shouldAwardAlchemyAction(true, amount,
+                    previous, now, cooldownMillis)) return;
+            if (awardSkill(player, "alchemy", sourceId, amount)) {
+                profile.setLongStatistic(lastAwardStatistic, now);
+            }
         }
 
         private boolean isEligibleDefenceAttacker(org.bukkit.entity.Entity damager) {
