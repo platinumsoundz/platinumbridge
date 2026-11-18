@@ -131,6 +131,34 @@ public final class CommunityDiplomacyService {
         return relation(load(),first,second);
     }
 
+    /** Immutable, read-only summary of the current relationship and any pending proposal. */
+    public record RelationDetails(Relation relation, boolean outgoingProposal, boolean incomingProposal,
+                                  long proposalCreatedAt, long startedAt, long updatedAt) {
+        public RelationDetails {
+            Objects.requireNonNull(relation, "relation");
+            if (proposalCreatedAt < 0 || startedAt < 0 || updatedAt < 0)
+                throw new IllegalArgumentException("relation timestamps cannot be negative");
+            if (outgoingProposal && incomingProposal)
+                throw new IllegalArgumentException("a relation cannot have proposals in both directions");
+        }
+    }
+
+    public synchronized RelationDetails relationDetails(GroupRef first, GroupRef second) {
+        if (!validPair(first, second) || !exists(first) || !exists(second)) return null;
+        YamlConfiguration yaml = load();
+        String key = pairKey(first, second);
+        String proposalPath = "proposals." + key;
+        String from = yaml.getString(proposalPath + ".from", "");
+        String to = yaml.getString(proposalPath + ".to", "");
+        boolean outgoing = first.key().equals(from) && second.key().equals(to);
+        boolean incoming = second.key().equals(from) && first.key().equals(to);
+        long proposalCreatedAt = outgoing || incoming ? Math.max(0L, yaml.getLong(proposalPath + ".created-at", 0L)) : 0L;
+        String relationPath = "relations." + key;
+        return new RelationDetails(relation(yaml, first, second), outgoing, incoming, proposalCreatedAt,
+                Math.max(0L, yaml.getLong(relationPath + ".started-at", 0L)),
+                Math.max(0L, yaml.getLong(relationPath + ".updated-at", 0L)));
+    }
+
     private Relation relation(YamlConfiguration yaml,GroupRef first,GroupRef second) {
         if(!validPair(first,second))return Relation.NONE;
         try{return Relation.valueOf(yaml.getString("relations."+pairKey(first,second)+".status","NONE"));}
