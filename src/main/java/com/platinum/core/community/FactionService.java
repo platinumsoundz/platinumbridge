@@ -115,9 +115,19 @@ public final class FactionService {
         return factionId != null && playerId != null && members(factionId).contains(playerId);
     }
 
+    private boolean hasAnyMembership(UUID playerId) {
+        if (playerId == null) return false;
+        ConfigurationSection factions = load().getConfigurationSection("factions");
+        if (factions == null) return false;
+        String member = playerId.toString();
+        for (String id : factions.getKeys(false))
+            if (load().getStringList("factions." + id + ".members").contains(member)) return true;
+        return false;
+    }
+
     public synchronized boolean create(Player actor, String name) {
         requirePrimaryThread();
-        if (actor == null || factionInfo(actor.getUniqueId()) != null) return false;
+        if (actor == null || hasAnyMembership(actor.getUniqueId())) return false;
         String clean = cleanName(name);
         if (clean == null) return false;
         YamlConfiguration yaml = copy();
@@ -140,7 +150,7 @@ public final class FactionService {
     public synchronized boolean invite(Player inviter, UUID target) {
         requirePrimaryThread();
         if (inviter == null || target == null || target.equals(inviter.getUniqueId())
-                || factionInfo(target) != null) return false;
+                || hasAnyMembership(target)) return false;
         FactionInfo faction = factionInfo(inviter.getUniqueId());
         if (faction == null || !GuildRoleRules.canInvite(faction.role())
                 || faction.memberCount() >= MAXIMUM_MEMBERS
@@ -156,7 +166,7 @@ public final class FactionService {
     }
 
     public synchronized List<UUID> pendingInvites(UUID playerId) {
-        if (playerId == null || factionInfo(playerId) != null) return List.of();
+        if (playerId == null || hasAnyMembership(playerId)) return List.of();
         List<UUID> result = new ArrayList<>();
         for (String value : load().getStringList("invites." + playerId)) {
             try {
@@ -171,7 +181,7 @@ public final class FactionService {
 
     public synchronized boolean acceptInvite(Player actor, UUID factionId) {
         requirePrimaryThread();
-        if (actor == null || factionId == null || factionInfo(actor.getUniqueId()) != null
+        if (actor == null || factionId == null || hasAnyMembership(actor.getUniqueId())
                 || !plugin.getCommunityModule().service().mayInteract(actor.getUniqueId(), ownerId(factionId))) return false;
         YamlConfiguration yaml = copy();
         String invitesPath = "invites." + actor.getUniqueId();
