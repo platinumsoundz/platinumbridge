@@ -3224,7 +3224,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 openProperty(player, 0);
                 return;
             }
-            boolean removed = service.unclaim(player);
+            boolean removed = service.unclaim(player, expectedClaimKey);
             player.sendMessage(removed
                     ? legacy(NamedTextColor.YELLOW, "") + "Property unclaimed."
                     : legacy(NamedTextColor.RED, "")
