@@ -3178,9 +3178,9 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"My Property");
         boolean publicVisits=claim!=null&&service.publicVisits(claim);
-        String ownerName=claim==null?null:Bukkit.getOfflinePlayer(claim.owner()).getName();
+        String ownerName=claim==null?null:String.valueOf(Bukkit.getOfflinePlayer(claim.owner()).getName());
         String guildLabel=claim==null||claim.guildId()==null?"No":
-                (moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild");
+                (moduleEnabled("community")?String.valueOf(plugin.getCommunityModule().service().guildNameById(claim.guildId())):"Linked guild");
         PropertyMenuRenderer.render(inventory,new PropertyMenuRenderer.Snapshot(
                 claim!=null,claim==null?null:claim.name(),ownerName,claim==null?0:claim.members().size(),
                 publicVisits,guildLabel,claim==null?0:claim.chunkX(),claim==null?0:claim.chunkZ(),
