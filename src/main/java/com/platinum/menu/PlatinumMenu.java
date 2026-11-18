@@ -4654,12 +4654,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
         var selectedNode = CharacterSkillsMenuComponent.buildNodeAtSlot(service, slot);
         if (selectedNode != null) {
-                var before = service.snapshot(profile);
-                var result = service.unlock(profile, selectedNode.id());
-                player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
-                        ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
-                        : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
-                saveBuildProfile(player, profile, before);
+            var before = service.snapshot(profile);
+            var result = service.unlock(profile, selectedNode.id());
+            player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
+                    ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
+                    : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
+            saveBuildProfile(player, profile, before);
         } else if (slot >= 28 && slot <= 33) {
             List<String> ids = service.specialisations().keySet().stream().sorted().toList();
             int index = slot - 28;
