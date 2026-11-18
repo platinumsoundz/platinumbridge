@@ -53,6 +53,16 @@ class SkillRewardPolicyTest {
     }
 
     @Test
+    void alchemyActionsRequireAnEligiblePositiveRewardAndElapsedCooldown() {
+        assertTrue(SkillRewardPolicy.shouldAwardAlchemyAction(true, 5L, 0L, 10_000L, 30_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardAlchemyAction(false, 5L, 0L, 10_000L, 30_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardAlchemyAction(true, 0L, 0L, 10_000L, 30_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardAlchemyAction(true, 5L, 8_000L, 10_000L, 5_000L));
+        assertTrue(SkillRewardPolicy.shouldAwardAlchemyAction(true, 5L, 5_000L, 10_000L, 5_000L));
+        assertFalse(SkillRewardPolicy.shouldAwardAlchemyAction(true, 5L, 11_000L, 10_000L, 1_000L));
+    }
+
+    @Test
     void persistedCooldownHandlesExactBoundaryAndClockRollback() {
         assertTrue(SkillRewardPolicy.cooldownElapsed(0L, 10_000L, 5_000L));
         assertFalse(SkillRewardPolicy.cooldownElapsed(10_000L, 14_999L, 5_000L));
