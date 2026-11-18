@@ -1917,6 +1917,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 : "A player can belong to one faction.";
         var snapshot = new CommunityGroupsMenuRenderer.GroupsSnapshot(
                 guild != null, guildLine, factionLine, faction != null,
+                faction != null && faction.owner().equals(player.getUniqueId()),
                 factionTitle, factionActionLine, factionDetailLine);
         Inventory inventory = createInventory(MenuPage.COMMUNITY_GROUPS, 0,
                 legacy(NamedTextColor.DARK_AQUA, "") + "Guilds, Factions & Territory", 27);
@@ -2036,7 +2037,11 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             else player.sendMessage(legacy(NamedTextColor.RED, "") + "Only faction owners and officers can invite members.");
             return;
         }
-        if (slot == 18) openFactionLeaveConfirm(player);
+        if (slot == 18) { openFactionLeaveConfirm(player); return; }
+        if (slot == 22) {
+            if (faction.owner().equals(player.getUniqueId())) openCommunityPlayers(player, "faction-officer");
+            else player.sendMessage(legacy(NamedTextColor.RED, "") + "Only the faction owner can manage ranks.");
+        }
     }
 
     private void openFactionLeaveConfirm(Player player) {
@@ -3102,6 +3107,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         else if("faction-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
             if(!online.getUniqueId().equals(player.getUniqueId())
                     &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
+        else if("faction-officer".equals(action)){
+            var faction=plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
+            if(faction!=null&&faction.owner().equals(player.getUniqueId())){
+                choices.addAll(plugin.getCommunityModule().factions().members(faction.id()));
+                choices.remove(player.getUniqueId());
+                choices.removeIf(id->Bukkit.getPlayer(id)==null);
+            }
+        }
         else if("town-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
             if(!online.getUniqueId().equals(player.getUniqueId())
                     &&plugin.getCommunityModule().settlements().townInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
@@ -3231,6 +3244,12 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             boolean invited=plugin.getCommunityModule().factions().invite(player,targetId);
             player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Faction invitation sent."
                     :legacy(NamedTextColor.RED, "")+"Faction invitation could not be sent.");
+            openCommunityGroups(player);return;
+        }
+        if("faction-officer".equals(action)){
+            boolean changed=plugin.getCommunityModule().factions().setOfficer(player,targetId);
+            player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Faction member rank updated."
+                    :legacy(NamedTextColor.RED, "")+"Faction rank could not be changed. Check that you are still the owner and the player is still a member.");
             openCommunityGroups(player);return;
         }
         if("town-officer".equals(action)){
