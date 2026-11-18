@@ -128,10 +128,13 @@ public final class TownNationService {
     }
 
     public synchronized List<UUID> townMembersById(UUID townId) {
-        if (townId == null) return List.of();
+        if (!isValidTown(townId)) return List.of();
         List<UUID> result = new ArrayList<>();
         for (String value : load().getStringList("towns." + townId + ".members"))
-            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+            try {
+                UUID member = UUID.fromString(value);
+                if (!result.contains(member)) result.add(member);
+            } catch (IllegalArgumentException ignored) { }
         return List.copyOf(result);
     }
 
@@ -143,6 +146,19 @@ public final class TownNationService {
         if (townId == null) return null;
         try { return UUID.fromString(load().getString("towns." + townId + ".mayor", "")); }
         catch (IllegalArgumentException invalid) { return null; }
+    }
+
+    /** A town is authoritative only while its recorded mayor remains a member. */
+    public synchronized boolean isValidTown(UUID townId) {
+        if (townId == null) return false;
+        YamlConfiguration yaml = load();
+        String root = "towns." + townId;
+        try {
+            UUID mayor = UUID.fromString(yaml.getString(root + ".mayor", ""));
+            return yaml.contains(root + ".name") && isValidTownMayor(yaml, townId, mayor);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
     public synchronized List<UUID> nationTownIds(UUID playerId) {
