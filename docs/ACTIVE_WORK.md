@@ -1,3 +1,8 @@
+## Community service input guards
+
+- Hardened direct service entry points so a null actor/target or a self-target cannot trigger a null dereference in friend removal or guild invitations.
+- This is defensive service-layer validation in addition to the menu-level eligibility checks. No behavior is changed for valid player actions.
+
 ## Friend-request inbox respects current block settings
 
 - Pending friend requests are now hidden when either player has blocked the other, including legacy requests that predate the block.
