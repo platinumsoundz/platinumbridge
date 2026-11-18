@@ -3347,21 +3347,14 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
     private void openModerationActions(Player moderator,Player target){
         if(!canUseModerationActions(moderator)||target==null){openCommunity(moderator);return;}
         Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,legacy(NamedTextColor.DARK_RED, "")+"Moderate • "+target.getName(),54,target.getUniqueId().toString());
-        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.warn"))
-            inventory.setItem(10,button(Material.PAPER,legacy(NamedTextColor.YELLOW, "")+"Warn","Record a reasoned warning. Reason is entered privately."));
-        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.mute")){
-            inventory.setItem(11,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 10 Minutes","Chat only; enter a reason privately."));
-            inventory.setItem(12,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 1 Hour","Chat only; enter a reason privately."));
-            inventory.setItem(13,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 24 Hours","Chat only; enter a reason privately."));
-        }
-        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.kick"))
-            inventory.setItem(15,button(Material.IRON_BOOTS,legacy(NamedTextColor.RED, "")+"Kick","Remove from the server with a recorded reason."));
-        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")){
-            inventory.setItem(20,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 1 Hour","Temporary server ban; enter a reason privately."));
-            inventory.setItem(21,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
-            inventory.setItem(22,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
-        }
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));moderator.openInventory(inventory);
+        boolean admin=plugin.getCapabilityService().allows(moderator,"admin.panel");
+        StaffRecordsMenuRenderer.renderActions(inventory,new StaffRecordsMenuRenderer.ActionSnapshot(
+                admin||plugin.getCapabilityService().allows(moderator,"moderator.players.warn"),
+                admin||plugin.getCapabilityService().allows(moderator,"moderator.players.mute"),
+                admin||plugin.getCapabilityService().allows(moderator,"moderator.players.kick"),
+                admin||plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")),
+                staffRecordsRendererContext());
+        moderator.openInventory(inventory);
     }
     private void handleModerationActionsClick(Player moderator,String payload,int slot){
         if(slot==26){openCommunityPlayers(moderator,"moderate");return;}
