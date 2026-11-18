@@ -8,6 +8,7 @@ class CommunityPlayerListMenuRendererTest{
   assertEquals("Choose New Guild Owner",CommunityPlayerListMenuRenderer.title("guild-transfer"));
   assertEquals("Town Members • Officer Ranks",CommunityPlayerListMenuRenderer.title("town-officer"));
   assertEquals("Faction Members • Officer Ranks",CommunityPlayerListMenuRenderer.title("faction-officer"));
+  assertEquals("Choose New Faction Owner",CommunityPlayerListMenuRenderer.title("faction-transfer"));
   var entries=new java.util.ArrayList<>(List.of(new CommunityPlayerListMenuRenderer.PlayerEntry("Player")));
   var snapshot=new CommunityPlayerListMenuRenderer.Snapshot("friends",entries,0);entries.clear();
   assertEquals(1,snapshot.players().size());
