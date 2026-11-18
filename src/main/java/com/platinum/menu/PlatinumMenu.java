@@ -477,6 +477,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
+            case PROPERTY_UNCLAIM_CONFIRM -> handlePropertyUnclaimConfirmClick(player, holder.payload, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case REPORTS -> handleReportsClick(player, holder.pageIndex, holder.payload, slot);
             case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
@@ -3173,6 +3174,69 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         PropertyFurnitureMenuRenderer.render(inventory,propertyFurnitureRendererContext());
         player.openInventory(inventory);
     }
+    private PropertyUnclaimMenuRenderer.Context propertyUnclaimRendererContext() {
+        return new PropertyUnclaimMenuRenderer.Context() {
+            @Override public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+            @Override public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.this.legacy(color, text);
+            }
+        };
+    }
+
+    private void openPropertyUnclaimConfirmation(Player player) {
+        try {
+            var claim = plugin.getPropertyModule().service().current(player);
+            if (claim == null || claim.unavailable()) {
+                player.sendMessage(legacy(NamedTextColor.RED, "")
+                        + "Your current property could not be verified. No claim was changed.");
+                openProperty(player, 0);
+                return;
+            }
+            String ownerName = String.valueOf(Bukkit.getOfflinePlayer(claim.owner()).getName());
+            Inventory inventory = createInventory(MenuPage.PROPERTY_UNCLAIM_CONFIRM, 0,
+                    legacy(NamedTextColor.RED, "") + "Confirm Property Unclaim", 27, claim.key());
+            PropertyUnclaimMenuRenderer.render(inventory, new PropertyUnclaimMenuRenderer.Snapshot(
+                    claim.key(), claim.name(), ownerName, claim.chunkX(), claim.chunkZ()),
+                    propertyUnclaimRendererContext());
+            player.openInventory(inventory);
+        } catch (RuntimeException storageFailure) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Property data is unavailable. Your existing claim remains protected.");
+            openProperty(player, 0);
+        }
+    }
+
+    private void handlePropertyUnclaimConfirmClick(Player player, String expectedClaimKey, int slot) {
+        if (slot == 11 || slot == 26) {
+            openProperty(player, 0);
+            return;
+        }
+        if (slot != 15) return;
+        try {
+            var service = plugin.getPropertyModule().service();
+            var current = service.current(player);
+            if (expectedClaimKey == null || expectedClaimKey.isBlank() || current == null
+                    || current.unavailable() || !expectedClaimKey.equals(current.key())) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                        + "Your current property changed after the confirmation screen opened. Nothing was unclaimed.");
+                openProperty(player, 0);
+                return;
+            }
+            boolean removed = service.unclaim(player);
+            player.sendMessage(removed
+                    ? legacy(NamedTextColor.YELLOW, "") + "Property unclaimed."
+                    : legacy(NamedTextColor.RED, "")
+                            + "The property could not be unclaimed. Check ownership, group permissions and furniture.");
+            openProperty(player, 0);
+        } catch (RuntimeException storageFailure) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Property data is unavailable. No property change was made; existing claims remain protected.");
+            openProperty(player, 0);
+        }
+    }
+
     private void handlePropertyFurnitureClick(Player player, int slot) {
         if (slot == 26) { openProperty(player, 0); return; }
         try {
@@ -3239,10 +3303,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             if(slot==19){openPropertyFurniture(player);return;}
             if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Public visit setting updated.":legacy(NamedTextColor.RED, "")+"Only the property owner can change public visits.");openProperty(player,0);return;}
             if(slot==21){openCommunityPlayers(player,"visit");return;}
-            if(slot==22){
-                if(confirm==0){openProperty(player,1);return;}
-                boolean ok=service.unclaim(player);player.sendMessage(ok?legacy(NamedTextColor.YELLOW, "")+"Property unclaimed.":legacy(NamedTextColor.RED, "")+"Only the owner can unclaim this property.");openProperty(player,0);
-            }
+            if(slot==22){openPropertyUnclaimConfirmation(player);return;}
         }catch(RuntimeException storageFailure){
             player.sendMessage(legacy(NamedTextColor.RED, "")
                     +"Property data is unavailable. No property change was made; existing claims remain protected.");
@@ -5897,7 +5958,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, DUNGEON_LOBBIES, PARTY_TRAVEL, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, DIPLOMACY_RELATION, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, TOMBSTONES, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, PROPERTY_UNCLAIM_CONFIRM, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, EQUIPMENT_MASTERY_REWARDS, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, BESTIARY, EXPLORATION, ACTIVITIES, VEHICLE_RACING, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
