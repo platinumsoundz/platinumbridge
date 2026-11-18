@@ -8,6 +8,24 @@ import java.util.Objects;
 /** Presentation for read-only moderation history and open player reports. */
 public final class StaffRecordsMenuRenderer{
  private StaffRecordsMenuRenderer(){}
+ public static void renderActions(Inventory inventory,ActionSnapshot snapshot,Context context){
+  Objects.requireNonNull(inventory);Objects.requireNonNull(snapshot);Objects.requireNonNull(context);
+  if(snapshot.warn())inventory.setItem(10,context.button(Material.PAPER,context.legacy(NamedTextColor.YELLOW,"")+"Warn","Record a reasoned warning. Reason is entered privately."));
+  if(snapshot.mute()){
+   inventory.setItem(11,context.button(Material.CLOCK,context.legacy(NamedTextColor.GOLD,"")+"Mute 10 Minutes","Chat only; enter a reason privately."));
+   inventory.setItem(12,context.button(Material.CLOCK,context.legacy(NamedTextColor.GOLD,"")+"Mute 1 Hour","Chat only; enter a reason privately."));
+   inventory.setItem(13,context.button(Material.CLOCK,context.legacy(NamedTextColor.GOLD,"")+"Mute 24 Hours","Chat only; enter a reason privately."));
+  }
+  if(snapshot.kick())inventory.setItem(15,context.button(Material.IRON_BOOTS,context.legacy(NamedTextColor.RED,"")+"Kick","Remove from the server with a recorded reason."));
+  if(snapshot.tempban()){
+   inventory.setItem(20,context.button(Material.REDSTONE_BLOCK,context.legacy(NamedTextColor.DARK_RED,"")+"Tempban 1 Hour","Temporary server ban; enter a reason privately."));
+   inventory.setItem(21,context.button(Material.REDSTONE_BLOCK,context.legacy(NamedTextColor.DARK_RED,"")+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
+   inventory.setItem(22,context.button(Material.REDSTONE_BLOCK,context.legacy(NamedTextColor.DARK_RED,"")+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
+  }
+  inventory.setItem(26,context.button(Material.ARROW,context.legacy(NamedTextColor.YELLOW,"")+"Back"));
+ }
+ public record ActionSnapshot(boolean warn,boolean mute,boolean kick,boolean tempban){}
+
  public static void renderHistory(Inventory inventory,PageSnapshot snapshot,Context context){
   Objects.requireNonNull(inventory);Objects.requireNonNull(snapshot);Objects.requireNonNull(context);
   for(int i=0;i<snapshot.entries().size();i++){HistoryEntry e=snapshot.entries().get(i);
@@ -21,7 +39,7 @@ public final class StaffRecordsMenuRenderer{
   for(int i=0;i<snapshot.reports().size();i++){ReportEntry e=snapshot.reports().get(i);
    inventory.setItem(9+i,context.button(Material.PAPER,context.legacy(NamedTextColor.RED,"")+e.target()+" • "+e.reporter(),
     e.reason(),"Submitted: "+e.submittedAt(),"Click to mark reviewed/resolved."));}
-  if(snapshot.entries().isEmpty())inventory.setItem(22,context.button(Material.LIME_DYE,context.legacy(NamedTextColor.GREEN,"")+"No Open Reports"));
+  if(snapshot.reports().isEmpty())inventory.setItem(22,context.button(Material.LIME_DYE,context.legacy(NamedTextColor.GREEN,"")+"No Open Reports"));
   renderNavigation(inventory,snapshot,context,"Back");
  }
  private static void renderNavigation(Inventory inventory,PageSnapshot snapshot,Context context,String back){
