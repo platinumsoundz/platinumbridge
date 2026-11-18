@@ -249,9 +249,15 @@ public final class TownNationService {
     }
 
     public synchronized boolean leaveTown(Player actor) {
+        return leaveTown(actor, null);
+    }
+
+    /** Leaves only the town represented by the confirmation snapshot when an expected ID is supplied. */
+    public synchronized boolean leaveTown(Player actor, UUID expectedTownId) {
         requirePrimaryThread();
         if (actor == null) return false;
         TownInfo town = townInfo(actor.getUniqueId());
+        if (town == null || (expectedTownId != null && !town.id().equals(expectedTownId))) return false;
         if (town == null) return false;
         YamlConfiguration yaml = copy();
         String root = "towns." + town.id();
@@ -407,10 +413,16 @@ public final class TownNationService {
     }
 
     public synchronized boolean leaveNation(Player townMayor) {
+        return leaveNation(townMayor, null);
+    }
+
+    /** Leaves only the nation represented by the confirmation snapshot when an expected ID is supplied. */
+    public synchronized boolean leaveNation(Player townMayor, UUID expectedNationId) {
         requirePrimaryThread();
         if (townMayor == null) return false;
         TownInfo town = townInfo(townMayor.getUniqueId());
-        if (town == null || !town.mayor().equals(townMayor.getUniqueId()) || town.nationId() == null) return false;
+        if (town == null || !town.mayor().equals(townMayor.getUniqueId()) || town.nationId() == null
+                || (expectedNationId != null && !town.nationId().equals(expectedNationId))) return false;
         YamlConfiguration yaml = copy();
         removeTownFromNation(yaml, town.id(), town.nationId());
         return save(yaml, townMayor, "nation.leave", town.nationId().toString());
