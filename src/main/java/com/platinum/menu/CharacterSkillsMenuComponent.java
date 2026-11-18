@@ -108,6 +108,16 @@ public final class CharacterSkillsMenuComponent {
                 .toList();
     }
 
+    /** Creates immutable, sorted specialisation cards without changing the selected build. */
+    public static List<SpecialisationCard> specialisations(CharacterBuildService service, PlayerProfile profile) {
+        Objects.requireNonNull(service, "service");
+        Objects.requireNonNull(profile, "profile");
+        String selected = service.specialisation(profile);
+        return service.specialisations().keySet().stream().sorted().map(id ->
+                new SpecialisationCard(id, selected.equals(id),
+                        service.specialisationBonuses().getOrDefault(id, Map.of()))).toList();
+    }
+
     /** Creates immutable, sorted profession progression cards without changing the active-job selection. */
     public static List<ProfessionCard> professions(ProfessionProgressionService service, PlayerProfile profile) {
         Objects.requireNonNull(service, "service");
@@ -142,6 +152,13 @@ public final class CharacterSkillsMenuComponent {
         return new SkillCard(definition.id(), definition.displayName(), definition.category(),
                 progress.level(), progress.totalExperience(), progress.percentComplete(),
                 progress.experienceRemaining(), progress.maximumLevelReached());
+    }
+
+    public record SpecialisationCard(String id, boolean selected, Map<String, Double> attributeBonuses) {
+        public SpecialisationCard {
+            Objects.requireNonNull(id, "id");
+            attributeBonuses = Map.copyOf(attributeBonuses);
+        }
     }
 
     public record ProfessionCard(String id, int level, long totalExperience, double percentComplete,
