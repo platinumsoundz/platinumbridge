@@ -13,6 +13,6 @@ class DiagnosticsMenuRendererTest{
    java.util.Collections.nCopies(37,new DiagnosticsMenuRenderer.DiagnosticEntry("id","INFO","s","p",0,"m",false))));
  }
  @Test void detailRequiresCompleteEvidence(){
-  assertThrows(IllegalArgumentException.class,()->new DiagnosticsMenuRenderer.DetailSnapshot(null,"INFO","s","p",0,"m","","","","",false,""));
+  assertThrows(IllegalArgumentException.class,()->new DiagnosticsMenuRenderer.DetailSnapshot(null,"INFO","s","p",0,"m","","","",false,""));
  }
 }
