@@ -85,6 +85,24 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void buildNodeSlotsResolveAgainstSortedTreeAndRejectUnusedSlots() {
+        var service = new com.platinum.core.profile.CharacterBuildService(100, 5);
+        var expected = service.skillTree().values().stream()
+                .sorted(java.util.Comparator.comparing(
+                        com.platinum.core.profile.CharacterBuildService.Node::id))
+                .findFirst().orElseThrow();
+
+        assertEquals(expected.id(),
+                CharacterSkillsMenuComponent.buildNodeAtSlot(service, 10).id());
+        assertNull(CharacterSkillsMenuComponent.buildNodeAtSlot(service, 18));
+        assertEquals(12, CharacterSkillsMenuComponent.buildNodeSlots().length);
+
+        int[] exposedSlots = CharacterSkillsMenuComponent.buildNodeSlots();
+        exposedSlots[0] = 44;
+        assertEquals(10, CharacterSkillsMenuComponent.buildNodeSlots()[0]);
+    }
+
+    @Test
     void rejectsUnknownSkillDetails() {
         var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining"));
         assertThrows(IllegalArgumentException.class, () ->
