@@ -878,6 +878,10 @@ core:
       defense-cooldown-seconds: 5
       enchanting-item-xp: 5
       alchemy-brew-xp: 5
+      # Persisted per-player cooldowns prevent repeated brewing, throwing or drinking from becoming an XP farm.
+      alchemy-brew-cooldown-seconds: 30
+      alchemy-throw-cooldown-seconds: 5
+      alchemy-consume-cooldown-seconds: 5
       agility-movement-xp: 1
     catalogue:
       - archery
