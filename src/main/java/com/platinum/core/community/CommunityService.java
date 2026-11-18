@@ -1180,7 +1180,8 @@ public final class CommunityService implements Listener {
             boolean duplicate=requests.stream().anyMatch(request->request.leader().equals(leaderId));
             if(!PartyTravelRules.mayOffer(featureEnabled("community.party-travel"),
                     leaderId.equals(partyLeader(leaderId)),partyMembers(leaderId).contains(member),
-                    recipient!=null&&recipient.isOnline(),duplicate)) continue;
+                    recipient!=null&&recipient.isOnline(),duplicate,
+                    recipient!=null&&mayInteract(leaderId,member))) continue;
             requests.add(new PendingPartyTravel(leaderId,now>Long.MAX_VALUE-PARTY_TRAVEL_REQUEST_LIFETIME_MS
                     ?Long.MAX_VALUE:now+PARTY_TRAVEL_REQUEST_LIFETIME_MS,destination.clone()));
             recipient.sendMessage(Component.text(leader.getName()+" invited you to travel with the party. Open Community Hub → Party → Party Travel to accept or decline. Expires in 60 seconds.",NamedTextColor.YELLOW));
@@ -1197,7 +1198,9 @@ public final class CommunityService implements Listener {
         long now=System.currentTimeMillis();
         requests.removeIf(request->request.expiresAtMillis()<=now
                 ||Bukkit.getPlayer(request.leader())==null
-                ||!partyMembers(request.leader()).contains(recipient));
+                ||!request.leader().equals(partyLeader(request.leader()))
+                ||!partyMembers(request.leader()).contains(recipient)
+                ||!mayInteract(request.leader(),recipient));
         if(requests.isEmpty()){pendingPartyTravel.remove(recipient);return List.of();}
         return requests.stream().map(PendingPartyTravel::leader).distinct().toList();
     }
@@ -1214,7 +1217,8 @@ public final class CommunityService implements Listener {
         boolean eligible=PartyTravelRules.mayAccept(featureEnabled("community.party-travel"),member,
                 leader!=null&&leader.isOnline(),request!=null&&request.expiresAtMillis()>now,
                 isCombatTagged(recipient)||(leader!=null&&isCombatTagged(leader)),
-                request!=null&&safeTeleportDestination(request.destination()));
+                request!=null&&safeTeleportDestination(request.destination()),
+                leaderId.equals(partyLeader(leaderId)),mayInteract(leaderId,recipient.getUniqueId()));
         if(request==null||leader==null||!eligible) {
             requests.removeIf(value->value.leader().equals(leaderId));
             if(requests.isEmpty())pendingPartyTravel.remove(recipient.getUniqueId());
@@ -1228,7 +1232,8 @@ public final class CommunityService implements Listener {
                         Bukkit.getPlayer(leaderId)!=null, true,
                         isCombatTagged(recipient)||(Bukkit.getPlayer(leaderId)!=null
                                 &&isCombatTagged(Bukkit.getPlayer(leaderId))),
-                        safeTeleportDestination(destination)),
+                        safeTeleportDestination(destination),
+                        leaderId.equals(partyLeader(leaderId)),mayInteract(leaderId,recipient.getUniqueId())),
                 ()->{synchronized(CommunityService.this){
                     List<PendingPartyTravel> current=pendingPartyTravel.get(recipient.getUniqueId());
                     if(current!=null){current.removeIf(value->value.leader().equals(leaderId));
