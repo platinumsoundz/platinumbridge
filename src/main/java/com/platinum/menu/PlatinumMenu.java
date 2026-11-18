@@ -4462,20 +4462,17 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                         : com.platinum.core.profession.ProfessionProgressionLabels.displayName(activeProfession))));
         int[] slots = CharacterSkillsMenuComponent.buildNodeSlots();
         int index = 0;
-        for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
-                com.platinum.core.profile.CharacterBuildService.Node::id)).toList()) {
+        for (CharacterSkillsMenuComponent.BuildNodeCard node : CharacterSkillsMenuComponent.buildNodes(service, profile)) {
             if (index >= slots.length) break;
-            boolean unlocked = service.isUnlocked(profile, node.id());
-            boolean canUnlock = service.canUnlock(profile, node.id());
             List<String> lore = new ArrayList<>();
             lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost()
                     + (node.cost() == 1 ? " build point" : " build points"));
             if (!node.prerequisites().isEmpty()) {
                 lore.add(legacy(NamedTextColor.GRAY, "") + "Requires all: "
                         + node.prerequisites().stream().sorted().map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName).collect(java.util.stream.Collectors.joining(", ")));
-                if (!unlocked && !service.missingPrerequisites(profile, node.id()).isEmpty()) {
+                if (!node.unlocked() && !node.missingPrerequisites().isEmpty()) {
                     lore.add(legacy(NamedTextColor.RED, "") + "Still needed: "
-                            + service.missingPrerequisites(profile, node.id()).stream().sorted()
+                            + node.missingPrerequisites().stream().sorted()
                             .map(com.platinum.core.profile.CharacterBuildDisplayLabels::nodeName)
                             .collect(java.util.stream.Collectors.joining(", ")));
                 }
@@ -4486,13 +4483,13 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
                 lore.add(legacy(NamedTextColor.AQUA, "") + "Unlocks: " + characterBuildEntitlementName(id));
                 lore.add(legacy(NamedTextColor.GRAY, "") + characterBuildEntitlementDescription(id));
             });
-            lore.add(unlocked ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
-                    : canUnlock ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
+            lore.add(node.unlocked() ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
+                    : node.canUnlock() ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
                     : service.availablePoints(profile) < node.cost()
                     ? legacy(NamedTextColor.RED, "") + "Locked • need " + node.cost() + " build points"
                     : legacy(NamedTextColor.RED, "") + "Locked • prerequisites incomplete");
-            inventory.setItem(slots[index++], button(unlocked ? Material.ENCHANTED_BOOK
-                    : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
+            inventory.setItem(slots[index++], button(node.unlocked() ? Material.ENCHANTED_BOOK
+                    : node.canUnlock() ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
                     legacy(NamedTextColor.GOLD, "") + com.platinum.core.profile.CharacterBuildDisplayLabels.nodeName(node.id()), lore.toArray(String[]::new)));
         }
         int[] specialisationSlots = {28, 29, 30, 31, 32, 33};
