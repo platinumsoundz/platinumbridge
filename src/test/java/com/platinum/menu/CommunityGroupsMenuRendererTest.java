@@ -14,8 +14,8 @@ class CommunityGroupsMenuRendererTest {
                 false, false, "Create a Faction", "Create a new faction.",
                 "A player can belong to one faction.");
         var factionOnly = new CommunityGroupsMenuRenderer.GroupsSnapshot(
-                false, "Guild: not joined", "Faction: Rangers • member",
-                true, true, "Faction: Rangers", "Leader: Captain",
+                false, "Guild: not joined", "Faction: Rangers • owner",
+                true, true, "Faction: Rangers", "Leader: You",
                 "Members: 4 • Rank: member");
 
         assertEquals(true, guildOnly.guildJoined());
