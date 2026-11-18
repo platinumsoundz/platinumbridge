@@ -1,3 +1,9 @@
+## Follow-up CI status — community invitation and faction transfer changes
+
+- The configured GitHub Actions job continued to fail immediately on subsequent commits, including the latest pre-documentation source/test commit `81f6969af31c3309978c86f3ba6865e21cd6f3eb` (run `44322152789`).
+- The job result contains no step summaries, and the job-log endpoint returns `BlobNotFound`; no compiler or test diagnostic is available to identify a source-level cause.
+- The branch remains unverified until a working runner or local Termux Gradle run completes successfully. No deployment or merge has been attempted.
+
 ## Faction leadership transfer workflow
 
 - Exposed the existing faction leadership-transfer service action through the Groups menu, with a dedicated online-member chooser and an explicit confirmation screen.
