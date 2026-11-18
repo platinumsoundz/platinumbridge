@@ -4855,7 +4855,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
             payouts.put(id, plugin.getConfig().getDouble("core.professions.money-payouts." + id, 1.0D));
             dailyCaps.put(id, plugin.getConfig().getDouble("core.professions.money-daily-caps." + id, 100.0D));
         }
-        CharacterProgressionMenuRenderer.renderProfessions(player, profile, service,
+        CharacterProgressionMenuRenderer.renderProfessions(player,
                 CharacterSkillsMenuComponent.professions(service, profile), activeJob, requireActiveJob,
                 payouts, dailyCaps, returnTarget, characterProgressionRendererContext());
     }
