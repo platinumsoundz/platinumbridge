@@ -63,7 +63,9 @@ public final class CommunityHubMenuRenderer {
                 snapshot.partySummaryLine(),
                 "Members: " + snapshot.partySize(),
                 "Pending invites: " + snapshot.pendingPartyInvites(),
-                "Click to create/leave; use the player list to invite."));
+                snapshot.partySize()>0
+                        ? "Click to open a confirmation before leaving."
+                        : "Click to create a party or accept a pending invite; use the player list to invite."));
         inventory.setItem(0, context.button(Material.CHEST,
                 context.legacy(NamedTextColor.GOLD, "") + "Groups & Territory",
                 "Open guild storage, faction membership and territory controls."));
