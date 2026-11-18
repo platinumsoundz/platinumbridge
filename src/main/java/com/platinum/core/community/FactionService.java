@@ -198,10 +198,16 @@ public final class FactionService {
     }
 
     public synchronized boolean transferLeadership(Player owner, UUID target) {
+        return owner != null && transferLeadership(owner, target, factionId(owner.getUniqueId()));
+    }
+
+    public synchronized boolean transferLeadership(Player owner, UUID target, UUID expectedFactionId) {
         requirePrimaryThread();
-        if (owner == null || target == null || target.equals(owner.getUniqueId())) return false;
+        if (owner == null || target == null || expectedFactionId == null
+                || target.equals(owner.getUniqueId())) return false;
         FactionInfo faction = factionInfo(owner.getUniqueId());
-        if (faction == null || !faction.owner().equals(owner.getUniqueId())
+        if (faction == null || !expectedFactionId.equals(faction.id())
+                || !faction.owner().equals(owner.getUniqueId())
                 || !isMember(faction.id(), target)) return false;
         YamlConfiguration yaml = copy();
         String root = "factions." + faction.id();
