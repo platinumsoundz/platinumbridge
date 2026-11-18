@@ -16,7 +16,7 @@ class TownNationMenuRendererTest {
                 false, null, false, false, null, null, null, false,
                 true, false, false, "Leave Town", "Leadership passes to an officer or another member.",
                 true, "Town Election Active", "Voting closes at 12345", true,
-                true, "Create a Nation", false, false, null, null, false, 49);
+                true, "Create a Nation", false, false, null, null, false, 26);
 
         assertEquals(true, snapshot.townJoined());
         assertEquals(false, snapshot.nationJoined());
