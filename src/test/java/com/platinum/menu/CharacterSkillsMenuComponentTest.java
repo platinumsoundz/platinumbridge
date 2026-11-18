@@ -69,6 +69,22 @@ class CharacterSkillsMenuComponentTest {
     }
 
     @Test
+    void professionCatalogueSlotsAndClickRoutingShareStableOrdering() {
+        Set<String> professions = Set.of("miner", "farmer", "fisher");
+
+        assertEquals("farmer", CharacterSkillsMenuComponent.professionAtSlot(professions, 10));
+        assertEquals("fisher", CharacterSkillsMenuComponent.professionAtSlot(professions, 11));
+        assertEquals("miner", CharacterSkillsMenuComponent.professionAtSlot(professions, 12));
+        assertNull(CharacterSkillsMenuComponent.professionAtSlot(professions, 13));
+        assertNull(CharacterSkillsMenuComponent.professionAtSlot(professions, 25));
+        assertEquals(13, CharacterSkillsMenuComponent.professionSlots().length);
+
+        int[] exposedSlots = CharacterSkillsMenuComponent.professionSlots();
+        exposedSlots[0] = 44;
+        assertEquals(10, CharacterSkillsMenuComponent.professionSlots()[0]);
+    }
+
+    @Test
     void rejectsUnknownSkillDetails() {
         var service = new SkillProgressionService(50L, 25L, 100, Set.of("mining"));
         assertThrows(IllegalArgumentException.class, () ->
