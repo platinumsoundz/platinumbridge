@@ -1,3 +1,8 @@
+## Friend-request inbox respects current block settings
+
+- Pending friend requests are now hidden when either player has blocked the other, including legacy requests that predate the block.
+- Null recipient lookups return an empty list. The acceptance method still independently rechecks the block relationship before creating a friendship.
+
 ## Invitation menus only show actions the recipient can currently accept
 
 - Party and guild invite lists are now hidden when the recipient has already joined a party or guild.
