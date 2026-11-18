@@ -124,7 +124,7 @@ public final class TownNationMenuRenderer {
                            boolean townCanWithdraw, boolean townCanManagePolicy, String townTaxTitle,
                            String townUpkeepTitle, boolean townUpkeepDelinquent,
                            boolean nationJoined, String nationTreasuryTitle, boolean nationCanWithdraw,
-                           boolean nationCanManagePolicy, String nationTaxTitle, String nationUpkeepTitle,
+                           boolean nationCanManagePolicy, String nationTaxTitle, String nationUpkeepTitle, String nationElectionTitle,
                            boolean nationUpkeepDelinquent, boolean townCanClaim, boolean nationCanClaim,
                            boolean canSiege, String townMembershipTitle, String townMembershipDetail,
                            boolean canInviteTownMembers, String townElectionTitle, String townElectionDetail,
