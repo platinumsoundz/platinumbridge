@@ -60,6 +60,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private static final String LAST_KILL_XP_AT_STATISTIC = "progression.mob_kill.last_award_at";
     private static final String LAST_FIGHTING_KILL_AT_STATISTIC = "skills.fighting.last_kill_award_at";
     private static final String MOVEMENT_MILESTONE_STATISTIC = "progression.movement.claimed_milestone";
+    private static final long BREWING_OWNER_MAX_AGE_MILLIS = 10L * 60L * 1_000L;
+
+    private record BrewingOwner(UUID playerId, long interactedAt) { }
 
     private final Platinum plugin;
     private final ProgressionService progression;
@@ -86,7 +89,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long enchantingSkillXp;
     private long agilityMovementXp;
     private long defenseCooldownMillis;
-    private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
+    private final Map<String, BrewingOwner> brewingOwners = new java.util.LinkedHashMap<>();
     private boolean rewardLedgerUnavailableLogged;
     private boolean fightingRewardUnavailableLogged;
     private final Set<String> disabledSkillHooks = new HashSet<>();
@@ -164,7 +167,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler
         public void onPlayerQuit(PlayerQuitEvent event) {
-            brewingOwners.values().removeIf(id -> id.equals(event.getPlayer().getUniqueId()));
+            brewingOwners.values().removeIf(owner -> owner.playerId().equals(event.getPlayer().getUniqueId()));
         }
 
         @EventHandler
@@ -413,9 +416,12 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         public void onBrewingStandUsed(PlayerInteractEvent event) {
             if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
                     || event.getClickedBlock().getType() != Material.BREWING_STAND) return;
+            long now = System.currentTimeMillis();
+            brewingOwners.entrySet().removeIf(entry -> !SkillRewardPolicy.isAttributionFresh(
+                    entry.getValue().interactedAt(), now, BREWING_OWNER_MAX_AGE_MILLIS));
             String key = blockKey(event.getClickedBlock());
             brewingOwners.remove(key);
-            brewingOwners.put(key, event.getPlayer().getUniqueId());
+            brewingOwners.put(key, new BrewingOwner(event.getPlayer().getUniqueId(), now));
             while (brewingOwners.size() > 1024) {
                 brewingOwners.remove(brewingOwners.keySet().iterator().next());
             }
@@ -432,9 +438,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         public void onPotionBrew(BrewEvent event) {
             // Consume the interaction attribution before awarding: duplicate brew
             // callbacks for the same stand interaction cannot grant another reward.
-            UUID brewerId = brewingOwners.remove(blockKey(event.getBlock()));
-            if (brewerId == null) return;
-            Player brewer = plugin.getServer().getPlayer(brewerId);
+            BrewingOwner owner = brewingOwners.remove(blockKey(event.getBlock()));
+            long now = System.currentTimeMillis();
+            if (owner == null || !SkillRewardPolicy.isAttributionFresh(
+                    owner.interactedAt(), now, BREWING_OWNER_MAX_AGE_MILLIS)) return;
+            Player brewer = plugin.getServer().getPlayer(owner.playerId());
             if (brewer != null && brewer.isOnline()) {
                 awardAlchemyAction(brewer, "potion.brew", alchemySkillXp,
                         "skills.alchemy.last_brew_award_at", alchemyBrewCooldownMillis);
