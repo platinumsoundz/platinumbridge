@@ -1848,38 +1848,50 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
         }
     }
 
-    private void openAchievements(Player player){
-        Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,legacy(NamedTextColor.DARK_PURPLE, "")+"Achievements");
-        var questService=plugin.getQuestModule().service();var states=questService.achievements(player);int[] slots={10,11,12,13,14,15,16};
-        inventory.setItem(4,button(Material.NETHER_STAR,legacy(NamedTextColor.GOLD, "")+"Achievement Points: "+questService.achievementPoints(player),
-                "Each unlocked achievement awards 10 points.","Unlocks are saved to your Platinum profile."));
-        for(int i=0;i<states.size()&&i<slots.length;i++){
-            var state=states.get(i);var a=state.achievement();
-            inventory.setItem(slots[i],button(state.unlocked()?Material.LIME_DYE:a.icon(),
-                    (state.unlocked()?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.GRAY, ""))+a.title(),a.description(),
-                    state.unlocked()?"UNLOCKED":"LOCKED",
-                    state.unlocked()?"Reward: title and cosmetic collection emblem":"Reward: title and cosmetic collection emblem"));
+    private void openAchievements(Player player) {
+        Inventory inventory = createInventory(MenuPage.ACHIEVEMENTS,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Achievements");
+        var service = plugin.getQuestModule().service();
+        List<AchievementMenuRenderer.AchievementEntry> achievements = new ArrayList<>();
+        for (var state : service.achievements(player).stream().limit(7).toList()) {
+            var achievement = state.achievement();
+            achievements.add(new AchievementMenuRenderer.AchievementEntry(
+                    achievement.title(), achievement.description(), achievement.icon(), state.unlocked()));
         }
-        inventory.setItem(22,button(Material.NAME_TAG,legacy(NamedTextColor.AQUA, "")+"Title Collection","Choose an achievement title you have unlocked."));
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        AchievementMenuRenderer.renderAchievements(inventory,
+                new AchievementMenuRenderer.AchievementSnapshot(
+                        service.achievementPoints(player), achievements),
+                achievementMenuRendererContext());
+        player.openInventory(inventory);
     }
 
-    private void openTitles(Player player){
-        Inventory inventory=createInventory(MenuPage.TITLES,legacy(NamedTextColor.DARK_AQUA, "")+"Title Collection");
-        var service=plugin.getQuestModule().service();var states=service.titleStates(player);
-        int[] slots={10,11,12,13,14,15,16};
-        inventory.setItem(4,button(Material.NAME_TAG,legacy(NamedTextColor.GOLD, "")+"Unlocked Cosmetics: "+service.unlockedCosmetics(player).size(),
-                "Achievement emblems are stored in your profile collection.",
-                "Visual cosmetic rendering will be connected to the resource-pack layer."));
-        for(int i=0;i<states.size()&&i<slots.length;i++){
-            var state=states.get(i);
-            inventory.setItem(slots[i],button(state.selected()?Material.ENCHANTED_BOOK:state.unlocked()?Material.WRITABLE_BOOK:Material.GRAY_DYE,
-                    (state.selected()?legacy(NamedTextColor.GOLD, ""):state.unlocked()?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.GRAY, ""))+state.name(),
-                    state.unlocked()?(state.selected()?"Currently selected":"Click to select this title"):"Unlock by completing its achievement.",
-                    state.selected()?"SELECTED":state.unlocked()?"UNLOCKED":"LOCKED"));
+    private void openTitles(Player player) {
+        Inventory inventory = createInventory(MenuPage.TITLES,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Title Collection");
+        var service = plugin.getQuestModule().service();
+        List<AchievementMenuRenderer.TitleEntry> titles = new ArrayList<>();
+        for (var state : service.titleStates(player).stream().limit(7).toList()) {
+            titles.add(new AchievementMenuRenderer.TitleEntry(
+                    state.id(), state.name(), state.unlocked(), state.selected()));
         }
-        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        AchievementMenuRenderer.renderTitles(inventory,
+                new AchievementMenuRenderer.TitleSnapshot(service.unlockedCosmetics(player).size(), titles),
+                achievementMenuRendererContext());
         player.openInventory(inventory);
+    }
+
+    private AchievementMenuRenderer.Context achievementMenuRendererContext() {
+        return new AchievementMenuRenderer.Context() {
+            @Override
+            public ItemStack button(Material material, String title, String... lore) {
+                return PlatinumMenu.this.button(material, title, lore);
+            }
+
+            @Override
+            public String legacy(NamedTextColor color, String text) {
+                return PlatinumMenu.legacy(color, text);
+            }
+        };
     }
 
     private void handleTitlesClick(Player player,int slot){
