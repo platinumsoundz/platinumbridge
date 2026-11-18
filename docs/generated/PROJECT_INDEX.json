@@ -10588,11 +10588,11 @@
   "counts": {
     "configuration_entries": 1512,
     "github_workflows": 5,
-    "main_java_files": 547,
+    "main_java_files": 548,
     "main_resources": 4,
     "markdown_documents": 392,
     "reference_jars": 52,
-    "test_java_files": 372
+    "test_java_files": 374
   },
   "documentation": [
     "docs/ACTIVE_WORK.md",
@@ -14244,6 +14244,11 @@
       "path": "src/main/java/com/platinum/menu/DiplomacyHubMenuRenderer.java"
     },
     {
+      "path": "src/main/java/com/platinum/menu/DiplomacyRelationMenuRenderer.java",
+      "package": "com.platinum.menu",
+      "file": "DiplomacyRelationMenuRenderer"
+    },
+    {
       "file": "DiplomacyTargetsMenuRenderer",
       "package": "com.platinum.menu",
       "path": "src/main/java/com/platinum/menu/DiplomacyTargetsMenuRenderer.java"
@@ -14619,6 +14624,11 @@
       "file": "CombatTagServiceTest",
       "package": "com.platinum.core.combat",
       "path": "src/test/java/com/platinum/core/combat/CombatTagServiceTest.java"
+    },
+    {
+      "path": "src/test/java/com/platinum/core/community/CommunityDiplomacyRelationDetailsTest.java",
+      "package": "com.platinum.core.community",
+      "file": "CommunityDiplomacyRelationDetailsTest"
     },
     {
       "file": "CommunityElectionRulesTest",
@@ -16114,6 +16124,11 @@
       "file": "DiplomacyHubMenuRendererTest",
       "package": "com.platinum.menu",
       "path": "src/test/java/com/platinum/menu/DiplomacyHubMenuRendererTest.java"
+    },
+    {
+      "path": "src/test/java/com/platinum/menu/DiplomacyRelationMenuRendererTest.java",
+      "package": "com.platinum.menu",
+      "file": "DiplomacyRelationMenuRendererTest"
     },
     {
       "file": "DiplomacyTargetsMenuRendererTest",
