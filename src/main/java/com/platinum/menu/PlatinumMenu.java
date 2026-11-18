@@ -3677,7 +3677,7 @@ public final class PlatinumMenu implements Listener, AutoCloseable {
 
             @Override
             public String legacy(NamedTextColor color, String value) {
-                return PlatinumMenu.this.legacy(color, value);
+                return PlatinumMenu.legacy(color, value);
             }
         };
     }
