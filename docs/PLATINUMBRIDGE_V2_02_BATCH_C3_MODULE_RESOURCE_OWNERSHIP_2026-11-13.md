@@ -4,6 +4,8 @@
 **Branch:** `feature/standalone-core`  
 **Status:** Source audit complete for the 35 registered module entry points; two resource-scope escapes corrected. Deeper service-internal resource tracing and runtime fault injection remain open.
 
+> **Correction — 2026-12-02 (V2-01B standalone-core reconciliation, branch `feature/standalone-core` head `15ab6d21`):** the branch now registers **38** module entry points, not 35. The `population` entry in the table below is confirmed present on this branch (registered in `Platinum.java`, 51 files in `core/population/`, context-owned listeners/tasks, gameplay enabled in config). The three entries this review does **not** cover are the newer `vitality`, `starter-kit` and `majority-sleep` modules — they need the same entry-point resource-ownership review. The ownership contract below is unchanged; only the inventory count is corrected. See [V2-01B standalone-core reconciliation](PLATINUMBRIDGE_V2_01B_STANDALONE_RECONCILIATION_2026-12-02.md).
+
 ## Ownership contract confirmed
 
 - `ModuleRegistry` owns registration, dependency resolution, startup order, module states, partial-startup rollback and reverse-order shutdown.
