@@ -1,0 +1,4 @@
+# PlatinumBridge local prep (no merge/publish/deploy; standalone, not 5 Sleeves)
+- Earlier local fixes: Gradle archiveBaseName PlatinumBridge matching build.sh JAR; build.sh accepts master or feature/standalone-core (canonical branch still owner decision); Gradle canonical, Maven archive recommended (not deleted). See docs/AUDIT_ROADMAP_2026-12-14.md.
+- 2026-12-14 slice: tombstone recovery-mailbox receipt model (pure Java, no Bukkit): RecoveryDeliveryState/RecoveryMailboxReceipt/RecoveryDeliveryRules + JUnit tests authored + tools/static_check.py + docs/TOMBSTONE_RECOVERY_MAILBOX_2026-12-14.md. Idempotent deposit, owner-only, no-skip transitions, ambiguous crash -> REVIEW_REQUIRED never auto-replay.
+- Evidence: implemented (unverified). Local copy partial (111 main Java, no resources/pre-existing tests/gradlew) and no JDK here: static check 0 failures, compile/JUnit NOT run. Needs full repo + Java 25 + Paper 26.1.2 ./gradlew clean test build.
