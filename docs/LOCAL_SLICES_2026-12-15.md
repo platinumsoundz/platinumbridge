@@ -312,3 +312,311 @@ HUMAN_REVIEW_ONLY). 6 authored JUnit tests
 menu/command + bootstrap + any notification channel wiring in the full
 tree, disposable-Paper crash drills; trading remains disabled for
 public use.
+
+## 14. Operator review acknowledgement (added later 2026-12-15)
+
+`OperatorReviewAcknowledgement` (`core/review/`) — bounded "seen,
+handling it" acks over the escalation plan so two operators do not
+chase the same entry: an ack quiets the reminder only, never resolves
+the entry (`resolvesEntry` enforced false), never replays
+(`mayAutoReplay` enforced false), and the item resurfaces at its
+original level when the ack expires. Lifetime caps by urgency
+(escalate-now 1h, remind 24h, watch 4h) so ambiguous hand-offs cannot
+be snoozed away; duplicate acks and future-dated acks beyond 60s skew
+fail closed; acks for items no longer in the plan are reported stale,
+never silently kept; output bounded at 200 with omissions counted and
+next ack expiry surfaced. 6 authored JUnit tests
+(`OperatorReviewAcknowledgementTest`), not run — no JDK here
+(`java: command not found`), partial tree, no `gradlew`;
+`tools/static_check.py` 277 ok / 0 failures. Still open:
+operator menu/command + bootstrap + ack persistence wiring in the
+full tree, disposable-Paper crash drills; trading remains disabled
+for public use.
+
+## 15. Operator review acknowledgement persistence (added later 2026-12-15)
+
+`OperatorReviewAcknowledgementStore` (`core/review/`) — file persistence
+for the slice-14 acks so a restart does not make two operators chase the
+same entry: strict canonical `PB-ORACK/1` lines, bounded 200/1 MiB,
+symlinks refused, persist-before-report with in-memory rollback (temp +
+force + re-parse compare + atomic replace, previous valid file as
+`.bak`). `acknowledge` validates through
+`OperatorReviewAcknowledgement.view` itself (item in current plan,
+urgency lifetime cap, clock skew) and refuses duplicate live acks,
+already-expired and stale-item acks; only the acking operator may
+release early (absent release is an idempotent no-op); `pruneExpired`
+drops expired acks durably. Loading prunes expired acks and fails
+closed on corrupt/duplicate/over-24h/future-dated/non-canonical
+records; corrupt or missing primary recovers a valid `.bak`, both
+corrupt throws. Acks are current state, not audit history, so a valid
+primary wins over the backup — worst case a released ack reappears
+until its bounded expiry, which only quiets a reminder and still
+resolves/replays nothing. 7 authored JUnit tests
+(`OperatorReviewAcknowledgementStoreTest`), not run — no JDK here
+(`java: command not found`), partial tree, no `gradlew`;
+`tools/static_check.py` 287 ok / 0 failures. Still open:
+operator menu/command + bootstrap wiring in the full tree,
+disposable-Paper crash drills; trading remains disabled for
+public use.
+
+## 16. Operator review application plan (added later 2026-12-15)
+
+`OperatorReviewApplicationPlan` (`core/review/`) — plan-only steps for
+the startup report's pending coordinator applications, so bootstrap/
+menu wiring has no safety decision left to invent: each pending
+evidence-based resolution becomes one `RECORD_DECIDED_OUTCOME_ONLY`
+step (record the decided outcome via the owning coordinator, never
+re-run the hand-off; `mayAutoReplay` and `executesApplication`
+enforced false), stale resolutions block as `STALE_STATE` and
+orphaned ones as `ORPHANED_NO_RECORD`, never steps. Duplicate or
+doubly-classified entries and negative/future-dated (beyond 60 s
+skew) approval times fail closed; approvals older than 24 h are
+flagged overdue, not dropped; output bounded at 200 with omissions
+counted. `checkPrecondition` re-checks a step against the record's
+live state immediately before recording — only an exact state match
+is `READY_TO_RECORD`, a moved or missing record blocks back to human
+review. 7 authored JUnit tests
+(`OperatorReviewApplicationPlanTest`), not run — no JDK here
+(`java: command not found`, no `/usr/lib/jvm`), partial tree, no
+`gradlew`; `tools/static_check.py` 296 ok / 0 failures. Still open:
+operator menu/command + bootstrap wiring in the full tree,
+disposable-Paper crash drills; trading remains disabled for public
+use.
+
+## 17. Operator review application verification (added later 2026-12-15)
+
+`OperatorReviewApplicationVerification` (`core/review/`) — read-only
+post-application check over the slice-16 plan, so bootstrap/menu
+wiring cannot mistake "asked the coordinator to record" for "closed":
+a step is `CLOSED_CONFIRMED` only when the record is off the queue
+AND its state moved on from the approved-against state; still-queued,
+record-missing (disappearance is not proof), state-unchanged-off-queue
+and not-observed findings all stay `HUMAN_REVIEW_ONLY`, and blocked/
+omitted plan items keep operator attention required. Duplicate,
+non-step or future-dated (beyond 60 s skew) observations fail closed;
+`mayAutoReplay` and `mayAutoRetry` are enforced false throughout — a
+still-queued step is never auto-retried, because a retry could
+double-record or be mistaken for re-running the hand-off. 7 authored
+JUnit tests (`OperatorReviewApplicationVerificationTest`), not run —
+no JDK here (`java: command not found`, no `/usr/lib/jvm`), partial
+tree, no `gradlew`; `tools/static_check.py` 305 ok / 0 failures.
+Still open: operator menu/command + bootstrap wiring in the full
+tree, disposable-Paper crash drills; trading remains disabled for
+public use.
+
+## 18. Operator review application receipt ledger + persistence (added later 2026-12-15)
+
+`OperatorReviewApplicationLedger` + `OperatorReviewApplicationLedgerStore`
+(`core/review/`) — the durable, exactly-once counterpart of slice 17's
+read-only verification, following the slice-9/10 resolution-ledger
+pattern: the finding is computed by
+`OperatorReviewApplicationVerification.verify` itself (one-step plan, so
+the rules cannot drift), the first `CLOSED_CONFIRMED` becomes a terminal
+receipt, an exact re-verification is an idempotent no-op appending
+nothing, and any later contradiction (different closed state, different
+resolution, record reappearing in the queue) is audited as a conflict
+with the original receipt standing — never auto-retried or auto-replayed
+(`mayAutoReplay`/`mayAutoRetry` enforced false). Not-closed findings are
+audited without consuming the receipt slot; a full bounded audit fails
+closed rather than claim an unrecorded closure; verification predating
+approval, a backwards ledger clock, step/observation mismatch and
+unclean state labels throw before appending. The store persists
+`PB-ORAL/1` hash-chained lines append-before-report with rollback, temp
++ force + re-parse + atomic replace, previous valid file as `.bak`,
+symlink/bounds refusal, and load-time re-validation of receipt
+semantics via `restore` (forged second receipt refused even with a
+correct hash; missing/rolled-back primary recovers the newer backup,
+diverging primary/backup fail closed). 13 authored JUnit tests
+(`OperatorReviewApplicationLedgerTest` 7 +
+`OperatorReviewApplicationLedgerStoreTest` 6), not run — no JDK here
+(`java`/`javac` absent, no `/usr/lib/jvm`), partial tree, no
+`gradlew`; `tools/static_check.py` 323 ok / 0 failures. Still open:
+operator menu/command + bootstrap wiring in the full tree,
+disposable-Paper crash drills; trading remains disabled for public use.
+
+## 19. Operator review application receipt export + retention plan (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptExport` (`core/review/`) — read-only
+export/audit summary over the slice-18 receipt ledger, so operator
+menu/command wiring has no export or pruning decision left to
+invent: the audit is re-validated through
+`OperatorReviewApplicationLedger.restore` first (broken chain or
+forged receipt semantics throw, so an export cannot launder a
+tampered ledger), counts are exact (receipts / not-closed /
+conflicts / unresolved), receipt+conflict detail lines are bounded
+at 100 with omissions counted and controls stripped, and the export
+carries the ledger head hash plus a SHA-256 fingerprint over its
+own lines. Retention is plan-only: receipts and conflicts are never
+archive-eligible, only a not-closed entry superseded by a receipt
+and past the caller's retention window is eligible for
+archive-then-compact by an operator in the full tree — the hash
+chain is never edited in place, and this class executes no pruning,
+deletes nothing and never auto-replays/retries (all enforced
+false). Future-dated audit entries fail closed. 7 authored JUnit
+tests (`OperatorReviewApplicationReceiptExportTest`), not run — no
+JDK here (`java`/`javac` absent, no `/usr/lib/jvm`), partial tree,
+no `gradlew`; `tools/static_check.py` 331 checks ok / 0 failures.
+Still open: operator menu/command + bootstrap wiring in the full
+tree, disposable-Paper crash drills; trading remains disabled for
+public use.
+
+## 20. Operator review application receipt archive plan (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptArchivePlan` (`core/review/`) —
+verified archive/compaction plan prep over slice 19's retention
+eligibility, so operator menu/command wiring has no archive
+decision left to invent: the export is re-derived from the audit
+through `OperatorReviewApplicationReceiptExport.summarize` (which
+re-validates the hash chain and receipt semantics via `restore`)
+and must match the supplied export exactly, and the operator must
+confirm both the export fingerprint and the ledger head hash — any
+mismatch is a stale export and fails closed, so a plan cannot be
+prepared against a ledger that moved on since review. Exactly the
+slice-19 eligible set is listed (not-closed entries superseded by
+a later receipt and past the retention window, as
+archive-then-compact with entry hash and superseding receipt seq),
+bounded at 100 listed steps with omissions counted and
+eligible/retained counts exact; the deterministic SHA-256 plan
+fingerprint covers the full eligible set including omitted steps,
+and an empty plan is labelled empty. Any unresolved entry or
+conflict anywhere blocks the whole plan (receipts and conflicts
+are never eligible), as do future-dated entries and a missing or
+nil operator identity. Plan-only and HUMAN_REVIEW_ONLY: it
+executes no archive or compaction, deletes nothing, never edits
+the hash chain in place, and never auto-replays, auto-retries or
+auto-deletes (all enforced false); a future operator-driven
+executor must archive first, verify, and only then compact into a
+new chain segment. 8 authored JUnit tests
+(`OperatorReviewApplicationReceiptArchivePlanTest`), not run — no
+JDK here (`java`/`javac` absent, no `/usr/lib/jvm`), partial tree,
+no `gradlew`; `tools/static_check.py` 340 checks ok / 0 failures.
+Still open: operator-driven archive executor + operator
+menu/command + bootstrap wiring in the full tree, disposable-Paper
+crash drills; trading remains disabled for public use.
+
+## 21. Operator review application receipt archive verification (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptArchiveVerification` (`core/review/`) —
+post-archive verification prep over slice 20's plan, so a future
+operator-driven executor has no "did the archive match the plan?"
+decision left to invent before compaction: the original audit is
+re-validated through `OperatorReviewApplicationLedger.restore`
+(broken chain/forged receipt semantics throw), the plan must belong
+to that exact audit (total entries + head hash) and the operator
+must confirm the plan fingerprint — any mismatch is a stale plan
+and fails closed. The archived set, named by entry hash, must match
+the plan exactly (archived/retained counts exact, every listed step
+archived with its exact hash, duplicates/unknown hashes refused);
+every archived entry must be a not-closed entry whose superseding
+receipt is retained, so receipts and conflicts are never archivable
+and retained entries are exactly the audit minus the archived set.
+An empty plan verifies only against an empty archive. The
+deterministic SHA-256 fingerprint covers the full archived set in
+audit order including plan-omitted steps. Verification-only and
+HUMAN_REVIEW_ONLY: it archives, compacts and deletes nothing, never
+edits the hash chain in place, and never auto-replays, auto-retries
+or auto-deletes (all enforced false). 7 authored JUnit tests
+(`OperatorReviewApplicationReceiptArchiveVerificationTest`), not
+run — no JDK here (`java`/`javac` absent, no `/usr/lib/jvm`),
+partial tree, no `gradlew`; `tools/static_check.py` 349 checks
+ok / 0 failures. Still open: operator-driven archive executor +
+compaction into a new chain segment, operator menu/command +
+bootstrap wiring in the full tree, disposable-Paper crash drills;
+trading remains disabled for public use.
+
+## 22. Operator review application receipt compaction plan (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptCompactionPlan` (`core/review/`) —
+compaction plan prep over slice 21's archive verification, so a
+future operator-driven executor has no "what exactly becomes the
+new chain segment?" decision left to invent: the verification is
+re-derived from the audit, plan and archived hashes through
+`ArchiveVerification.verify` (re-validating chain and receipt
+semantics) and must match the supplied verification exactly, and
+the operator must confirm the verification fingerprint — any
+mismatch is a stale verification and fails closed. Retained
+entries are exactly the audit minus the archived set in original
+order (receipts and conflicts always retained), listed bounded
+at 100 retain steps with omissions counted and counts exact; the
+deterministic PB-ORAL-COMPACT/1 new-segment genesis hash covers
+the full retained set including omitted steps, chained to the
+old head hash, plan fingerprint and verification fingerprint. An
+empty archive is labelled no-compaction-needed with genesis equal
+to the head hash (no new segment invented). Plan-only and
+HUMAN_REVIEW_ONLY: it compacts, archives and deletes nothing,
+never edits the hash chain in place, and never auto-replays,
+auto-retries or auto-deletes (all enforced false); a future
+executor must write the new segment, verify it against this
+plan, and only then retire the old segment. 7 authored JUnit
+tests (`OperatorReviewApplicationReceiptCompactionPlanTest`), not
+run — no JDK here (`java`/`javac` absent, no `/usr/lib/jvm`),
+partial tree, no `gradlew`; `tools/static_check.py` 358 checks
+ok / 0 failures. Still open: operator-driven archive executor +
+compaction execution, operator menu/command + bootstrap wiring
+in the full tree, disposable-Paper crash drills; trading remains
+disabled for public use.
+
+## 23. Operator review application receipt compaction verification (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptCompactionVerification`
+(`core/review/`) — post-compaction verification prep over slice
+22's compaction plan, so a future operator-driven executor has no
+"did the new segment match the plan?" decision left to invent
+before the old segment may be retired: the compaction plan is
+re-derived from the audit, archive plan, archive verification and
+archived hashes through `CompactionPlan.prepare` (re-validating
+chain and receipt semantics) and must match the supplied plan
+exactly, and the operator must confirm the compaction fingerprint
+— any mismatch is a stale compaction plan and fails closed. The
+claimed new segment, named by entry hash in order, must equal the
+retained set exactly (audit minus archived, original order;
+receipts and conflicts always retained), and the claimed genesis
+must equal the plan's PB-ORAL-COMPACT/1 genesis; reordered,
+duplicated, missing or extra segment entries are compaction drift
+and fail closed. An empty plan verifies only against the unchanged
+full audit with genesis equal to the head hash.
+Verification-only and HUMAN_REVIEW_ONLY: it compacts, archives,
+deletes and retires nothing, never edits the hash chain in place,
+and never auto-replays, auto-retries, auto-deletes or auto-retires
+(all enforced false); retirement stays a separate operator
+decision. 6 authored JUnit tests
+(`OperatorReviewApplicationReceiptCompactionVerificationTest`),
+not run — no JDK here, partial tree, no `gradlew`;
+`tools/static_check.py` 377 checks ok / 0 failures (includes a
+parallel restore-plan slice). Still open: operator-driven archive
+executor + compaction execution + retirement, operator
+menu/command + bootstrap wiring in the full tree,
+disposable-Paper crash drills; trading remains disabled for
+public use.
+
+## 24. Operator review application receipt restore plan (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptRestorePlan` (`core/review/`) —
+archive restore-plan dry run over slice 22's compaction plan, so a
+future operator-driven executor can prove an archived segment
+could be restored before anyone compacts for real: the compaction
+plan is re-derived from the audit, archive plan, archive
+verification and archived hashes through `CompactionPlan.prepare`
+(re-validating chain and receipt semantics) and must match the
+supplied plan exactly, and the operator must confirm the
+compaction fingerprint — any mismatch is a stale compaction plan
+and fails closed. The dry run merges retained plus archived
+entries back by seq and requires an exact reproduction of the
+audit (seq, status and hash per position) with the restored head
+hash equal to the pre-archive head; restore steps name the
+archived entries to reinsert, bounded at 100 listed with omissions
+counted and counts exact, and receipts/conflicts are never restore
+steps because they were never archived. An empty archive is
+labelled no-restore-needed. Dry-run-only and HUMAN_REVIEW_ONLY: it
+restores, writes and deletes nothing, never edits the hash chain
+in place, and never auto-replays, auto-retries or auto-deletes
+(all enforced false); a future executor must restore into a new
+segment, verify it against this plan, and only then retire the
+compacted segment. 7 authored JUnit tests
+(`OperatorReviewApplicationReceiptRestorePlanTest`), not run — no
+JDK here (`java`/`javac` absent, no `/usr/lib/jvm`), partial tree,
+no `gradlew`; `tools/static_check.py` 377 checks ok / 0 failures
+(includes slice 23). Still open: operator-driven archive/compaction
+execution + restore execution, operator menu/command + bootstrap
+wiring in the full tree, disposable-Paper crash drills; trading
+remains disabled for public use.

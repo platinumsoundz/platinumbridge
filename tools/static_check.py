@@ -58,7 +58,7 @@ slice_packages = {
     "trade/escrow": 12,
     "population": 4,
     "reconciliation": 4,
-    "review": 13,
+    "review": 37,
 }
 for package, expected_count in slice_packages.items():
     main_dir = ROOT / "src/main/java/com/platinum/core" / package
@@ -211,6 +211,121 @@ for label, token in [
      and "escalation is a plan only; wiring decides any channel"
      in slice_text("review", "OperatorReviewEscalation.java")
      and "HUMAN_REVIEW_ONLY" in slice_text("review", "OperatorReviewEscalation.java")),
+    ("operator acknowledgement is seen-only, capped, never resolves or replays",
+     "MAX_ESCALATE_ACK_MILLIS" in slice_text("review", "OperatorReviewAcknowledgement.java")
+     and "acknowledgement is seen-only; it never resolves"
+     in slice_text("review", "OperatorReviewAcknowledgement.java")
+     and "acknowledgement never auto-replays ambiguous"
+     in slice_text("review", "OperatorReviewAcknowledgement.java")
+     and "staleAcks" in slice_text("review", "OperatorReviewAcknowledgement.java")),
+    ("operator acknowledgement store is PB-ORACK/1 with backup recovery",
+     '"PB-ORACK/1"' in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and '".bak"' in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and "recoveredFromBackup" in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and "isSymbolicLink" in slice_text("review", "OperatorReviewAcknowledgementStore.java")),
+    ("operator acknowledgement store validates via view, persists before reporting",
+     "OperatorReviewAcknowledgement.view" in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and "only the acking operator may release" in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and "acks = before" in slice_text("review", "OperatorReviewAcknowledgementStore.java")
+     and "pruneExpired" in slice_text("review", "OperatorReviewAcknowledgementStore.java")),
+    ("operator application plan is record-only, plan-only, never replays",
+     "RECORD_DECIDED_OUTCOME_ONLY"
+     in slice_text("review", "OperatorReviewApplicationPlan.java")
+     and "executesApplication"
+     in slice_text("review", "OperatorReviewApplicationPlan.java")
+     and "BLOCKED_STATE_MOVED"
+     in slice_text("review", "OperatorReviewApplicationPlan.java")
+     and "ORPHANED_NO_RECORD"
+     in slice_text("review", "OperatorReviewApplicationPlan.java")),
+    ("operator application verification confirms closure only off-queue with moved state, never retries",
+     "CLOSED_CONFIRMED"
+     in slice_text("review", "OperatorReviewApplicationVerification.java")
+     and "RECORD_MISSING_UNCONFIRMED"
+     in slice_text("review", "OperatorReviewApplicationVerification.java")
+     and "mayAutoRetry"
+     in slice_text("review", "OperatorReviewApplicationVerification.java")
+     and "HUMAN_REVIEW_ONLY"
+     in slice_text("review", "OperatorReviewApplicationVerification.java")),
+    ("operator application ledger receipts closure exactly once, never retries",
+     "RECEIPT_RECORDED" in slice_text("review", "OperatorReviewApplicationLedger.java")
+     and "ALREADY_RECORDED_IDEMPOTENT" in slice_text("review", "OperatorReviewApplicationLedger.java")
+     and "conflicting-verification-original-stands" in slice_text("review", "OperatorReviewApplicationLedger.java")
+     and "OperatorReviewApplicationVerification.verify" in slice_text("review", "OperatorReviewApplicationLedger.java")
+     and "mayAutoRetry" in slice_text("review", "OperatorReviewApplicationLedger.java")),
+    ("operator application ledger store is PB-ORAL/1, persists before reporting",
+     '"PB-ORAL/1"' in slice_text("review", "OperatorReviewApplicationLedgerStore.java")
+     and '".bak"' in slice_text("review", "OperatorReviewApplicationLedgerStore.java")
+     and "OperatorReviewApplicationLedger.restore(before," in slice_text("review", "OperatorReviewApplicationLedgerStore.java")
+     and "application ledger and backup diverge" in slice_text("review", "OperatorReviewApplicationLedgerStore.java")
+     and "isSymbolicLink" in slice_text("review", "OperatorReviewApplicationLedgerStore.java")),
+    ("operator receipt export is plan-only, re-validates, never prunes or replays",
+     "OperatorReviewApplicationLedger.restore(audit, maxAuditEntries)"
+     in slice_text("review", "OperatorReviewApplicationReceiptExport.java")
+     and "executesPruning" in slice_text("review", "OperatorReviewApplicationReceiptExport.java")
+     and "archive-eligible" in slice_text("review", "OperatorReviewApplicationReceiptExport.java")
+     and "omittedDetailLines" in slice_text("review", "OperatorReviewApplicationReceiptExport.java")
+     and "fingerprint" in slice_text("review", "OperatorReviewApplicationReceiptExport.java")),
+    ("operator receipt archive plan is verified, plan-only, never auto-deletes",
+     "ARCHIVE_THEN_COMPACT"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")
+     and "stale export fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")
+     and "unresolved entries block archive planning"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")
+     and "empty archive plan"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")
+     and "mayAutoDelete"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchivePlan.java")),
+    ("operator receipt archive verification is exact, verification-only, never auto-deletes",
+     "archive drift fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchiveVerification.java")
+     and "receipts and conflicts"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchiveVerification.java")
+     and "OperatorReviewApplicationLedger.restore(audit, maxAuditEntries)"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchiveVerification.java")
+     and "mayAutoDelete"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchiveVerification.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptArchiveVerification.java")),
+    ("operator receipt compaction plan is plan-bound, plan-only, never auto-deletes",
+     "PB-ORAL-COMPACT/1"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")
+     and "stale verification fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")
+     and "receipts and conflicts are always retained"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")
+     and "empty compaction plan"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")
+     and "mayAutoDelete"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionPlan.java")),
+    ("operator receipt compaction verification is exact, verification-only, never auto-retires",
+     "stale compaction plan fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionVerification.java")
+     and "compaction drift fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionVerification.java")
+     and "receipts and conflicts are always retained"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionVerification.java")
+     and "mayAutoRetire"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionVerification.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptCompactionVerification.java")),
+    ("operator receipt restore plan is a dry run, plan-only, never auto-deletes",
+     "stale compaction plan fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
+     and "dry run only HUMAN_REVIEW_ONLY"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
+     and "receipts and conflicts are never"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
+     and "empty restore plan"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
+     and "mayAutoDelete"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")),
     ("catalogue records 29-vs-30 family discrepancy",
      "DOCUMENTED_CLAIMED_FAMILIES = 30"
      in slice_text("reconciliation", "V201bFamilyCatalogue.java")
