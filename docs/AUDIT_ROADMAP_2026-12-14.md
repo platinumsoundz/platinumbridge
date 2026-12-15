@@ -22,11 +22,11 @@ Standalone modular Minecraft Paper platform for Platinum Survival. **Not a 5 Sle
 3. Dual build: Gradle is canonical (README); recommend archiving pom.xml + maven-paper-build.yml (owner decision, not deleted here).
 
 ## Roadmap next (in order)
-1. V2-01B feature-row/evidence reconciliation; settle canonical branch + build system.
+1. V2-01B feature-row/evidence reconciliation; settle canonical branch + build system. (Local prep 2026-12-15: evidence-row model, claim-downgrade rules, exit gate and 29-row seed catalogue implemented-unverified; the V2-01B doc claims 30 families but tables 29 — discrepancy flagged, sub-feature tracing still open. See docs/LOCAL_SLICES_2026-12-15.md.)
 2. Prove build: Java 25 + Paper 26.1.2, `./gradlew clean test build` green in CI; fix Paper API availability if needed.
 3. Disposable Paper runtime: enable/disable/restart, Nether Star journeys, persistence recovery.
-4. Wire tombstone death capture → journalled item transfer → physical marker/UI; trading escrow crash recovery.
-5. Living Population LP-01 feasibility → NPC/companions batches.
+4. Wire tombstone death capture → journalled item transfer → physical marker/UI; trading escrow crash recovery. (Local progress 2026-12-14: recovery-mailbox receipt/journal stores + coordinator journal wiring implemented-unverified. 2026-12-15: death-capture planning + journalled transfer rules and full trade-escrow model/journal/codec/reconciliation implemented-unverified in pure Java; Paper adapters, death listener/UI, trade GUI wiring and crash drills remain.)
+5. Living Population LP-01 feasibility → NPC/companions batches. (Local prep 2026-12-15: LP-01 evidence gate, NPC identity/lifecycle rules and recoverable companions implemented-unverified; disposable-Paper Mannequin prototype remains the decisive proof.)
 6. V2-02C2 preset preview; server-style presets (Survival/SMP/RPG/towns/factions/etc).
 7. Bedrock presentation pass; release gates, tag + JAR SHA, staging → production with rollback JAR.
 
