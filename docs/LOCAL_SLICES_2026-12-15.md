@@ -620,3 +620,33 @@ no `gradlew`; `tools/static_check.py` 377 checks ok / 0 failures
 execution + restore execution, operator menu/command + bootstrap
 wiring in the full tree, disposable-Paper crash drills; trading
 remains disabled for public use.
+
+## 25. Operator review application receipt retirement plan (added later 2026-12-15)
+
+`OperatorReviewApplicationReceiptRetirementPlan` (`core/review/`) —
+old-segment retirement plan prep over slice 23's compaction
+verification and slice 24's restore dry run, so a future
+operator-driven executor has no "may the old segment be retired
+yet?" decision left to invent: both proofs are re-derived
+(`CompactionVerification.verify` and `RestorePlan.dryRun`, each
+re-validating chain and receipt semantics) and must match the
+supplied records exactly, and the retiring operator must confirm
+both fingerprints — stale/forged evidence fails closed. Retirement
+is four-eyes: the retiring operator must differ from both the
+compactor and the compaction verifier (enforced in the method and
+the record). The restore dry run must already have proven the
+archived segment could be restored to the pre-archive head before
+retirement is planned; verification/restore disagreement fails
+closed. An empty compaction is labelled no-retirement-needed with
+genesis equal to the head hash; receipts/conflicts are always
+retained in the new segment. Plan-only and HUMAN_REVIEW_ONLY: it
+retires, deletes and edits nothing, never edits the hash chain in
+place, and never auto-replays, auto-retries, auto-deletes or
+auto-retires (all enforced false); retirement itself stays a
+separate operator action in the full tree. 7 authored JUnit tests
+(`OperatorReviewApplicationReceiptRetirementPlanTest`), not run —
+no JDK here, partial tree, no `gradlew`; `tools/static_check.py`
+386 ok lines / 0 failures. Still open: operator-driven
+archive/compaction/restore/retirement execution, operator
+menu/command + bootstrap wiring in the full tree, disposable-Paper
+crash drills; trading remains disabled for public use.

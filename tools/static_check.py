@@ -58,7 +58,7 @@ slice_packages = {
     "trade/escrow": 12,
     "population": 4,
     "reconciliation": 4,
-    "review": 37,
+    "review": 39,
 }
 for package, expected_count in slice_packages.items():
     main_dir = ROOT / "src/main/java/com/platinum/core" / package
@@ -326,6 +326,19 @@ for label, token in [
      in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")
      and "editsChainInPlace"
      in slice_text("review", "OperatorReviewApplicationReceiptRestorePlan.java")),
+    ("operator receipt retirement plan is four-eyes, plan-only, never auto-retires",
+     "evidence fails closed"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")
+     and "plan only HUMAN_REVIEW_ONLY"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")
+     and "no-retirement-needed"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")
+     and "four-eyes"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")
+     and "mayAutoRetire"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")
+     and "editsChainInPlace"
+     in slice_text("review", "OperatorReviewApplicationReceiptRetirementPlan.java")),
     ("catalogue records 29-vs-30 family discrepancy",
      "DOCUMENTED_CLAIMED_FAMILIES = 30"
      in slice_text("reconciliation", "V201bFamilyCatalogue.java")
