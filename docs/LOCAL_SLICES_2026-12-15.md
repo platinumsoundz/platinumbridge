@@ -650,3 +650,31 @@ no JDK here, partial tree, no `gradlew`; `tools/static_check.py`
 archive/compaction/restore/retirement execution, operator
 menu/command + bootstrap wiring in the full tree, disposable-Paper
 crash drills; trading remains disabled for public use.
+
+## 26. Universal menu / pause / quick-settings descriptor (added later 2026-12-15)
+
+`UniversalMenuRules` (`core/ui/`) — pure descriptor prep converging
+on the existing menu owner (the Nether Star GUI / shared GUI
+framework; no competing GUI, established journeys preserved,
+unfinished destinations stay hidden/disabled/Coming Soon there):
+Pause → Resume / Quick Settings / Exit to Main Menu, main menu →
+Play / Settings / Exit Game, home/guide prompt opens Quick Settings
+(FPS/audio/controls + Exit to Main Menu + Exit Game), atlas map and
+settings are ordinary menu screens with back + quick-settings around
+them. Touch targets ≥44px (Bedrock/touch), every prompt glyph +
+words label (unknown action fails closed), controller/keyboard focus
+wraps (invalid fails closed). Honest performance descriptor: a
+server plugin cannot set client FPS, so 30/60 targets and
+auto/low/balanced/high tiers are presentation descriptors only,
+shedding decoration only and keeping labels/cues/warnings; forged
+settings normalise safe (volume clamped 0..1, audio gesture-only, OS
+reduced-motion never overridden off). Exit decisions save first,
+confirm only where unsaved progress is at risk, armed per action;
+the descriptor executes nothing (no disconnect/teleport/save/persist
+claim) and in-game currency never converts to real money. 7 authored
+JUnit tests (`UniversalMenuRulesTest`), not run — no JDK here,
+partial tree, no `gradlew`; `tools/static_check.py` 398 ok lines /
+0 failures. Evidence level: **Implemented (unverified)**. Still
+open: Nether Star GUI wiring in the full tree, Bedrock/touch +
+controller device checks, Java 25/Paper build proof, disposable-
+Paper drills; trading remains disabled for public use.

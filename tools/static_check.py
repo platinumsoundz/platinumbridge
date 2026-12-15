@@ -59,6 +59,7 @@ slice_packages = {
     "population": 4,
     "reconciliation": 4,
     "review": 39,
+    "ui": 2,
 }
 for package, expected_count in slice_packages.items():
     main_dir = ROOT / "src/main/java/com/platinum/core" / package
@@ -79,6 +80,20 @@ for package, expected_count in slice_packages.items():
               "org.bukkit" not in text and "io.papermc" not in text)
         check(f"{rel.name}: no 5 Sleeves coupling",
               not re.search(r"sleeve", text, re.I) or "no 5 Sleeves" in text)
+
+
+for label, token in [
+    ("universal menu converges on Nether Star GUI owner",
+     'EXISTING_MENU_OWNER = "Nether Star GUI"'
+     in (ROOT / "src/main/java/com/platinum/core/ui/UniversalMenuRules.java").read_text()),
+    ("universal menu descriptor executes nothing",
+     "descriptor executes nothing"
+     in (ROOT / "src/main/java/com/platinum/core/ui/UniversalMenuRules.java").read_text()),
+    ("universal menu touch floor is 44px",
+     "MIN_TOUCH_TARGET_PX = 44"
+     in (ROOT / "src/main/java/com/platinum/core/ui/UniversalMenuRules.java").read_text()),
+]:
+    check(label, token)
 
 
 def slice_text(package, name):
