@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-BRANCH="feature/standalone-core"
+BRANCHES="master feature/standalone-core"
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LOG_FILE="$ROOT/.platinum-build.log"
 JAR_NAME="PlatinumBridge-0.1.0-test.jar"
@@ -14,13 +14,13 @@ echo " PlatinumBridge | Clean Build"
 echo " ----------------------------"
 
 CURRENT_BRANCH="$(git branch --show-current 2>/dev/null || true)"
-if [[ "$CURRENT_BRANCH" != "$BRANCH" ]]; then
-    echo "[STOP] Switch to '$BRANCH' first (currently: ${CURRENT_BRANCH:-detached HEAD})."
+if [[ " $BRANCHES " != *" $CURRENT_BRANCH "* ]]; then
+    echo "[STOP] Switch to master or feature/standalone-core first (currently: ${CURRENT_BRANCH:-detached HEAD})."
     exit 1
 fi
 
 echo "[1/4] Updating source..."
-if ! git pull --ff-only origin "$BRANCH" > "$LOG_FILE" 2>&1; then
+if ! git pull --ff-only origin "$CURRENT_BRANCH" > "$LOG_FILE" 2>&1; then
     echo "[FAILED] Git update. Details:"
     tail -n 25 "$LOG_FILE"
     exit 1

@@ -36,5 +36,5 @@ tasks.named('test') {
 
 // Clear, stable name for the V1 core plugin distributable.
 tasks.named('jar') {
-    archiveBaseName.set('platinum-core-v1')
+    archiveBaseName.set('PlatinumBridge')
 }
