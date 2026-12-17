@@ -1,0 +1,83 @@
+{
+  "catalogueId": "platinum-survival.token-catalogue",
+  "version": 2,
+  "projectId": "platinum-survival",
+  "endpoint": null,
+  "purchaseAllowed": false,
+  "displayOnly": true,
+  "applied": false,
+  "canonicalSource": "SmartHub/docs/token-catalogue-registry.json",
+  "rules": [
+    "standalone Platinum Survival: no Sleeves branding or shared Sleeves items",
+    "cosmetic/QoL only; no power/stats/ranked advantage",
+    "credits never convert to tokens/paid balance",
+    "server-authoritative entitlement, fail-closed, endpoint null, descriptor only; not wired into gameplay"
+  ],
+  "items": [
+    {
+      "id": "platinum-survival.cosmetic-survival-banner-set",
+      "project": "platinum-survival",
+      "name": "Survival Banner Cosmetic Set",
+      "kind": "game_cosmetic",
+      "tokenPrice": 30,
+      "routes": [
+        "tokens",
+        "achievement"
+      ],
+      "achievementId": "catalogue-achievement:platinum-survival.cosmetic-survival-banner-set",
+      "scope": "project",
+      "entitlementKey": "platinum-survival.cosmetic-survival-banner-set",
+      "access": "standard",
+      "grantsPower": false
+    },
+    {
+      "id": "platinum-survival.title-survival-settler",
+      "project": "platinum-survival",
+      "name": "Settler Title (Platinum Survival)",
+      "kind": "title",
+      "tokenPrice": 20,
+      "routes": [
+        "tokens",
+        "free"
+      ],
+      "achievementId": null,
+      "scope": "project",
+      "entitlementKey": "platinum-survival.title-survival-settler",
+      "access": "standard",
+      "grantsPower": false
+    },
+    {
+      "id": "platinum-survival.emote-survival-campfire",
+      "project": "platinum-survival",
+      "name": "Campfire Emote (Platinum Survival)",
+      "kind": "emote",
+      "tokenPrice": 20,
+      "routes": [
+        "tokens",
+        "achievement"
+      ],
+      "achievementId": "catalogue-achievement:platinum-survival.emote-survival-campfire",
+      "scope": "project",
+      "entitlementKey": "platinum-survival.emote-survival-campfire",
+      "access": "standard",
+      "grantsPower": false
+    },
+    {
+      "id": "platinum-survival.picture-survival-postcards",
+      "project": "platinum-survival",
+      "name": "Survival Postcard Picture Pack",
+      "kind": "picture_pack",
+      "tokenPrice": 30,
+      "routes": [
+        "tokens",
+        "vip",
+        "achievement"
+      ],
+      "achievementId": "catalogue-achievement:platinum-survival.picture-survival-postcards",
+      "scope": "project",
+      "entitlementKey": "platinum-survival.picture-survival-postcards",
+      "access": "vip",
+      "grantsPower": false
+    }
+  ]
+}
