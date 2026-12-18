@@ -26,3 +26,6 @@ Thumbs.db
 # Prevent additional local runtime files or downloaded JARs from entering Git.
 /server/
 /libs/
+
+# Built artifacts (do not commit JARs)
+*.jar

@@ -1,3 +1,5 @@
+> **Naming note (2026-12-02 overhaul):** "V2-08 B21–B41 complete" in this document refers to the historical source batches B21–B41, NOT the V2-08 gameplay batch (character progression and attributes), which has not started. Do not count the historical sequence as V2-08 gameplay completion.
+
 > **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The next batch is **V2-01B — feature-row and evidence reconciliation**. V2-02C2 — server-profile preset model and read-only preview — follows after the audit gate. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
 
 # PlatinumBridge V2 — Phases and Batches
